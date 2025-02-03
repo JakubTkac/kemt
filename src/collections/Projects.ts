@@ -1,8 +1,14 @@
 // collections/Projects.js
 import type { CollectionConfig } from 'payload'
+import { slugField } from '@/fields/slug'
 
 const Projects: CollectionConfig = {
   slug: 'projects',
+  defaultPopulate: {
+    title: true,
+    slug: true,
+    image: true,
+  },
   labels: {
     singular: 'Project',
     plural: 'Projects',
@@ -29,12 +35,6 @@ const Projects: CollectionConfig = {
       hasMany: true,
     },
     {
-      name: 'slug',
-      type: 'slug',
-      from: 'title',
-      required: true,
-    },
-    {
       name: 'authorsOther',
       type: 'array',
       fields: [
@@ -56,7 +56,8 @@ const Projects: CollectionConfig = {
       ],
       required: true,
     },
+    ...slugField('title'),
   ],
-};
+}
 
-export default Projects;
+export default Projects

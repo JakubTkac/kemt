@@ -129,7 +129,8 @@ const Subjects: CollectionConfig = {
         },
       ],
     },
+    ...slugField('title'),
   ],
-};
+}
 
-export default Subjects;
+export default Subjects

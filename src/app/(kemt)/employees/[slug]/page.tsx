@@ -1,4 +1,3 @@
-// app/employees/[slug]/page.tsx
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { draftMode } from 'next/headers'
@@ -17,19 +16,21 @@ export async function generateStaticParams() {
     },
   })
 
-  return employees.docs.map((employee: any) => ({
-    slug: employee.slug,
+  const params = employees.docs.map(({ slug }) => ({
+    slug,
   }))
+
+  return params
 }
 
-type Params = {
-  params: {
-    slug: string
-  }
+type Args = {
+  params: Promise<{
+    slug?: string
+  }>
 }
 
-export default async function EmployeePage({ params }: Params) {
-  const { slug } = params
+export default async function EmployeePage({ params: paramsPromise }: Args) {
+  const { slug = '' } = await paramsPromise
   const payload = await getPayload({ config: configPromise })
 
   const result = await payload.find({
@@ -54,7 +55,11 @@ export default async function EmployeePage({ params }: Params) {
     <article className="pt-24 pb-24 container mx-auto">
       <h1 className="text-4xl font-bold mb-6">{employee.title}</h1>
       {employee.image && typeof employee.image === 'object' && 'url' in employee.image ? (
-        <img src={employee.image.url} alt={employee.title} className="w-full h-auto mb-6 rounded" />
+        <img
+          src={employee.image?.url ?? undefined}
+          alt={employee.title || 'Employee image'}
+          className="w-full h-auto mb-6 rounded"
+        />
       ) : null}
       <div className="mb-4">
         <p className="text-lg">
@@ -74,13 +79,12 @@ export default async function EmployeePage({ params }: Params) {
         <h2 className="text-2xl font-semibold mb-2">Description</h2>
         <p>{employee.description}</p>
       </div>
-      {/* You can add more fields or sections as needed */}
     </article>
   )
 }
 
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { slug } = params
+export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
+  const { slug = '' } = await paramsPromise
   const payload = await getPayload({ config: configPromise })
 
   const result = await payload.find({

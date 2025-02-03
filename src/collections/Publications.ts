@@ -1,5 +1,6 @@
 // collections/Publications.js
 import type { CollectionConfig } from 'payload'
+import { slugField } from '@/fields/slug'
 
 const Publications: CollectionConfig = {
   slug: 'publications',
@@ -46,12 +47,6 @@ const Publications: CollectionConfig = {
       type: 'text',
     },
     {
-      name: 'slug',
-      type: 'slug',
-      from: 'title',
-      required: true,
-    },
-    {
       name: 'authorsOther',
       type: 'array',
       fields: [
@@ -64,7 +59,8 @@ const Publications: CollectionConfig = {
         // Add additional fields as needed…
       ],
     },
+    ...slugField('title'),
   ],
-};
+}
 
-export default Publications;
+export default Publications
