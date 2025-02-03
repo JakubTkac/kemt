@@ -1,12 +1,24 @@
 // collections/Publications.js
 import type { CollectionConfig } from 'payload'
 import { slugField } from '@/fields/slug'
+import { authenticated } from '@/access/authenticated'
+import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
 
 const Publications: CollectionConfig = {
   slug: 'publications',
+  access: {
+    create: authenticated,
+    delete: authenticated,
+    read: authenticatedOrPublished,
+    update: authenticated,
+  },
   labels: {
     singular: 'Publication',
     plural: 'Publications',
+  },
+  defaultPopulate: {
+    title: true,
+    slug: true,
   },
   admin: {
     useAsTitle: 'title',
@@ -50,13 +62,11 @@ const Publications: CollectionConfig = {
       name: 'authorsOther',
       type: 'array',
       fields: [
-        // Define the fields for your author component (api::author.author)
         {
           name: 'name',
           type: 'text',
           required: true,
         },
-        // Add additional fields as needed…
       ],
     },
     ...slugField('title'),

@@ -730,6 +730,8 @@ export interface Publication {
         id?: string | null;
       }[]
     | null;
+  slug?: string | null;
+  slugLock?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -749,6 +751,8 @@ export interface Project {
       }[]
     | null;
   type: 'Aktívny' | 'Ukončený';
+  slug?: string | null;
+  slugLock?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -793,6 +797,8 @@ export interface Subject {
     metaTitle?: string | null;
     metaDescription?: string | null;
   };
+  slug?: string | null;
+  slugLock?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1404,13 +1410,14 @@ export interface PublicationsSelect<T extends boolean = true> {
   doi?: T;
   anotation?: T;
   isbn?: T;
-  slug?: T;
   authorsOther?:
     | T
     | {
         name?: T;
         id?: T;
       };
+  slug?: T;
+  slugLock?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1442,6 +1449,8 @@ export interface SubjectsSelect<T extends boolean = true> {
         metaTitle?: T;
         metaDescription?: T;
       };
+  slug?: T;
+  slugLock?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1453,7 +1462,6 @@ export interface ProjectsSelect<T extends boolean = true> {
   title?: T;
   description?: T;
   authors?: T;
-  slug?: T;
   authorsOther?:
     | T
     | {
@@ -1461,6 +1469,8 @@ export interface ProjectsSelect<T extends boolean = true> {
         id?: T;
       };
   type?: T;
+  slug?: T;
+  slugLock?: T;
   updatedAt?: T;
   createdAt?: T;
 }
