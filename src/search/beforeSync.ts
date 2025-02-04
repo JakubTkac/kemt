@@ -1,11 +1,12 @@
 import { BeforeSync, DocToSync } from '@payloadcms/plugin-search/types'
 
 export const beforeSyncWithSearch: BeforeSync = async ({ originalDoc, searchDoc }) => {
-  const {
-    doc: { relationTo: collection },
-  } = searchDoc
-
   const { slug, id, categories, title, meta } = originalDoc
+
+  console.log('BeforeSync - originalDoc:', originalDoc)
+  console.log('BeforeSync - searchDoc:', searchDoc)
+
+  const sourceCollection = searchDoc.doc?.relationTo || 'unknown'
 
   const modifiedDoc: DocToSync = {
     ...searchDoc,
@@ -17,6 +18,7 @@ export const beforeSyncWithSearch: BeforeSync = async ({ originalDoc, searchDoc 
       description: meta?.description,
     },
     categories: [],
+    collection: sourceCollection,
   }
 
   if (categories && Array.isArray(categories) && categories.length > 0) {
@@ -35,10 +37,12 @@ export const beforeSyncWithSearch: BeforeSync = async ({ originalDoc, searchDoc 
       modifiedDoc.categories = mappedCategories
     } catch (_err) {
       console.error(
-        `Failed. Category not found when syncing collection '${collection}' with id: '${id}' to search.`,
+        `Failed. Category not found when syncing collection '${searchDoc.doc.relationTo}' with id: '${id}' to search.`,
       )
     }
   }
+
+  console.log('modifiedDoc', modifiedDoc)
 
   return modifiedDoc
 }

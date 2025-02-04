@@ -1,114 +1,77 @@
-import type { Metadata } from 'next/types'
-import { CollectionArchive } from '@/components/CollectionArchive'
+// app/search/page.tsx
+import type { Metadata } from 'next'
+import React from 'react'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import React from 'react'
-import { Search } from '@/search/Component'
-import PageClient from './page.client'
-import { CardPostData } from '@/components/Card'
+import Search, { SearchResult } from '@/search/Component'
+import SearchInput from '@/search/SearchInput'
 
-type Args = {
-  searchParams: Promise<{
+export const dynamic = 'force-dynamic'
+export const revalidate = 600
+
+type PageProps = {
+  searchParams: {
     q: string
-  }>
+  }
 }
 
-export default async function Page({ searchParams: searchParamsPromise }: Args) {
-  const { q: query } = await searchParamsPromise
+export default async function SearchPage({ searchParams }: { searchParams: { q?: string } }) {
+  const query = searchParams?.q || ''
+
   const payload = await getPayload({ config: configPromise })
 
-  // Query the "search" collection (e.g. posts or a global search index)
-  const postsPromise = payload.find({
+  const pattern = query && query.trim() !== '' ? `%${query.trim()}%` : ''
+
+  const whereClause =
+    pattern !== ''
+      ? ({
+          or: [
+            { title: { like: pattern } },
+            { 'meta.title': { like: pattern } },
+            { 'meta.description': { like: pattern } },
+            { slug: { like: pattern } },
+            { collection: { like: pattern } },
+          ],
+        } as any)
+      : {}
+
+  // const whereClause = {
+  //   slug: { like: 'jozef' },
+  // } as any
+
+  // Query the search collection.
+  const searchResults = await payload.find({
     collection: 'search',
     depth: 1,
     limit: 12,
-    select: {
-      title: true,
-      slug: true,
-      categories: true,
-      meta: true,
-    },
     pagination: false,
-    ...(query
-      ? {
-          where: {
-            or: [
-              { title: { like: query } },
-              { 'meta.description': { like: query } },
-              { 'meta.title': { like: query } },
-              { slug: { like: query } },
-            ],
-          },
-        }
-      : {}),
+    where: whereClause,
   })
 
-  // Query the employees collection
-  const employeesPromise = payload.find({
-    collection: 'employees',
-    depth: 1,
-    limit: 12,
-    select: {
-      title: true,
-      slug: true,
-      meta: true,
-      // Add other fields if needed
-    },
-    pagination: false,
-    ...(query
-      ? {
-          where: {
-            or: [
-              { title: { like: query } },
-              { description: { like: query } },
-              { 'meta.title': { like: query } },
-              { slug: { like: query } },
-            ],
-          },
-        }
-      : {}),
-  })
-
-  // Await both queries in parallel
-  const [postsResults, employeesResults] = await Promise.all([postsPromise, employeesPromise])
-
-  // Add a property to indicate the source collection
-  const postsWithCollection = postsResults.docs.map((doc: any) => ({
-    ...doc,
-    collection: 'posts',
+  // Map each document into a SearchResult record.
+  const results: SearchResult[] = searchResults.docs.map((doc: any) => ({
+    id: doc.id,
+    slug: doc.slug,
+    title: doc.title,
+    meta: doc.meta,
+    collection: doc.collection,
   }))
-  const employeesWithCollection = employeesResults.docs.map((doc: any) => ({
-    ...doc,
-    collection: 'employees',
-  }))
-
-  // Combine the results
-  const combinedDocs = [...postsWithCollection, ...employeesWithCollection]
-  const totalDocs = postsResults.totalDocs + employeesResults.totalDocs
 
   return (
     <div className="pt-24 pb-24">
-      <PageClient />
-      <div className="container mb-16">
-        <div className="prose dark:prose-invert max-w-none text-center">
-          <h1 className="mb-8 lg:mb-16">Search</h1>
-          <div className="max-w-[50rem] mx-auto">
-            <Search />
-          </div>
+      <div className="container mx-auto">
+        <h1 className="text-4xl font-bold text-center mb-8">Search Results</h1>
+        <div className="mb-8">
+          <SearchInput />
         </div>
+        {results.length > 0 ? <Search results={results} /> : <p>No results found.</p>}
       </div>
-
-      {totalDocs > 0 ? (
-        <CollectionArchive posts={combinedDocs as CardPostData[]} />
-      ) : (
-        <div className="container">No results found.</div>
-      )}
     </div>
   )
 }
 
 export function generateMetadata(): Metadata {
   return {
-    title: `KEMT TUKE Search`,
+    title: 'Search | KEMT TUKE',
   }
 }

@@ -58,4 +58,12 @@ export const searchFields: Field[] = [
       },
     ],
   },
+  {
+    name: 'collection',
+    type: 'text',
+    index: true,
+    admin: {
+      readOnly: true,
+    },
+  },
 ]

@@ -75,6 +75,15 @@ export const Posts: CollectionConfig<'posts'> = {
       required: true,
     },
     {
+      name: 'searchSlug',
+      type: 'text',
+      admin: {
+        readOnly: true,
+        hidden: true,
+      },
+      defaultValue: 'posts',
+    },
+    {
       type: 'tabs',
       tabs: [
         {

@@ -14,6 +14,7 @@ import {
   revalidateEmployee,
   revalidateEmployeeDelete,
 } from '@/collections/Employees/hooks/revalidateEmployees'
+import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 
 const Employees: CollectionConfig = {
   slug: 'employees',
@@ -37,10 +38,21 @@ const Employees: CollectionConfig = {
     defaultColumns: ['title', 'slug', 'updatedAt'],
     livePreview: {
       url: ({ data, req }) => {
-        return `/employees/${typeof data?.slug === 'string' ? data.slug : ''}`
+        const path = generatePreviewPath({
+          slug: typeof data?.slug === 'string' ? data.slug : '',
+          collection: 'employees',
+          req,
+        })
+
+        return path
       },
     },
-    preview: (data, { req }) => `/employees/${typeof data?.slug === 'string' ? data.slug : ''}`,
+    preview: (data, { req }) =>
+      generatePreviewPath({
+        slug: typeof data?.slug === 'string' ? data.slug : '',
+        collection: 'employees',
+        req,
+      }),
   },
   hooks: {
     beforeChange: [
@@ -72,6 +84,15 @@ const Employees: CollectionConfig = {
       label: 'name',
       type: 'text',
       required: true,
+    },
+    {
+      name: 'searchSlug',
+      type: 'text',
+      admin: {
+        readOnly: true,
+        hidden: true,
+      },
+      defaultValue: 'employees',
     },
     {
       name: 'phoneNumber',

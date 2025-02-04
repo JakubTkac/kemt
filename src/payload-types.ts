@@ -100,6 +100,7 @@ export interface UserAuthOperations {
 export interface Page {
   id: number;
   title: string;
+  searchSlug?: string | null;
   hero: {
     type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
     richText?: {
@@ -130,6 +131,14 @@ export interface Page {
               | ({
                   relationTo: 'posts';
                   value: number | Post;
+                } | null)
+              | ({
+                  relationTo: 'employees';
+                  value: number | Employee;
+                } | null)
+              | ({
+                  relationTo: 'subjects';
+                  value: number | Subject;
                 } | null);
             url?: string | null;
             label: string;
@@ -166,6 +175,7 @@ export interface Page {
 export interface Post {
   id: number;
   title: string;
+  searchSlug?: string | null;
   heroImage?: (number | null) | Media;
   content: {
     root: {
@@ -339,6 +349,131 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "employees".
+ */
+export interface Employee {
+  id: number;
+  title: string;
+  searchSlug?: string | null;
+  phoneNumber: string;
+  email: string;
+  address: string;
+  description?: string | null;
+  titlesBeforeName?: string | null;
+  titlesAfterName?: string | null;
+  publications?: (number | Publication)[] | null;
+  projects?: (number | Project)[] | null;
+  subjects?: (number | Subject)[] | null;
+  departmentTitle?: string | null;
+  image?: (number | null) | Media;
+  roomNumber?: string | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
+  slug?: string | null;
+  slugLock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publications".
+ */
+export interface Publication {
+  id: number;
+  title: string;
+  year: number;
+  publisher: string;
+  authors?: (number | Employee)[] | null;
+  doi?: string | null;
+  anotation?: string | null;
+  isbn?: string | null;
+  authorsOther?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: number;
+  title: string;
+  description: string;
+  authors?: (number | Employee)[] | null;
+  authorsOther?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  type: 'Aktívny' | 'Ukončený';
+  slug?: string | null;
+  slugLock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subjects".
+ */
+export interface Subject {
+  id: number;
+  shortTitle: string;
+  title: string;
+  subjectID: number;
+  teaching?: (number | Employee)[] | null;
+  lecturings?: (number | Employee)[] | null;
+  anotation?: string | null;
+  guarantor?: (number | null) | Employee;
+  language: string;
+  websitePage?: string | null;
+  type: 'Povinný' | 'Povinné voliteľný' | 'Voliteľný';
+  credits: number;
+  completion?: ('Zápočet (Z-U)' | 'Klasifikovaný zápočet (KZ)' | 'Zápočet a skúška (ZS)' | 'Zápočet (Z-%)') | null;
+  hoursPerSemester?: number | null;
+  hoursPerWeek?: number | null;
+  studyMethod?: string | null;
+  syllabus?: {
+    root: {
+      type: string;
+      children: {
+        type: string;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  formOfTeaching?: string | null;
+  seo?: {
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+  };
+  slug?: string | null;
+  slugLock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CallToActionBlock".
  */
 export interface CallToActionBlock {
@@ -370,6 +505,14 @@ export interface CallToActionBlock {
             | ({
                 relationTo: 'posts';
                 value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'employees';
+                value: number | Employee;
+              } | null)
+            | ({
+                relationTo: 'subjects';
+                value: number | Subject;
               } | null);
           url?: string | null;
           label: string;
@@ -420,6 +563,14 @@ export interface ContentBlock {
             | ({
                 relationTo: 'posts';
                 value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'employees';
+                value: number | Employee;
+              } | null)
+            | ({
+                relationTo: 'subjects';
+                value: number | Subject;
               } | null);
           url?: string | null;
           label: string;
@@ -680,130 +831,6 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "employees".
- */
-export interface Employee {
-  id: number;
-  title: string;
-  phoneNumber: string;
-  email: string;
-  address: string;
-  description?: string | null;
-  titlesBeforeName?: string | null;
-  titlesAfterName?: string | null;
-  publications?: (number | Publication)[] | null;
-  projects?: (number | Project)[] | null;
-  subjects?: (number | Subject)[] | null;
-  departmentTitle?: string | null;
-  image?: (number | null) | Media;
-  roomNumber?: string | null;
-  meta?: {
-    title?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-    description?: string | null;
-  };
-  slug?: string | null;
-  slugLock?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "publications".
- */
-export interface Publication {
-  id: number;
-  title: string;
-  year: number;
-  publisher: string;
-  authors?: (number | Employee)[] | null;
-  doi?: string | null;
-  anotation?: string | null;
-  isbn?: string | null;
-  authorsOther?:
-    | {
-        name: string;
-        id?: string | null;
-      }[]
-    | null;
-  slug?: string | null;
-  slugLock?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "projects".
- */
-export interface Project {
-  id: number;
-  title: string;
-  description: string;
-  authors?: (number | Employee)[] | null;
-  authorsOther?:
-    | {
-        name: string;
-        id?: string | null;
-      }[]
-    | null;
-  type: 'Aktívny' | 'Ukončený';
-  slug?: string | null;
-  slugLock?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "subjects".
- */
-export interface Subject {
-  id: number;
-  shortTitle: string;
-  title: string;
-  subjectID: number;
-  teaching?: (number | Employee)[] | null;
-  lecturings?: (number | Employee)[] | null;
-  anotation?: string | null;
-  guarantor?: (number | null) | Employee;
-  language: string;
-  websitePage?: string | null;
-  type: 'Povinný' | 'Povinné voliteľný' | 'Voliteľný';
-  credits: number;
-  completion?: ('Zápočet (Z-U)' | 'Klasifikovaný zápočet (KZ)' | 'Zápočet a skúška (ZS)' | 'Zápočet (Z-%)') | null;
-  hoursPerSemester?: number | null;
-  hoursPerWeek?: number | null;
-  studyMethod?: string | null;
-  syllabus?: {
-    root: {
-      type: string;
-      children: {
-        type: string;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  formOfTeaching?: string | null;
-  seo?: {
-    metaTitle?: string | null;
-    metaDescription?: string | null;
-  };
-  slug?: string | null;
-  slugLock?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -822,6 +849,14 @@ export interface Redirect {
       | ({
           relationTo: 'posts';
           value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'employees';
+          value: number | Employee;
+        } | null)
+      | ({
+          relationTo: 'subjects';
+          value: number | Subject;
         } | null);
     url?: string | null;
   };
@@ -855,10 +890,23 @@ export interface Search {
   id: number;
   title?: string | null;
   priority?: number | null;
-  doc: {
-    relationTo: 'posts';
-    value: number | Post;
-  };
+  doc:
+    | {
+        relationTo: 'posts';
+        value: number | Post;
+      }
+    | {
+        relationTo: 'employees';
+        value: number | Employee;
+      }
+    | {
+        relationTo: 'subjects';
+        value: number | Subject;
+      }
+    | {
+        relationTo: 'pages';
+        value: number | Page;
+      };
   slug?: string | null;
   meta?: {
     title?: string | null;
@@ -872,6 +920,7 @@ export interface Search {
         title?: string | null;
       }[]
     | null;
+  collection?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1078,6 +1127,7 @@ export interface PayloadMigration {
  */
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
+  searchSlug?: T;
   hero?:
     | T
     | {
@@ -1213,6 +1263,7 @@ export interface FormBlockSelect<T extends boolean = true> {
  */
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
+  searchSlug?: T;
   heroImage?: T;
   content?: T;
   relatedPosts?: T;
@@ -1373,6 +1424,7 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface EmployeesSelect<T extends boolean = true> {
   title?: T;
+  searchSlug?: T;
   phoneNumber?: T;
   email?: T;
   address?: T;
@@ -1661,6 +1713,7 @@ export interface SearchSelect<T extends boolean = true> {
         id?: T;
         title?: T;
       };
+  collection?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1733,7 +1786,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface Header {
   id: number;
-  navItems?:
+  n?:
     | {
         link: {
           type?: ('reference' | 'custom') | null;
@@ -1746,9 +1799,77 @@ export interface Header {
             | ({
                 relationTo: 'posts';
                 value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'employees';
+                value: number | Employee;
+              } | null)
+            | ({
+                relationTo: 'subjects';
+                value: number | Subject;
               } | null);
           url?: string | null;
           label: string;
+        };
+        s?: {
+          i?:
+            | {
+                link: {
+                  type?: ('reference' | 'custom') | null;
+                  newTab?: boolean | null;
+                  reference?:
+                    | ({
+                        relationTo: 'pages';
+                        value: number | Page;
+                      } | null)
+                    | ({
+                        relationTo: 'posts';
+                        value: number | Post;
+                      } | null)
+                    | ({
+                        relationTo: 'employees';
+                        value: number | Employee;
+                      } | null)
+                    | ({
+                        relationTo: 'subjects';
+                        value: number | Subject;
+                      } | null);
+                  url?: string | null;
+                  label: string;
+                };
+                t?: {
+                  j?:
+                    | {
+                        link: {
+                          type?: ('reference' | 'custom') | null;
+                          newTab?: boolean | null;
+                          reference?:
+                            | ({
+                                relationTo: 'pages';
+                                value: number | Page;
+                              } | null)
+                            | ({
+                                relationTo: 'posts';
+                                value: number | Post;
+                              } | null)
+                            | ({
+                                relationTo: 'employees';
+                                value: number | Employee;
+                              } | null)
+                            | ({
+                                relationTo: 'subjects';
+                                value: number | Subject;
+                              } | null);
+                          url?: string | null;
+                          label: string;
+                        };
+                        id?: string | null;
+                      }[]
+                    | null;
+                };
+                id?: string | null;
+              }[]
+            | null;
         };
         id?: string | null;
       }[]
@@ -1775,6 +1896,14 @@ export interface Footer {
             | ({
                 relationTo: 'posts';
                 value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'employees';
+                value: number | Employee;
+              } | null)
+            | ({
+                relationTo: 'subjects';
+                value: number | Subject;
               } | null);
           url?: string | null;
           label: string;
@@ -1790,7 +1919,7 @@ export interface Footer {
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
-  navItems?:
+  n?:
     | T
     | {
         link?:
@@ -1801,6 +1930,42 @@ export interface HeaderSelect<T extends boolean = true> {
               reference?: T;
               url?: T;
               label?: T;
+            };
+        s?:
+          | T
+          | {
+              i?:
+                | T
+                | {
+                    link?:
+                      | T
+                      | {
+                          type?: T;
+                          newTab?: T;
+                          reference?: T;
+                          url?: T;
+                          label?: T;
+                        };
+                    t?:
+                      | T
+                      | {
+                          j?:
+                            | T
+                            | {
+                                link?:
+                                  | T
+                                  | {
+                                      type?: T;
+                                      newTab?: T;
+                                      reference?: T;
+                                      url?: T;
+                                      label?: T;
+                                    };
+                                id?: T;
+                              };
+                        };
+                    id?: T;
+                  };
             };
         id?: T;
       };
