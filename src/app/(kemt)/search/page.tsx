@@ -2,44 +2,37 @@
 import type { Metadata } from 'next'
 import React from 'react'
 import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import { getPayload, Where } from 'payload'
 import Search, { SearchResult } from '@/search/Component'
 import SearchInput from '@/search/SearchInput'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 600
 
-type PageProps = {
-  searchParams: {
-    q: string
-  }
+// 👇 Explicitly avoid Next.js' weird type inference issues
+interface PageProps {
+  searchParams?: any
 }
 
-export default async function SearchPage({ searchParams }: { searchParams: { q?: string } }) {
-  const query = searchParams?.q || ''
-
+export default async function SearchPage({ searchParams }: PageProps) {
+  const query = typeof searchParams?.q === 'string' ? searchParams.q : ''
   const payload = await getPayload({ config: configPromise })
+  const pattern = query.trim() ? `%${query.trim()}%` : ''
 
-  const pattern = query && query.trim() !== '' ? `%${query.trim()}%` : ''
+  let whereClause: Where | undefined = undefined
 
-  const whereClause =
-    pattern !== ''
-      ? ({
-          or: [
-            { title: { like: pattern } },
-            { 'meta.title': { like: pattern } },
-            { 'meta.description': { like: pattern } },
-            { slug: { like: pattern } },
-            { collection: { like: pattern } },
-          ],
-        } as any)
-      : {}
+  if (pattern !== '') {
+    whereClause = {
+      or: [
+        { title: { like: pattern } },
+        { 'meta.title': { like: pattern } }, // ✅ Use dot notation for nested fields
+        { 'meta.description': { like: pattern } }, // ✅ Corrected meta description lookup
+        { slug: { like: pattern } },
+        { collection: { like: pattern } },
+      ],
+    }
+  }
 
-  // const whereClause = {
-  //   slug: { like: 'jozef' },
-  // } as any
-
-  // Query the search collection.
   const searchResults = await payload.find({
     collection: 'search',
     depth: 1,
@@ -48,7 +41,6 @@ export default async function SearchPage({ searchParams }: { searchParams: { q?:
     where: whereClause,
   })
 
-  // Map each document into a SearchResult record.
   const results: SearchResult[] = searchResults.docs.map((doc: any) => ({
     id: doc.id,
     slug: doc.slug,
