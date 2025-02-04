@@ -100,7 +100,6 @@ export interface UserAuthOperations {
 export interface Page {
   id: number;
   title: string;
-  searchSlug?: string | null;
   hero: {
     type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
     richText?: {
@@ -354,7 +353,6 @@ export interface User {
 export interface Employee {
   id: number;
   title: string;
-  searchSlug?: string | null;
   phoneNumber: string;
   email: string;
   address: string;
@@ -1127,7 +1125,6 @@ export interface PayloadMigration {
  */
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
-  searchSlug?: T;
   hero?:
     | T
     | {
@@ -1424,7 +1421,6 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface EmployeesSelect<T extends boolean = true> {
   title?: T;
-  searchSlug?: T;
   phoneNumber?: T;
   email?: T;
   address?: T;

@@ -15,6 +15,7 @@ export const slugField: Slug = (fieldToUse = 'title', overrides = {}) => {
   const checkBoxField: CheckboxField = {
     name: 'slugLock',
     type: 'checkbox',
+    localized: false,
     defaultValue: true,
     admin: {
       hidden: true,

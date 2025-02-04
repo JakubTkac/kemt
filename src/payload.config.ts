@@ -36,6 +36,7 @@ export default buildConfig({
   },
   localization: {
     locales: ['sk', 'en'],
+    fallback: true,
     defaultLocale: 'sk',
   },
   admin: {

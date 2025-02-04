@@ -13,6 +13,7 @@ export const Archive: Block = {
   fields: [
     {
       name: 'introContent',
+      localized: true,
       type: 'richText',
       editor: lexicalEditor({
         features: ({ rootFeatures }) => {

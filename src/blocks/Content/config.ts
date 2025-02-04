@@ -35,6 +35,7 @@ const columnFields: Field[] = [
   },
   {
     name: 'richText',
+    localized: true,
     type: 'richText',
     editor: lexicalEditor({
       features: ({ rootFeatures }) => {

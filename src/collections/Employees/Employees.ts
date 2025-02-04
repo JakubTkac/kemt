@@ -86,15 +86,6 @@ const Employees: CollectionConfig = {
       required: true,
     },
     {
-      name: 'searchSlug',
-      type: 'text',
-      admin: {
-        readOnly: true,
-        hidden: true,
-      },
-      defaultValue: 'employees',
-    },
-    {
       name: 'phoneNumber',
       type: 'text',
       required: true,

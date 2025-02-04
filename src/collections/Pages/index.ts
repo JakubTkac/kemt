@@ -62,15 +62,7 @@ export const Pages: CollectionConfig<'pages'> = {
       name: 'title',
       type: 'text',
       required: true,
-    },
-    {
-      name: 'searchSlug',
-      type: 'text',
-      admin: {
-        readOnly: true,
-        hidden: true,
-      },
-      defaultValue: '/',
+      localized: true,
     },
     {
       type: 'tabs',

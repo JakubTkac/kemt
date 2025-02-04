@@ -11,4 +11,4 @@ node_modules
 public/robots.txt
 public/sitemap*.xml
 
-public/media/*
+#public/media/*
