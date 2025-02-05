@@ -14,18 +14,14 @@ export default function SearchInput() {
   }, [searchParams])
 
   useEffect(() => {
-    // Clear the previous debounce timer
     if (debounceTimer) {
       clearTimeout(debounceTimer)
     }
-    // Set a new timer
     const timer = setTimeout(() => {
-      // Update the URL; this will trigger a re-render of the dynamic search page.
       router.push(`/search?q=${encodeURIComponent(value)}`)
-    }, 500) // 500ms debounce
+    }, 500)
     setDebounceTimer(timer)
 
-    // Clear the timer on unmount
     return () => clearTimeout(timer)
   }, [value, router])
 
@@ -33,7 +29,6 @@ export default function SearchInput() {
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        // If user presses Enter, immediately update URL.
         router.push(`/search?q=${encodeURIComponent(value)}`)
       }}
       className="flex"

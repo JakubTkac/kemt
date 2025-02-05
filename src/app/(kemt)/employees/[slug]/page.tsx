@@ -3,6 +3,7 @@ import configPromise from '@payload-config'
 import { draftMode } from 'next/headers'
 import React, { cache } from 'react'
 import type { Metadata } from 'next/types'
+import { getLocale } from '@/utilities/getLocale'
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
@@ -32,9 +33,11 @@ type Args = {
 export default async function EmployeePage({ params: paramsPromise }: Args) {
   const { slug = '' } = await paramsPromise
   const payload = await getPayload({ config: configPromise })
+  const locale = await getLocale()
 
   const result = await payload.find({
     collection: 'employees',
+    locale,
     where: {
       slug: {
         equals: slug,
@@ -86,9 +89,11 @@ export default async function EmployeePage({ params: paramsPromise }: Args) {
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { slug = '' } = await paramsPromise
   const payload = await getPayload({ config: configPromise })
+  const locale = await getLocale()
 
   const result = await payload.find({
     collection: 'employees',
+    locale,
     where: {
       slug: {
         equals: slug,

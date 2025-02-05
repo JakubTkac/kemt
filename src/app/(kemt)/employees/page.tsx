@@ -2,18 +2,21 @@
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import React from 'react'
+import { getLocale } from '@/utilities/getLocale'
 
 export const dynamic = 'force-static'
 export const revalidate = 600
 
 export default async function EmployeesPage() {
   const payload = await getPayload({ config: configPromise })
+  const locale = await getLocale()
 
   // Query employees with defaultPopulate (so that image is populated)
   const employees = await payload.find({
     collection: 'employees',
     depth: 1,
     limit: 20,
+    locale,
     overrideAccess: false,
     select: {
       title: true,

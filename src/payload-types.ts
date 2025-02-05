@@ -55,10 +55,12 @@ export interface Config {
   globals: {
     header: Header;
     footer: Footer;
+    'mais-schedule': MaisSchedule;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    'mais-schedule': MaisScheduleSelect<false> | MaisScheduleSelect<true>;
   };
   locale: 'sk' | 'en';
   user: User & {
@@ -161,6 +163,10 @@ export interface Page {
     description?: string | null;
   };
   publishedAt?: string | null;
+  /**
+   * text for auto generating slug value because of locale rewriting, Slug should stay locked and shouldn't be changed here
+   */
+  slugText: string;
   slug?: string | null;
   slugLock?: boolean | null;
   updatedAt: string;
@@ -364,6 +370,7 @@ export interface Employee {
   subjects?: (number | Subject)[] | null;
   departmentTitle?: string | null;
   image?: (number | null) | Media;
+  maisId?: string | null;
   roomNumber?: string | null;
   meta?: {
     title?: string | null;
@@ -1164,6 +1171,7 @@ export interface PagesSelect<T extends boolean = true> {
         description?: T;
       };
   publishedAt?: T;
+  slugText?: T;
   slug?: T;
   slugLock?: T;
   updatedAt?: T;
@@ -1432,6 +1440,7 @@ export interface EmployeesSelect<T extends boolean = true> {
   subjects?: T;
   departmentTitle?: T;
   image?: T;
+  maisId?: T;
   roomNumber?: T;
   meta?:
     | T
@@ -1912,6 +1921,22 @@ export interface Footer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mais-schedule".
+ */
+export interface MaisSchedule {
+  id: number;
+  akcia: string;
+  reportFormat: string;
+  searchRadio: string;
+  typRadio: string;
+  zvolenaFakultaId: string;
+  zvoleneObdobieId: string;
+  zvolenePracoviskoId: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -1988,6 +2013,22 @@ export interface FooterSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mais-schedule_select".
+ */
+export interface MaisScheduleSelect<T extends boolean = true> {
+  akcia?: T;
+  reportFormat?: T;
+  searchRadio?: T;
+  typRadio?: T;
+  zvolenaFakultaId?: T;
+  zvoleneObdobieId?: T;
+  zvolenePracoviskoId?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

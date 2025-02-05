@@ -9,6 +9,13 @@ export const formatSlug = (val: string): string =>
     .replace(/\s+/g, '-')
     .replace(/[^\w-]+/g, '')
 
+/**
+ * A hook to format the slug field.
+ * Always uses the fallback (e.g. Slovak) value from the target field.
+ *
+ * @param fallback - The field to use for generating the slug (e.g. "title")
+ * @param fallbackLocale - The locale to always use (e.g. "sk")
+ */
 export const formatSlugHook =
   (fallback: string): FieldHook =>
   ({ data, operation, value }) => {

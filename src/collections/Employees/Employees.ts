@@ -174,6 +174,12 @@ const Employees: CollectionConfig = {
       },
     },
     {
+      name: 'maisId',
+      label: 'Mais ID',
+      type: 'text',
+      localized: false,
+    },
+    {
       name: 'roomNumber',
       type: 'text',
     },

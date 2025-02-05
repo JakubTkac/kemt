@@ -4,7 +4,6 @@ export const beforeSyncWithSearch: BeforeSync = async ({ originalDoc, searchDoc 
   const { slug, id, categories, title, meta } = originalDoc
 
   console.log('BeforeSync - originalDoc:', originalDoc)
-  console.log('BeforeSync - searchDoc:', searchDoc)
 
   const sourceCollection = searchDoc.doc?.relationTo || 'unknown'
 

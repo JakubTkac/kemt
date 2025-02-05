@@ -121,7 +121,19 @@ export const Pages: CollectionConfig<'pages'> = {
         position: 'sidebar',
       },
     },
-    ...slugField(),
+    {
+      name: 'slugText',
+      type: 'text',
+      required: true,
+      localized: false,
+      unique: true,
+      admin: {
+        description:
+          "text for auto generating slug value because of locale rewriting, Slug should stay locked and shouldn't be changed here",
+        position: 'sidebar',
+      },
+    },
+    ...slugField('slugText'),
   ],
   hooks: {
     afterChange: [revalidatePage],

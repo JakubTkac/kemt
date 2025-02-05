@@ -22,6 +22,7 @@ import Subjects from '@/collections/Subjects'
 import Projects from '@/collections/Projects'
 import { en } from '@payloadcms/translations/languages/en'
 import { sk } from '@payloadcms/translations/languages/sk'
+import MaisSchedule from '@/globals/MaisSchedule/config'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -91,7 +92,7 @@ export default buildConfig({
     Projects,
   ],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer],
+  globals: [Header, Footer, MaisSchedule],
   plugins: [
     ...plugins,
     // storage-adapter-placeholder

@@ -2,7 +2,6 @@ import React from 'react'
 import { cn } from '@/utilities/ui'
 import Link from 'next/link'
 
-// Define the type of a search record.
 export type SearchResult = {
   id: string
   slug: string
@@ -11,7 +10,6 @@ export type SearchResult = {
     description: string
     image?: any
   }
-  // A property to indicate the source collection.
   collection?: string
   title: string
 }
@@ -26,12 +24,14 @@ const Search: React.FC<Props> = ({ results }) => {
       {results.length > 0 ? (
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {results.map((result) => {
-            console.log('result', result)
-            const url = `/${result.collection || 'posts'}/${result.slug}`
+            const url =
+              result.collection === 'pages'
+                ? `/${result.slug}`
+                : `/${result.collection || 'posts'}/${result.slug}`
+
             return (
               <li key={result.id} className="border p-4 rounded hover:shadow-lg">
                 <Link href={url}>
-                  {/* Directly wrap content without <a> */}
                   <h2 className="text-xl font-bold">{result.meta.title || result.title}</h2>
                   {result.meta.image && (
                     <img
