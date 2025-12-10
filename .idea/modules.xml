@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/kemt.iml" filepath="$PROJECT_DIR$/.idea/kemt.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/faculty-portal.iml" filepath="$PROJECT_DIR$/.idea/faculty-portal.iml" />
     </modules>
   </component>
 </project>

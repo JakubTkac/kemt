@@ -35,7 +35,6 @@ const columnFields: Field[] = [
   },
   {
     name: 'richText',
-    localized: true,
     type: 'richText',
     editor: lexicalEditor({
       features: ({ rootFeatures }) => {
@@ -56,7 +55,9 @@ const columnFields: Field[] = [
   link({
     overrides: {
       admin: {
-        condition: (_, { enableLink }) => Boolean(enableLink),
+        condition: (_data, siblingData) => {
+          return Boolean(siblingData?.enableLink)
+        },
       },
     },
   }),

@@ -14,7 +14,6 @@ export const CallToAction: Block = {
   interfaceName: 'CallToActionBlock',
   fields: [
     {
-      localized: true,
       name: 'richText',
       type: 'richText',
       editor: lexicalEditor({
