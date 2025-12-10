@@ -55,6 +55,20 @@ export default buildConfig({
       ],
     },
   },
+  localization: {
+    locales: [
+      {
+        code: 'sk',
+        label: 'Slovenčina',
+      },
+      {
+        code: 'en',
+        label: 'English',
+      },
+    ],
+    defaultLocale: 'sk',
+    fallback: true,
+  },
   // This config helps us configure global or default features that the other editors can inherit
   editor: defaultLexical,
   db: postgresAdapter({

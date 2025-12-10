@@ -108,7 +108,7 @@ export interface Config {
   db: {
     defaultIDType: number;
   };
-  fallbackLocale: null;
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('sk' | 'en') | ('sk' | 'en')[];
   globals: {
     header: Header;
     footer: Footer;
@@ -117,7 +117,7 @@ export interface Config {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
   };
-  locale: null;
+  locale: 'sk' | 'en';
   user: User & {
     collection: 'users';
   };
@@ -1635,23 +1635,39 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface Header {
   id: number;
+  logo: {
+    desktop: number | Media;
+    mobile: number | Media;
+    textFull: string;
+    textShort: string;
+  };
+  studyLink: {
+    label: string;
+    url: string;
+  };
+  searchLabel?: string | null;
+  menuLabel?: string | null;
+  closeMenuLabel?: string | null;
   navItems?:
     | {
-        link: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'posts';
-                value: number | Post;
-              } | null);
-          url?: string | null;
-          label: string;
-        };
+        label: string;
+        type: 'link' | 'expandable';
+        url?: string | null;
+        children?:
+          | {
+              label: string;
+              type: 'link' | 'section';
+              url?: string | null;
+              links?:
+                | {
+                    label: string;
+                    url: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
         id?: string | null;
       }[]
     | null;
@@ -1664,26 +1680,45 @@ export interface Header {
  */
 export interface Footer {
   id: number;
-  navItems?:
+  branding: {
+    logo: number | Media;
+    title?: string | null;
+  };
+  socialLinks?:
     | {
-        link: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'posts';
-                value: number | Post;
-              } | null);
-          url?: string | null;
-          label: string;
-        };
+        platform: 'facebook' | 'linkedin' | 'youtube' | 'instagram' | 'rss' | 'twitter';
+        url: string;
         id?: string | null;
       }[]
     | null;
+  columns?:
+    | {
+        title: string;
+        type: 'links' | 'text';
+        links?:
+          | {
+              label: string;
+              url: string;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Use line breaks to separate sections
+         */
+        content?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  bottom?: {
+    copyright?: string | null;
+    links?:
+      | {
+          label: string;
+          url: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1692,17 +1727,43 @@ export interface Footer {
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
+  logo?:
+    | T
+    | {
+        desktop?: T;
+        mobile?: T;
+        textFull?: T;
+        textShort?: T;
+      };
+  studyLink?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+      };
+  searchLabel?: T;
+  menuLabel?: T;
+  closeMenuLabel?: T;
   navItems?:
     | T
     | {
-        link?:
+        label?: T;
+        type?: T;
+        url?: T;
+        children?:
           | T
           | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
               label?: T;
+              type?: T;
+              url?: T;
+              links?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                    id?: T;
+                  };
+              id?: T;
             };
         id?: T;
       };
@@ -1715,19 +1776,45 @@ export interface HeaderSelect<T extends boolean = true> {
  * via the `definition` "footer_select".
  */
 export interface FooterSelect<T extends boolean = true> {
-  navItems?:
+  branding?:
     | T
     | {
-        link?:
+        logo?: T;
+        title?: T;
+      };
+  socialLinks?:
+    | T
+    | {
+        platform?: T;
+        url?: T;
+        id?: T;
+      };
+  columns?:
+    | T
+    | {
+        title?: T;
+        type?: T;
+        links?:
           | T
           | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
               label?: T;
+              url?: T;
+              id?: T;
             };
+        content?: T;
         id?: T;
+      };
+  bottom?:
+    | T
+    | {
+        copyright?: T;
+        links?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              id?: T;
+            };
       };
   updatedAt?: T;
   createdAt?: T;
