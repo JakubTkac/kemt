@@ -9,6 +9,7 @@ import { FormBlock } from '@/blocks/Form/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
 import { Hero } from '@/blocks/Hero/Component'
 import { HeadingBlockComponent } from '@/blocks/Heading/Component'
+import { LatestArticles } from '@/blocks/LatestArticles/Component'
 
 const blockComponents = {
   archive: ArchiveBlock,
@@ -18,6 +19,7 @@ const blockComponents = {
   hero: Hero,
   mediaBlock: MediaBlock,
   heading: HeadingBlockComponent,
+  latestArticles: LatestArticles,
 }
 
 // Blocks that should render full-bleed without vertical margin

@@ -9,6 +9,7 @@ import { FormBlock } from '../../blocks/Form/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { Hero } from '../../blocks/Hero/config'
 import { Heading } from '../../blocks/Heading/config'
+import { LatestArticles } from '../../blocks/LatestArticles/config'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
@@ -66,7 +67,16 @@ export const Pages: CollectionConfig<'pages'> = {
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [Hero, Heading, CallToAction, Content, MediaBlock, Archive, FormBlock],
+              blocks: [
+                Hero,
+                Heading,
+                CallToAction,
+                Content,
+                MediaBlock,
+                Archive,
+                FormBlock,
+                LatestArticles,
+              ],
               required: true,
               admin: {
                 initCollapsed: true,

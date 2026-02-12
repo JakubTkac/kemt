@@ -47,7 +47,10 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData })
 
   return (
     <Tooltip.Provider delayDuration={300}>
-      <footer role="contentinfo" className="bg-secondary text-secondary-foreground">
+      <footer
+        role="contentinfo"
+        className="bg-gray-100 text-gray-900 dark:bg-neutral-950 dark:text-gray-100"
+      >
         {/* Top Accent Border */}
         <Separator.Root decorative className="h-1 bg-primary" />
 
@@ -70,7 +73,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData })
               )}
             </Link>
 
-            {/* Social Icons */}
+            {/* Social Icons — squares, not circles */}
             {data?.socialLinks && data.socialLinks.length > 0 && (
               <ul role="list" aria-label="Social media links" className="flex items-center gap-2">
                 {data.socialLinks.map((social, index) => {
@@ -81,7 +84,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData })
                         <Tooltip.Trigger asChild>
                           <a
                             href={social.url || '#'}
-                            className="w-10 h-10 bg-secondary-foreground text-secondary rounded-full flex items-center justify-center hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-secondary"
+                            className="w-10 h-10 bg-gray-900 text-gray-100 dark:bg-gray-100 dark:text-gray-900 rounded flex items-center justify-center hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={label}
@@ -91,11 +94,11 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData })
                         </Tooltip.Trigger>
                         <Tooltip.Portal>
                           <Tooltip.Content
-                            className="bg-secondary-foreground text-secondary text-xs px-2 py-1 rounded shadow-md"
+                            className="bg-gray-900 text-gray-100 dark:bg-gray-100 dark:text-gray-900 text-xs px-2 py-1 rounded shadow-md"
                             sideOffset={5}
                           >
                             {label}
-                            <Tooltip.Arrow className="fill-secondary-foreground" />
+                            <Tooltip.Arrow className="fill-gray-900 dark:fill-gray-100" />
                           </Tooltip.Content>
                         </Tooltip.Portal>
                       </Tooltip.Root>
@@ -106,7 +109,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData })
             )}
           </div>
 
-          <Separator.Root decorative className="h-px bg-secondary-foreground/10" />
+          <Separator.Root decorative className="h-px bg-neutral-800 dark:bg-neutral-400" />
 
           {/* Middle Section - Link Columns */}
           {data?.columns && data.columns.length > 0 && (
@@ -132,7 +135,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData })
                               <NavigationMenu.Link asChild>
                                 <Link
                                   href={link.url || '#'}
-                                  className="text-sm hover:underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-secondary rounded"
+                                  className="text-sm hover:underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
                                 >
                                   {link.label}
                                 </Link>
@@ -150,13 +153,13 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData })
                 </NavigationMenu.Root>
               </div>
 
-              <Separator.Root decorative className="h-px bg-secondary-foreground/10" />
+              <Separator.Root decorative className="h-px bg-neutral-800 dark:bg-neutral-400" />
             </>
           )}
 
           {/* Bottom Section - Copyright and Links */}
           <div className="py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <p className="text-sm text-secondary-foreground/70">{data?.bottom?.copyright}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{data?.bottom?.copyright}</p>
 
             {data?.bottom?.links && data.bottom.links.length > 0 && (
               <nav aria-label="Legal links" className="flex flex-wrap gap-4 md:gap-6">
@@ -164,7 +167,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData })
                   <Link
                     key={index}
                     href={link.url || '#'}
-                    className="text-sm underline hover:no-underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-secondary rounded"
+                    className="text-sm underline hover:no-underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
                   >
                     {link.label}
                   </Link>
