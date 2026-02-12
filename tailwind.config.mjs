@@ -46,23 +46,6 @@ const config = {
       },
     },
     extend: {
-      /* ── Layout tokens ── */
-      height: {
-        header: 'var(--header-height)',
-      },
-      width: {
-        'menu-panel': 'var(--menu-panel-width)',
-      },
-      inset: {
-        header: 'var(--header-height)',
-      },
-      zIndex: {
-        header: 'var(--z-header)',
-        overlay: 'var(--z-overlay)',
-        'menu-panel': 'var(--z-menu-panel)',
-        dropdown: 'var(--z-dropdown)',
-      },
-
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',

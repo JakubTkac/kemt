@@ -49,10 +49,7 @@
     --error: 10 100% 86%;
 
     /* Sizing */
-    --header-height: 3.5rem;         /* 56px – tweak this one value */
-    --menu-panel-width: 28rem;       /* 448px ≈ 450px */
-
-    /* Z-index scale – header MUST be above overlay */
+    --header-height: 6rem;
     --z-overlay: 50;
     --z-menu-panel: 55;
     --z-header: 60;

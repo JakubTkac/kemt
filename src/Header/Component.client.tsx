@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Image from 'next/image'
 import type { Header, Media } from '@/payload-types'
 import { ExternalLink, Search, Globe, Menu as MenuIcon, ChevronDown, X } from 'lucide-react'
@@ -28,6 +28,18 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data: initialData, l
   const desktopLogo = data?.logo?.desktop as Media | undefined
   const mobileLogo = data?.logo?.mobile as Media | undefined
 
+  // Lock body scroll when menu is open
+  useEffect(() => {
+    if (menuOpen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [menuOpen])
+
   const switchLocale = (newLocale: string) => {
     document.cookie = `locale=${newLocale};path=/;max-age=31536000`
     window.location.reload()
@@ -37,10 +49,11 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data: initialData, l
 
   return (
     <>
-      <header className="bg-primary sticky top-0 z-50">
+      <header className="bg-primary sticky top-0" style={{ zIndex: 'var(--z-header)' as string }}>
         <nav
           aria-label="Main navigation"
-          className="container mx-auto px-4 h-24 flex items-center justify-between"
+          className="container mx-auto px-4 flex items-center justify-between"
+          style={{ height: 'var(--header-height)' }}
         >
           {/* Logo */}
           <Link
@@ -48,7 +61,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data: initialData, l
             className="flex items-center gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
           >
             {desktopLogo?.url && (
-              <div className="hidden md:block w-12 h-12 relative">
+              <div className="hidden md:block w-10 h-10 relative">
                 <Image
                   src={desktopLogo.url}
                   alt={desktopLogo.alt || ''}
@@ -59,7 +72,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data: initialData, l
               </div>
             )}
             {mobileLogo?.url && (
-              <div className="md:hidden w-12 h-12 relative">
+              <div className="md:hidden w-10 h-10 relative">
                 <Image
                   src={mobileLogo.url}
                   alt={mobileLogo.alt || ''}
@@ -114,7 +127,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data: initialData, l
               <span className="hidden md:inline">{data?.searchLabel || 'Hľadať'}</span>
             </Link>
 
-            {/* Language Switcher — Radix DropdownMenu */}
+            {/* Language Switcher */}
             <DropdownMenu.Root>
               <DropdownMenu.Trigger
                 className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-foreground/10 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
@@ -127,7 +140,8 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data: initialData, l
 
               <DropdownMenu.Portal>
                 <DropdownMenu.Content
-                  className="bg-surface text-surface-foreground rounded shadow-lg py-1 min-w-[80px] z-[100]"
+                  className="bg-surface text-surface-foreground rounded shadow-lg py-1 min-w-[80px]"
+                  style={{ zIndex: 'var(--z-dropdown)' as string }}
                   sideOffset={4}
                   align="end"
                 >
@@ -149,9 +163,9 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data: initialData, l
             {/* Menu Toggle */}
             <button
               onClick={() => setMenuOpen(!menuOpen)}
-              className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary ${
+              className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary ${
                 menuOpen
-                  ? 'relative z-[90] bg-surface text-surface-foreground hover:bg-secondary'
+                  ? 'bg-surface text-surface-foreground hover:bg-secondary shadow-sm'
                   : 'text-primary-foreground hover:bg-primary-foreground/10'
               }`}
               aria-expanded={menuOpen}
@@ -176,7 +190,6 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data: initialData, l
         </nav>
       </header>
 
-      {/* Menu Panel */}
       <MenuPanel data={data} isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
     </>
   )
