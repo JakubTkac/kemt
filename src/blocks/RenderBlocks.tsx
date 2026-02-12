@@ -7,14 +7,21 @@ import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { ContentBlock } from '@/blocks/Content/Component'
 import { FormBlock } from '@/blocks/Form/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
+import { Hero } from '@/blocks/Hero/Component'
+import { HeadingBlockComponent } from '@/blocks/Heading/Component'
 
 const blockComponents = {
   archive: ArchiveBlock,
   content: ContentBlock,
   cta: CallToActionBlock,
   formBlock: FormBlock,
+  hero: Hero,
   mediaBlock: MediaBlock,
+  heading: HeadingBlockComponent,
 }
+
+// Blocks that should render full-bleed without vertical margin
+const fullBleedBlocks: string[] = ['hero']
 
 export const RenderBlocks: React.FC<{
   blocks: Page['layout'][0][]
@@ -33,8 +40,10 @@ export const RenderBlocks: React.FC<{
             const Block = blockComponents[blockType]
 
             if (Block) {
+              const isFullBleed = fullBleedBlocks.includes(blockType)
+
               return (
-                <div className="my-16" key={index}>
+                <div className={isFullBleed ? '' : 'my-16'} key={index}>
                   {/* @ts-expect-error there may be some mismatch between the expected types here */}
                   <Block {...block} disableInnerContainer />
                 </div>

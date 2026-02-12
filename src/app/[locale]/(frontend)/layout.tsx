@@ -13,6 +13,7 @@ import { InitTheme } from '@/providers/Theme/InitTheme'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
 import { type Locale, defaultLocale } from '@/i18n/config'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -43,6 +44,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
           <Header locale={locale || defaultLocale} />
           {children}
           <Footer locale={locale || defaultLocale} />
+          <ThemeToggle />
         </Providers>
       </body>
     </html>
