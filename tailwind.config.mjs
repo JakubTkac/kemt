@@ -46,6 +46,23 @@ const config = {
       },
     },
     extend: {
+      /* ── Layout tokens ── */
+      height: {
+        header: 'var(--header-height)',
+      },
+      width: {
+        'menu-panel': 'var(--menu-panel-width)',
+      },
+      inset: {
+        header: 'var(--header-height)',
+      },
+      zIndex: {
+        header: 'var(--z-header)',
+        overlay: 'var(--z-overlay)',
+        'menu-panel': 'var(--z-menu-panel)',
+        dropdown: 'var(--z-dropdown)',
+      },
+
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
@@ -56,6 +73,22 @@ const config = {
         sm: 'calc(var(--radius) - 4px)',
       },
       colors: {
+        /* ── University brand tokens ── */
+        primary: {
+          DEFAULT: '#E4A800',
+          foreground: '#000000',
+        },
+        secondary: {
+          DEFAULT: '#E8E8E8',
+          foreground: '#000000',
+        },
+        surface: {
+          DEFAULT: '#FFFFFF',
+          foreground: '#000000',
+        },
+        overlay: 'rgba(0, 0, 0, 0.4)',
+
+        /* ── Payload / shadcn variable-based tokens ── */
         accent: {
           DEFAULT: 'hsl(var(--accent))',
           foreground: 'hsl(var(--accent-foreground))',
@@ -80,15 +113,7 @@ const config = {
           DEFAULT: 'hsl(var(--popover))',
           foreground: 'hsl(var(--popover-foreground))',
         },
-        primary: {
-          DEFAULT: 'hsl(var(--primary))',
-          foreground: 'hsl(var(--primary-foreground))',
-        },
         ring: 'hsl(var(--ring))',
-        secondary: {
-          DEFAULT: 'hsl(var(--secondary))',
-          foreground: 'hsl(var(--secondary-foreground))',
-        },
         success: 'hsl(var(--success))',
         error: 'hsl(var(--error))',
         warning: 'hsl(var(--warning))',
@@ -123,25 +148,16 @@ const config = {
         base: {
           css: [
             {
-              h1: {
-                fontSize: '2.5rem',
-              },
-              h2: {
-                fontSize: '1.25rem',
-                fontWeight: 600,
-              },
+              h1: { fontSize: '2.5rem' },
+              h2: { fontSize: '1.25rem', fontWeight: 600 },
             },
           ],
         },
         md: {
           css: [
             {
-              h1: {
-                fontSize: '3.5rem',
-              },
-              h2: {
-                fontSize: '1.5rem',
-              },
+              h1: { fontSize: '3.5rem' },
+              h2: { fontSize: '1.5rem' },
             },
           ],
         },

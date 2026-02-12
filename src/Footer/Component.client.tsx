@@ -6,29 +6,34 @@ import Image from 'next/image'
 import type { Footer, Media } from '@/payload-types'
 import { Facebook, Linkedin, Youtube, Instagram, Rss, Twitter } from 'lucide-react'
 import { useLivePreview } from '@payloadcms/live-preview-react'
+import * as Separator from '@radix-ui/react-separator'
+import * as Tooltip from '@radix-ui/react-tooltip'
+import * as NavigationMenu from '@radix-ui/react-navigation-menu'
 
 interface FooterClientProps {
   data: Footer
 }
 
+const PLATFORM_LABELS: Record<string, string> = {
+  facebook: 'Facebook',
+  linkedin: 'LinkedIn',
+  youtube: 'YouTube',
+  instagram: 'Instagram',
+  rss: 'RSS Feed',
+  twitter: 'X (Twitter)',
+}
+
 const SocialIcon = ({ platform }: { platform: string }) => {
   const iconClass = 'w-5 h-5'
-  switch (platform) {
-    case 'facebook':
-      return <Facebook className={iconClass} />
-    case 'linkedin':
-      return <Linkedin className={iconClass} />
-    case 'youtube':
-      return <Youtube className={iconClass} />
-    case 'instagram':
-      return <Instagram className={iconClass} />
-    case 'rss':
-      return <Rss className={iconClass} />
-    case 'twitter':
-      return <Twitter className={iconClass} />
-    default:
-      return null
+  const icons: Record<string, React.ReactNode> = {
+    facebook: <Facebook className={iconClass} />,
+    linkedin: <Linkedin className={iconClass} />,
+    youtube: <Youtube className={iconClass} />,
+    instagram: <Instagram className={iconClass} />,
+    rss: <Rss className={iconClass} />,
+    twitter: <Twitter className={iconClass} />,
   }
+  return <>{icons[platform] || null}</>
 }
 
 export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData }) => {
@@ -41,97 +46,134 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData })
   const logo = data?.branding?.logo as Media | undefined
 
   return (
-    <footer className="bg-[#E8E8E8] text-black">
-      {/* Top Border */}
-      <div className="h-1 bg-[#E4A800]" />
+    <Tooltip.Provider delayDuration={300}>
+      <footer role="contentinfo" className="bg-secondary text-secondary-foreground">
+        {/* Top Accent Border */}
+        <Separator.Root decorative className="h-1 bg-primary" />
 
-      {/* Main Footer Content */}
-      <div className="container mx-auto px-4">
-        {/* Top Section - Logo and Social */}
-        <div className="py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-black/10">
-          <Link href="/" className="flex items-center gap-4">
-            {logo?.url && (
-              <div className="w-16 h-16 relative flex-shrink-0">
-                <Image src={logo.url} alt={logo.alt || 'Logo'} fill className="object-contain" />
-              </div>
-            )}
-            {data?.branding?.title && (
-              <span className="hidden md:block text-sm font-medium whitespace-pre-line">
-                {data.branding.title}
-              </span>
-            )}
-          </Link>
-
-          {/* Social Icons */}
-          {data?.socialLinks && data.socialLinks.length > 0 && (
-            <div className="flex items-center gap-2">
-              {data.socialLinks.map((social, index) => (
-                <Link
-                  key={index}
-                  href={social.url || '#'}
-                  className="w-10 h-10 bg-black text-white rounded-full flex items-center justify-center hover:bg-black/80 transition-colors"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={social.platform || 'Social link'}
-                >
-                  <SocialIcon platform={social.platform || ''} />
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Middle Section - Link Columns */}
-        {data?.columns && data.columns.length > 0 && (
-          <div className="py-8 border-b border-black/10">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-              {data.columns.map((column, index) => (
-                <div key={index}>
-                  <h3 className="text-xs font-bold uppercase tracking-wider mb-4">
-                    {column.title}
-                  </h3>
-                  {column.type === 'links' && column.links && (
-                    <ul className="space-y-2">
-                      {column.links.map((link, linkIndex) => (
-                        <li key={linkIndex}>
-                          <Link
-                            href={link.url || '#'}
-                            className="text-sm hover:underline transition-all"
-                          >
-                            {link.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {column.type === 'text' && column.content && (
-                    <p className="text-sm whitespace-pre-line">{column.content}</p>
-                  )}
+        <div className="container mx-auto px-4">
+          {/* Top Section - Logo and Social */}
+          <div className="py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <Link
+              href="/"
+              className="flex items-center gap-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            >
+              {logo?.url && (
+                <div className="w-16 h-16 relative flex-shrink-0">
+                  <Image src={logo.url} alt={logo.alt || ''} fill className="object-contain" />
                 </div>
-              ))}
-            </div>
+              )}
+              {data?.branding?.title && (
+                <span className="hidden md:block text-sm font-medium whitespace-pre-line">
+                  {data.branding.title}
+                </span>
+              )}
+            </Link>
+
+            {/* Social Icons */}
+            {data?.socialLinks && data.socialLinks.length > 0 && (
+              <ul role="list" aria-label="Social media links" className="flex items-center gap-2">
+                {data.socialLinks.map((social, index) => {
+                  const label = PLATFORM_LABELS[social.platform || ''] || 'Social link'
+                  return (
+                    <li key={index}>
+                      <Tooltip.Root>
+                        <Tooltip.Trigger asChild>
+                          <a
+                            href={social.url || '#'}
+                            className="w-10 h-10 bg-secondary-foreground text-secondary rounded-full flex items-center justify-center hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-secondary"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={label}
+                          >
+                            <SocialIcon platform={social.platform || ''} />
+                          </a>
+                        </Tooltip.Trigger>
+                        <Tooltip.Portal>
+                          <Tooltip.Content
+                            className="bg-secondary-foreground text-secondary text-xs px-2 py-1 rounded shadow-md"
+                            sideOffset={5}
+                          >
+                            {label}
+                            <Tooltip.Arrow className="fill-secondary-foreground" />
+                          </Tooltip.Content>
+                        </Tooltip.Portal>
+                      </Tooltip.Root>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
           </div>
-        )}
 
-        {/* Bottom Section - Copyright and Links */}
-        <div className="py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <p className="text-sm text-black/70">{data?.bottom?.copyright}</p>
+          <Separator.Root decorative className="h-px bg-secondary-foreground/10" />
 
-          {data?.bottom?.links && data.bottom.links.length > 0 && (
-            <nav className="flex flex-wrap gap-4 md:gap-6">
-              {data.bottom.links.map((link, index) => (
-                <Link
-                  key={index}
-                  href={link.url || '#'}
-                  className="text-sm underline hover:no-underline transition-all"
+          {/* Middle Section - Link Columns */}
+          {data?.columns && data.columns.length > 0 && (
+            <>
+              <div className="py-8">
+                <NavigationMenu.Root
+                  orientation="vertical"
+                  className="grid grid-cols-2 md:grid-cols-4 gap-8"
                 >
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
+                  {data.columns.map((column, index) => (
+                    <div key={index} role="group" aria-labelledby={`footer-col-${index}`}>
+                      <h3
+                        id={`footer-col-${index}`}
+                        className="text-xs font-bold uppercase tracking-wider mb-4"
+                      >
+                        {column.title}
+                      </h3>
+
+                      {column.type === 'links' && column.links && (
+                        <NavigationMenu.List className="list-none space-y-2">
+                          {column.links.map((link, linkIndex) => (
+                            <NavigationMenu.Item key={linkIndex}>
+                              <NavigationMenu.Link asChild>
+                                <Link
+                                  href={link.url || '#'}
+                                  className="text-sm hover:underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-secondary rounded"
+                                >
+                                  {link.label}
+                                </Link>
+                              </NavigationMenu.Link>
+                            </NavigationMenu.Item>
+                          ))}
+                        </NavigationMenu.List>
+                      )}
+
+                      {column.type === 'text' && column.content && (
+                        <p className="text-sm whitespace-pre-line">{column.content}</p>
+                      )}
+                    </div>
+                  ))}
+                </NavigationMenu.Root>
+              </div>
+
+              <Separator.Root decorative className="h-px bg-secondary-foreground/10" />
+            </>
           )}
+
+          {/* Bottom Section - Copyright and Links */}
+          <div className="py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <p className="text-sm text-secondary-foreground/70">{data?.bottom?.copyright}</p>
+
+            {data?.bottom?.links && data.bottom.links.length > 0 && (
+              <nav aria-label="Legal links" className="flex flex-wrap gap-4 md:gap-6">
+                {data.bottom.links.map((link, index) => (
+                  <Link
+                    key={index}
+                    href={link.url || '#'}
+                    className="text-sm underline hover:no-underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-secondary rounded"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </nav>
+            )}
+          </div>
         </div>
-      </div>
-    </footer>
+      </footer>
+    </Tooltip.Provider>
   )
 }

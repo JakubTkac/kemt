@@ -47,6 +47,16 @@
     --success: 196 52% 74%;
     --warning: 34 89% 85%;
     --error: 10 100% 86%;
+
+    /* Sizing */
+    --header-height: 3.5rem;         /* 56px – tweak this one value */
+    --menu-panel-width: 28rem;       /* 448px ≈ 450px */
+
+    /* Z-index scale – header MUST be above overlay */
+    --z-overlay: 50;
+    --z-menu-panel: 55;
+    --z-header: 60;
+    --z-dropdown: 70;
   }
 
   [data-theme='dark'] {

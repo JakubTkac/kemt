@@ -4,10 +4,12 @@ import Link from 'next/link'
 import React, { useState } from 'react'
 import Image from 'next/image'
 import type { Header, Media } from '@/payload-types'
-import { ExternalLink, Search, Globe, Menu, ChevronDown, X } from 'lucide-react'
+import { ExternalLink, Search, Globe, Menu as MenuIcon, ChevronDown, X } from 'lucide-react'
 import { Menu as MenuPanel } from './Menu'
 import { locales } from '@/i18n/config'
 import { useLivePreview } from '@payloadcms/live-preview-react'
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
+import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
 
 interface HeaderClientProps {
   data: Header
@@ -22,7 +24,6 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data: initialData, l
   })
 
   const [menuOpen, setMenuOpen] = useState(false)
-  const [langOpen, setLangOpen] = useState(false)
 
   const desktopLogo = data?.logo?.desktop as Media | undefined
   const mobileLogo = data?.logo?.mobile as Media | undefined
@@ -36,15 +37,21 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data: initialData, l
 
   return (
     <>
-      <header className="bg-[#E4A800] sticky top-0 z-50">
-        <nav className="container mx-auto px-4 h-16 flex items-center justify-between">
+      <header className="bg-primary sticky top-0 z-50">
+        <nav
+          aria-label="Main navigation"
+          className="container mx-auto px-4 h-24 flex items-center justify-between"
+        >
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3">
+          <Link
+            href="/"
+            className="flex items-center gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+          >
             {desktopLogo?.url && (
               <div className="hidden md:block w-12 h-12 relative">
                 <Image
                   src={desktopLogo.url}
-                  alt={desktopLogo.alt || 'Logo'}
+                  alt={desktopLogo.alt || ''}
                   fill
                   className="object-contain"
                   priority
@@ -55,15 +62,19 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data: initialData, l
               <div className="md:hidden w-12 h-12 relative">
                 <Image
                   src={mobileLogo.url}
-                  alt={mobileLogo.alt || 'Logo'}
+                  alt={mobileLogo.alt || ''}
                   fill
                   className="object-contain"
                   priority
                 />
               </div>
             )}
-            <span className="hidden lg:block font-medium text-black">{data?.logo?.textFull}</span>
-            <span className="lg:hidden font-medium text-black">{data?.logo?.textShort}</span>
+            <span className="hidden lg:block font-medium text-primary-foreground">
+              {data?.logo?.textFull}
+            </span>
+            <span className="lg:hidden font-medium text-primary-foreground">
+              {data?.logo?.textShort}
+            </span>
           </Link>
 
           {/* Nav Items */}
@@ -71,88 +82,96 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data: initialData, l
             {/* Study Link */}
             {data?.studyLink?.url && (
               <>
-                <Link
+                <a
                   href={data.studyLink.url}
-                  className="hidden md:flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-black hover:bg-black/10 rounded transition-colors"
+                  className="hidden md:flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-foreground/10 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <ExternalLink className="w-4 h-4" />
+                  <ExternalLink className="w-4 h-4" aria-hidden="true" />
                   <span>{data.studyLink.label}</span>
-                </Link>
-                <Link
+                  <VisuallyHidden.Root>(opens in new tab)</VisuallyHidden.Root>
+                </a>
+                <a
                   href={data.studyLink.url}
-                  className="md:hidden flex items-center justify-center w-10 h-10 text-black hover:bg-black/10 rounded transition-colors"
+                  className="md:hidden flex items-center justify-center w-10 h-10 text-primary-foreground hover:bg-primary-foreground/10 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={data.studyLink.label || 'External link'}
+                  aria-label={`${data.studyLink.label || 'External link'} (opens in new tab)`}
                 >
-                  <ExternalLink className="w-5 h-5" />
-                </Link>
+                  <ExternalLink className="w-5 h-5" aria-hidden="true" />
+                </a>
               </>
             )}
 
             {/* Search */}
             <Link
               href="/search"
-              className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-black hover:bg-black/10 rounded transition-colors"
+              className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-foreground/10 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+              aria-label={data?.searchLabel || 'Hľadať'}
             >
-              <Search className="w-4 h-4" />
+              <Search className="w-4 h-4" aria-hidden="true" />
               <span className="hidden md:inline">{data?.searchLabel || 'Hľadať'}</span>
             </Link>
 
-            {/* Language Switcher */}
-            <div className="relative">
-              <button
-                onClick={() => setLangOpen(!langOpen)}
-                className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-black hover:bg-black/10 rounded transition-colors"
-                aria-label="Zmeniť jazyk"
+            {/* Language Switcher — Radix DropdownMenu */}
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger
+                className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-foreground/10 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                aria-label="Change language"
               >
-                <Globe className="w-4 h-4" />
+                <Globe className="w-4 h-4" aria-hidden="true" />
                 <span className="hidden md:inline">{currentLocale.toUpperCase()}</span>
-                <ChevronDown className="w-3 h-3 hidden md:block" />
-              </button>
+                <ChevronDown className="w-3 h-3 hidden md:block" aria-hidden="true" />
+              </DropdownMenu.Trigger>
 
-              {langOpen && (
-                <div className="absolute top-full right-0 mt-1 bg-white rounded shadow-lg py-1 min-w-[80px]">
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content
+                  className="bg-surface text-surface-foreground rounded shadow-lg py-1 min-w-[80px] z-[100]"
+                  sideOffset={4}
+                  align="end"
+                >
                   {locales.map((lang) => (
-                    <button
+                    <DropdownMenu.Item
                       key={lang}
-                      className={`block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 ${
-                        lang === locale ? 'font-bold text-[#E4A800]' : 'text-black'
+                      className={`block w-full text-left px-4 py-2 text-sm cursor-pointer outline-none hover:bg-secondary focus:bg-secondary ${
+                        lang === locale ? 'font-bold text-primary' : 'text-surface-foreground'
                       }`}
-                      onClick={() => {
-                        switchLocale(lang)
-                        setLangOpen(false)
-                      }}
+                      onSelect={() => switchLocale(lang)}
                     >
                       {lang.toUpperCase()}
-                    </button>
+                    </DropdownMenu.Item>
                   ))}
-                </div>
-              )}
-            </div>
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
 
-            {/* Menu / Close Button */}
-            {menuOpen ? (
-              <button
-                onClick={() => setMenuOpen(false)}
-                className="relative z-[90] flex items-center gap-2 px-4 py-2 bg-white rounded text-black font-medium hover:bg-gray-100 transition-all duration-200"
-                aria-label="Close menu"
-              >
-                <X className="w-4 h-4" />
-                <span className="hidden md:inline">{data?.closeMenuLabel || 'Close menu'}</span>
-              </button>
-            ) : (
-              <button
-                onClick={() => setMenuOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-black hover:bg-black/10 rounded transition-colors"
-                aria-label="Menu"
-              >
-                <Menu className="w-5 h-5" />
-                <span className="hidden md:inline">{data?.menuLabel || 'Menu'}</span>
-              </button>
-            )}
+            {/* Menu Toggle */}
+            <button
+              onClick={() => setMenuOpen(!menuOpen)}
+              className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary ${
+                menuOpen
+                  ? 'relative z-[90] bg-surface text-surface-foreground hover:bg-secondary'
+                  : 'text-primary-foreground hover:bg-primary-foreground/10'
+              }`}
+              aria-expanded={menuOpen}
+              aria-controls="main-menu-panel"
+              aria-label={
+                menuOpen ? data?.closeMenuLabel || 'Close menu' : data?.menuLabel || 'Menu'
+              }
+            >
+              {menuOpen ? (
+                <>
+                  <X className="w-4 h-4" aria-hidden="true" />
+                  <span className="hidden md:inline">{data?.closeMenuLabel || 'Close menu'}</span>
+                </>
+              ) : (
+                <>
+                  <MenuIcon className="w-5 h-5" aria-hidden="true" />
+                  <span className="hidden md:inline">{data?.menuLabel || 'Menu'}</span>
+                </>
+              )}
+            </button>
           </div>
         </nav>
       </header>
