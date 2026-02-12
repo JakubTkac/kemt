@@ -10,11 +10,12 @@ import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { Hero } from '../../blocks/Hero/config'
 import { Heading } from '../../blocks/Heading/config'
 import { LatestArticles } from '../../blocks/LatestArticles/config'
+import { StatsBlock } from '../../blocks/StatsBlock/config'
+import { QuickLinksBlock } from '../../blocks/QuickLinksBlock/config'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { revalidateDelete, revalidatePage } from './hooks/revalidatePage'
-
 import {
   MetaDescriptionField,
   MetaImageField,
@@ -76,6 +77,8 @@ export const Pages: CollectionConfig<'pages'> = {
                 Archive,
                 FormBlock,
                 LatestArticles,
+                StatsBlock,
+                QuickLinksBlock,
               ],
               required: true,
               admin: {

@@ -170,6 +170,8 @@ export interface Page {
     | ArchiveBlock
     | FormBlock
     | LatestArticlesBlock
+    | StatsBlock
+    | QuickLinksBlock
   )[];
   meta?: {
     title?: string | null;
@@ -829,6 +831,54 @@ export interface ArticleCategory {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatsBlock".
+ */
+export interface StatsBlock {
+  heading: string;
+  items: {
+    /**
+     * SVG or small image displayed in a gold circle.
+     */
+    icon: number | Media;
+    /**
+     * The stat number/value, e.g. "15 350", "42"
+     */
+    value: string;
+    /**
+     * Short text below the number, e.g. "študentov už získalo diplom inžiniera"
+     */
+    description: string;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'statsBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuickLinksBlock".
+ */
+export interface QuickLinksBlock {
+  items: {
+    title: string;
+    url: string;
+    variant: 'image' | 'text';
+    /**
+     * Background image for image cards.
+     */
+    image?: (number | null) | Media;
+    /**
+     * Description text shown on text cards.
+     */
+    description?: string | null;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'quickLinks';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "articles".
  */
 export interface Article {
@@ -1166,6 +1216,8 @@ export interface PagesSelect<T extends boolean = true> {
         archive?: T | ArchiveBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
         latestArticles?: T | LatestArticlesBlockSelect<T>;
+        statsBlock?: T | StatsBlockSelect<T>;
+        quickLinks?: T | QuickLinksBlockSelect<T>;
       };
   meta?:
     | T
@@ -1305,6 +1357,41 @@ export interface LatestArticlesBlockSelect<T extends boolean = true> {
   viewAllUrl?: T;
   category?: T;
   limit?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatsBlock_select".
+ */
+export interface StatsBlockSelect<T extends boolean = true> {
+  heading?: T;
+  items?:
+    | T
+    | {
+        icon?: T;
+        value?: T;
+        description?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuickLinksBlock_select".
+ */
+export interface QuickLinksBlockSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        title?: T;
+        url?: T;
+        variant?: T;
+        image?: T;
+        description?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }

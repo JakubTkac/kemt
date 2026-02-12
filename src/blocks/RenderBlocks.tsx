@@ -10,6 +10,8 @@ import { MediaBlock } from '@/blocks/MediaBlock/Component'
 import { Hero } from '@/blocks/Hero/Component'
 import { HeadingBlockComponent } from '@/blocks/Heading/Component'
 import { LatestArticles } from '@/blocks/LatestArticles/Component'
+import { StatsBlock } from '@/blocks/StatsBlock/Component'
+import { QuickLinksBlock } from '@/blocks/QuickLinksBlock/Component'
 
 const blockComponents = {
   archive: ArchiveBlock,
@@ -20,6 +22,8 @@ const blockComponents = {
   mediaBlock: MediaBlock,
   heading: HeadingBlockComponent,
   latestArticles: LatestArticles,
+  statsBlock: StatsBlock,
+  quickLinks: QuickLinksBlock,
 }
 
 // Blocks that should render full-bleed without vertical margin
