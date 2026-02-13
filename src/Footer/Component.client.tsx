@@ -12,6 +12,7 @@ import * as NavigationMenu from '@radix-ui/react-navigation-menu'
 
 interface FooterClientProps {
   data: Footer
+  locale?: string
 }
 
 const PLATFORM_LABELS: Record<string, string> = {
@@ -36,11 +37,12 @@ const SocialIcon = ({ platform }: { platform: string }) => {
   return <>{icons[platform] || null}</>
 }
 
-export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData }) => {
+export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData, locale }) => {
   const { data } = useLivePreview<Footer>({
     initialData,
     serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
     depth: 2,
+    ...(locale ? { locale } : {}),
   })
 
   const logo = data?.branding?.logo as Media | undefined
@@ -109,7 +111,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData })
             )}
           </div>
 
-          <Separator.Root decorative className="h-px bg-neutral-800 dark:bg-neutral-400" />
+          <Separator.Root decorative className="h-0.5 bg-neutral-800 dark:bg-neutral-400" />
 
           {/* Middle Section - Link Columns */}
           {data?.columns && data.columns.length > 0 && (
@@ -153,7 +155,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData })
                 </NavigationMenu.Root>
               </div>
 
-              <Separator.Root decorative className="h-px bg-neutral-800 dark:bg-neutral-400" />
+              <Separator.Root decorative className="h-0.5 bg-neutral-800 dark:bg-neutral-400" />
             </>
           )}
 

@@ -11,5 +11,5 @@ interface FooterProps {
 export async function Footer({ locale = 'sk' }: FooterProps) {
   const footerData = (await getCachedGlobal('footer', 2, locale)()) as FooterType
 
-  return <FooterClient data={footerData} />
+  return <FooterClient key={locale} data={footerData} locale={locale} />
 }
