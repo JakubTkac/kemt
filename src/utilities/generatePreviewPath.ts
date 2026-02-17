@@ -5,9 +5,10 @@ type Props = {
   collection: CollectionSlug
   slug: string
   req: PayloadRequest
+  locale?: string
 }
 
-export const generatePreviewPath = ({ collection, slug }: Props) => {
+export const generatePreviewPath = ({ collection, slug, locale }: Props) => {
   // Allow empty strings, e.g. for the homepage
   if (slug === undefined || slug === null) {
     return null
@@ -23,7 +24,8 @@ export const generatePreviewPath = ({ collection, slug }: Props) => {
     previewSecret: process.env.PREVIEW_SECRET || '',
   })
 
-  const url = `/next/preview?${encodedParams.toString()}`
+  const localePrefix = locale || 'sk'
+  const url = `/${localePrefix}/next/preview?${encodedParams.toString()}`
 
   return url
 }
