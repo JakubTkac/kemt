@@ -8,7 +8,6 @@ import React, { cache } from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { generateMeta } from '@/utilities/generateMeta'
-import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { type Locale, defaultLocale } from '@/i18n/config'
 
@@ -62,7 +61,6 @@ export default async function Page({ params: paramsPromise }: Args) {
 
   return (
     <article>
-      <PageClient />
       <PayloadRedirects disableNotFound url={url} />
 
       {draft && <LivePreviewListener />}

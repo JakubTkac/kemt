@@ -8,7 +8,9 @@ import {
   UnderlineFeature,
   type LinkFields,
 } from '@payloadcms/richtext-lexical'
+import { linkableCollections } from '@/fields/linkCollections'
 
+// Rich Text Editor
 export const defaultLexical = lexicalEditor({
   features: [
     ParagraphFeature(),
@@ -16,7 +18,7 @@ export const defaultLexical = lexicalEditor({
     BoldFeature(),
     ItalicFeature(),
     LinkFeature({
-      enabledCollections: ['pages', 'posts'],
+      enabledCollections: linkableCollections,
       fields: ({ defaultFields }) => {
         const defaultFieldsWithoutUrl = defaultFields.filter((field) => {
           if ('name' in field && field.name === 'url') return false

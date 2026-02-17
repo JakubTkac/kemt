@@ -42,7 +42,12 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data: initialData, l
 
   const switchLocale = (newLocale: string) => {
     document.cookie = `locale=${newLocale};path=/;max-age=31536000`
-    window.location.reload()
+    const path = window.location.pathname
+    const currentPrefix = `/${locale}`
+    const newPath = path.startsWith(currentPrefix)
+      ? `/${newLocale}${path.slice(currentPrefix.length)}`
+      : `/${newLocale}${path}`
+    window.location.href = newPath
   }
 
   const currentLocale = locales.find((l) => l === locale) || locales[0]

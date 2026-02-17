@@ -9,11 +9,11 @@ import { AdminBar } from '@/components/AdminBar'
 import { Footer } from '@/Footer/Component'
 import { Header } from '@/Header/Component'
 import { Providers } from '@/providers'
-import { InitTheme } from '@/providers/Theme/InitTheme'
+// import { InitTheme } from '@/providers/Theme/InitTheme'
+// import { ThemeToggle } from '@/components/ThemeToggle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
 import { type Locale, defaultLocale } from '@/i18n/config'
-import { ThemeToggle } from '@/components/ThemeToggle'
 
 import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -31,20 +31,20 @@ export default async function RootLayout({ children, params }: LayoutProps) {
     <html
       className={cn(GeistSans.variable, GeistMono.variable)}
       lang={locale || defaultLocale}
-      suppressHydrationWarning
+      // suppressHydrationWarning
     >
       <head>
-        <InitTheme />
+        {/*<InitTheme />*/}
         <link href="/favicon.ico" rel="icon" sizes="32x32" />
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
       </head>
       <body>
         <Providers>
-          <AdminBar adminBarProps={{ preview: isEnabled }} />
+          {/*<AdminBar adminBarProps={{ preview: isEnabled }} />*/}
           <Header locale={locale || defaultLocale} />
           {children}
           <Footer locale={locale || defaultLocale} />
-          <ThemeToggle />
+          {/*<ThemeToggle />*/}
         </Providers>
       </body>
     </html>
@@ -54,8 +54,8 @@ export default async function RootLayout({ children, params }: LayoutProps) {
 export const metadata: Metadata = {
   metadataBase: new URL(getServerSideURL()),
   openGraph: mergeOpenGraph(),
-  twitter: {
-    card: 'summary_large_image',
-    creator: '@payloadcms',
-  },
+  // twitter: {
+  //   card: 'summary_large_image',
+  //   creator: '@kemt',
+  // },
 }

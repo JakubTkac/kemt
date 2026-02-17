@@ -1,6 +1,7 @@
 import type { Field, GroupField } from 'payload'
 
 import deepMerge from '@/utilities/deepMerge'
+import { linkableCollections } from '@/fields/linkCollections'
 
 export type LinkAppearances = 'default' | 'outline'
 
@@ -75,7 +76,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
         condition: (_, siblingData) => siblingData?.type === 'reference',
       },
       label: 'Document to link to',
-      relationTo: ['pages', 'posts'],
+      relationTo: linkableCollections,
       required: true,
     },
     {
