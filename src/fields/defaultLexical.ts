@@ -1,5 +1,6 @@
 import type { TextFieldSingleValidation } from 'payload'
 import {
+  BlocksFeature,
   BoldFeature,
   ItalicFeature,
   LinkFeature,
@@ -9,6 +10,8 @@ import {
   type LinkFields,
 } from '@payloadcms/richtext-lexical'
 import { linkableCollections } from '@/fields/linkCollections'
+import { FileLink } from '@/blocks/FileLink/config'
+import { Collapsible } from '@/blocks/Collapsible/config'
 
 // Rich Text Editor
 export const defaultLexical = lexicalEditor({
@@ -17,6 +20,9 @@ export const defaultLexical = lexicalEditor({
     UnderlineFeature(),
     BoldFeature(),
     ItalicFeature(),
+    BlocksFeature({
+      blocks: [FileLink, Collapsible],
+    }),
     LinkFeature({
       enabledCollections: linkableCollections,
       fields: ({ defaultFields }) => {

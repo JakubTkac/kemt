@@ -11,6 +11,10 @@ import { Heading } from '../../blocks/Heading/config'
 import { LatestArticles } from '../../blocks/LatestArticles/config'
 import { StatsBlock } from '../../blocks/StatsBlock/config'
 import { QuickLinksBlock } from '../../blocks/QuickLinksBlock/config'
+import { Section } from '../../blocks/Section/config'
+import { Gallery } from '../../blocks/Gallery/config'
+import { Collapsible } from '../../blocks/Collapsible/config'
+import { FileLink } from '../../blocks/FileLink/config'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
@@ -36,7 +40,7 @@ export const Pages: CollectionConfig<'pages'> = {
     slug: true,
   },
   admin: {
-    defaultColumns: ['title', 'slug', 'updatedAt'],
+    defaultColumns: ['title', 'slug', 'pageType', 'updatedAt'],
     livePreview: {
       url: ({ data, req, locale }) =>
         generatePreviewPath({
@@ -60,6 +64,7 @@ export const Pages: CollectionConfig<'pages'> = {
       name: 'title',
       type: 'text',
       required: true,
+      localized: true,
     },
     {
       type: 'tabs',
@@ -79,6 +84,10 @@ export const Pages: CollectionConfig<'pages'> = {
                 LatestArticles,
                 StatsBlock,
                 QuickLinksBlock,
+                Section,
+                Gallery,
+                Collapsible,
+                FileLink,
               ],
               required: true,
               admin: {
@@ -114,13 +123,49 @@ export const Pages: CollectionConfig<'pages'> = {
       ],
     },
     {
+      name: 'pageType',
+      type: 'select',
+      defaultValue: 'default',
+      options: [
+        { label: 'Default Page', value: 'default' },
+        { label: 'Article Index Page', value: 'articleIndex' },
+        { label: 'Article Detail Page', value: 'articleDetail' },
+      ],
+      admin: {
+        position: 'sidebar',
+        description:
+          'Article Index: layout for the articles listing page. Article Detail: layout template for individual article pages (use {{article.title}}, {{article.content}}, etc.).',
+      },
+    },
+    {
+      name: 'showBreadcrumbs',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Show Breadcrumbs',
+      admin: {
+        position: 'sidebar',
+        description:
+          'Display breadcrumb navigation above content based on this page\'s position in the navigation tree.',
+      },
+    },
+    {
+      name: 'showSideNav',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Show Side Navigation',
+      admin: {
+        position: 'sidebar',
+        description: 'Display sidebar navigation showing sibling pages at the same level.',
+      },
+    },
+    {
       name: 'publishedAt',
       type: 'date',
       admin: {
         position: 'sidebar',
       },
     },
-    slugField(),
+    slugField({ localized: true }),
   ],
   hooks: {
     afterChange: [revalidatePage],

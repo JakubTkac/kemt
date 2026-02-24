@@ -1,6 +1,6 @@
 import React, { Fragment } from 'react'
 
-import type { Page } from '@/payload-types'
+import type { Page, Article } from '@/payload-types'
 
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { ContentBlock } from '@/blocks/Content/Component'
@@ -11,6 +11,10 @@ import { HeadingBlockComponent } from '@/blocks/Heading/Component'
 import { LatestArticles } from '@/blocks/LatestArticles/Component'
 import { StatsBlock } from '@/blocks/StatsBlock/Component'
 import { QuickLinksBlock } from '@/blocks/QuickLinksBlock/Component'
+import { SectionBlockComponent } from '@/blocks/Section/Component'
+import { GalleryBlockComponent } from '@/blocks/Gallery/Component'
+import { CollapsibleBlockComponent } from '@/blocks/Collapsible/Component'
+import { FileLinkBlockComponent } from '@/blocks/FileLink/Component'
 
 const blockComponents = {
   content: ContentBlock,
@@ -22,6 +26,10 @@ const blockComponents = {
   latestArticles: LatestArticles,
   statsBlock: StatsBlock,
   quickLinks: QuickLinksBlock,
+  section: SectionBlockComponent,
+  gallery: GalleryBlockComponent,
+  collapsible: CollapsibleBlockComponent,
+  fileLink: FileLinkBlockComponent,
 }
 
 // Blocks that should render full-bleed without vertical margin
@@ -29,8 +37,9 @@ const fullBleedBlocks: string[] = ['hero']
 
 export const RenderBlocks: React.FC<{
   blocks: Page['layout'][0][]
+  article?: Article | null
 }> = (props) => {
-  const { blocks } = props
+  const { blocks, article } = props
 
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
 
@@ -49,7 +58,7 @@ export const RenderBlocks: React.FC<{
               return (
                 <div className={isFullBleed ? '' : 'my-16'} key={index}>
                   {/* @ts-expect-error there may be some mismatch between the expected types here */}
-                  <Block {...block} disableInnerContainer />
+                  <Block {...block} disableInnerContainer article={article} />
                 </div>
               )
             }

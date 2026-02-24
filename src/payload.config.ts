@@ -9,6 +9,7 @@ import { Pages } from './collections/Pages'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
+import { Navigation } from './Navigation/config'
 import { ArticleCategories } from './collections/ArticleCategories'
 import { Articles } from './collections/Articles'
 import { plugins } from './plugins'
@@ -68,10 +69,11 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URI || '',
     },
+    push: true, // Enable auto schema push in development
   }),
   collections: [Pages, Media, Users, ArticleCategories, Articles],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer],
+  globals: [Header, Footer, Navigation],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,

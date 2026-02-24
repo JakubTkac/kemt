@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import React, { useState, useEffect } from 'react'
 import Image from 'next/image'
-import type { Header, Media } from '@/payload-types'
+import type { Header, MainNavigation, Media } from '@/payload-types'
 import { ExternalLink, Search, Globe, Menu as MenuIcon, ChevronDown, X } from 'lucide-react'
 import { Menu as MenuPanel } from './Menu'
 import { locales } from '@/i18n/config'
@@ -13,10 +13,15 @@ import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
 
 interface HeaderClientProps {
   data: Header
+  navigation: MainNavigation
   locale: string
 }
 
-export const HeaderClient: React.FC<HeaderClientProps> = ({ data: initialData, locale }) => {
+export const HeaderClient: React.FC<HeaderClientProps> = ({
+  data: initialData,
+  navigation,
+  locale,
+}) => {
   const { data } = useLivePreview<Header>({
     initialData,
     serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
@@ -42,6 +47,25 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data: initialData, l
 
   const switchLocale = (newLocale: string) => {
     document.cookie = `locale=${newLocale};path=/;max-age=31536000`
+
+    // Try hreflang alternate link for correct localized slug
+    const alternateLink = document.querySelector(
+      `link[rel="alternate"][hreflang="${newLocale}"]`,
+    )
+    if (alternateLink) {
+      const href = alternateLink.getAttribute('href')
+      if (href) {
+        try {
+          const url = new URL(href)
+          window.location.href = url.pathname
+        } catch {
+          window.location.href = href
+        }
+        return
+      }
+    }
+
+    // Fallback: naive locale prefix swap
     const path = window.location.pathname
     const currentPrefix = `/${locale}`
     const newPath = path.startsWith(currentPrefix)
@@ -55,6 +79,10 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data: initialData, l
   return (
     <>
       <header className="bg-primary sticky top-0" style={{ zIndex: 'var(--z-header)' as string }}>
+        {/* Darken header when menu is open */}
+        {menuOpen && (
+          <div className="absolute inset-0 bg-black/40 z-[1]" aria-hidden="true" />
+        )}
         <nav
           aria-label="Main navigation"
           className="container mx-auto px-4 flex items-center justify-between"
@@ -168,7 +196,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data: initialData, l
             {/* Menu Toggle */}
             <button
               onClick={() => setMenuOpen(!menuOpen)}
-              className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary ${
+              className={`relative z-[2] flex items-center gap-2 px-4 py-2 text-sm font-medium rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary ${
                 menuOpen
                   ? 'bg-surface text-surface-foreground hover:bg-secondary shadow-sm'
                   : 'text-primary-foreground hover:bg-primary-foreground/10'
@@ -195,7 +223,12 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data: initialData, l
         </nav>
       </header>
 
-      <MenuPanel data={data} isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
+      <MenuPanel
+        data={data}
+        navigation={navigation}
+        isOpen={menuOpen}
+        onClose={() => setMenuOpen(false)}
+      />
     </>
   )
 }

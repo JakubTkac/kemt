@@ -1,7 +1,7 @@
 import { HeaderClient } from './Component.client'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import React from 'react'
-import type { Header as HeaderType } from '@/payload-types'
+import type { Header as HeaderType, MainNavigation } from '@/payload-types'
 import type { Locale } from '@/i18n/config'
 
 interface HeaderProps {
@@ -10,6 +10,11 @@ interface HeaderProps {
 
 export async function Header({ locale }: HeaderProps) {
   const headerData = (await getCachedGlobal('header', 1, locale)()) as HeaderType
+  const navigationData = (await getCachedGlobal(
+    'main-navigation',
+    1,
+    locale,
+  )()) as MainNavigation
 
-  return <HeaderClient data={headerData} locale={locale} />
+  return <HeaderClient data={headerData} navigation={navigationData} locale={locale} />
 }

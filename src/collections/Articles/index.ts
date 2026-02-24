@@ -118,7 +118,7 @@ export const Articles: CollectionConfig = {
         },
       },
     },
-    slugField(),
+    slugField({ localized: true }),
   ],
   hooks: {
     beforeChange: [populatePublishedAt],

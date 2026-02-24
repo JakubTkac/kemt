@@ -112,10 +112,12 @@ export interface Config {
   globals: {
     header: Header;
     footer: Footer;
+    'main-navigation': MainNavigation;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    'main-navigation': MainNavigationSelect<false> | MainNavigationSelect<true>;
   };
   locale: 'sk' | 'en';
   user: User & {
@@ -167,6 +169,10 @@ export interface Page {
     | LatestArticlesBlock
     | StatsBlock
     | QuickLinksBlock
+    | SectionBlock
+    | GalleryBlock
+    | CollapsibleBlock
+    | FileLinkBlock
   )[];
   meta?: {
     title?: string | null;
@@ -176,6 +182,18 @@ export interface Page {
     image?: (number | null) | Media;
     description?: string | null;
   };
+  /**
+   * Article Index: layout for the articles listing page. Article Detail: layout template for individual article pages (use {{article.title}}, {{article.content}}, etc.).
+   */
+  pageType?: ('default' | 'articleIndex' | 'articleDetail') | null;
+  /**
+   * Display breadcrumb navigation above content based on this page's position in the navigation tree.
+   */
+  showBreadcrumbs?: boolean | null;
+  /**
+   * Display sidebar navigation showing sibling pages at the same level.
+   */
+  showSideNav?: boolean | null;
   publishedAt?: string | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
@@ -783,6 +801,91 @@ export interface QuickLinksBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SectionBlock".
+ */
+export interface SectionBlock {
+  heading: string;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'section';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GalleryBlock".
+ */
+export interface GalleryBlock {
+  images: {
+    image: number | Media;
+    id?: string | null;
+  }[];
+  /**
+   * Number of rows (3 images each) to show before "Show More". Default: 1.
+   */
+  visibleRows?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'gallery';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CollapsibleBlock".
+ */
+export interface CollapsibleBlock {
+  title: string;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'collapsible';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FileLinkBlock".
+ */
+export interface FileLinkBlock {
+  file: number | Media;
+  /**
+   * Override display name. Defaults to the file name if empty.
+   */
+  label?: string | null;
+  /**
+   * e.g. "pdf, 786kB" — shown in parentheses after the label.
+   */
+  fileInfo?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'fileLink';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
@@ -1093,6 +1196,10 @@ export interface PagesSelect<T extends boolean = true> {
         latestArticles?: T | LatestArticlesBlockSelect<T>;
         statsBlock?: T | StatsBlockSelect<T>;
         quickLinks?: T | QuickLinksBlockSelect<T>;
+        section?: T | SectionBlockSelect<T>;
+        gallery?: T | GalleryBlockSelect<T>;
+        collapsible?: T | CollapsibleBlockSelect<T>;
+        fileLink?: T | FileLinkBlockSelect<T>;
       };
   meta?:
     | T
@@ -1101,6 +1208,9 @@ export interface PagesSelect<T extends boolean = true> {
         image?: T;
         description?: T;
       };
+  pageType?: T;
+  showBreadcrumbs?: T;
+  showSideNav?: T;
   publishedAt?: T;
   generateSlug?: T;
   slug?: T;
@@ -1253,6 +1363,52 @@ export interface QuickLinksBlockSelect<T extends boolean = true> {
         description?: T;
         id?: T;
       };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SectionBlock_select".
+ */
+export interface SectionBlockSelect<T extends boolean = true> {
+  heading?: T;
+  content?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GalleryBlock_select".
+ */
+export interface GalleryBlockSelect<T extends boolean = true> {
+  images?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  visibleRows?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CollapsibleBlock_select".
+ */
+export interface CollapsibleBlockSelect<T extends boolean = true> {
+  title?: T;
+  content?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FileLinkBlock_select".
+ */
+export interface FileLinkBlockSelect<T extends boolean = true> {
+  file?: T;
+  label?: T;
+  fileInfo?: T;
   id?: T;
   blockName?: T;
 }
@@ -1693,29 +1849,6 @@ export interface Header {
   searchLabel?: string | null;
   menuLabel?: string | null;
   closeMenuLabel?: string | null;
-  navItems?:
-    | {
-        label: string;
-        type: 'link' | 'expandable';
-        url?: string | null;
-        children?:
-          | {
-              label: string;
-              type: 'link' | 'section';
-              url?: string | null;
-              links?:
-                | {
-                    label: string;
-                    url: string;
-                    id?: string | null;
-                  }[]
-                | null;
-              id?: string | null;
-            }[]
-          | null;
-        id?: string | null;
-      }[]
-    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1769,6 +1902,115 @@ export interface Footer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "main-navigation".
+ */
+export interface MainNavigation {
+  id: number;
+  items?:
+    | {
+        label: string;
+        type: 'reference' | 'custom' | 'group';
+        page?: (number | null) | Page;
+        url?: string | null;
+        newTab?: boolean | null;
+        c1?:
+          | {
+              label: string;
+              type: 'reference' | 'custom' | 'group';
+              page?: (number | null) | Page;
+              url?: string | null;
+              newTab?: boolean | null;
+              c2?:
+                | {
+                    label: string;
+                    type: 'reference' | 'custom' | 'group';
+                    page?: (number | null) | Page;
+                    url?: string | null;
+                    newTab?: boolean | null;
+                    c3?:
+                      | {
+                          label: string;
+                          type: 'reference' | 'custom' | 'group';
+                          page?: (number | null) | Page;
+                          url?: string | null;
+                          newTab?: boolean | null;
+                          c4?:
+                            | {
+                                label: string;
+                                type: 'reference' | 'custom' | 'group';
+                                page?: (number | null) | Page;
+                                url?: string | null;
+                                newTab?: boolean | null;
+                                c5?:
+                                  | {
+                                      label: string;
+                                      type: 'reference' | 'custom' | 'group';
+                                      page?: (number | null) | Page;
+                                      url?: string | null;
+                                      newTab?: boolean | null;
+                                      c6?:
+                                        | {
+                                            label: string;
+                                            type: 'reference' | 'custom' | 'group';
+                                            page?: (number | null) | Page;
+                                            url?: string | null;
+                                            newTab?: boolean | null;
+                                            c7?:
+                                              | {
+                                                  label: string;
+                                                  type: 'reference' | 'custom' | 'group';
+                                                  page?: (number | null) | Page;
+                                                  url?: string | null;
+                                                  newTab?: boolean | null;
+                                                  c8?:
+                                                    | {
+                                                        label: string;
+                                                        type: 'reference' | 'custom' | 'group';
+                                                        page?: (number | null) | Page;
+                                                        url?: string | null;
+                                                        newTab?: boolean | null;
+                                                        c9?:
+                                                          | {
+                                                              label: string;
+                                                              type: 'reference' | 'custom' | 'group';
+                                                              page?: (number | null) | Page;
+                                                              url?: string | null;
+                                                              newTab?: boolean | null;
+                                                              id?: string | null;
+                                                            }[]
+                                                          | null;
+                                                        id?: string | null;
+                                                      }[]
+                                                    | null;
+                                                  id?: string | null;
+                                                }[]
+                                              | null;
+                                            id?: string | null;
+                                          }[]
+                                        | null;
+                                      id?: string | null;
+                                    }[]
+                                  | null;
+                                id?: string | null;
+                              }[]
+                            | null;
+                          id?: string | null;
+                        }[]
+                      | null;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -1789,29 +2031,6 @@ export interface HeaderSelect<T extends boolean = true> {
   searchLabel?: T;
   menuLabel?: T;
   closeMenuLabel?: T;
-  navItems?:
-    | T
-    | {
-        label?: T;
-        type?: T;
-        url?: T;
-        children?:
-          | T
-          | {
-              label?: T;
-              type?: T;
-              url?: T;
-              links?:
-                | T
-                | {
-                    label?: T;
-                    url?: T;
-                    id?: T;
-                  };
-              id?: T;
-            };
-        id?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -1860,6 +2079,115 @@ export interface FooterSelect<T extends boolean = true> {
               url?: T;
               id?: T;
             };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "main-navigation_select".
+ */
+export interface MainNavigationSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        label?: T;
+        type?: T;
+        page?: T;
+        url?: T;
+        newTab?: T;
+        c1?:
+          | T
+          | {
+              label?: T;
+              type?: T;
+              page?: T;
+              url?: T;
+              newTab?: T;
+              c2?:
+                | T
+                | {
+                    label?: T;
+                    type?: T;
+                    page?: T;
+                    url?: T;
+                    newTab?: T;
+                    c3?:
+                      | T
+                      | {
+                          label?: T;
+                          type?: T;
+                          page?: T;
+                          url?: T;
+                          newTab?: T;
+                          c4?:
+                            | T
+                            | {
+                                label?: T;
+                                type?: T;
+                                page?: T;
+                                url?: T;
+                                newTab?: T;
+                                c5?:
+                                  | T
+                                  | {
+                                      label?: T;
+                                      type?: T;
+                                      page?: T;
+                                      url?: T;
+                                      newTab?: T;
+                                      c6?:
+                                        | T
+                                        | {
+                                            label?: T;
+                                            type?: T;
+                                            page?: T;
+                                            url?: T;
+                                            newTab?: T;
+                                            c7?:
+                                              | T
+                                              | {
+                                                  label?: T;
+                                                  type?: T;
+                                                  page?: T;
+                                                  url?: T;
+                                                  newTab?: T;
+                                                  c8?:
+                                                    | T
+                                                    | {
+                                                        label?: T;
+                                                        type?: T;
+                                                        page?: T;
+                                                        url?: T;
+                                                        newTab?: T;
+                                                        c9?:
+                                                          | T
+                                                          | {
+                                                              label?: T;
+                                                              type?: T;
+                                                              page?: T;
+                                                              url?: T;
+                                                              newTab?: T;
+                                                              id?: T;
+                                                            };
+                                                        id?: T;
+                                                      };
+                                                  id?: T;
+                                                };
+                                            id?: T;
+                                          };
+                                      id?: T;
+                                    };
+                                id?: T;
+                              };
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;
