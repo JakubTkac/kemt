@@ -12,9 +12,10 @@ export const GalleryBlockComponent: React.FC<Props> = ({ images, visibleRows = 1
   if (!images || images.length === 0) return null
 
   const imagesPerRow = 3
-  const visibleCount = expanded ? images.length : visibleRows * imagesPerRow
+  const rows = visibleRows ?? 1
+  const visibleCount = expanded ? images.length : rows * imagesPerRow
   const visibleImages = images.slice(0, visibleCount)
-  const hasMore = images.length > visibleRows * imagesPerRow
+  const hasMore = images.length > rows * imagesPerRow
 
   return (
     <div className={`container mx-auto px-4 ${className || ''}`}>

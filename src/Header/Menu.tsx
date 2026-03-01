@@ -15,7 +15,7 @@ interface MenuProps {
   onClose: () => void
 }
 
-export const Menu: React.FC<MenuProps> = ({ data, navigation, isOpen, onClose }) => {
+export const Menu: React.FC<MenuProps> = ({ navigation, isOpen, onClose }) => {
   if (!isOpen) return null
 
   const items = (navigation?.items as NavItem[]) || []

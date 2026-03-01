@@ -30,7 +30,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
   const locale = (params?.locale as string) || 'sk'
   const pathSegment = articlesPath[locale] || 'clanky'
   const image = article.heroImage as Media | undefined
-  const category = article.category as ArticleCategory | undefined
+  const _category = article.category as ArticleCategory | undefined
 
   const description =
     article.meta?.description || extractTextFromLexical(article.content)

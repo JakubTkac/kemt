@@ -5,7 +5,7 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 import type { Page } from '../../../payload-types'
 
 function getPagePath(doc: Page): string {
-  const pageType = (doc as any).pageType
+  const pageType = doc.pageType
   if (pageType === 'articleIndex') return '/archive/clanky'
   if (pageType === 'articleDetail') return '/archive/clanky/[slug]'
   return doc.slug === 'home' ? '/' : `/${doc.slug}`

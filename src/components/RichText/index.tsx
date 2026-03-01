@@ -14,12 +14,17 @@ import {
 import { CodeBlock, CodeBlockProps } from '@/blocks/Code/Component'
 
 import type {
-  BannerBlock as BannerBlockProps,
   CallToActionBlock as CTABlockProps,
   MediaBlock as MediaBlockProps,
   FileLinkBlock as FileLinkBlockProps,
   CollapsibleBlock as CollapsibleBlockProps,
 } from '@/payload-types'
+
+type BannerBlockProps = {
+  blockType: 'banner'
+  style?: 'info' | 'warning' | 'error' | 'success'
+  content?: DefaultTypedEditorState
+}
 import { BannerBlock } from '@/blocks/Banner/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { FileLinkBlockComponent } from '@/blocks/FileLink/Component'

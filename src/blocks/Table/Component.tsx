@@ -42,21 +42,23 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
   initialSortField,
   sortDirection,
 }) => {
-  if (!rows || rows.length === 0) return null
+  const headerData = headerRow && rows?.length ? rows[0] : null
+  const bodyData = useMemo(
+    () => (headerRow && rows?.length ? rows.slice(1) : (rows || [])),
+    [headerRow, rows],
+  )
 
-  const headerData = headerRow ? rows[0] : null
-  const bodyData = headerRow ? rows.slice(1) : rows
-
-  // Check if any cell uses spanning — sorting is incompatible with spans
   const hasSpanning = useMemo(() => {
     return bodyData.some((row) =>
       row.cells?.some(
-        (cell) => (cell.colSpan != null && cell.colSpan > 1) || (cell.rowSpan != null && cell.rowSpan > 1),
+        (cell) =>
+          (cell.colSpan != null && cell.colSpan > 1) ||
+          (cell.rowSpan != null && cell.rowSpan > 1),
       ),
     )
   }, [bodyData])
 
-  const canSort = enableSorting && !hasSpanning && headerData
+  const canSort = enableSorting && !hasSpanning && !!headerData
 
   const [sortCol, setSortCol] = useState<number | null>(
     canSort && initialSortField != null ? initialSortField : null,
@@ -72,6 +74,8 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
       return sortDesc ? -cmp : cmp
     })
   }, [bodyData, canSort, sortCol, sortDesc])
+
+  if (!rows || rows.length === 0) return null
 
   const handleSort = (colIndex: number) => {
     if (!canSort) return

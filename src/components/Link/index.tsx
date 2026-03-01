@@ -13,7 +13,7 @@ type CMSLinkType = {
   newTab?: boolean | null
   reference?: {
     relationTo: LinkableCollection
-    value: { slug: string; [key: string]: unknown } | string | number
+    value: (object & { slug: string }) | string | number
   } | null
   size?: ButtonProps['size'] | null
   type?: 'custom' | 'reference' | null

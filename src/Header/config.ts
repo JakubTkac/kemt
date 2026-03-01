@@ -8,7 +8,7 @@ export const Header: GlobalConfig = {
   },
   admin: {
     livePreview: {
-      url: ({ data, locale }) => {
+      url: ({ locale }) => {
         return `${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}?locale=${locale?.code || 'sk'}`
       },
     },
