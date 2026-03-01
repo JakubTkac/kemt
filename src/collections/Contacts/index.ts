@@ -6,8 +6,8 @@ import type { FieldHook } from 'payload'
 export const Contacts: CollectionConfig = {
   slug: 'contacts',
   labels: {
-    singular: 'Contact',
-    plural: 'Contacts',
+    singular: { en: 'Contact', sk: 'Kontakt' },
+    plural: { en: 'Contacts', sk: 'Kontakty' },
   },
   access: {
     create: authenticated,
@@ -50,7 +50,7 @@ export const Contacts: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: 'Identity',
+          label: { en: 'Identity', sk: 'Identita' },
           fields: [
             {
               type: 'row',
@@ -58,27 +58,27 @@ export const Contacts: CollectionConfig = {
                 {
                   name: 'titlesBeforeName',
                   type: 'text',
-                  label: 'Titles Before Name',
+                  label: { en: 'Titles Before Name', sk: 'Tituly pred menom' },
                   admin: { width: '25%', placeholder: 'prof. Ing.' },
                 },
                 {
                   name: 'firstName',
                   type: 'text',
                   required: true,
-                  label: 'First Name',
+                  label: { en: 'First Name', sk: 'Meno' },
                   admin: { width: '25%' },
                 },
                 {
                   name: 'lastName',
                   type: 'text',
                   required: true,
-                  label: 'Last Name',
+                  label: { en: 'Last Name', sk: 'Priezvisko' },
                   admin: { width: '25%' },
                 },
                 {
                   name: 'titlesAfterName',
                   type: 'text',
-                  label: 'Titles After Name',
+                  label: { en: 'Titles After Name', sk: 'Tituly za menom' },
                   admin: { width: '25%', placeholder: 'PhD.' },
                 },
               ],
@@ -87,18 +87,18 @@ export const Contacts: CollectionConfig = {
               name: 'subtitle',
               type: 'text',
               localized: true,
-              label: 'Subtitle / Role',
+              label: { en: 'Subtitle / Role', sk: 'Podtitul / Rola' },
             },
             {
               name: 'photo',
               type: 'upload',
               relationTo: 'media',
-              label: 'Photo',
+              label: { en: 'Photo', sk: 'Fotografia' },
             },
           ],
         },
         {
-          label: 'Contact Info',
+          label: { en: 'Contact Info', sk: 'Kontaktné informácie' },
           fields: [
             {
               type: 'row',
@@ -106,13 +106,13 @@ export const Contacts: CollectionConfig = {
                 {
                   name: 'email',
                   type: 'email',
-                  label: 'Email',
+                  label: { en: 'Email', sk: 'E-mail' },
                   admin: { width: '50%' },
                 },
                 {
                   name: 'phone',
                   type: 'text',
-                  label: 'Phone',
+                  label: { en: 'Phone', sk: 'Telefón' },
                   admin: { width: '50%' },
                 },
               ],
@@ -120,12 +120,12 @@ export const Contacts: CollectionConfig = {
             {
               name: 'office',
               type: 'text',
-              label: 'Office',
+              label: { en: 'Office', sk: 'Kancelária' },
             },
           ],
         },
         {
-          label: 'Academic IDs',
+          label: { en: 'Academic IDs', sk: 'Akademické identifikátory' },
           fields: [
             {
               type: 'row',
@@ -164,7 +164,7 @@ export const Contacts: CollectionConfig = {
           ],
         },
         {
-          label: 'Content',
+          label: { en: 'Content', sk: 'Obsah' },
           fields: [
             {
               name: 'content',
@@ -199,7 +199,10 @@ export const Contacts: CollectionConfig = {
       index: true,
       admin: {
         position: 'sidebar',
-        description: 'Auto-generated from name. Leave empty to auto-generate.',
+        description: {
+          en: 'Auto-generated from name. Leave empty to auto-generate.',
+          sk: 'Automaticky vygenerované z mena. Nechajte prázdne pre automatické generovanie.',
+        },
       },
       hooks: {
         beforeChange: [

@@ -4,21 +4,21 @@ export const Heading: Block = {
   slug: 'heading',
   interfaceName: 'HeadingBlock',
   labels: {
-    singular: 'Heading',
-    plural: 'Headings',
+    singular: { en: 'Heading', sk: 'Nadpis' },
+    plural: { en: 'Headings', sk: 'Nadpisy' },
   },
   fields: [
     {
       name: 'text',
       type: 'text',
-      label: 'Heading Text',
+      label: { en: 'Heading Text', sk: 'Text nadpisu' },
       required: true,
       localized: true,
     },
     {
       name: 'level',
       type: 'select',
-      label: 'Heading Level',
+      label: { en: 'Heading Level', sk: 'Úroveň nadpisu' },
       defaultValue: 'h2',
       required: true,
       options: [
@@ -33,18 +33,18 @@ export const Heading: Block = {
     {
       name: 'alignment',
       type: 'select',
-      label: 'Alignment',
+      label: { en: 'Alignment', sk: 'Zarovnanie' },
       defaultValue: 'left',
       options: [
-        { label: 'Left', value: 'left' },
-        { label: 'Center', value: 'center' },
-        { label: 'Right', value: 'right' },
+        { label: { en: 'Left', sk: 'Vľavo' }, value: 'left' },
+        { label: { en: 'Center', sk: 'Stred' }, value: 'center' },
+        { label: { en: 'Right', sk: 'Vpravo' }, value: 'right' },
       ],
     },
     {
       name: 'accentLine',
       type: 'checkbox',
-      label: 'Show decorative accent line',
+      label: { en: 'Show decorative accent line', sk: 'Zobraziť dekoratívnu linku' },
       defaultValue: false,
     },
   ],

@@ -5,13 +5,16 @@ import { linkableCollections } from '@/fields/linkCollections'
 
 export type LinkAppearances = 'default' | 'outline'
 
-export const appearanceOptions: Record<LinkAppearances, { label: string; value: string }> = {
+export const appearanceOptions: Record<
+  LinkAppearances,
+  { label: Record<string, string>; value: string }
+> = {
   default: {
-    label: 'Default',
+    label: { en: 'Default', sk: 'Predvolený' },
     value: 'default',
   },
   outline: {
-    label: 'Outline',
+    label: { en: 'Outline', sk: 'Obrys' },
     value: 'outline',
   },
 }
@@ -43,11 +46,11 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
             defaultValue: 'reference',
             options: [
               {
-                label: 'Internal link',
+                label: { en: 'Internal link', sk: 'Interný odkaz' },
                 value: 'reference',
               },
               {
-                label: 'Custom URL',
+                label: { en: 'Custom URL', sk: 'Vlastná URL' },
                 value: 'custom',
               },
             ],
@@ -61,7 +64,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
               },
               width: '50%',
             },
-            label: 'Open in new tab',
+            label: { en: 'Open in new tab', sk: 'Otvoriť v novej karte' },
           },
         ],
       },
@@ -75,7 +78,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
       admin: {
         condition: (_, siblingData) => siblingData?.type === 'reference',
       },
-      label: 'Document to link to',
+      label: { en: 'Document to link to', sk: 'Dokument na prepojenie' },
       relationTo: linkableCollections,
       required: true,
     },
@@ -85,7 +88,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
       admin: {
         condition: (_, siblingData) => siblingData?.type === 'custom',
       },
-      label: 'Custom URL',
+      label: { en: 'Custom URL', sk: 'Vlastná URL' },
       required: true,
     },
   ]
@@ -109,7 +112,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
           admin: {
             width: '50%',
           },
-          label: 'Label',
+          label: { en: 'Label', sk: 'Popis odkazu' },
           required: true,
         },
       ],
@@ -129,7 +132,10 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
       name: 'appearance',
       type: 'select',
       admin: {
-        description: 'Choose how the link should be rendered.',
+        description: {
+          en: 'Choose how the link should be rendered.',
+          sk: 'Vyberte, ako sa má odkaz zobrazovať.',
+        },
       },
       defaultValue: 'default',
       options: appearanceOptionsToUse,

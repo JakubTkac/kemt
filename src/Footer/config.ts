@@ -18,7 +18,7 @@ export const Footer: GlobalConfig = {
     {
       type: 'group',
       name: 'branding',
-      label: 'Branding',
+      label: { en: 'Branding', sk: 'Branding' },
       fields: [
         {
           name: 'logo',
@@ -38,7 +38,7 @@ export const Footer: GlobalConfig = {
     {
       name: 'socialLinks',
       type: 'array',
-      label: 'Social Links',
+      label: { en: 'Social Links', sk: 'Sociálne siete' },
       fields: [
         {
           name: 'platform',
@@ -65,7 +65,7 @@ export const Footer: GlobalConfig = {
     {
       name: 'columns',
       type: 'array',
-      label: 'Footer Columns',
+      label: { en: 'Footer Columns', sk: 'Stĺpce päty' },
       fields: [
         {
           name: 'title',
@@ -77,8 +77,8 @@ export const Footer: GlobalConfig = {
           name: 'type',
           type: 'select',
           options: [
-            { label: 'Links', value: 'links' },
-            { label: 'Text Content', value: 'text' },
+            { label: { en: 'Links', sk: 'Odkazy' }, value: 'links' },
+            { label: { en: 'Text Content', sk: 'Textový obsah' }, value: 'text' },
           ],
           defaultValue: 'links',
           required: true,
@@ -109,7 +109,10 @@ export const Footer: GlobalConfig = {
           localized: true,
           admin: {
             condition: (_, siblingData) => siblingData?.type === 'text',
-            description: 'Use line breaks to separate sections',
+            description: {
+              en: 'Use line breaks to separate sections',
+              sk: 'Použite zlomy riadkov na oddelenie sekcií',
+            },
           },
         },
       ],
@@ -119,7 +122,7 @@ export const Footer: GlobalConfig = {
     {
       type: 'group',
       name: 'bottom',
-      label: 'Bottom Section',
+      label: { en: 'Bottom Section', sk: 'Spodná sekcia' },
       fields: [
         {
           name: 'copyright',
@@ -130,7 +133,7 @@ export const Footer: GlobalConfig = {
         {
           name: 'links',
           type: 'array',
-          label: 'Bottom Links',
+          label: { en: 'Bottom Links', sk: 'Spodné odkazy' },
           fields: [
             {
               name: 'label',

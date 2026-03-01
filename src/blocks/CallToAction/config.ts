@@ -36,7 +36,7 @@ export const CallToAction: Block = {
     }),
   ],
   labels: {
-    plural: 'Calls to Action',
-    singular: 'Call to Action',
+    plural: { en: 'Calls to Action', sk: 'Výzvy na akciu' },
+    singular: { en: 'Call to Action', sk: 'Výzva na akciu' },
   },
 }

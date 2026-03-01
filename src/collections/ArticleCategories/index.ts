@@ -6,8 +6,8 @@ import { slugField } from 'payload'
 export const ArticleCategories: CollectionConfig = {
   slug: 'article-categories',
   labels: {
-    singular: 'Article Category',
-    plural: 'Article Categories',
+    singular: { en: 'Article Category', sk: 'Kategória článku' },
+    plural: { en: 'Article Categories', sk: 'Kategórie článkov' },
   },
   access: {
     create: authenticated,

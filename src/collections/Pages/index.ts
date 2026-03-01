@@ -32,6 +32,10 @@ import {
 
 export const Pages: CollectionConfig<'pages'> = {
   slug: 'pages',
+  labels: {
+    singular: { en: 'Page', sk: 'Stránka' },
+    plural: { en: 'Pages', sk: 'Stránky' },
+  },
   access: {
     create: authenticated,
     delete: authenticated,
@@ -101,11 +105,11 @@ export const Pages: CollectionConfig<'pages'> = {
               },
             },
           ],
-          label: 'Content',
+          label: { en: 'Content', sk: 'Obsah' },
         },
         {
           name: 'meta',
-          label: 'SEO',
+          label: { en: 'SEO', sk: 'SEO' },
           fields: [
             OverviewField({
               titlePath: 'meta.title',
@@ -133,37 +137,44 @@ export const Pages: CollectionConfig<'pages'> = {
       type: 'select',
       defaultValue: 'default',
       options: [
-        { label: 'Default Page', value: 'default' },
-        { label: 'Article Index Page', value: 'articleIndex' },
-        { label: 'Article Detail Page', value: 'articleDetail' },
-        { label: 'Contact Index Page', value: 'contactIndex' },
-        { label: 'Contact Detail Page', value: 'contactDetail' },
+        { label: { en: 'Default Page', sk: 'Štandardná stránka' }, value: 'default' },
+        { label: { en: 'Article Index Page', sk: 'Stránka zoznamu článkov' }, value: 'articleIndex' },
+        { label: { en: 'Article Detail Page', sk: 'Stránka detailu článku' }, value: 'articleDetail' },
+        { label: { en: 'Contact Index Page', sk: 'Stránka zoznamu kontaktov' }, value: 'contactIndex' },
+        { label: { en: 'Contact Detail Page', sk: 'Stránka detailu kontaktu' }, value: 'contactDetail' },
       ],
       admin: {
         position: 'sidebar',
-        description:
-          'Article Index/Detail: layout for article pages. Contact Index/Detail: layout for contact pages (use {{contact.fullName}}, {{contact.content}}, etc.).',
+        description: {
+          en: 'Article Index/Detail: layout for article pages. Contact Index/Detail: layout for contact pages (use {{contact.fullName}}, {{contact.content}}, etc.).',
+          sk: 'Článok Index/Detail: rozloženie pre stránky článkov. Kontakt Index/Detail: rozloženie pre stránky kontaktov (použite {{contact.fullName}}, {{contact.content}}, atď.).',
+        },
       },
     },
     {
       name: 'showBreadcrumbs',
       type: 'checkbox',
       defaultValue: false,
-      label: 'Show Breadcrumbs',
+      label: { en: 'Show Breadcrumbs', sk: 'Zobraziť drobečkovú navigáciu' },
       admin: {
         position: 'sidebar',
-        description:
-          'Display breadcrumb navigation above content based on this page\'s position in the navigation tree.',
+        description: {
+          en: "Display breadcrumb navigation above content based on this page's position in the navigation tree.",
+          sk: 'Zobrazuje drobečkovú navigáciu nad obsahom na základe pozície stránky v navigačnom strome.',
+        },
       },
     },
     {
       name: 'showSideNav',
       type: 'checkbox',
       defaultValue: false,
-      label: 'Show Side Navigation',
+      label: { en: 'Show Side Navigation', sk: 'Zobraziť bočnú navigáciu' },
       admin: {
         position: 'sidebar',
-        description: 'Display sidebar navigation showing sibling pages at the same level.',
+        description: {
+          en: 'Display sidebar navigation showing sibling pages at the same level.',
+          sk: 'Zobrazuje bočnú navigáciu so susednými stránkami na rovnakej úrovni.',
+        },
       },
     },
     {

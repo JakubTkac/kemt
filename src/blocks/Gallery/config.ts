@@ -4,14 +4,14 @@ export const Gallery: Block = {
   slug: 'gallery',
   interfaceName: 'GalleryBlock',
   labels: {
-    singular: 'Gallery',
-    plural: 'Galleries',
+    singular: { en: 'Gallery', sk: 'Galéria' },
+    plural: { en: 'Galleries', sk: 'Galérie' },
   },
   fields: [
     {
       name: 'images',
       type: 'array',
-      label: 'Images',
+      label: { en: 'Images', sk: 'Obrázky' },
       required: true,
       minRows: 1,
       fields: [
@@ -26,11 +26,14 @@ export const Gallery: Block = {
     {
       name: 'visibleRows',
       type: 'number',
-      label: 'Visible Rows',
+      label: { en: 'Visible Rows', sk: 'Viditeľné riadky' },
       defaultValue: 1,
       min: 1,
       admin: {
-        description: 'Number of rows (3 images each) to show before "Show More". Default: 1.',
+        description: {
+          en: 'Number of rows (3 images each) to show before "Show More". Default: 1.',
+          sk: 'Počet riadkov (3 obrázky každý) zobrazených pred tlačidlom "Zobraziť viac". Predvolene: 1.',
+        },
       },
     },
   ],

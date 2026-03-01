@@ -4,8 +4,8 @@ export const StatsBlock: Block = {
   slug: 'statsBlock',
   interfaceName: 'StatsBlock',
   labels: {
-    singular: 'Stats Block',
-    plural: 'Stats Blocks',
+    singular: { en: 'Stats Block', sk: 'Blok štatistík' },
+    plural: { en: 'Stats Blocks', sk: 'Bloky štatistík' },
   },
   fields: [
     {
@@ -13,7 +13,7 @@ export const StatsBlock: Block = {
       type: 'text',
       required: true,
       localized: true,
-      label: 'Heading',
+      label: { en: 'Heading', sk: 'Nadpis' },
     },
     {
       name: 'items',
@@ -22,8 +22,8 @@ export const StatsBlock: Block = {
       minRows: 1,
       maxRows: 6,
       labels: {
-        singular: 'Stat',
-        plural: 'Stats',
+        singular: { en: 'Stat', sk: 'Štatistika' },
+        plural: { en: 'Stats', sk: 'Štatistiky' },
       },
       fields: [
         {
@@ -31,9 +31,12 @@ export const StatsBlock: Block = {
           type: 'upload',
           relationTo: 'media',
           required: true,
-          label: 'Icon',
+          label: { en: 'Icon', sk: 'Ikona' },
           admin: {
-            description: 'SVG or small image displayed in a gold circle.',
+            description: {
+              en: 'SVG or small image displayed in a gold circle.',
+              sk: 'SVG alebo malý obrázok zobrazený v zlatom kruhu.',
+            },
           },
         },
         {
@@ -41,9 +44,12 @@ export const StatsBlock: Block = {
           type: 'text',
           required: true,
           localized: true,
-          label: 'Value',
+          label: { en: 'Value', sk: 'Hodnota' },
           admin: {
-            description: 'The stat number/value, e.g. "15 350", "42"',
+            description: {
+              en: 'The stat number/value, e.g. "15 350", "42"',
+              sk: 'Číslo/hodnota štatistiky, napr. "15 350", "42"',
+            },
           },
         },
         {
@@ -51,10 +57,12 @@ export const StatsBlock: Block = {
           type: 'text',
           required: true,
           localized: true,
-          label: 'Description',
+          label: { en: 'Description', sk: 'Popis' },
           admin: {
-            description:
-              'Short text below the number, e.g. "študentov už získalo diplom inžiniera"',
+            description: {
+              en: 'Short text below the number, e.g. "študentov už získalo diplom inžiniera"',
+              sk: 'Krátky text pod číslom, napr. "študentov už získalo diplom inžiniera"',
+            },
           },
         },
       ],

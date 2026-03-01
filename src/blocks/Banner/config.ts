@@ -8,16 +8,20 @@ import {
 
 export const Banner: Block = {
   slug: 'banner',
+  labels: {
+    singular: { en: 'Banner', sk: 'Banner' },
+    plural: { en: 'Banners', sk: 'Bannery' },
+  },
   fields: [
     {
       name: 'style',
       type: 'select',
       defaultValue: 'info',
       options: [
-        { label: 'Info', value: 'info' },
-        { label: 'Warning', value: 'warning' },
-        { label: 'Error', value: 'error' },
-        { label: 'Success', value: 'success' },
+        { label: { en: 'Info', sk: 'Informácia' }, value: 'info' },
+        { label: { en: 'Warning', sk: 'Upozornenie' }, value: 'warning' },
+        { label: { en: 'Error', sk: 'Chyba' }, value: 'error' },
+        { label: { en: 'Success', sk: 'Úspech' }, value: 'success' },
       ],
       required: true,
     },

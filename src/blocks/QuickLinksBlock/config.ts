@@ -4,8 +4,8 @@ export const QuickLinksBlock: Block = {
   slug: 'quickLinks',
   interfaceName: 'QuickLinksBlock',
   labels: {
-    singular: 'Quick Links',
-    plural: 'Quick Links',
+    singular: { en: 'Quick Links', sk: 'Rýchle odkazy' },
+    plural: { en: 'Quick Links', sk: 'Rýchle odkazy' },
   },
   fields: [
     {
@@ -15,8 +15,8 @@ export const QuickLinksBlock: Block = {
       minRows: 1,
       maxRows: 8,
       labels: {
-        singular: 'Link',
-        plural: 'Links',
+        singular: { en: 'Link', sk: 'Odkaz' },
+        plural: { en: 'Links', sk: 'Odkazy' },
       },
       fields: [
         {
@@ -24,7 +24,7 @@ export const QuickLinksBlock: Block = {
           type: 'text',
           required: true,
           localized: true,
-          label: 'Title',
+          label: { en: 'Title', sk: 'Názov' },
         },
         {
           name: 'url',
@@ -38,29 +38,35 @@ export const QuickLinksBlock: Block = {
           required: true,
           defaultValue: 'image',
           options: [
-            { label: 'Image Card', value: 'image' },
-            { label: 'Text Card', value: 'text' },
+            { label: { en: 'Image Card', sk: 'Karta s obrázkom' }, value: 'image' },
+            { label: { en: 'Text Card', sk: 'Textová karta' }, value: 'text' },
           ],
-          label: 'Card Variant',
+          label: { en: 'Card Variant', sk: 'Variant karty' },
         },
         {
           name: 'image',
           type: 'upload',
           relationTo: 'media',
-          label: 'Background Image',
+          label: { en: 'Background Image', sk: 'Obrázok na pozadí' },
           admin: {
             condition: (_, siblingData) => siblingData?.variant === 'image',
-            description: 'Background image for image cards.',
+            description: {
+              en: 'Background image for image cards.',
+              sk: 'Obrázok na pozadí pre karty s obrázkom.',
+            },
           },
         },
         {
           name: 'description',
           type: 'textarea',
           localized: true,
-          label: 'Description',
+          label: { en: 'Description', sk: 'Popis' },
           admin: {
             condition: (_, siblingData) => siblingData?.variant === 'text',
-            description: 'Description text shown on text cards.',
+            description: {
+              en: 'Description text shown on text cards.',
+              sk: 'Popis zobrazený na textových kartách.',
+            },
           },
         },
       ],

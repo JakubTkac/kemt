@@ -40,21 +40,21 @@ export const Collapsible: Block = {
   slug: 'collapsible',
   interfaceName: 'CollapsibleBlock',
   labels: {
-    singular: 'Collapsible',
-    plural: 'Collapsibles',
+    singular: { en: 'Collapsible', sk: 'Rozbaľovací blok' },
+    plural: { en: 'Collapsibles', sk: 'Rozbaľovacie bloky' },
   },
   fields: [
     {
       name: 'title',
       type: 'text',
-      label: 'Title',
+      label: { en: 'Title', sk: 'Nadpis' },
       required: true,
       localized: true,
     },
     {
       name: 'content',
       type: 'richText',
-      label: 'Content',
+      label: { en: 'Content', sk: 'Obsah' },
       editor: collapsibleEditor,
     },
   ],

@@ -43,9 +43,9 @@ function createNavItemFields(currentDepth: number, maxDepth: number = 10): Field
       required: true,
       defaultValue: 'reference',
       options: [
-        { label: 'Page Reference', value: 'reference' },
-        { label: 'Custom URL', value: 'custom' },
-        { label: 'Group (no link)', value: 'group' },
+        { label: { en: 'Page Reference', sk: 'Odkaz na stránku' }, value: 'reference' },
+        { label: { en: 'Custom URL', sk: 'Vlastná URL' }, value: 'custom' },
+        { label: { en: 'Group (no link)', sk: 'Skupina (bez odkazu)' }, value: 'group' },
       ],
     },
     {
@@ -79,7 +79,10 @@ function createNavItemFields(currentDepth: number, maxDepth: number = 10): Field
       fields.push({
         name: childName,
         type: 'array',
-        label: `Submenu Items (Level ${currentDepth + 1})`,
+        label: {
+          en: `Submenu Items (Level ${currentDepth + 1})`,
+          sk: `Podmenu (Úroveň ${currentDepth + 1})`,
+        },
         fields: createNavItemFields(currentDepth + 1, maxDepth),
         admin: {
           initCollapsed: true,
@@ -101,7 +104,7 @@ export const Navigation: GlobalConfig = {
     {
       name: 'items',
       type: 'array',
-      label: 'Navigation Items',
+      label: { en: 'Navigation Items', sk: 'Položky navigácie' },
       fields: createNavItemFields(1, 10),
       maxRows: 12,
       admin: {

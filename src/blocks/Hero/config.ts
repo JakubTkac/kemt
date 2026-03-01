@@ -15,21 +15,21 @@ export const Hero: Block = {
   slug: 'hero',
   interfaceName: 'HeroBlock',
   labels: {
-    singular: 'Hero',
-    plural: 'Heroes',
+    singular: { en: 'Hero', sk: 'Hero' },
+    plural: { en: 'Heroes', sk: 'Hero bloky' },
   },
   fields: [
     {
       name: 'slides',
       type: 'array',
-      label: 'Slides',
+      label: { en: 'Slides', sk: 'Snímky' },
       minRows: 1,
       maxRows: 10,
       fields: [
         {
           name: 'content',
           type: 'richText',
-          label: 'Content',
+          label: { en: 'Content', sk: 'Obsah' },
           localized: true,
           required: true,
           editor: lexicalEditor({
@@ -48,10 +48,10 @@ export const Hero: Block = {
         {
           name: 'mediaType',
           type: 'select',
-          label: 'Media Type',
+          label: { en: 'Media Type', sk: 'Typ média' },
           options: [
-            { label: 'Image', value: 'image' },
-            { label: 'Video', value: 'video' },
+            { label: { en: 'Image', sk: 'Obrázok' }, value: 'image' },
+            { label: { en: 'Video', sk: 'Video' }, value: 'video' },
           ],
           defaultValue: 'image',
           required: true,
@@ -60,7 +60,7 @@ export const Hero: Block = {
           name: 'image',
           type: 'upload',
           relationTo: 'media',
-          label: 'Image',
+          label: { en: 'Image', sk: 'Obrázok' },
           admin: {
             condition: (_, siblingData) => siblingData?.mediaType === 'image',
           },
@@ -69,7 +69,7 @@ export const Hero: Block = {
           name: 'video',
           type: 'upload',
           relationTo: 'media',
-          label: 'Video',
+          label: { en: 'Video', sk: 'Video' },
           admin: {
             condition: (_, siblingData) => siblingData?.mediaType === 'video',
           },
@@ -77,7 +77,7 @@ export const Hero: Block = {
         {
           name: 'videoAutoplay',
           type: 'checkbox',
-          label: 'Autoplay video (muted)',
+          label: { en: 'Autoplay video (muted)', sk: 'Automatické prehrávanie videa (bez zvuku)' },
           defaultValue: true,
           admin: {
             condition: (_, siblingData) => siblingData?.mediaType === 'video',

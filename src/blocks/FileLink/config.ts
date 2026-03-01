@@ -4,8 +4,8 @@ export const FileLink: Block = {
   slug: 'fileLink',
   interfaceName: 'FileLinkBlock',
   labels: {
-    singular: 'File Link',
-    plural: 'File Links',
+    singular: { en: 'File Link', sk: 'Odkaz na súbor' },
+    plural: { en: 'File Links', sk: 'Odkazy na súbory' },
   },
   fields: [
     {
@@ -13,23 +13,29 @@ export const FileLink: Block = {
       type: 'upload',
       relationTo: 'media',
       required: true,
-      label: 'File',
+      label: { en: 'File', sk: 'Súbor' },
     },
     {
       name: 'label',
       type: 'text',
-      label: 'Label',
+      label: { en: 'Label', sk: 'Popis' },
       localized: true,
       admin: {
-        description: 'Override display name. Defaults to the file name if empty.',
+        description: {
+          en: 'Override display name. Defaults to the file name if empty.',
+          sk: 'Prepísanie zobrazovaného názvu. Ak je prázdne, použije sa názov súboru.',
+        },
       },
     },
     {
       name: 'fileInfo',
       type: 'text',
-      label: 'File Info',
+      label: { en: 'File Info', sk: 'Info o súbore' },
       admin: {
-        description: 'e.g. "pdf, 786kB" — shown in parentheses after the label.',
+        description: {
+          en: 'e.g. "pdf, 786kB" — shown in parentheses after the label.',
+          sk: 'napr. "pdf, 786kB" — zobrazí sa v zátvorkách za popisom.',
+        },
       },
     },
   ],

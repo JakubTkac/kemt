@@ -17,26 +17,26 @@ export const Header: GlobalConfig = {
     {
       type: 'group',
       name: 'logo',
-      label: 'Logo',
+      label: { en: 'Logo', sk: 'Logo' },
       fields: [
         {
           name: 'desktop',
           type: 'upload',
           relationTo: 'media',
-          label: 'Desktop Logo',
+          label: { en: 'Desktop Logo', sk: 'Logo pre počítač' },
           required: true,
         },
         {
           name: 'mobile',
           type: 'upload',
           relationTo: 'media',
-          label: 'Mobile Logo',
+          label: { en: 'Mobile Logo', sk: 'Logo pre mobil' },
           required: true,
         },
         {
           name: 'textFull',
           type: 'text',
-          label: 'Logo Text (Desktop)',
+          label: { en: 'Logo Text (Desktop)', sk: 'Text loga (počítač)' },
           defaultValue: 'Fakulta elektrotechniky a informatiky',
           localized: true,
           required: true,
@@ -44,7 +44,7 @@ export const Header: GlobalConfig = {
         {
           name: 'textShort',
           type: 'text',
-          label: 'Logo Text (Mobile)',
+          label: { en: 'Logo Text (Mobile)', sk: 'Text loga (mobil)' },
           defaultValue: 'FEI',
           localized: true,
           required: true,
@@ -54,7 +54,7 @@ export const Header: GlobalConfig = {
     {
       type: 'group',
       name: 'studyLink',
-      label: 'Study Link (External)',
+      label: { en: 'Study Link (External)', sk: 'Odkaz na štúdium (externý)' },
       fields: [
         {
           name: 'label',
@@ -73,28 +73,28 @@ export const Header: GlobalConfig = {
     {
       name: 'searchLabel',
       type: 'text',
-      label: 'Search Label',
+      label: { en: 'Search Label', sk: 'Popis vyhľadávania' },
       defaultValue: 'Hľadať',
       localized: true,
     },
     {
       name: 'closeSearchLabel',
       type: 'text',
-      label: 'Close Search Label',
+      label: { en: 'Close Search Label', sk: 'Popis zatvorenia vyhľadávania' },
       defaultValue: 'Zatvoriť vyhľadávanie',
       localized: true,
     },
     {
       name: 'menuLabel',
       type: 'text',
-      label: 'Menu Label',
+      label: { en: 'Menu Label', sk: 'Popis menu' },
       defaultValue: 'Menu',
       localized: true,
     },
     {
       name: 'closeMenuLabel',
       type: 'text',
-      label: 'Close Menu Label',
+      label: { en: 'Close Menu Label', sk: 'Popis zatvorenia menu' },
       defaultValue: 'Zavrieť',
       localized: true,
     },

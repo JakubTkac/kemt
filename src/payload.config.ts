@@ -3,6 +3,8 @@ import sharp from 'sharp'
 import path from 'path'
 import { buildConfig, PayloadRequest } from 'payload'
 import { fileURLToPath } from 'url'
+import { sk } from '@payloadcms/translations/languages/sk'
+import { en } from '@payloadcms/translations/languages/en'
 
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
@@ -64,6 +66,10 @@ export default buildConfig({
     ],
     defaultLocale: 'sk',
     fallback: true,
+  },
+  i18n: {
+    fallbackLanguage: 'en',
+    supportedLanguages: { sk, en },
   },
   // This config helps us configure global or default features that the other editors can inherit
   editor: defaultLexical,

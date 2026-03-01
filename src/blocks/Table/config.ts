@@ -29,26 +29,26 @@ export const Table: Block = {
   slug: 'table',
   interfaceName: 'TableBlock',
   labels: {
-    singular: 'Table',
-    plural: 'Tables',
+    singular: { en: 'Table', sk: 'Tabuľka' },
+    plural: { en: 'Tables', sk: 'Tabuľky' },
   },
   fields: [
     {
       name: 'headerRow',
       type: 'checkbox',
-      label: 'First row is header',
+      label: { en: 'First row is header', sk: 'Prvý riadok je hlavička' },
       defaultValue: true,
     },
     {
       name: 'stripedRows',
       type: 'checkbox',
-      label: 'Striped rows',
+      label: { en: 'Striped rows', sk: 'Pruhované riadky' },
       defaultValue: false,
     },
     {
       name: 'enableSorting',
       type: 'checkbox',
-      label: 'Enable column sorting',
+      label: { en: 'Enable column sorting', sk: 'Povoliť triedenie stĺpcov' },
       defaultValue: false,
     },
     {
@@ -60,22 +60,25 @@ export const Table: Block = {
         {
           name: 'initialSortField',
           type: 'number',
-          label: 'Initial Sort Column (index)',
+          label: { en: 'Initial Sort Column (index)', sk: 'Počiatočný stĺpec triedenia (index)' },
           defaultValue: 0,
           min: 0,
           admin: {
-            description: 'Column index to sort by initially (0 = first column)',
+            description: {
+              en: 'Column index to sort by initially (0 = first column)',
+              sk: 'Index stĺpca pre počiatočné triedenie (0 = prvý stĺpec)',
+            },
             width: '50%',
           },
         },
         {
           name: 'sortDirection',
           type: 'radio',
-          label: 'Sort Direction',
+          label: { en: 'Sort Direction', sk: 'Smer triedenia' },
           defaultValue: 'asc',
           options: [
-            { label: 'Ascending', value: 'asc' },
-            { label: 'Descending', value: 'desc' },
+            { label: { en: 'Ascending', sk: 'Vzostupne' }, value: 'asc' },
+            { label: { en: 'Descending', sk: 'Zostupne' }, value: 'desc' },
           ],
           admin: {
             layout: 'horizontal',
@@ -87,19 +90,19 @@ export const Table: Block = {
     {
       name: 'rows',
       type: 'array',
-      label: 'Rows',
+      label: { en: 'Rows', sk: 'Riadky' },
       minRows: 1,
       fields: [
         {
           name: 'cells',
           type: 'array',
-          label: 'Cells',
+          label: { en: 'Cells', sk: 'Bunky' },
           minRows: 1,
           fields: [
             {
               name: 'content',
               type: 'richText',
-              label: 'Content',
+              label: { en: 'Content', sk: 'Obsah' },
               localized: true,
               editor: cellEditor,
             },
@@ -109,37 +112,43 @@ export const Table: Block = {
                 {
                   name: 'colSpan',
                   type: 'number',
-                  label: 'Column Span',
+                  label: { en: 'Column Span', sk: 'Rozsah stĺpcov' },
                   defaultValue: 1,
                   min: 1,
                   admin: {
                     width: '33%',
-                    description: 'How many columns this cell spans',
+                    description: {
+                      en: 'How many columns this cell spans',
+                      sk: 'Počet stĺpcov, ktoré táto bunka zaberá',
+                    },
                   },
                 },
                 {
                   name: 'rowSpan',
                   type: 'number',
-                  label: 'Row Span',
+                  label: { en: 'Row Span', sk: 'Rozsah riadkov' },
                   defaultValue: 1,
                   min: 1,
                   admin: {
                     width: '33%',
-                    description: 'How many rows this cell spans',
+                    description: {
+                      en: 'How many rows this cell spans',
+                      sk: 'Počet riadkov, ktoré táto bunka zaberá',
+                    },
                   },
                 },
                 {
                   name: 'backgroundColor',
                   type: 'select',
-                  label: 'Background Color',
+                  label: { en: 'Background Color', sk: 'Farba pozadia' },
                   defaultValue: 'none',
                   options: [
-                    { label: 'None', value: 'none' },
-                    { label: 'Gold', value: 'gold' },
-                    { label: 'Light Gold', value: 'lightGold' },
-                    { label: 'Light Gray', value: 'lightGray' },
-                    { label: 'White', value: 'white' },
-                    { label: 'Custom', value: 'custom' },
+                    { label: { en: 'None', sk: 'Žiadna' }, value: 'none' },
+                    { label: { en: 'Gold', sk: 'Zlatá' }, value: 'gold' },
+                    { label: { en: 'Light Gold', sk: 'Svetlá zlatá' }, value: 'lightGold' },
+                    { label: { en: 'Light Gray', sk: 'Svetlá sivá' }, value: 'lightGray' },
+                    { label: { en: 'White', sk: 'Biela' }, value: 'white' },
+                    { label: { en: 'Custom', sk: 'Vlastná' }, value: 'custom' },
                   ],
                   admin: {
                     width: '33%',
@@ -150,10 +159,13 @@ export const Table: Block = {
             {
               name: 'customBackgroundColor',
               type: 'text',
-              label: 'Custom Background Color (hex)',
+              label: { en: 'Custom Background Color (hex)', sk: 'Vlastná farba pozadia (hex)' },
               admin: {
                 placeholder: '#FF5733',
-                description: 'Enter a hex color code (e.g. #FF5733)',
+                description: {
+                  en: 'Enter a hex color code (e.g. #FF5733)',
+                  sk: 'Zadajte hex kód farby (napr. #FF5733)',
+                },
                 condition: (_, siblingData) => siblingData?.backgroundColor === 'custom',
               },
               validate: (value: string | null | undefined, { siblingData }: { siblingData: Record<string, unknown> }) => {

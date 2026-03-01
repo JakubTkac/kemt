@@ -11,7 +11,7 @@ export const searchFields: Field[] = [
   },
   {
     name: 'meta',
-    label: 'Meta',
+    label: { en: 'Meta', sk: 'Meta' },
     type: 'group',
     index: true,
     admin: {
@@ -21,16 +21,16 @@ export const searchFields: Field[] = [
       {
         type: 'text',
         name: 'title',
-        label: 'Title',
+        label: { en: 'Title', sk: 'Názov' },
       },
       {
         type: 'text',
         name: 'description',
-        label: 'Description',
+        label: { en: 'Description', sk: 'Popis' },
       },
       {
         name: 'image',
-        label: 'Image',
+        label: { en: 'Image', sk: 'Obrázok' },
         type: 'upload',
         relationTo: 'media',
       },

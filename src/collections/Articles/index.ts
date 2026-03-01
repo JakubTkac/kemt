@@ -16,8 +16,8 @@ import {
 export const Articles: CollectionConfig = {
   slug: 'articles',
   labels: {
-    singular: 'Article',
-    plural: 'Articles',
+    singular: { en: 'Article', sk: 'Článok' },
+    plural: { en: 'Articles', sk: 'Články' },
   },
   access: {
     create: authenticated,
@@ -61,13 +61,13 @@ export const Articles: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: 'Content',
+          label: { en: 'Content', sk: 'Obsah' },
           fields: [
             {
               name: 'heroImage',
               type: 'upload',
               relationTo: 'media',
-              label: 'Hero Image',
+              label: { en: 'Hero Image', sk: 'Hlavný obrázok' },
             },
             {
               name: 'content',

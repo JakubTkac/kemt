@@ -20,7 +20,7 @@ export const FormBlock: Block = {
     {
       name: 'enableIntro',
       type: 'checkbox',
-      label: 'Enable Intro Content',
+      label: { en: 'Enable Intro Content', sk: 'Povoliť úvodný obsah' },
     },
     {
       name: 'introContent',
@@ -38,14 +38,14 @@ export const FormBlock: Block = {
           ]
         },
       }),
-      label: 'Intro Content',
+      label: { en: 'Intro Content', sk: 'Úvodný obsah' },
     },
   ],
   graphQL: {
     singularName: 'FormBlock',
   },
   labels: {
-    plural: 'Form Blocks',
-    singular: 'Form Block',
+    plural: { en: 'Form Blocks', sk: 'Formulárové bloky' },
+    singular: { en: 'Form Block', sk: 'Formulárový blok' },
   },
 }

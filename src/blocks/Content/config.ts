@@ -16,19 +16,19 @@ const columnFields: Field[] = [
     defaultValue: 'oneThird',
     options: [
       {
-        label: 'One Third',
+        label: { en: 'One Third', sk: 'Jedna tretina' },
         value: 'oneThird',
       },
       {
-        label: 'Half',
+        label: { en: 'Half', sk: 'Polovica' },
         value: 'half',
       },
       {
-        label: 'Two Thirds',
+        label: { en: 'Two Thirds', sk: 'Dve tretiny' },
         value: 'twoThirds',
       },
       {
-        label: 'Full',
+        label: { en: 'Full', sk: 'Celá šírka' },
         value: 'full',
       },
     ],
@@ -66,6 +66,10 @@ const columnFields: Field[] = [
 export const Content: Block = {
   slug: 'content',
   interfaceName: 'ContentBlock',
+  labels: {
+    singular: { en: 'Content', sk: 'Obsah' },
+    plural: { en: 'Content Blocks', sk: 'Obsahové bloky' },
+  },
   fields: [
     {
       name: 'columns',

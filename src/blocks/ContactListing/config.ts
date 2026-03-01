@@ -4,14 +4,14 @@ export const ContactListing: Block = {
   slug: 'contactListing',
   interfaceName: 'ContactListingBlock',
   labels: {
-    singular: 'Contact Listing',
-    plural: 'Contact Listings',
+    singular: { en: 'Contact Listing', sk: 'Zoznam kontaktov' },
+    plural: { en: 'Contact Listings', sk: 'Zoznamy kontaktov' },
   },
   fields: [
     {
       name: 'heading',
       type: 'text',
-      label: 'Heading',
+      label: { en: 'Heading', sk: 'Nadpis' },
       required: true,
       localized: true,
       defaultValue: 'Kontaktné údaje',
@@ -19,14 +19,14 @@ export const ContactListing: Block = {
     {
       name: 'searchPlaceholder',
       type: 'text',
-      label: 'Search Placeholder',
+      label: { en: 'Search Placeholder', sk: 'Zástupný text vyhľadávania' },
       localized: true,
       defaultValue: 'Hľadať kontakt...',
     },
     {
       name: 'uncategorizedLabel',
       type: 'text',
-      label: '"Uncategorized" category label',
+      label: { en: '"Uncategorized" category label', sk: 'Popis kategórie "Nezaradené"' },
       localized: true,
       defaultValue: 'Nezaradené',
     },

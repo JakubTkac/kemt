@@ -33,7 +33,10 @@ export const plugins: Plugin[] = [
             return {
               ...field,
               admin: {
-                description: 'You will need to rebuild the website when changing this field.',
+                description: {
+                  en: 'You will need to rebuild the website when changing this field.',
+                  sk: 'Pri zmene tohto poľa bude potrebné znovu zostaviť webovú stránku.',
+                },
               },
             }
           }
