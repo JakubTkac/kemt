@@ -104,7 +104,7 @@ export default async function Page({ params: paramsPromise }: Args) {
             </aside>
             <div className="min-w-0 [&_.container]:max-w-full [&_.container]:px-0">
               {showBreadcrumbs && <Breadcrumbs items={navContext!.breadcrumbs} locale={locale} />}
-              <RenderBlocks blocks={layout} />
+              <RenderBlocks blocks={layout} locale={locale} />
             </div>
           </div>
         </div>
@@ -115,7 +115,7 @@ export default async function Page({ params: paramsPromise }: Args) {
               <Breadcrumbs items={navContext!.breadcrumbs} locale={locale} />
             </div>
           )}
-          <RenderBlocks blocks={layout} />
+          <RenderBlocks blocks={layout} locale={locale} />
         </>
       )}
     </article>

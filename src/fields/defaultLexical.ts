@@ -2,6 +2,9 @@ import type { TextFieldSingleValidation } from 'payload'
 import {
   BlocksFeature,
   BoldFeature,
+  FixedToolbarFeature,
+  HeadingFeature,
+  InlineToolbarFeature,
   ItalicFeature,
   LinkFeature,
   ParagraphFeature,
@@ -17,9 +20,12 @@ import { Collapsible } from '@/blocks/Collapsible/config'
 export const defaultLexical = lexicalEditor({
   features: [
     ParagraphFeature(),
+    HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),
     UnderlineFeature(),
     BoldFeature(),
     ItalicFeature(),
+    FixedToolbarFeature(),
+    InlineToolbarFeature(),
     BlocksFeature({
       blocks: [FileLink, Collapsible],
     }),

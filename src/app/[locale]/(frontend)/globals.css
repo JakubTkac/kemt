@@ -100,11 +100,16 @@
   }
 }
 
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground min-h-[100vh] flex flex-col;
-  }
+/* Force dd/mm/yyyy display on native date inputs */
+input.date-dmy::-webkit-datetime-edit-day-field {
+  order: 1;
+}
+input.date-dmy::-webkit-datetime-edit-month-field {
+  order: 2;
+}
+input.date-dmy::-webkit-datetime-edit-year-field {
+  order: 3;
+}
+input.date-dmy::-webkit-datetime-edit-text {
+  order: initial;
 }

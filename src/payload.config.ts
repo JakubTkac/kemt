@@ -12,6 +12,8 @@ import { Header } from './Header/config'
 import { Navigation } from './Navigation/config'
 import { ArticleCategories } from './collections/ArticleCategories'
 import { Articles } from './collections/Articles'
+import { ContactCategories } from './collections/ContactCategories'
+import { Contacts } from './collections/Contacts'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
@@ -71,7 +73,7 @@ export default buildConfig({
     },
     push: true, // Enable auto schema push in development
   }),
-  collections: [Pages, Media, Users, ArticleCategories, Articles],
+  collections: [Pages, Media, Users, ArticleCategories, Articles, ContactCategories, Contacts],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, Navigation],
   plugins,

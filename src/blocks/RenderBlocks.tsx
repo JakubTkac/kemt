@@ -1,6 +1,6 @@
 import React, { Fragment } from 'react'
 
-import type { Page, Article } from '@/payload-types'
+import type { Page, Article, Contact } from '@/payload-types'
 
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { ContentBlock } from '@/blocks/Content/Component'
@@ -15,6 +15,8 @@ import { SectionBlockComponent } from '@/blocks/Section/Component'
 import { GalleryBlockComponent } from '@/blocks/Gallery/Component'
 import { CollapsibleBlockComponent } from '@/blocks/Collapsible/Component'
 import { FileLinkBlockComponent } from '@/blocks/FileLink/Component'
+import { ContactListingBlockComponent } from '@/blocks/ContactListing/Component'
+import { ArticleListingBlockComponent } from '@/blocks/ArticleListing/Component'
 
 const blockComponents = {
   content: ContentBlock,
@@ -30,6 +32,8 @@ const blockComponents = {
   gallery: GalleryBlockComponent,
   collapsible: CollapsibleBlockComponent,
   fileLink: FileLinkBlockComponent,
+  contactListing: ContactListingBlockComponent,
+  articleListing: ArticleListingBlockComponent,
 }
 
 // Blocks that should render full-bleed without vertical margin
@@ -38,8 +42,11 @@ const fullBleedBlocks: string[] = ['hero']
 export const RenderBlocks: React.FC<{
   blocks: Page['layout'][0][]
   article?: Article | null
+  contact?: Contact | null
+  locale?: string
+  searchParams?: Record<string, string | undefined>
 }> = (props) => {
-  const { blocks, article } = props
+  const { blocks, article, contact, locale, searchParams } = props
 
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
 
@@ -58,7 +65,7 @@ export const RenderBlocks: React.FC<{
               return (
                 <div className={isFullBleed ? '' : 'my-16'} key={index}>
                   {/* @ts-expect-error there may be some mismatch between the expected types here */}
-                  <Block {...block} disableInnerContainer article={article} />
+                  <Block {...block} disableInnerContainer article={article} contact={contact} locale={locale} searchParams={searchParams} />
                 </div>
               )
             }

@@ -7,10 +7,21 @@ import { draftMode } from 'next/headers'
 import React, { cache } from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
+import RichText from '@/components/RichText'
 import { generateMeta } from '@/utilities/generateMeta'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
-import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { resolveTemplateMeta } from '@/utilities/resolveTemplateMeta'
+import { type Locale, locales, defaultLocale } from '@/i18n/config'
+import { getServerSideURL } from '@/utilities/getURL'
+import type { Media, ArticleCategory } from '@/payload-types'
+import Image from 'next/image'
+import { Breadcrumbs } from '@/components/Breadcrumbs'
+import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
+
+const articlesPath: Record<string, string> = {
+  sk: 'clanky',
+  en: 'articles',
+}
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
@@ -61,20 +72,82 @@ export default async function ArticleDetailPage({ params: paramsPromise }: Args)
     return <PayloadRedirects url={url} />
   }
 
-  // If no template page exists, render just the redirects (page needs to be created in admin)
-  if (!templatePage) {
-    return <PayloadRedirects url={url} />
+  // Use template page layout if it exists
+  if (templatePage) {
+    return (
+      <article>
+        <PayloadRedirects disableNotFound url={url} />
+        {draft && <LivePreviewListener />}
+        <RenderBlocks blocks={templatePage.layout} article={article} locale={locale} />
+      </article>
+    )
   }
 
-  const { layout } = templatePage
+  // Fallback rendering when no template page exists
+  const heroImage = article.heroImage as Media | undefined
+  const category = article.category as ArticleCategory | undefined
+  const isSk = locale === 'sk'
+  const pathSegment = articlesPath[locale] || 'clanky'
+
+  const breadcrumbs: BreadcrumbItem[] = [
+    { label: isSk ? 'Články' : 'Articles', href: `/archive/${pathSegment}` },
+    { label: article.title, href: null },
+  ]
+
+  const formattedDate = article.publishedAt
+    ? new Date(article.publishedAt).toLocaleDateString('sk-SK', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      })
+    : null
 
   return (
     <article>
       <PayloadRedirects disableNotFound url={url} />
-
       {draft && <LivePreviewListener />}
 
-      <RenderBlocks blocks={layout} article={article} />
+      <div className="container mx-auto px-4 my-16">
+        <div className="pb-14">
+          <Breadcrumbs items={breadcrumbs} locale={locale} />
+        </div>
+
+        {/* Hero image */}
+        {heroImage?.url && (
+          <div className="relative w-full aspect-[21/9] mb-10 overflow-hidden">
+            <Image
+              src={heroImage.url}
+              alt={heroImage.alt || article.title}
+              fill
+              className="object-cover"
+              sizes="100vw"
+              priority
+            />
+          </div>
+        )}
+
+        {/* Category badge + date */}
+        <div className="flex flex-wrap items-center gap-3 mb-4">
+          {category?.title && (
+            <span className="text-sm text-white bg-primary px-2 py-1">{category.title}</span>
+          )}
+          {formattedDate && (
+            <time dateTime={article.publishedAt!} className="text-sm text-primary">
+              {formattedDate}
+            </time>
+          )}
+        </div>
+
+        {/* Title */}
+        <h1 className="text-3xl lg:text-4xl font-bold text-foreground mb-10">{article.title}</h1>
+
+        {/* Rich text content */}
+        {article.content && (
+          <div className="flex w-full h-auto flex-col gap-7">
+            <RichText data={article.content} enableGutter={false} enableProse={false} />
+          </div>
+        )}
+      </div>
     </article>
   )
 }
@@ -92,23 +165,35 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     return generateMeta({ doc: null })
   }
 
+  const serverUrl = getServerSideURL()
+  const languages: Record<string, string> = {}
+  for (const loc of locales) {
+    languages[loc] = `${serverUrl}/${loc}/archive/${articlesPath[loc]}/${decodedSlug}`
+  }
+
   // If article has its own SEO, use it directly
   if (article.meta?.title || article.meta?.description) {
-    return generateMeta({ doc: article })
+    const meta = await generateMeta({ doc: article })
+    meta.alternates = { languages }
+    return meta
   }
 
   // Otherwise, resolve template page SEO with article data
   if (templatePage?.meta) {
-    return generateMeta({
+    const meta = await generateMeta({
       doc: {
         ...article,
         meta: resolveTemplateMeta(templatePage.meta, article),
       },
     })
+    meta.alternates = { languages }
+    return meta
   }
 
   // Fallback: use article title as meta
-  return generateMeta({ doc: article })
+  const meta = await generateMeta({ doc: article })
+  meta.alternates = { languages }
+  return meta
 }
 
 const queryArticleBySlug = cache(async ({ slug, locale }: { slug: string; locale?: Locale }) => {
@@ -119,6 +204,7 @@ const queryArticleBySlug = cache(async ({ slug, locale }: { slug: string; locale
     collection: 'articles',
     draft,
     limit: 1,
+    depth: 2,
     locale: locale || defaultLocale,
     pagination: false,
     overrideAccess: draft,

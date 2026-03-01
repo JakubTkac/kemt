@@ -1,0 +1,221 @@
+'use client'
+
+import React, { useState, useMemo, useCallback, useEffect } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import type { Contact, ContactCategory } from '@/payload-types'
+import { ContactCard } from '@/components/ContactCard'
+import { Search, X } from 'lucide-react'
+
+interface ContactListingClientProps {
+  heading: string
+  searchPlaceholder?: string
+  uncategorizedLabel?: string
+  contacts: Contact[]
+  categories: ContactCategory[]
+}
+
+const UNCATEGORIZED_ID = 'uncategorized'
+
+export const ContactListingClient: React.FC<ContactListingClientProps> = ({
+  heading,
+  searchPlaceholder = 'Hľadať kontakt...',
+  uncategorizedLabel = 'Nezaradené',
+  contacts,
+  categories,
+}) => {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+
+  // Read initial category from URL
+  const categoryParam = searchParams.get('category')
+  const [selectedCategory, setSelectedCategory] = useState<number | string | null>(
+    categoryParam === UNCATEGORIZED_ID
+      ? UNCATEGORIZED_ID
+      : categoryParam
+        ? Number(categoryParam)
+        : null,
+  )
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const selectCategory = useCallback(
+    (id: number | string | null) => {
+      setSelectedCategory(id)
+      const params = new URLSearchParams(searchParams.toString())
+      if (id !== null) {
+        params.set('category', String(id))
+      } else {
+        params.delete('category')
+      }
+      const qs = params.toString()
+      router.replace(qs ? `?${qs}` : '?', { scroll: false })
+    },
+    [router, searchParams],
+  )
+
+  // Sync with browser back/forward
+  useEffect(() => {
+    const param = searchParams.get('category')
+    if (param === UNCATEGORIZED_ID) {
+      setSelectedCategory(UNCATEGORIZED_ID)
+    } else if (param) {
+      setSelectedCategory(Number(param))
+    } else {
+      setSelectedCategory(null)
+    }
+  }, [searchParams])
+
+  const filteredContacts = useMemo(() => {
+    let result = contacts
+
+    // Filter by category
+    if (selectedCategory === UNCATEGORIZED_ID) {
+      result = result.filter((contact) => {
+        if (!contact.category) return true
+        const cats = Array.isArray(contact.category) ? contact.category : [contact.category]
+        return cats.length === 0
+      })
+    } else if (selectedCategory !== null) {
+      result = result.filter((contact) => {
+        if (!contact.category) return false
+        const cats = Array.isArray(contact.category) ? contact.category : [contact.category]
+        return cats.some((cat) => {
+          const catId = typeof cat === 'object' ? cat.id : cat
+          return catId === selectedCategory
+        })
+      })
+    }
+
+    // Filter by search query
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim()
+      result = result.filter((contact) => {
+        const searchableFields = [
+          contact.fullName,
+          contact.firstName,
+          contact.lastName,
+          contact.email,
+          contact.subtitle,
+          contact.titlesBeforeName,
+          contact.titlesAfterName,
+        ]
+        return searchableFields.some((field) => field && field.toLowerCase().includes(q))
+      })
+    }
+
+    return result
+  }, [contacts, selectedCategory, searchQuery])
+
+  const CategoryButton: React.FC<{
+    id: number | string
+    label: string
+    className?: string
+  }> = ({ id, label, className }) => {
+    const isSelected = selectedCategory === id
+    return (
+      <button
+        type="button"
+        onClick={() => selectCategory(isSelected ? null : id)}
+        className={`cursor-pointer px-5 py-4 text-left text-base transition-colors border-b border-border flex items-center justify-between gap-2 ${
+          isSelected
+            ? 'bg-primary text-primary-foreground font-semibold'
+            : 'text-foreground hover:bg-card'
+        } ${className || ''}`}
+      >
+        <span>{label}</span>
+        {isSelected && <X className="w-4 h-4 flex-shrink-0" />}
+      </button>
+    )
+  }
+
+  const MobileCategoryButton: React.FC<{
+    id: number | string
+    label: string
+  }> = ({ id, label }) => {
+    const isSelected = selectedCategory === id
+    return (
+      <li className="flex-shrink-0">
+        <button
+          type="button"
+          onClick={() => selectCategory(isSelected ? null : id)}
+          className={`cursor-pointer px-5 py-4 text-sm whitespace-nowrap transition-colors flex items-center gap-2 ${
+            isSelected
+              ? 'bg-primary text-primary-foreground font-semibold'
+              : 'text-foreground hover:bg-card'
+          }`}
+        >
+          <span>{label}</span>
+          {isSelected && <X className="w-3.5 h-3.5 flex-shrink-0" />}
+        </button>
+      </li>
+    )
+  }
+
+  return (
+    <section className="container mx-auto px-4">
+      {/* Heading + search */}
+      <div className="flex flex-col gap-10 sm:flex-row sm:items-end sm:justify-between">
+        <h2 className="text-2xl lg:text-3xl font-bold text-foreground sr-only sm:not-sr-only">
+          {heading}
+        </h2>
+
+        <div className="relative w-full sm:max-w-md">
+          <input
+            type="search"
+            placeholder={searchPlaceholder}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full h-14 rounded border-0 bg-card px-4 pr-14 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+          <button
+            type="button"
+            className="absolute top-0 right-0 h-14 w-14 flex items-center justify-center bg-foreground text-background rounded-r"
+            aria-label="Search"
+          >
+            <Search className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile: horizontal scrollable categories */}
+      <nav aria-label="Contact categories" className="sm:hidden mt-6">
+        <ul className="flex flex-row gap-5 overflow-auto pb-2">
+          {categories.map((cat) => (
+            <MobileCategoryButton key={cat.id} id={cat.id} label={cat.title} />
+          ))}
+          <MobileCategoryButton id={UNCATEGORIZED_ID} label={uncategorizedLabel} />
+        </ul>
+      </nav>
+
+      <div className="grid grid-cols-1 sm:grid-cols-[280px_1fr] gap-8 lg:gap-12 mt-6 sm:mt-10">
+        {/* Desktop sidebar */}
+        <aside className="hidden sm:block">
+          <nav aria-label="Contact categories">
+            <div className="flex flex-col border-b border-border">
+              {categories.map((cat) => (
+                <CategoryButton key={cat.id} id={cat.id} label={cat.title} />
+              ))}
+              <CategoryButton id={UNCATEGORIZED_ID} label={uncategorizedLabel} />
+            </div>
+          </nav>
+        </aside>
+
+        {/* Contact cards */}
+        <div className="min-w-0">
+          <div className="rounded-lg bg-card p-5">
+            <h3 className="text-xl font-bold text-foreground mb-6">{heading}</h3>
+
+            {filteredContacts.length > 0 ? (
+              <div className="flex flex-col gap-6">
+                {filteredContacts.map((contact) => (
+                  <ContactCard key={contact.id} contact={contact} />
+                ))}
+              </div>
+            ) : (
+              <p className="text-muted-foreground py-8 text-center">Žiadne kontakty.</p>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

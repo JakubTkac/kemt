@@ -1,0 +1,76 @@
+'use client'
+
+import React from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
+import type { Article, Media, ArticleCategory } from '@/payload-types'
+import { extractTextFromLexical } from '@/utilities/extractTextFromLexical'
+
+const articlesPath: Record<string, string> = {
+  sk: 'clanky',
+  en: 'articles',
+}
+
+function formatDate(dateString: string): string {
+  const date = new Date(dateString)
+  return date.toLocaleDateString('sk-SK', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  })
+}
+
+interface ArticleCardProps {
+  article: Article
+}
+
+export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
+  const params = useParams()
+  const locale = (params?.locale as string) || 'sk'
+  const pathSegment = articlesPath[locale] || 'clanky'
+  const image = article.heroImage as Media | undefined
+  const category = article.category as ArticleCategory | undefined
+
+  const description =
+    article.meta?.description || extractTextFromLexical(article.content)
+
+  return (
+    <Link
+      href={`/archive/${pathSegment}/${article.slug}`}
+      className="flex h-full cursor-pointer flex-col items-stretch justify-start bg-white md:flex-row hover:shadow-md transition-shadow"
+    >
+      {/* Image — left 40% */}
+      <div className="relative aspect-[16/10] md:aspect-auto md:w-[40%] bg-muted overflow-hidden flex-shrink-0">
+        {image?.url ? (
+          <Image
+            src={image.url}
+            alt={image.alt || article.title}
+            fill
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, 40vw"
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center bg-card">
+            <span className="text-muted-foreground/30 text-4xl font-bold">FEI</span>
+          </div>
+        )}
+      </div>
+
+      {/* Content — right 60% */}
+      <div className="flex h-auto w-full grow flex-col justify-between gap-5 p-4 lg:p-8 bg-white">
+        <div className="flex flex-col gap-2">
+          <h3 className="text-lg font-bold text-foreground line-clamp-2">{article.title}</h3>
+          {description && (
+            <p className="text-muted-foreground text-sm line-clamp-3">{description}</p>
+          )}
+        </div>
+        {article.publishedAt && (
+          <time dateTime={article.publishedAt} className="text-primary text-sm">
+            {formatDate(article.publishedAt)}
+          </time>
+        )}
+      </div>
+    </Link>
+  )
+}

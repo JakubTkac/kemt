@@ -15,6 +15,8 @@ import { Section } from '../../blocks/Section/config'
 import { Gallery } from '../../blocks/Gallery/config'
 import { Collapsible } from '../../blocks/Collapsible/config'
 import { FileLink } from '../../blocks/FileLink/config'
+import { ContactListing } from '../../blocks/ContactListing/config'
+import { ArticleListing } from '../../blocks/ArticleListing/config'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
@@ -88,6 +90,8 @@ export const Pages: CollectionConfig<'pages'> = {
                 Gallery,
                 Collapsible,
                 FileLink,
+                ContactListing,
+                ArticleListing,
               ],
               required: true,
               admin: {
@@ -130,11 +134,13 @@ export const Pages: CollectionConfig<'pages'> = {
         { label: 'Default Page', value: 'default' },
         { label: 'Article Index Page', value: 'articleIndex' },
         { label: 'Article Detail Page', value: 'articleDetail' },
+        { label: 'Contact Index Page', value: 'contactIndex' },
+        { label: 'Contact Detail Page', value: 'contactDetail' },
       ],
       admin: {
         position: 'sidebar',
         description:
-          'Article Index: layout for the articles listing page. Article Detail: layout template for individual article pages (use {{article.title}}, {{article.content}}, etc.).',
+          'Article Index/Detail: layout for article pages. Contact Index/Detail: layout for contact pages (use {{contact.fullName}}, {{contact.content}}, etc.).',
       },
     },
     {

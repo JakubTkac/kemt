@@ -3,6 +3,7 @@ import type { CollectionSlug } from 'payload'
 export const collectionRoutes: Partial<Record<CollectionSlug, string>> = {
   pages: '',
   articles: '/archive/clanky',
+  contacts: '/archive/kontakty',
 }
 
 export type LinkableCollection = keyof typeof collectionRoutes

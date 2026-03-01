@@ -72,6 +72,8 @@ export interface Config {
     users: User;
     'article-categories': ArticleCategory;
     articles: Article;
+    'contact-categories': ContactCategory;
+    contacts: Contact;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -94,6 +96,8 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     'article-categories': ArticleCategoriesSelect<false> | ArticleCategoriesSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    'contact-categories': ContactCategoriesSelect<false> | ContactCategoriesSelect<true>;
+    contacts: ContactsSelect<false> | ContactsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -173,6 +177,8 @@ export interface Page {
     | GalleryBlock
     | CollapsibleBlock
     | FileLinkBlock
+    | ContactListingBlock
+    | ArticleListingBlock
   )[];
   meta?: {
     title?: string | null;
@@ -183,9 +189,9 @@ export interface Page {
     description?: string | null;
   };
   /**
-   * Article Index: layout for the articles listing page. Article Detail: layout template for individual article pages (use {{article.title}}, {{article.content}}, etc.).
+   * Article Index/Detail: layout for article pages. Contact Index/Detail: layout for contact pages (use {{contact.fullName}}, {{contact.content}}, etc.).
    */
-  pageType?: ('default' | 'articleIndex' | 'articleDetail') | null;
+  pageType?: ('default' | 'articleIndex' | 'articleDetail' | 'contactIndex' | 'contactDetail') | null;
   /**
    * Display breadcrumb navigation above content based on this page's position in the navigation tree.
    */
@@ -886,6 +892,35 @@ export interface FileLinkBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactListingBlock".
+ */
+export interface ContactListingBlock {
+  heading: string;
+  searchPlaceholder?: string | null;
+  uncategorizedLabel?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contactListing';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ArticleListingBlock".
+ */
+export interface ArticleListingBlock {
+  heading: string;
+  searchPlaceholder?: string | null;
+  datePublishedLabel?: string | null;
+  dateFromLabel?: string | null;
+  dateToLabel?: string | null;
+  noResultsLabel?: string | null;
+  perPage?: number | null;
+  rssUrl?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'articleListing';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
@@ -908,6 +943,65 @@ export interface User {
       }[]
     | null;
   password?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-categories".
+ */
+export interface ContactCategory {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contacts".
+ */
+export interface Contact {
+  id: number;
+  fullName?: string | null;
+  titlesBeforeName?: string | null;
+  firstName: string;
+  lastName: string;
+  titlesAfterName?: string | null;
+  subtitle?: string | null;
+  photo?: (number | null) | Media;
+  email?: string | null;
+  phone?: string | null;
+  office?: string | null;
+  orcid?: string | null;
+  publons?: string | null;
+  wos?: string | null;
+  scopus?: string | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  category?: (number | ContactCategory)[] | null;
+  maisId?: string | null;
+  /**
+   * Auto-generated from name. Leave empty to auto-generate.
+   */
+  slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1117,6 +1211,14 @@ export interface PayloadLockedDocument {
         value: number | Article;
       } | null)
     | ({
+        relationTo: 'contact-categories';
+        value: number | ContactCategory;
+      } | null)
+    | ({
+        relationTo: 'contacts';
+        value: number | Contact;
+      } | null)
+    | ({
         relationTo: 'redirects';
         value: number | Redirect;
       } | null)
@@ -1200,6 +1302,8 @@ export interface PagesSelect<T extends boolean = true> {
         gallery?: T | GalleryBlockSelect<T>;
         collapsible?: T | CollapsibleBlockSelect<T>;
         fileLink?: T | FileLinkBlockSelect<T>;
+        contactListing?: T | ContactListingBlockSelect<T>;
+        articleListing?: T | ArticleListingBlockSelect<T>;
       };
   meta?:
     | T
@@ -1414,6 +1518,33 @@ export interface FileLinkBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactListingBlock_select".
+ */
+export interface ContactListingBlockSelect<T extends boolean = true> {
+  heading?: T;
+  searchPlaceholder?: T;
+  uncategorizedLabel?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ArticleListingBlock_select".
+ */
+export interface ArticleListingBlockSelect<T extends boolean = true> {
+  heading?: T;
+  searchPlaceholder?: T;
+  datePublishedLabel?: T;
+  dateFromLabel?: T;
+  dateToLabel?: T;
+  noResultsLabel?: T;
+  perPage?: T;
+  rssUrl?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
@@ -1562,6 +1693,43 @@ export interface ArticlesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-categories_select".
+ */
+export interface ContactCategoriesSelect<T extends boolean = true> {
+  title?: T;
+  generateSlug?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contacts_select".
+ */
+export interface ContactsSelect<T extends boolean = true> {
+  fullName?: T;
+  titlesBeforeName?: T;
+  firstName?: T;
+  lastName?: T;
+  titlesAfterName?: T;
+  subtitle?: T;
+  photo?: T;
+  email?: T;
+  phone?: T;
+  office?: T;
+  orcid?: T;
+  publons?: T;
+  wos?: T;
+  scopus?: T;
+  content?: T;
+  category?: T;
+  maisId?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
