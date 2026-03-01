@@ -1,0 +1,169 @@
+'use client'
+
+import React, { useMemo, useState } from 'react'
+import type { TableBlock } from '@/payload-types'
+import RichText from '@/components/RichText'
+import { cn } from '@/utilities/ui'
+
+const bgClasses: Record<string, string> = {
+  gold: 'bg-primary text-primary-foreground',
+  lightGold: 'bg-[#F5DFA0]',
+  lightGray: 'bg-[#F0F0F0]',
+  white: 'bg-white',
+}
+
+function getCellBgClass(bg?: string | null): string {
+  if (!bg || bg === 'none') return ''
+  return bgClasses[bg] || ''
+}
+
+function extractPlainText(richText: unknown): string {
+  if (!richText || typeof richText !== 'object') return ''
+  const root = (richText as { root?: { children?: unknown[] } }).root
+  if (!root?.children) return ''
+  const texts: string[] = []
+  const walk = (nodes: unknown[]) => {
+    for (const node of nodes) {
+      if (typeof node !== 'object' || node === null) continue
+      const n = node as { text?: string; children?: unknown[] }
+      if (typeof n.text === 'string') texts.push(n.text)
+      if (n.children) walk(n.children)
+    }
+  }
+  walk(root.children)
+  return texts.join(' ')
+}
+
+export const TableBlockComponent: React.FC<TableBlock> = ({
+  rows,
+  headerRow,
+  stripedRows,
+  enableSorting,
+  initialSortField,
+  sortDirection,
+}) => {
+  if (!rows || rows.length === 0) return null
+
+  const headerData = headerRow ? rows[0] : null
+  const bodyData = headerRow ? rows.slice(1) : rows
+
+  // Check if any cell uses spanning — sorting is incompatible with spans
+  const hasSpanning = useMemo(() => {
+    return bodyData.some((row) =>
+      row.cells?.some(
+        (cell) => (cell.colSpan != null && cell.colSpan > 1) || (cell.rowSpan != null && cell.rowSpan > 1),
+      ),
+    )
+  }, [bodyData])
+
+  const canSort = enableSorting && !hasSpanning && headerData
+
+  const [sortCol, setSortCol] = useState<number | null>(
+    canSort && initialSortField != null ? initialSortField : null,
+  )
+  const [sortDesc, setSortDesc] = useState(sortDirection === 'desc')
+
+  const sortedBody = useMemo(() => {
+    if (!canSort || sortCol === null) return bodyData
+    return [...bodyData].sort((a, b) => {
+      const textA = extractPlainText(a.cells?.[sortCol]?.content).toLowerCase()
+      const textB = extractPlainText(b.cells?.[sortCol]?.content).toLowerCase()
+      const cmp = textA.localeCompare(textB)
+      return sortDesc ? -cmp : cmp
+    })
+  }, [bodyData, canSort, sortCol, sortDesc])
+
+  const handleSort = (colIndex: number) => {
+    if (!canSort) return
+    if (sortCol === colIndex) {
+      setSortDesc((prev) => !prev)
+    } else {
+      setSortCol(colIndex)
+      setSortDesc(false)
+    }
+  }
+
+  const handleSortKeyDown = (e: React.KeyboardEvent, colIndex: number) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      handleSort(colIndex)
+    }
+  }
+
+  return (
+    <div className="container mx-auto px-4">
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse border border-border text-sm" role="table">
+          {headerData && (
+            <thead role="rowgroup">
+              <tr role="row" className="bg-primary text-primary-foreground">
+                {headerData.cells?.map((cell, cellIndex) => {
+                  const sorted = canSort && sortCol === cellIndex
+                  return (
+                    <th
+                      key={cell.id || cellIndex}
+                      role="columnheader"
+                      scope="col"
+                      colSpan={cell.colSpan && cell.colSpan > 1 ? cell.colSpan : undefined}
+                      rowSpan={cell.rowSpan && cell.rowSpan > 1 ? cell.rowSpan : undefined}
+                      aria-sort={
+                        canSort
+                          ? sorted
+                            ? sortDesc
+                              ? 'descending'
+                              : 'ascending'
+                            : 'none'
+                          : undefined
+                      }
+                      tabIndex={canSort ? 0 : undefined}
+                      onClick={canSort ? () => handleSort(cellIndex) : undefined}
+                      onKeyDown={canSort ? (e) => handleSortKeyDown(e, cellIndex) : undefined}
+                      className={cn(
+                        'border border-border px-4 py-3 text-left font-semibold',
+                        getCellBgClass(cell.backgroundColor),
+                        canSort && 'cursor-pointer select-none',
+                      )}
+                    >
+                      <span className="flex items-center gap-1">
+                        {cell.content && (
+                          <RichText data={cell.content} enableGutter={false} enableProse={false} />
+                        )}
+                        {canSort && sorted && (sortDesc ? ' ▼' : ' ▲')}
+                      </span>
+                    </th>
+                  )
+                })}
+              </tr>
+            </thead>
+          )}
+          <tbody role="rowgroup">
+            {sortedBody.map((row, rowIndex) => (
+              <tr
+                key={row.id || rowIndex}
+                role="row"
+                className={cn(stripedRows && rowIndex % 2 === 1 && 'bg-muted/50')}
+              >
+                {row.cells?.map((cell, cellIndex) => (
+                  <td
+                    key={cell.id || cellIndex}
+                    role="cell"
+                    colSpan={cell.colSpan && cell.colSpan > 1 ? cell.colSpan : undefined}
+                    rowSpan={cell.rowSpan && cell.rowSpan > 1 ? cell.rowSpan : undefined}
+                    className={cn(
+                      'border border-border px-4 py-3',
+                      getCellBgClass(cell.backgroundColor),
+                    )}
+                  >
+                    {cell.content && (
+                      <RichText data={cell.content} enableGutter={false} enableProse={false} />
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}

@@ -31,6 +31,15 @@ const nextConfig = {
   },
   reactStrictMode: true,
   redirects,
+  async rewrites() {
+    return [
+      // EN locale archive aliases → SK route handlers
+      { source: '/:locale/archive/articles', destination: '/:locale/archive/clanky' },
+      { source: '/:locale/archive/articles/:slug', destination: '/:locale/archive/clanky/:slug' },
+      { source: '/:locale/archive/contacts', destination: '/:locale/archive/kontakty' },
+      { source: '/:locale/archive/contacts/:slug', destination: '/:locale/archive/kontakty/:slug' },
+    ]
+  },
 }
 
 export default withPayload(nextConfig, { devBundleServerPackages: false })

@@ -179,6 +179,7 @@ export interface Page {
     | FileLinkBlock
     | ContactListingBlock
     | ArticleListingBlock
+    | TableBlock
   )[];
   meta?: {
     title?: string | null;
@@ -921,6 +922,57 @@ export interface ArticleListingBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TableBlock".
+ */
+export interface TableBlock {
+  headerRow?: boolean | null;
+  stripedRows?: boolean | null;
+  enableSorting?: boolean | null;
+  /**
+   * Column index to sort by initially (0 = first column)
+   */
+  initialSortField?: number | null;
+  sortDirection?: ('asc' | 'desc') | null;
+  rows?:
+    | {
+        cells?:
+          | {
+              content?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              /**
+               * How many columns this cell spans
+               */
+              colSpan?: number | null;
+              /**
+               * How many rows this cell spans
+               */
+              rowSpan?: number | null;
+              backgroundColor?: ('none' | 'gold' | 'lightGold' | 'lightGray' | 'white') | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'table';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
@@ -1304,6 +1356,7 @@ export interface PagesSelect<T extends boolean = true> {
         fileLink?: T | FileLinkBlockSelect<T>;
         contactListing?: T | ContactListingBlockSelect<T>;
         articleListing?: T | ArticleListingBlockSelect<T>;
+        table?: T | TableBlockSelect<T>;
       };
   meta?:
     | T
@@ -1540,6 +1593,33 @@ export interface ArticleListingBlockSelect<T extends boolean = true> {
   noResultsLabel?: T;
   perPage?: T;
   rssUrl?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TableBlock_select".
+ */
+export interface TableBlockSelect<T extends boolean = true> {
+  headerRow?: T;
+  stripedRows?: T;
+  enableSorting?: T;
+  initialSortField?: T;
+  sortDirection?: T;
+  rows?:
+    | T
+    | {
+        cells?:
+          | T
+          | {
+              content?: T;
+              colSpan?: T;
+              rowSpan?: T;
+              backgroundColor?: T;
+              id?: T;
+            };
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -2015,6 +2095,7 @@ export interface Header {
     url: string;
   };
   searchLabel?: string | null;
+  closeSearchLabel?: string | null;
   menuLabel?: string | null;
   closeMenuLabel?: string | null;
   updatedAt?: string | null;
@@ -2197,6 +2278,7 @@ export interface HeaderSelect<T extends boolean = true> {
         url?: T;
       };
   searchLabel?: T;
+  closeSearchLabel?: T;
   menuLabel?: T;
   closeMenuLabel?: T;
   updatedAt?: T;

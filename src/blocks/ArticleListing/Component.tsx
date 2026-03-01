@@ -29,8 +29,8 @@ export const ArticleListingBlockComponent: React.FC<Props> = async (props) => {
   const currentPage = Math.max(1, parseInt(searchParams?.page || '1', 10))
   const categorySlug = searchParams?.category || null
   const searchQuery = searchParams?.search || null
-  const dateFrom = searchParams?.dateFrom || null
-  const dateTo = searchParams?.dateTo || null
+  const dateFrom = searchParams?.startDate || null
+  const dateTo = searchParams?.endDate || null
 
   // Build where clause
   const conditions: Where[] = [{ _status: { equals: 'published' } }]

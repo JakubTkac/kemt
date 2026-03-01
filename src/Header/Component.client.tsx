@@ -6,6 +6,7 @@ import Image from 'next/image'
 import type { Header, MainNavigation, Media } from '@/payload-types'
 import { ExternalLink, Search, Globe, Menu as MenuIcon, ChevronDown, X } from 'lucide-react'
 import { Menu as MenuPanel } from './Menu'
+import { SearchOverlay } from './SearchOverlay'
 import { locales } from '@/i18n/config'
 import { useLivePreview } from '@payloadcms/live-preview-react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
@@ -29,13 +30,14 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
   })
 
   const [menuOpen, setMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
 
   const desktopLogo = data?.logo?.desktop as Media | undefined
   const mobileLogo = data?.logo?.mobile as Media | undefined
 
-  // Lock body scroll when menu is open
+  // Lock body scroll when menu or search is open
   useEffect(() => {
-    if (menuOpen) {
+    if (menuOpen || searchOpen) {
       document.body.style.overflow = 'hidden'
     } else {
       document.body.style.overflow = ''
@@ -43,12 +45,16 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
     return () => {
       document.body.style.overflow = ''
     }
-  }, [menuOpen])
+  }, [menuOpen, searchOpen])
 
   const switchLocale = (newLocale: string) => {
     document.cookie = `locale=${newLocale};path=/;max-age=31536000`
 
-    // Try hreflang alternate link for correct localized slug
+    const path = window.location.pathname
+    const currentSegments = path.split('/').filter(Boolean)
+
+    // Try hreflang alternate link — but validate it matches current page depth
+    // (during client-side navigation, stale hreflang from previous pages may linger)
     const alternateLink = document.querySelector(
       `link[rel="alternate"][hreflang="${newLocale}"]`,
     )
@@ -57,20 +63,35 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
       if (href) {
         try {
           const url = new URL(href)
-          window.location.href = url.pathname
+          const altSegments = url.pathname.split('/').filter(Boolean)
+          if (altSegments.length === currentSegments.length) {
+            window.location.href = url.pathname
+            return
+          }
         } catch {
-          window.location.href = href
+          const altSegments = href.split('/').filter(Boolean)
+          if (altSegments.length === currentSegments.length) {
+            window.location.href = href
+            return
+          }
         }
-        return
       }
     }
 
-    // Fallback: naive locale prefix swap
-    const path = window.location.pathname
+    // Smart fallback: swap locale prefix + known localized path segments
     const currentPrefix = `/${locale}`
-    const newPath = path.startsWith(currentPrefix)
+    let newPath = path.startsWith(currentPrefix)
       ? `/${newLocale}${path.slice(currentPrefix.length)}`
       : `/${newLocale}${path}`
+
+    const skToEn: Record<string, string> = { clanky: 'articles', kontakty: 'contacts' }
+    const enToSk: Record<string, string> = { articles: 'clanky', contacts: 'kontakty' }
+    const mapping = newLocale === 'en' ? skToEn : enToSk
+
+    for (const [from, to] of Object.entries(mapping)) {
+      newPath = newPath.replace(`/archive/${from}`, `/archive/${to}`)
+    }
+
     window.location.href = newPath
   }
 
@@ -79,8 +100,8 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
   return (
     <>
       <header className="bg-primary sticky top-0" style={{ zIndex: 'var(--z-header)' as string }}>
-        {/* Darken header when menu is open */}
-        {menuOpen && (
+        {/* Darken header when menu is open (not when search is open) */}
+        {menuOpen && !searchOpen && (
           <div className="absolute inset-0 bg-black/40 z-[1]" aria-hidden="true" />
         )}
         <nav
@@ -150,15 +171,43 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
               </>
             )}
 
-            {/* Search */}
-            <Link
-              href="/search"
-              className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-foreground/10 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
-              aria-label={data?.searchLabel || 'Hľadať'}
+            {/* Search Toggle */}
+            <button
+              onClick={() => {
+                if (searchOpen) {
+                  setSearchOpen(false)
+                } else {
+                  setMenuOpen(false)
+                  setSearchOpen(true)
+                }
+              }}
+              className={`relative z-[2] flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary ${
+                searchOpen
+                  ? 'bg-surface text-surface-foreground hover:bg-secondary shadow-sm'
+                  : 'text-primary-foreground hover:bg-primary-foreground/10'
+              }`}
+              aria-expanded={searchOpen}
+              aria-controls="search-panel"
+              aria-label={
+                searchOpen
+                  ? data?.closeSearchLabel || 'Zatvoriť vyhľadávanie'
+                  : data?.searchLabel || 'Hľadať'
+              }
             >
-              <Search className="w-4 h-4" aria-hidden="true" />
-              <span className="hidden md:inline">{data?.searchLabel || 'Hľadať'}</span>
-            </Link>
+              {searchOpen ? (
+                <>
+                  <X className="w-4 h-4" aria-hidden="true" />
+                  <span className="hidden md:inline">
+                    {data?.closeSearchLabel || 'Zatvoriť vyhľadávanie'}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Search className="w-4 h-4" aria-hidden="true" />
+                  <span className="hidden md:inline">{data?.searchLabel || 'Hľadať'}</span>
+                </>
+              )}
+            </button>
 
             {/* Language Switcher */}
             <DropdownMenu.Root>
@@ -195,7 +244,14 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
 
             {/* Menu Toggle */}
             <button
-              onClick={() => setMenuOpen(!menuOpen)}
+              onClick={() => {
+                if (menuOpen) {
+                  setMenuOpen(false)
+                } else {
+                  setSearchOpen(false)
+                  setMenuOpen(true)
+                }
+              }}
               className={`relative z-[2] flex items-center gap-2 px-4 py-2 text-sm font-medium rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary ${
                 menuOpen
                   ? 'bg-surface text-surface-foreground hover:bg-secondary shadow-sm'
@@ -228,6 +284,13 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
         navigation={navigation}
         isOpen={menuOpen}
         onClose={() => setMenuOpen(false)}
+      />
+
+      <SearchOverlay
+        isOpen={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        locale={locale}
+        searchLabel={data?.searchLabel || 'Hľadať'}
       />
     </>
   )

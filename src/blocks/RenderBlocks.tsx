@@ -17,6 +17,7 @@ import { CollapsibleBlockComponent } from '@/blocks/Collapsible/Component'
 import { FileLinkBlockComponent } from '@/blocks/FileLink/Component'
 import { ContactListingBlockComponent } from '@/blocks/ContactListing/Component'
 import { ArticleListingBlockComponent } from '@/blocks/ArticleListing/Component'
+import { TableBlockComponent } from '@/blocks/Table/Component'
 
 const blockComponents = {
   content: ContentBlock,
@@ -34,6 +35,7 @@ const blockComponents = {
   fileLink: FileLinkBlockComponent,
   contactListing: ContactListingBlockComponent,
   articleListing: ArticleListingBlockComponent,
+  table: TableBlockComponent,
 }
 
 // Blocks that should render full-bleed without vertical margin

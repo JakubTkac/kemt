@@ -76,8 +76,8 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
 
   const handleDateSubmit = () => {
     updateParams({
-      dateFrom: dateFromValue || null,
-      dateTo: dateToValue || null,
+      startDate: dateFromValue || null,
+      endDate: dateToValue || null,
     })
   }
 

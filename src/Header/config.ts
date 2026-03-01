@@ -78,6 +78,13 @@ export const Header: GlobalConfig = {
       localized: true,
     },
     {
+      name: 'closeSearchLabel',
+      type: 'text',
+      label: 'Close Search Label',
+      defaultValue: 'Zatvoriť vyhľadávanie',
+      localized: true,
+    },
+    {
       name: 'menuLabel',
       type: 'text',
       label: 'Menu Label',

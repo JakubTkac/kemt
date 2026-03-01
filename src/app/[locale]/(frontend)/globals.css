@@ -52,6 +52,7 @@
     --header-height: 6rem;
     --z-overlay: 50;
     --z-menu-panel: 55;
+    --z-search-panel: 56;
     --z-header: 60;
     --z-dropdown: 70;
   }
@@ -100,7 +101,19 @@
   }
 }
 
-/* Force dd/mm/yyyy display on native date inputs */
+/* Date inputs: hide native icon, clickable area opens picker */
+input.date-dmy {
+  position: relative;
+}
+input.date-dmy::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+/* Reorder fields to dd/mm/yyyy */
 input.date-dmy::-webkit-datetime-edit-day-field {
   order: 1;
 }

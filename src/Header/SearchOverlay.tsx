@@ -1,0 +1,382 @@
+'use client'
+
+import React, { useState, useEffect, useRef, useCallback } from 'react'
+import { Search as SearchIcon, Loader2 } from 'lucide-react'
+import { useDebounce } from '@/utilities/useDebounce'
+
+interface SearchResult {
+  id: number | string
+  title: string
+  excerpt?: string
+  email?: string
+  phone?: string
+  slug: string
+  collection: 'pages' | 'contacts' | 'articles'
+}
+
+interface SearchResponse {
+  pages: SearchResult[]
+  contacts: SearchResult[]
+  articles: SearchResult[]
+}
+
+interface SearchOverlayProps {
+  isOpen: boolean
+  onClose: () => void
+  locale: string
+  searchLabel?: string
+}
+
+const collectionLabels: Record<string, Record<string, string>> = {
+  sk: { pages: 'Stránky', contacts: 'Kontakt', articles: 'Články' },
+  en: { pages: 'Pages', contacts: 'Contacts', articles: 'Articles' },
+}
+
+function getResultUrl(result: SearchResult, locale: string): string {
+  switch (result.collection) {
+    case 'pages':
+      return `/${locale}/${result.slug}`
+    case 'articles':
+      return `/${locale}/archive/clanky/${result.slug}`
+    case 'contacts':
+      return `/${locale}/archive/kontakty/${result.slug}`
+  }
+}
+
+function highlightMatches(text: string, query: string): React.ReactNode[] {
+  if (!query || !text) return [text]
+
+  const lowerText = text.toLowerCase()
+  const lowerQuery = query.toLowerCase()
+  const parts: React.ReactNode[] = []
+  let lastIndex = 0
+
+  let index = lowerText.indexOf(lowerQuery, lastIndex)
+  while (index !== -1) {
+    if (index > lastIndex) {
+      parts.push(text.substring(lastIndex, index))
+    }
+    parts.push(
+      <mark key={index} style={{ background: '#FFFF00', color: '#000' }}>
+        {text.substring(index, index + query.length)}
+      </mark>,
+    )
+    lastIndex = index + query.length
+    index = lowerText.indexOf(lowerQuery, lastIndex)
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.substring(lastIndex))
+  }
+
+  return parts
+}
+
+export const SearchOverlay: React.FC<SearchOverlayProps> = ({
+  isOpen,
+  onClose,
+  locale,
+  searchLabel = 'Hľadať',
+}) => {
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState<SearchResponse | null>(null)
+  const [loading, setLoading] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  const debouncedQuery = useDebounce(query, 200)
+
+  useEffect(() => {
+    if (isOpen) {
+      const timer = setTimeout(() => inputRef.current?.focus(), 50)
+      return () => clearTimeout(timer)
+    } else {
+      setQuery('')
+      setResults(null)
+    }
+  }, [isOpen])
+
+  // Fetch default results on open
+  useEffect(() => {
+    if (!isOpen) return
+    const controller = new AbortController()
+    setLoading(true)
+    fetch(`/api/search?locale=${locale}`, { signal: controller.signal })
+      .then((res) => res.json())
+      .then((data: SearchResponse) => {
+        setResults(data)
+        setLoading(false)
+      })
+      .catch((err) => {
+        if (err.name !== 'AbortError') setLoading(false)
+      })
+    return () => controller.abort()
+  }, [isOpen, locale])
+
+  // Fetch on query change
+  useEffect(() => {
+    if (!debouncedQuery || debouncedQuery.length < 2) {
+      if (isOpen && debouncedQuery === '') {
+        const controller = new AbortController()
+        setLoading(true)
+        fetch(`/api/search?locale=${locale}`, { signal: controller.signal })
+          .then((res) => res.json())
+          .then((data: SearchResponse) => {
+            setResults(data)
+            setLoading(false)
+          })
+          .catch((err) => {
+            if (err.name !== 'AbortError') setLoading(false)
+          })
+        return () => controller.abort()
+      }
+      return
+    }
+
+    const controller = new AbortController()
+    setLoading(true)
+    fetch(`/api/search?q=${encodeURIComponent(debouncedQuery)}&locale=${locale}`, {
+      signal: controller.signal,
+    })
+      .then((res) => res.json())
+      .then((data: SearchResponse) => {
+        setResults(data)
+        setLoading(false)
+      })
+      .catch((err) => {
+        if (err.name !== 'AbortError') setLoading(false)
+      })
+    return () => controller.abort()
+  }, [debouncedQuery, locale, isOpen])
+
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    },
+    [onClose],
+  )
+
+  useEffect(() => {
+    if (!isOpen) return
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, handleKeyDown])
+
+  const navigateTo = useCallback(
+    (url: string) => {
+      onClose()
+      window.location.href = url
+    },
+    [onClose],
+  )
+
+  if (!isOpen) return null
+
+  const labels = collectionLabels[locale] || collectionLabels.sk
+  const hasResults =
+    results &&
+    (results.pages.length > 0 || results.contacts.length > 0 || results.articles.length > 0)
+  const isSearching = debouncedQuery && debouncedQuery.length >= 2
+
+  return (
+    <div
+      id="search-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search"
+      className="fixed inset-x-0 bottom-0 overflow-y-auto"
+      style={{
+        top: 'var(--header-height)',
+        zIndex: 'var(--z-search-panel)' as string,
+        backgroundColor: 'rgba(0, 0, 0, 0.85)',
+      }}
+    >
+      {/* Inner content — 752px max, left-aligned like TUKE */}
+      <div
+        style={{
+          maxWidth: 752,
+          marginLeft: 'auto',
+          marginRight: 'auto',
+          paddingLeft: 20,
+          paddingRight: 20,
+          paddingTop: 20,
+        }}
+      >
+        {/* Search input */}
+        <form
+          onSubmit={(e) => e.preventDefault()}
+          style={{ display: 'flex', alignItems: 'center', gap: 12, borderBottom: '2px solid rgba(255,255,255,0.4)', paddingBottom: 12, marginBottom: 20 }}
+        >
+          <input
+            ref={inputRef}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={searchLabel}
+            style={{
+              flex: 1,
+              fontSize: 24,
+              fontWeight: 700,
+              background: 'transparent',
+              outline: 'none',
+              color: '#fff',
+              border: 'none',
+            }}
+            aria-label={searchLabel}
+          />
+          {loading ? (
+            <Loader2
+              className="animate-spin"
+              style={{ width: 24, height: 24, color: 'rgba(255,255,255,0.5)', flexShrink: 0 }}
+              aria-hidden="true"
+            />
+          ) : (
+            <SearchIcon
+              style={{ width: 24, height: 24, color: 'rgba(255,255,255,0.7)', flexShrink: 0 }}
+              aria-hidden="true"
+            />
+          )}
+        </form>
+
+        {/* Results */}
+        {hasResults ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 30 }}>
+            {results!.pages.length > 0 && (
+              <ResultGroup
+                heading={labels.pages}
+                results={results!.pages}
+                query={isSearching ? debouncedQuery : ''}
+                locale={locale}
+                onNavigate={navigateTo}
+              />
+            )}
+            {results!.articles.length > 0 && (
+              <ResultGroup
+                heading={labels.articles}
+                results={results!.articles}
+                query={isSearching ? debouncedQuery : ''}
+                locale={locale}
+                onNavigate={navigateTo}
+              />
+            )}
+            {results!.contacts.length > 0 && (
+              <ResultGroup
+                heading={labels.contacts}
+                results={results!.contacts}
+                query={isSearching ? debouncedQuery : ''}
+                locale={locale}
+                onNavigate={navigateTo}
+              />
+            )}
+          </div>
+        ) : (
+          !loading &&
+          isSearching && (
+            <p style={{ color: 'rgba(255,255,255,0.6)', padding: '32px 0' }}>
+              {locale === 'sk' ? 'Žiadne výsledky.' : 'No results found.'}
+            </p>
+          )
+        )}
+
+        {/* Bottom spacing */}
+        <div style={{ height: 48 }} />
+      </div>
+    </div>
+  )
+}
+
+function ResultGroup({
+  heading,
+  results,
+  query,
+  locale,
+  onNavigate,
+}: {
+  heading: string
+  results: SearchResult[]
+  query: string
+  locale: string
+  onNavigate: (url: string) => void
+}) {
+  return (
+    <section>
+      <h2 style={{ fontSize: 16, fontWeight: 700, color: '#fff', marginBottom: 10 }}>
+        {heading}
+      </h2>
+      <ol style={{ paddingLeft: 20, listStyle: 'none', margin: 0 }}>
+        {results.map((result, index) => {
+          const url = getResultUrl(result, locale)
+          return (
+            <li key={`${result.collection}-${result.id}`} style={{ marginBottom: 16 }}>
+              <button
+                type="button"
+                onClick={() => onNavigate(url)}
+                style={{
+                  display: 'flex',
+                  gap: 8,
+                  alignItems: 'flex-start',
+                  textAlign: 'left',
+                  width: '100%',
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  cursor: 'pointer',
+                  color: 'inherit',
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.7')}
+                onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
+              >
+                <span
+                  style={{
+                    color: 'rgba(255,255,255,0.5)',
+                    fontSize: 16,
+                    flexShrink: 0,
+                    marginTop: 2,
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
+                  {index + 1}.
+                </span>
+                <div style={{ minWidth: 0 }}>
+                  <span style={{ fontWeight: 700, fontSize: 16, color: '#fff', display: 'block' }}>
+                    {query ? highlightMatches(result.title, query) : result.title}
+                  </span>
+
+                  {/* Contacts: email + phone */}
+                  {result.collection === 'contacts' && (
+                    <div style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', marginTop: 4 }}>
+                      {result.email && (
+                        <div>
+                          Email: {query ? highlightMatches(result.email, query) : result.email}
+                        </div>
+                      )}
+                      {result.phone && (
+                        <div>
+                          Tel.č.: {query ? highlightMatches(result.phone, query) : result.phone}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Pages & Articles: excerpt */}
+                  {result.collection !== 'contacts' && result.excerpt && (
+                    <p
+                      style={{
+                        fontSize: 14,
+                        color: 'rgba(255,255,255,0.7)',
+                        marginTop: 4,
+                        lineHeight: 1.6,
+                        margin: '4px 0 0 0',
+                      }}
+                    >
+                      {query ? highlightMatches(result.excerpt, query) : result.excerpt}
+                    </p>
+                  )}
+                </div>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}

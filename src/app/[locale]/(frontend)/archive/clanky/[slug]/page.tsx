@@ -17,6 +17,7 @@ import type { Media, ArticleCategory } from '@/payload-types'
 import Image from 'next/image'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
+import { redirect } from 'next/navigation'
 
 const articlesPath: Record<string, string> = {
   sk: 'clanky',
@@ -69,6 +70,33 @@ export default async function ArticleDetailPage({ params: paramsPromise }: Args)
   ])
 
   if (!article) {
+    // Slug might be from another locale (e.g. user switched locale) — find and redirect
+    const payload = await getPayload({ config: configPromise })
+    for (const otherLocale of locales) {
+      if (otherLocale === locale) continue
+      const otherResult = await payload.find({
+        collection: 'articles',
+        limit: 1,
+        locale: otherLocale,
+        pagination: false,
+        where: { slug: { equals: decodedSlug } },
+      })
+      if (otherResult.docs?.[0]) {
+        const correctResult = await payload.find({
+          collection: 'articles',
+          limit: 1,
+          locale,
+          pagination: false,
+          select: { slug: true },
+          where: { id: { equals: otherResult.docs[0].id } },
+        })
+        const correctSlug = correctResult.docs?.[0]?.slug
+        if (correctSlug && correctSlug !== decodedSlug) {
+          const pathSegment = articlesPath[locale] || 'clanky'
+          redirect(`/${locale}/archive/${pathSegment}/${correctSlug}`)
+        }
+      }
+    }
     return <PayloadRedirects url={url} />
   }
 
@@ -166,9 +194,23 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   }
 
   const serverUrl = getServerSideURL()
+  const payload = await getPayload({ config: configPromise })
   const languages: Record<string, string> = {}
   for (const loc of locales) {
-    languages[loc] = `${serverUrl}/${loc}/archive/${articlesPath[loc]}/${decodedSlug}`
+    if (loc === locale) {
+      languages[loc] = `${serverUrl}/${loc}/archive/${articlesPath[loc]}/${decodedSlug}`
+    } else {
+      const locResult = await payload.find({
+        collection: 'articles',
+        limit: 1,
+        locale: loc,
+        pagination: false,
+        select: { slug: true },
+        where: { id: { equals: article.id } },
+      })
+      const locSlug = locResult.docs?.[0]?.slug || decodedSlug
+      languages[loc] = `${serverUrl}/${loc}/archive/${articlesPath[loc]}/${locSlug}`
+    }
   }
 
   // If article has its own SEO, use it directly
