@@ -13,8 +13,15 @@ const bgClasses: Record<string, string> = {
 }
 
 function getCellBgClass(bg?: string | null): string {
-  if (!bg || bg === 'none') return ''
+  if (!bg || bg === 'none' || bg === 'custom') return ''
   return bgClasses[bg] || ''
+}
+
+function getCellBgStyle(bg?: string | null, customColor?: string | null): React.CSSProperties | undefined {
+  if (bg === 'custom' && customColor) {
+    return { backgroundColor: customColor }
+  }
+  return undefined
 }
 
 function extractPlainText(richText: unknown): string {
@@ -122,6 +129,7 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
                       tabIndex={canSort ? 0 : undefined}
                       onClick={canSort ? () => handleSort(cellIndex) : undefined}
                       onKeyDown={canSort ? (e) => handleSortKeyDown(e, cellIndex) : undefined}
+                      style={getCellBgStyle(cell.backgroundColor, cell.customBackgroundColor)}
                       className={cn(
                         'border border-border px-4 py-3 text-left font-semibold',
                         getCellBgClass(cell.backgroundColor),
@@ -153,6 +161,7 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
                     role="cell"
                     colSpan={cell.colSpan && cell.colSpan > 1 ? cell.colSpan : undefined}
                     rowSpan={cell.rowSpan && cell.rowSpan > 1 ? cell.rowSpan : undefined}
+                    style={getCellBgStyle(cell.backgroundColor, cell.customBackgroundColor)}
                     className={cn(
                       'border border-border px-4 py-3',
                       getCellBgClass(cell.backgroundColor),

@@ -10,6 +10,8 @@ import {
   ParagraphFeature,
   lexicalEditor,
   UnderlineFeature,
+  TextStateFeature,
+  defaultColors,
   type LinkFields,
 } from '@payloadcms/richtext-lexical'
 import { linkableCollections } from '@/fields/linkCollections'
@@ -24,6 +26,12 @@ export const defaultLexical = lexicalEditor({
     UnderlineFeature(),
     BoldFeature(),
     ItalicFeature(),
+    TextStateFeature({
+      state: {
+        color: defaultColors.text,
+        background: defaultColors.background,
+      },
+    }),
     FixedToolbarFeature(),
     InlineToolbarFeature(),
     BlocksFeature({

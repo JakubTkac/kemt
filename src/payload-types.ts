@@ -960,7 +960,11 @@ export interface TableBlock {
                * How many rows this cell spans
                */
               rowSpan?: number | null;
-              backgroundColor?: ('none' | 'gold' | 'lightGold' | 'lightGray' | 'white') | null;
+              backgroundColor?: ('none' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
+              /**
+               * Enter a hex color code (e.g. #FF5733)
+               */
+              customBackgroundColor?: string | null;
               id?: string | null;
             }[]
           | null;
@@ -1616,6 +1620,7 @@ export interface TableBlockSelect<T extends boolean = true> {
               colSpan?: T;
               rowSpan?: T;
               backgroundColor?: T;
+              customBackgroundColor?: T;
               id?: T;
             };
         id?: T;

@@ -6,6 +6,8 @@ import {
   LinkFeature,
   ParagraphFeature,
   InlineToolbarFeature,
+  TextStateFeature,
+  defaultColors,
 } from '@payloadcms/richtext-lexical'
 
 const cellEditor = lexicalEditor({
@@ -14,6 +16,11 @@ const cellEditor = lexicalEditor({
     BoldFeature(),
     ItalicFeature(),
     LinkFeature(),
+    TextStateFeature({
+      state: {
+        color: defaultColors.text,
+      },
+    }),
     InlineToolbarFeature(),
   ],
 })
@@ -132,12 +139,31 @@ export const Table: Block = {
                     { label: 'Light Gold', value: 'lightGold' },
                     { label: 'Light Gray', value: 'lightGray' },
                     { label: 'White', value: 'white' },
+                    { label: 'Custom', value: 'custom' },
                   ],
                   admin: {
                     width: '33%',
                   },
                 },
               ],
+            },
+            {
+              name: 'customBackgroundColor',
+              type: 'text',
+              label: 'Custom Background Color (hex)',
+              admin: {
+                placeholder: '#FF5733',
+                description: 'Enter a hex color code (e.g. #FF5733)',
+                condition: (_, siblingData) => siblingData?.backgroundColor === 'custom',
+              },
+              validate: (value: string | null | undefined, { siblingData }: { siblingData: Record<string, unknown> }) => {
+                if (siblingData?.backgroundColor !== 'custom') return true
+                if (!value) return 'Hex color is required when using custom background'
+                if (!/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(value)) {
+                  return 'Please enter a valid hex color (e.g. #FF5733 or #F53)'
+                }
+                return true
+              },
             },
           ],
         },
