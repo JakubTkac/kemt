@@ -1,0 +1,230 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import type { ScheduleData, ScheduleEntry } from '@/app/(payload)/api/schedule/[maisId]/route'
+
+interface ScheduleTableProps {
+  maisId: string
+  locale: string
+}
+
+const typeLabels: Record<string, Record<string, string>> = {
+  P: { sk: 'Prednáška', en: 'Lecture' },
+  CL: { sk: 'Cvičenie', en: 'Lab' },
+  S: { sk: 'Seminár', en: 'Seminar' },
+}
+
+const dayTranslations: Record<string, string> = {
+  Pondelok: 'Monday',
+  Utorok: 'Tuesday',
+  Streda: 'Wednesday',
+  Štvrtok: 'Thursday',
+  Piatok: 'Friday',
+  Sobota: 'Saturday',
+  Nedeľa: 'Sunday',
+}
+
+function getTypeColor(type: string): string {
+  switch (type) {
+    case 'P':
+      return 'bg-blue-50 border-blue-300 text-blue-900'
+    case 'CL':
+      return 'bg-green-50 border-green-300 text-green-900'
+    case 'S':
+      return 'bg-amber-50 border-amber-300 text-amber-900'
+    default:
+      return 'bg-gray-50 border-gray-300 text-gray-900'
+  }
+}
+
+export function ScheduleTable({ maisId, locale }: ScheduleTableProps) {
+  const [data, setData] = useState<ScheduleData | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetch(`/api/schedule/${maisId}`)
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to fetch')
+        return res.json()
+      })
+      .then((d: ScheduleData) => setData(d))
+      .catch(() => setError(locale === 'sk' ? 'Nepodarilo sa načítať rozvrh' : 'Failed to load schedule'))
+      .finally(() => setLoading(false))
+  }, [maisId, locale])
+
+  if (loading) {
+    return (
+      <div className="animate-pulse space-y-3">
+        <div className="h-8 bg-muted rounded w-full" />
+        <div className="h-24 bg-muted rounded w-full" />
+        <div className="h-24 bg-muted rounded w-full" />
+      </div>
+    )
+  }
+
+  if (error || !data) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        {error || (locale === 'sk' ? 'Rozvrh nie je k dispozícii' : 'Schedule not available')}
+      </p>
+    )
+  }
+
+  // Filter to only days that have entries
+  const activeDays = data.days.filter((d) => d.entries.length > 0)
+
+  if (activeDays.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        {locale === 'sk' ? 'Žiadne hodiny v rozvrhu' : 'No classes in schedule'}
+      </p>
+    )
+  }
+
+  // Find the min and max time slot indices used
+  let minSlot = data.timeSlots.length
+  let maxSlot = 0
+  for (const day of activeDays) {
+    for (const entry of day.entries) {
+      if (entry.startSlot < minSlot) minSlot = entry.startSlot
+      const end = entry.startSlot + entry.span
+      if (end > maxSlot) maxSlot = end
+    }
+  }
+
+  const visibleSlots = data.timeSlots.slice(minSlot, maxSlot)
+
+  return (
+    <div className="space-y-4">
+      <div className="overflow-x-auto -mx-4 px-4">
+        <table className="w-full border-collapse text-xs min-w-[600px]">
+          <thead>
+            <tr>
+              <th className="py-2 px-3 text-left font-semibold text-foreground bg-muted border border-border w-24">
+                {locale === 'sk' ? 'Deň' : 'Day'}
+              </th>
+              {visibleSlots.map((slot, i) => (
+                <th
+                  key={i}
+                  className="py-2 px-1 text-center font-medium text-foreground bg-muted border border-border whitespace-nowrap"
+                >
+                  {slot}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {activeDays.map((day) => (
+              <ScheduleRow
+                key={day.name}
+                day={day}
+                minSlot={minSlot}
+                maxSlot={maxSlot}
+                locale={locale}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Legend */}
+      <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block w-3 h-3 rounded-sm bg-blue-50 border border-blue-300" />
+          {locale === 'sk' ? 'Prednáška' : 'Lecture'}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block w-3 h-3 rounded-sm bg-green-50 border border-green-300" />
+          {locale === 'sk' ? 'Cvičenie' : 'Lab'}
+        </span>
+      </div>
+
+      <p className="text-xs text-muted-foreground">
+        {locale === 'sk' ? 'Zdroj: ' : 'Source: '}
+        <a
+          href="https://maisportal.tuke.sk/portal/rozvrhy.mais"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary hover:underline"
+        >
+          MAIS Portal TUKE
+        </a>
+      </p>
+    </div>
+  )
+}
+
+function ScheduleRow({
+  day,
+  minSlot,
+  maxSlot,
+  locale,
+}: {
+  day: { name: string; entries: ScheduleEntry[] }
+  minSlot: number
+  maxSlot: number
+  locale: string
+}) {
+  const totalCols = maxSlot - minSlot
+  const cells: React.ReactNode[] = []
+  let col = 0
+
+  // Sort entries by startSlot
+  const sorted = [...day.entries].sort((a, b) => a.startSlot - b.startSlot)
+
+  for (const entry of sorted) {
+    const relStart = entry.startSlot - minSlot
+
+    // Fill empty cells before this entry
+    if (relStart > col) {
+      cells.push(
+        <td
+          key={`empty-${col}`}
+          colSpan={relStart - col}
+          className="border border-border bg-background"
+        />,
+      )
+    }
+
+    const colorClass = getTypeColor(entry.type)
+    const typeLabel = typeLabels[entry.type]?.[locale] || entry.type
+
+    cells.push(
+      <td
+        key={`entry-${entry.startSlot}`}
+        colSpan={entry.span}
+        className={`border p-1.5 align-top ${colorClass}`}
+      >
+        <div className="font-semibold leading-tight">{entry.subject}</div>
+        <div className="mt-0.5 text-[10px] opacity-80">{typeLabel}</div>
+        <div className="mt-0.5 text-[10px] opacity-70">{entry.room}</div>
+        {entry.note && <div className="mt-0.5 text-[10px] opacity-60 italic">{entry.note}</div>}
+      </td>,
+    )
+
+    col = relStart + entry.span
+  }
+
+  // Fill remaining empty cells
+  if (col < totalCols) {
+    cells.push(
+      <td
+        key={`empty-end`}
+        colSpan={totalCols - col}
+        className="border border-border bg-background"
+      />,
+    )
+  }
+
+  const dayLabel = locale === 'sk' ? day.name : dayTranslations[day.name] || day.name
+
+  return (
+    <tr>
+      <td className="py-2 px-3 font-semibold text-primary border border-border bg-background whitespace-nowrap">
+        {dayLabel}
+      </td>
+      {cells}
+    </tr>
+  )
+}

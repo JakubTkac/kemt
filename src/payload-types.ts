@@ -1051,7 +1051,14 @@ export interface Contact {
     [k: string]: unknown;
   } | null;
   category?: (number | ContactCategory)[] | null;
+  /**
+   * MAIS employee ID (e.g. 156327)
+   */
   maisId?: string | null;
+  /**
+   * Show MAIS schedule on contact page
+   */
+  displaySchedule?: boolean | null;
   /**
    * Auto-generated from name. Leave empty to auto-generate.
    */
@@ -1812,6 +1819,7 @@ export interface ContactsSelect<T extends boolean = true> {
   content?: T;
   category?: T;
   maisId?: T;
+  displaySchedule?: T;
   slug?: T;
   updatedAt?: T;
   createdAt?: T;

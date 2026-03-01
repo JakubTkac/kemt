@@ -190,6 +190,24 @@ export const Contacts: CollectionConfig = {
       label: 'MAIS ID',
       admin: {
         position: 'sidebar',
+        description: {
+          en: 'MAIS employee ID (e.g. 156327)',
+          sk: 'MAIS ID zamestnanca (napr. 156327)',
+        },
+      },
+    },
+    {
+      name: 'displaySchedule',
+      type: 'checkbox',
+      label: { en: 'Display Schedule', sk: 'Zobraziť rozvrh' },
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        condition: (data) => Boolean(data?.maisId),
+        description: {
+          en: 'Show MAIS schedule on contact page',
+          sk: 'Zobraziť rozvrh z MAISu na stránke kontaktu',
+        },
       },
     },
     {

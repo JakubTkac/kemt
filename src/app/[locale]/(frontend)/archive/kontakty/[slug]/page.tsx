@@ -16,6 +16,7 @@ import type { Media } from '@/payload-types'
 import Image from 'next/image'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
+import { ScheduleTable } from '@/components/ScheduleTable'
 
 const contactsPath: Record<string, string> = {
   sk: 'kontakty',
@@ -246,6 +247,16 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
           {contact.content && (
             <div className="flex w-full h-auto flex-col gap-7">
               <RichText data={contact.content} enableGutter={false} enableProse={false} />
+            </div>
+          )}
+
+          {/* MAIS Schedule */}
+          {contact.maisId && contact.displaySchedule && (
+            <div className="flex flex-col gap-7 border-t border-border pt-10">
+              <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
+                {isSk ? 'Rozvrh' : 'Schedule'}
+              </h2>
+              <ScheduleTable maisId={contact.maisId} locale={locale} />
             </div>
           )}
         </div>
