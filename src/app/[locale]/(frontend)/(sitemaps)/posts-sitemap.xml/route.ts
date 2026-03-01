@@ -2,6 +2,12 @@ import { getServerSideSitemap } from 'next-sitemap'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
+import { locales } from '@/i18n/config'
+
+const articlesPath: Record<string, string> = {
+  sk: 'clanky',
+  en: 'articles',
+}
 
 const getArticlesSitemap = unstable_cache(
   async () => {
@@ -11,34 +17,39 @@ const getArticlesSitemap = unstable_cache(
       process.env.VERCEL_PROJECT_PRODUCTION_URL ||
       'https://example.com'
 
-    const results = await payload.find({
-      collection: 'articles',
-      overrideAccess: false,
-      draft: false,
-      depth: 0,
-      limit: 1000,
-      pagination: false,
-      where: {
-        _status: {
-          equals: 'published',
-        },
-      },
-      select: {
-        slug: true,
-        updatedAt: true,
-      },
-    })
-
     const dateFallback = new Date().toISOString()
+    const sitemap: { loc: string; lastmod: string; alternateRefs?: { href: string; hreflang: string }[] }[] = []
 
-    const sitemap = results.docs
-      ? results.docs
-          .filter((article) => Boolean(article?.slug))
-          .map((article) => ({
-            loc: `${SITE_URL}/archive/clanky/${article?.slug}`,
-            lastmod: article.updatedAt || dateFallback,
-          }))
-      : []
+    for (const locale of locales) {
+      const results = await payload.find({
+        collection: 'articles',
+        overrideAccess: false,
+        draft: false,
+        depth: 0,
+        limit: 1000,
+        pagination: false,
+        locale,
+        where: {
+          _status: {
+            equals: 'published',
+          },
+        },
+        select: {
+          slug: true,
+          updatedAt: true,
+        },
+      })
+
+      const pathSegment = articlesPath[locale] || 'clanky'
+
+      for (const article of results.docs) {
+        if (!article?.slug) continue
+        sitemap.push({
+          loc: `${SITE_URL}/${locale}/archive/${pathSegment}/${article.slug}`,
+          lastmod: article.updatedAt || dateFallback,
+        })
+      }
+    }
 
     return sitemap
   },
