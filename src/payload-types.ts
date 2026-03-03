@@ -236,7 +236,17 @@ export interface Page {
   /**
    * Article Index/Detail: layout for article pages. Contact Index/Detail: layout for contact pages (use {{contact.fullName}}, {{contact.content}}, etc.).
    */
-  pageType?: ('default' | 'articleIndex' | 'articleDetail' | 'contactIndex' | 'contactDetail') | null;
+  pageType?:
+    | (
+        | 'default'
+        | 'articleIndex'
+        | 'articleDetail'
+        | 'contactIndex'
+        | 'contactDetail'
+        | 'subjectIndex'
+        | 'subjectDetail'
+      )
+    | null;
   /**
    * Display breadcrumb navigation above content based on this page's position in the navigation tree.
    */
@@ -1128,6 +1138,7 @@ export interface Subject {
   completionType?: (number | null) | CompletionType;
   subjectType?: (number | null) | SubjectType;
   degreeLevel?: ('1' | '2' | '3') | null;
+  recommendedYear?: ('1' | '2' | '3') | null;
   teachingForm?: string | null;
   studyMethod?: string | null;
   weeklyHours?: string | null;
@@ -1156,6 +1167,32 @@ export interface Subject {
     D?: string | null;
     E?: string | null;
     FX?: string | null;
+  };
+  /**
+   * Additional rich text content displayed on the subject detail page.
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
   };
   /**
    * MAIS predmetId for scraping
@@ -1988,6 +2025,7 @@ export interface SubjectsSelect<T extends boolean = true> {
   completionType?: T;
   subjectType?: T;
   degreeLevel?: T;
+  recommendedYear?: T;
   teachingForm?: T;
   studyMethod?: T;
   weeklyHours?: T;
@@ -2012,6 +2050,14 @@ export interface SubjectsSelect<T extends boolean = true> {
         D?: T;
         E?: T;
         FX?: T;
+      };
+  content?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
       };
   maisId?: T;
   lastScrapedAt?: T;

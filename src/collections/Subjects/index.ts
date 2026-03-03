@@ -1,6 +1,13 @@
 import type { CollectionConfig, FieldHook } from 'payload'
 import { authenticated } from '../../access/authenticated'
 import { anyone } from '../../access/anyone'
+import {
+  MetaDescriptionField,
+  MetaImageField,
+  MetaTitleField,
+  OverviewField,
+  PreviewField,
+} from '@payloadcms/plugin-seo/fields'
 
 export const Subjects: CollectionConfig = {
   slug: 'subjects',
@@ -93,13 +100,30 @@ export const Subjects: CollectionConfig = {
               ],
             },
             {
-              name: 'degreeLevel',
-              type: 'select',
-              label: { en: 'Degree Level', sk: 'Stupeň štúdia' },
-              options: [
-                { label: { en: '1st (Bachelor)', sk: '1. (Bakalársky)' }, value: '1' },
-                { label: { en: '2nd (Master/Engineer)', sk: '2. (Inžiniersky)' }, value: '2' },
-                { label: { en: '3rd (Doctoral)', sk: '3. (Doktorandský)' }, value: '3' },
+              type: 'row',
+              fields: [
+                {
+                  name: 'degreeLevel',
+                  type: 'select',
+                  label: { en: 'Degree Level', sk: 'Stupeň štúdia' },
+                  admin: { width: '50%' },
+                  options: [
+                    { label: { en: '1st (Bachelor)', sk: '1. (Bakalársky)' }, value: '1' },
+                    { label: { en: '2nd (Master/Engineer)', sk: '2. (Inžiniersky)' }, value: '2' },
+                    { label: { en: '3rd (Doctoral)', sk: '3. (Doktorandský)' }, value: '3' },
+                  ],
+                },
+                {
+                  name: 'recommendedYear',
+                  type: 'select',
+                  label: { en: 'Recommended Year', sk: 'Odporúčaný ročník' },
+                  admin: { width: '50%' },
+                  options: [
+                    { label: { en: '1st year', sk: '1. ročník' }, value: '1' },
+                    { label: { en: '2nd year', sk: '2. ročník' }, value: '2' },
+                    { label: { en: '3rd year', sk: '3. ročník' }, value: '3' },
+                  ],
+                },
               ],
             },
           ],
@@ -255,6 +279,44 @@ export const Subjects: CollectionConfig = {
                 },
               ],
             },
+          ],
+        },
+        // ─── Tab 5: Extra Content ───
+        {
+          label: { en: 'Extra Content', sk: 'Doplnkový obsah' },
+          fields: [
+            {
+              name: 'content',
+              type: 'richText',
+              localized: true,
+              label: { en: 'Content', sk: 'Obsah' },
+              admin: {
+                description: {
+                  en: 'Additional rich text content displayed on the subject detail page.',
+                  sk: 'Doplnkový formátovaný obsah zobrazený na stránke detailu predmetu.',
+                },
+              },
+            },
+          ],
+        },
+        // ─── Tab 6: SEO ───
+        {
+          name: 'meta',
+          label: { en: 'SEO', sk: 'SEO' },
+          fields: [
+            OverviewField({
+              titlePath: 'meta.title',
+              descriptionPath: 'meta.description',
+              imagePath: 'meta.image',
+            }),
+            MetaTitleField({ hasGenerateFn: true }),
+            MetaImageField({ relationTo: 'media' }),
+            MetaDescriptionField({}),
+            PreviewField({
+              hasGenerateFn: true,
+              titlePath: 'meta.title',
+              descriptionPath: 'meta.description',
+            }),
           ],
         },
       ],

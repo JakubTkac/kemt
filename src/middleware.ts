@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { locales, defaultLocale, type Locale } from './i18n/config'
 
+// Map English archive paths to the actual filesystem route (Slovak)
+const archiveRewrites: Record<string, string> = {
+  'subjects': 'predmety',
+  'contacts': 'kontakty',
+  'articles': 'clanky',
+}
+
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
 
@@ -18,6 +25,16 @@ export function middleware(request: NextRequest) {
     (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`,
   )
   if (pathnameLocale) {
+    // Rewrite localized archive paths to filesystem routes
+    const archiveMatch = pathname.match(
+      new RegExp(`^/${pathnameLocale}/archive/(${Object.keys(archiveRewrites).join('|')})(/.*)?\$`),
+    )
+    if (archiveMatch) {
+      const fsSegment = archiveRewrites[archiveMatch[1]]
+      const rest = archiveMatch[2] || ''
+      const rewrittenPath = `/${pathnameLocale}/archive/${fsSegment}${rest}`
+      return NextResponse.rewrite(new URL(rewrittenPath, request.url))
+    }
     return NextResponse.next()
   }
 

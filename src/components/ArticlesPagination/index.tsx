@@ -32,22 +32,24 @@ export const ArticlesPagination: React.FC<ArticlesPaginationProps> = ({
 
   return (
     <nav aria-label="Pagination">
-      <div className="flex overflow-x-auto pb-10">
-        {pages.map((page) => (
-          <button
-            key={page}
-            type="button"
-            onClick={() => goToPage(page)}
-            aria-current={page === currentPage ? 'page' : undefined}
-            className={`flex-shrink-0 w-12 h-12 flex items-center justify-center text-base font-medium border transition-colors ${
-              page === currentPage
-                ? 'bg-[#111111] text-white border-[#111111]'
-                : 'bg-white text-black border-border hover:bg-gray-50'
-            }`}
-          >
-            {page}
-          </button>
-        ))}
+      <div className="flex justify-end overflow-x-auto py-6">
+        <div className="flex gap-1">
+          {pages.map((page) => (
+            <button
+              key={page}
+              type="button"
+              onClick={() => goToPage(page)}
+              aria-current={page === currentPage ? 'page' : undefined}
+              className={`flex-shrink-0 w-12 h-12 flex items-center justify-center text-base font-medium transition-colors ${
+                page === currentPage
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-white text-foreground border border-border hover:bg-secondary'
+              }`}
+            >
+              {page}
+            </button>
+          ))}
+        </div>
       </div>
     </nav>
   )

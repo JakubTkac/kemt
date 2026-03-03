@@ -142,6 +142,8 @@ export const Pages: CollectionConfig<'pages'> = {
         { label: { en: 'Article Detail Page', sk: 'Stránka detailu článku' }, value: 'articleDetail' },
         { label: { en: 'Contact Index Page', sk: 'Stránka zoznamu kontaktov' }, value: 'contactIndex' },
         { label: { en: 'Contact Detail Page', sk: 'Stránka detailu kontaktu' }, value: 'contactDetail' },
+        { label: { en: 'Subject Index Page', sk: 'Stránka zoznamu predmetov' }, value: 'subjectIndex' },
+        { label: { en: 'Subject Detail Page', sk: 'Stránka detailu predmetu' }, value: 'subjectDetail' },
       ],
       admin: {
         position: 'sidebar',

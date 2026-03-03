@@ -1,0 +1,477 @@
+import type { Metadata } from 'next'
+
+import { PayloadRedirects } from '@/components/PayloadRedirects'
+import configPromise from '@payload-config'
+import { getPayload } from 'payload'
+import { draftMode } from 'next/headers'
+import React, { cache } from 'react'
+import Link from 'next/link'
+
+import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { Breadcrumbs } from '@/components/Breadcrumbs'
+import RichText from '@/components/RichText'
+import { generateMeta } from '@/utilities/generateMeta'
+import { type Locale, locales, defaultLocale } from '@/i18n/config'
+import { getServerSideURL } from '@/utilities/getURL'
+import type { Contact, CompletionType, SubjectType, StudyProgram } from '@/payload-types'
+import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
+
+const subjectsPath: Record<string, string> = {
+  sk: 'predmety',
+  en: 'subjects',
+}
+
+const contactsPath: Record<string, string> = {
+  sk: 'kontakty',
+  en: 'contacts',
+}
+
+export async function generateStaticParams() {
+  const payload = await getPayload({ config: configPromise })
+  const params: { locale: string; slug: string }[] = []
+
+  for (const locale of locales) {
+    const subjects = await payload.find({
+      collection: 'subjects',
+      draft: false,
+      limit: 1000,
+      locale,
+      overrideAccess: false,
+      pagination: false,
+      select: { slug: true },
+    })
+
+    for (const doc of subjects.docs) {
+      if (doc.slug) {
+        params.push({ locale, slug: doc.slug })
+      }
+    }
+  }
+
+  return params
+}
+
+type Args = {
+  params: Promise<{
+    slug: string
+    locale?: Locale
+  }>
+}
+
+export default async function SubjectDetailPage({ params: paramsPromise }: Args) {
+  const { isEnabled: draft } = await draftMode()
+  const { slug, locale = defaultLocale } = await paramsPromise
+  const decodedSlug = decodeURIComponent(slug)
+  const pathSegment = subjectsPath[locale] || 'predmety'
+  const url = `/archive/${pathSegment}/${decodedSlug}`
+
+  const [subject, templatePage] = await Promise.all([
+    querySubjectBySlug({ slug: decodedSlug, locale }),
+    querySubjectDetailTemplate({ locale }),
+  ])
+
+  if (!subject) {
+    return <PayloadRedirects url={url} />
+  }
+
+  if (templatePage) {
+    return (
+      <article>
+        <PayloadRedirects disableNotFound url={url} />
+        {draft && <LivePreviewListener />}
+        <RenderBlocks blocks={templatePage.layout} locale={locale} />
+      </article>
+    )
+  }
+
+  const isSk = locale === 'sk'
+  const contactPath = contactsPath[locale] || 'kontakty'
+
+  const completionType = subject.completionType as CompletionType | null
+  const subjectType = subject.subjectType as SubjectType | null
+  const teachers = (subject.teachers || []).filter(
+    (t): t is Contact => typeof t !== 'number',
+  )
+  const studyPrograms = (subject.studyPrograms || []).filter(
+    (p): p is StudyProgram => typeof p !== 'number',
+  )
+
+  const semesterLabels: Record<string, string> = isSk
+    ? { ZS: 'Zimný semester', LS: 'Letný semester', ZS_LS: 'Zimný + Letný semester' }
+    : { ZS: 'Winter semester', LS: 'Summer semester', ZS_LS: 'Winter + Summer semester' }
+
+  const degreeLabels: Record<string, string> = isSk
+    ? { '1': '1. stupeň (Bc.)', '2': '2. stupeň (Ing.)', '3': '3. stupeň (PhD.)' }
+    : { '1': '1st level (Bc.)', '2': '2nd level (Eng.)', '3': '3rd level (PhD.)' }
+
+  const breadcrumbs: BreadcrumbItem[] = [
+    { label: isSk ? 'Predmety' : 'Subjects', href: `/archive/${pathSegment}` },
+    { label: subject.name, href: null },
+  ]
+
+  // Grade distribution colors
+  const gradeColors: Record<string, string> = {
+    A: 'bg-green-500',
+    B: 'bg-green-400',
+    C: 'bg-yellow-400',
+    D: 'bg-orange-400',
+    E: 'bg-orange-500',
+    FX: 'bg-red-500',
+  }
+
+  return (
+    <article>
+      <PayloadRedirects disableNotFound url={url} />
+      {draft && <LivePreviewListener />}
+
+      <div className="container mx-auto px-4 my-16">
+        <div className="pb-14">
+          <Breadcrumbs items={breadcrumbs} locale={locale} />
+        </div>
+
+        <div className="flex flex-col gap-10">
+          {/* Header */}
+          <div>
+            <div className="flex items-start gap-3 mb-4">
+              <span className="font-mono text-lg text-muted-foreground flex-shrink-0">
+                {subject.code}
+              </span>
+              {subject.abbreviation && (
+                <span className="text-lg text-muted-foreground">({subject.abbreviation})</span>
+              )}
+            </div>
+            <h1 className="text-2xl lg:text-3xl font-bold text-foreground mb-4">{subject.name}</h1>
+
+            {/* Badges */}
+            <div className="flex flex-wrap gap-2">
+              {subject.credits != null && (
+                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-primary text-white">
+                  {subject.credits} {isSk ? 'kreditov' : 'credits'}
+                </span>
+              )}
+              {subject.semester && (
+                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-[#F3F3F3] text-foreground">
+                  {semesterLabels[subject.semester]}
+                </span>
+              )}
+              {subject.degreeLevel && (
+                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-[#F3F3F3] text-foreground">
+                  {degreeLabels[subject.degreeLevel]}
+                </span>
+              )}
+              {subjectType?.title && (
+                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-[#F3F3F3] text-foreground">
+                  {subjectType.title}
+                </span>
+              )}
+              {completionType?.title && (
+                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-[#F3F3F3] text-foreground">
+                  {completionType.title}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Study Programs */}
+          {studyPrograms.length > 0 && (
+            <div className="flex flex-col gap-4 border-b border-border pb-10">
+              <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
+                {isSk ? 'Študijné programy' : 'Study Programs'}
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {studyPrograms.map((prog) => (
+                  <span
+                    key={prog.id}
+                    className="inline-flex items-center px-3 py-1 text-sm bg-[#F3F3F3] text-foreground"
+                  >
+                    {prog.title}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Teaching info grid */}
+          {(subject.teachingForm ||
+            subject.studyMethod ||
+            subject.language ||
+            subject.weeklyHours ||
+            subject.semesterHours) && (
+            <div className="flex flex-col gap-4 border-b border-border pb-10">
+              <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
+                {isSk ? 'Informácie o výučbe' : 'Teaching Information'}
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-5">
+                {subject.teachingForm && (
+                  <div>
+                    <h3 className="text-sm font-semibold text-foreground">
+                      {isSk ? 'Forma výučby' : 'Teaching Form'}
+                    </h3>
+                    <span className="text-sm text-muted-foreground">{subject.teachingForm}</span>
+                  </div>
+                )}
+                {subject.studyMethod && (
+                  <div>
+                    <h3 className="text-sm font-semibold text-foreground">
+                      {isSk ? 'Metóda štúdia' : 'Study Method'}
+                    </h3>
+                    <span className="text-sm text-muted-foreground">{subject.studyMethod}</span>
+                  </div>
+                )}
+                {subject.language && (
+                  <div>
+                    <h3 className="text-sm font-semibold text-foreground">
+                      {isSk ? 'Jazyk' : 'Language'}
+                    </h3>
+                    <span className="text-sm text-muted-foreground">{subject.language}</span>
+                  </div>
+                )}
+                {subject.weeklyHours && (
+                  <div>
+                    <h3 className="text-sm font-semibold text-foreground">
+                      {isSk ? 'Hodiny za týždeň (denná)' : 'Weekly Hours (full-time)'}
+                    </h3>
+                    <span className="text-sm text-muted-foreground">{subject.weeklyHours}</span>
+                  </div>
+                )}
+                {subject.semesterHours && (
+                  <div>
+                    <h3 className="text-sm font-semibold text-foreground">
+                      {isSk ? 'Hodiny za semester (externá)' : 'Semester Hours (part-time)'}
+                    </h3>
+                    <span className="text-sm text-muted-foreground">{subject.semesterHours}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Teachers */}
+          {(teachers.length > 0 || subject.teacherNames) && (
+            <div className="flex flex-col gap-4 border-b border-border pb-10">
+              <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
+                {isSk ? 'Vyučujúci' : 'Teachers'}
+              </h2>
+              {teachers.length > 0 ? (
+                <ul className="flex flex-col gap-2">
+                  {teachers.map((teacher) => {
+                    const fullName =
+                      teacher.fullName ||
+                      [
+                        teacher.titlesBeforeName,
+                        teacher.firstName,
+                        teacher.lastName,
+                        teacher.titlesAfterName,
+                      ]
+                        .filter(Boolean)
+                        .join(' ')
+                    return (
+                      <li key={teacher.id}>
+                        {teacher.slug ? (
+                          <Link
+                            href={`/archive/${contactPath}/${teacher.slug}`}
+                            className="text-primary hover:underline"
+                          >
+                            {fullName}
+                          </Link>
+                        ) : (
+                          <span className="text-foreground">{fullName}</span>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+              ) : (
+                subject.teacherNames && (
+                  <p className="text-sm text-muted-foreground whitespace-pre-line">
+                    {subject.teacherNames}
+                  </p>
+                )
+              )}
+            </div>
+          )}
+
+          {/* Content sections */}
+          {subject.prerequisites && (
+            <ContentSection
+              title={isSk ? 'Podmieňujúce predmety' : 'Prerequisites'}
+              content={subject.prerequisites}
+            />
+          )}
+
+          {subject.learningOutcomes && (
+            <ContentSection
+              title={isSk ? 'Výsledky vzdelávania' : 'Learning Outcomes'}
+              content={subject.learningOutcomes}
+            />
+          )}
+
+          {subject.courseOutline && (
+            <ContentSection
+              title={isSk ? 'Stručná osnova predmetu' : 'Course Outline'}
+              content={subject.courseOutline}
+            />
+          )}
+
+          {subject.completionConditions && (
+            <ContentSection
+              title={isSk ? 'Podmienky na absolvovanie' : 'Completion Conditions'}
+              content={subject.completionConditions}
+            />
+          )}
+
+          {subject.recommendedLiterature && (
+            <ContentSection
+              title={isSk ? 'Odporúčaná literatúra' : 'Recommended Literature'}
+              content={subject.recommendedLiterature}
+            />
+          )}
+
+          {subject.notes && (
+            <ContentSection
+              title={isSk ? 'Poznámky' : 'Notes'}
+              content={subject.notes}
+            />
+          )}
+
+          {/* Grade distribution */}
+          {subject.gradeDistribution &&
+            subject.totalGradedStudents != null &&
+            subject.totalGradedStudents > 0 && (
+              <div className="flex flex-col gap-4 border-b border-border pb-10">
+                <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
+                  {isSk ? 'Hodnotenie' : 'Grade Distribution'}
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {isSk ? 'Celkový počet hodnotených študentov' : 'Total graded students'}:{' '}
+                  <strong>{subject.totalGradedStudents}</strong>
+                </p>
+
+                {/* Grade bar */}
+                <div className="flex w-full h-8 overflow-hidden rounded">
+                  {(['A', 'B', 'C', 'D', 'E', 'FX'] as const).map((grade) => {
+                    const raw = subject.gradeDistribution?.[grade] || '0%'
+                    const pct = parseFloat(raw)
+                    if (pct <= 0) return null
+                    return (
+                      <div
+                        key={grade}
+                        className={`${gradeColors[grade]} flex items-center justify-center text-xs font-bold text-white`}
+                        style={{ width: `${pct}%` }}
+                        title={`${grade}: ${raw}`}
+                      >
+                        {pct >= 5 ? grade : ''}
+                      </div>
+                    )
+                  })}
+                </div>
+
+                {/* Grade legend */}
+                <div className="flex flex-wrap gap-4">
+                  {(['A', 'B', 'C', 'D', 'E', 'FX'] as const).map((grade) => {
+                    const raw = subject.gradeDistribution?.[grade] || '0%'
+                    return (
+                      <div key={grade} className="flex items-center gap-1.5 text-sm">
+                        <span
+                          className={`w-3 h-3 rounded-sm ${gradeColors[grade]}`}
+                        />
+                        <span className="font-medium">{grade}</span>
+                        <span className="text-muted-foreground">{raw}</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
+          {/* Rich text content from moderator */}
+          {subject.content && (
+            <div className="flex w-full h-auto flex-col gap-7">
+              <RichText data={subject.content} enableGutter={false} enableProse={false} />
+            </div>
+          )}
+        </div>
+      </div>
+    </article>
+  )
+}
+
+function ContentSection({ title, content }: { title: string; content: string }) {
+  return (
+    <div className="flex flex-col gap-4 border-b border-border pb-10">
+      <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
+        {title}
+      </h2>
+      <p className="text-sm text-foreground whitespace-pre-line leading-relaxed">{content}</p>
+    </div>
+  )
+}
+
+export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
+  const { slug, locale = defaultLocale } = await paramsPromise
+  const decodedSlug = decodeURIComponent(slug)
+  const subject = await querySubjectBySlug({ slug: decodedSlug, locale })
+  const serverUrl = getServerSideURL()
+
+  if (!subject) {
+    return { title: 'Not Found' }
+  }
+
+  const languages: Record<string, string> = {}
+  for (const loc of locales) {
+    languages[loc] = `${serverUrl}/${loc}/archive/${subjectsPath[loc]}/${decodedSlug}`
+  }
+
+  // Use SEO meta fields if filled, otherwise fall back to subject data
+  const meta = subject.meta as { title?: string; description?: string; image?: unknown } | undefined
+  const seoMeta = meta ? await generateMeta({ doc: { ...subject, meta } as any }) : {}
+
+  return {
+    ...seoMeta,
+    title: seoMeta.title || `${subject.code} - ${subject.name}`,
+    description: seoMeta.description || (subject.learningOutcomes
+      ? subject.learningOutcomes.slice(0, 160)
+      : undefined),
+    alternates: { languages },
+  }
+}
+
+const querySubjectBySlug = cache(async ({ slug, locale }: { slug: string; locale?: Locale }) => {
+  const { isEnabled: draft } = await draftMode()
+  const payload = await getPayload({ config: configPromise })
+
+  const result = await payload.find({
+    collection: 'subjects',
+    draft,
+    limit: 1,
+    depth: 2,
+    locale: locale || defaultLocale,
+    pagination: false,
+    overrideAccess: draft,
+    where: {
+      slug: { equals: slug },
+    },
+  })
+
+  return result.docs?.[0] || null
+})
+
+const querySubjectDetailTemplate = cache(async ({ locale }: { locale?: Locale }) => {
+  const { isEnabled: draft } = await draftMode()
+  const payload = await getPayload({ config: configPromise })
+
+  const result = await payload.find({
+    collection: 'pages',
+    draft,
+    limit: 1,
+    locale: locale || defaultLocale,
+    pagination: false,
+    overrideAccess: draft,
+    where: {
+      pageType: { equals: 'subjectDetail' },
+    },
+  })
+
+  return result.docs?.[0] || null
+})
