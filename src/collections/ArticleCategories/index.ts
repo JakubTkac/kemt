@@ -18,6 +18,7 @@ export const ArticleCategories: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug'],
+    group: { en: 'Articles', sk: 'Články' },
   },
   fields: [
     {

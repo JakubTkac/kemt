@@ -224,7 +224,6 @@ export function parseSubjectDetail(html: string, lang: 'sk' | 'en'): SubjectDeta
   // Skip header row (which contains non-data text like "Odporúčaný semester")
   for (const row of programRows) {
     const recSem = clean(row[1])
-    const prog = clean(row[2])
     const deg = clean(row[3])
     const method = clean(row[4])
     // Skip header rows
@@ -232,7 +231,15 @@ export function parseSubjectDetail(html: string, lang: 'sk' | 'en'): SubjectDeta
       recSem.includes('semester') || recSem.includes('Odporúčaný') ||
       recSem.includes('Recommended')
     ) continue
-    if (prog) {
+
+    // The program cell may contain multiple programs separated by <br/> tags.
+    // Split by <br/> BEFORE clean() to avoid concatenating them into one string.
+    const progNames = row[2]
+      .split(/<br\s*\/?>/)
+      .map((p) => clean(p))
+      .filter(Boolean)
+
+    for (const prog of progNames) {
       studyPrograms.push({
         recommendedSemester: recSem,
         program: prog,

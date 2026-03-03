@@ -7,6 +7,7 @@ export const Footer: GlobalConfig = {
     read: () => true,
   },
   admin: {
+    group: { en: 'Layout', sk: 'Rozloženie' },
     livePreview: {
       url: ({ locale }) => {
         return `${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}?locale=${locale?.code || 'sk'}`

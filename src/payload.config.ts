@@ -18,7 +18,9 @@ import { ContactCategories } from './collections/ContactCategories'
 import { Contacts } from './collections/Contacts'
 import { CompletionTypes } from './collections/CompletionTypes'
 import { SubjectTypes } from './collections/SubjectTypes'
+import { StudyPrograms } from './collections/StudyPrograms'
 import { Subjects } from './collections/Subjects'
+import { MaisSettings } from './globals/MaisSettings/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
@@ -92,10 +94,11 @@ export default buildConfig({
     Contacts,
     CompletionTypes,
     SubjectTypes,
+    StudyPrograms,
     Subjects,
   ],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer, Navigation],
+  globals: [Header, Footer, Navigation, MaisSettings],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,

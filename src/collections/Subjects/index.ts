@@ -17,6 +17,7 @@ export const Subjects: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['code', 'name', 'semester', 'credits', 'subjectType'],
+    group: { en: 'Subjects', sk: 'Predmety' },
     components: {
       beforeListTable: ['src/collections/Subjects/ScrapeButton'],
     },
@@ -179,40 +180,10 @@ export const Subjects: CollectionConfig = {
             },
             {
               name: 'studyPrograms',
-              type: 'array',
+              type: 'relationship',
+              relationTo: 'study-programs',
+              hasMany: true,
               label: { en: 'Study Programs', sk: 'Študijné programy' },
-              admin: { initCollapsed: true },
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'recommendedSemester',
-                      type: 'text',
-                      label: { en: 'Recommended Semester', sk: 'Odporúčaný semester' },
-                      admin: { width: '25%' },
-                    },
-                    {
-                      name: 'program',
-                      type: 'text',
-                      label: { en: 'Program', sk: 'Program' },
-                      admin: { width: '35%' },
-                    },
-                    {
-                      name: 'degree',
-                      type: 'text',
-                      label: { en: 'Degree', sk: 'Stupeň' },
-                      admin: { width: '15%' },
-                    },
-                    {
-                      name: 'method',
-                      type: 'text',
-                      label: { en: 'Method', sk: 'Metóda' },
-                      admin: { width: '25%' },
-                    },
-                  ],
-                },
-              ],
             },
           ],
         },

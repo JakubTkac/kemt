@@ -33,8 +33,9 @@ const labels = {
 } as const
 
 const ScrapeButton: React.FC = () => {
-  const { code } = useLocale()
-  const t = labels[code as keyof typeof labels] || labels.en
+  const locale = useLocale()
+  const localeCode = typeof locale === 'string' ? locale : locale?.code
+  const t = labels[localeCode as keyof typeof labels] || labels.en
 
   const [showConfirm, setShowConfirm] = useState(false)
   const [running, setRunning] = useState(false)
@@ -42,6 +43,7 @@ const ScrapeButton: React.FC = () => {
     success: boolean
     processed?: number
     errors?: number
+    error?: string
     log?: string[]
   } | null>(null)
 
@@ -157,7 +159,7 @@ const ScrapeButton: React.FC = () => {
             >
               {result.success
                 ? t.success(result.processed || 0)
-                : t.error}
+                : result.error || t.error}
             </h3>
             {result.errors !== undefined && result.errors > 0 && (
               <p style={{ color: 'var(--theme-error-500)', margin: '0 0 1rem' }}>

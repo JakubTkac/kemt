@@ -18,6 +18,7 @@ export const Contacts: CollectionConfig = {
   admin: {
     useAsTitle: 'fullName',
     defaultColumns: ['lastName', 'firstName', 'category', 'email'],
+    group: { en: 'Contacts', sk: 'Kontakty' },
   },
   fields: [
     {

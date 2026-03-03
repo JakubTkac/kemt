@@ -1,0 +1,13 @@
+diff --git a/dist/queries/sanitizeQueryValue.js b/dist/queries/sanitizeQueryValue.js
+index 86306809d85d8199703b8387f675f03705c7e7bc..0db743ce225f8c312261eeb4623b8b8cf9145abd 100644
+--- a/dist/queries/sanitizeQueryValue.js
++++ b/dist/queries/sanitizeQueryValue.js
+@@ -20,7 +20,7 @@ export const sanitizeQueryValue = ({ adapter, columns, field, isUUID, operator:
+             value: val.value
+         };
+     }
+-    if ((field.type === 'relationship' || field.type === 'upload') && !relationOrPath.endsWith('relationTo') && Array.isArray(formattedValue)) {
++    if ((field.type === 'relationship' || field.type === 'upload') && !relationOrPath.endsWith('relationTo') && Array.isArray(formattedValue) && !('hasMany' in field && field.hasMany)) {
+         const allPossibleIDTypes = [];
+         formattedValue.forEach((val)=>{
+             if (adapter.idType !== 'uuid' && typeof val === 'string') {

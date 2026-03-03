@@ -100,6 +100,9 @@ export const Navigation: GlobalConfig = {
   access: {
     read: () => true,
   },
+  admin: {
+    group: { en: 'Layout', sk: 'Rozloženie' },
+  },
   fields: [
     {
       name: 'items',

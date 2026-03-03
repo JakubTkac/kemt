@@ -33,6 +33,7 @@ export const Articles: CollectionConfig = {
     publishedAt: true,
   },
   admin: {
+    group: { en: 'Articles', sk: 'Články' },
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'publishedAt', 'updatedAt'],
     livePreview: {

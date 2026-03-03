@@ -76,6 +76,7 @@ export interface Config {
     contacts: Contact;
     'completion-types': CompletionType;
     'subject-types': SubjectType;
+    'study-programs': StudyProgram;
     subjects: Subject;
     redirects: Redirect;
     forms: Form;
@@ -103,6 +104,7 @@ export interface Config {
     contacts: ContactsSelect<false> | ContactsSelect<true>;
     'completion-types': CompletionTypesSelect<false> | CompletionTypesSelect<true>;
     'subject-types': SubjectTypesSelect<false> | SubjectTypesSelect<true>;
+    'study-programs': StudyProgramsSelect<false> | StudyProgramsSelect<true>;
     subjects: SubjectsSelect<false> | SubjectsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
@@ -123,16 +125,19 @@ export interface Config {
     header: Header;
     footer: Footer;
     'main-navigation': MainNavigation;
+    'mais-settings': MaisSetting;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'main-navigation': MainNavigationSelect<false> | MainNavigationSelect<true>;
+    'mais-settings': MaisSettingsSelect<false> | MaisSettingsSelect<true>;
   };
   locale: 'sk' | 'en';
-  user: User & {
-    collection: 'users';
+  widgets: {
+    collections: CollectionsWidget;
   };
+  user: User;
   jobs: {
     tasks: {
       schedulePublish: TaskSchedulePublish;
@@ -181,8 +186,41 @@ export interface Page {
     | QuickLinksBlock
     | SectionBlock
     | GalleryBlock
-    | CollapsibleBlock
-    | FileLinkBlock
+    | {
+        title: string;
+        content?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'collapsible';
+      }
+    | {
+        file: number | Media;
+        /**
+         * Override display name. Defaults to the file name if empty.
+         */
+        label?: string | null;
+        /**
+         * e.g. "pdf, 786kB" — shown in parentheses after the label.
+         */
+        fileInfo?: string | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'fileLink';
+      }
     | ContactListingBlock
     | ArticleListingBlock
     | TableBlock
@@ -856,49 +894,6 @@ export interface GalleryBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CollapsibleBlock".
- */
-export interface CollapsibleBlock {
-  title: string;
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'collapsible';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FileLinkBlock".
- */
-export interface FileLinkBlock {
-  file: number | Media;
-  /**
-   * Override display name. Defaults to the file name if empty.
-   */
-  label?: string | null;
-  /**
-   * e.g. "pdf, 786kB" — shown in parentheses after the label.
-   */
-  fileInfo?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'fileLink';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ContactListingBlock".
  */
 export interface ContactListingBlock {
@@ -1005,6 +1000,7 @@ export interface User {
       }[]
     | null;
   password?: string | null;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1102,6 +1098,24 @@ export interface SubjectType {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "study-programs".
+ */
+export interface StudyProgram {
+  id: number;
+  title: string;
+  /**
+   * Unique identifier (e.g. "pocitacove-siete")
+   */
+  value: string;
+  /**
+   * URL-friendly slug for subpages (auto-generated from title per locale)
+   */
+  slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "subjects".
  */
 export interface Subject {
@@ -1127,15 +1141,7 @@ export interface Subject {
    * Raw teacher names from MAIS (auto-populated by scraper)
    */
   teacherNames?: string | null;
-  studyPrograms?:
-    | {
-        recommendedSemester?: string | null;
-        program?: string | null;
-        degree?: string | null;
-        method?: string | null;
-        id?: string | null;
-      }[]
-    | null;
+  studyPrograms?: (number | StudyProgram)[] | null;
   learningOutcomes?: string | null;
   courseOutline?: string | null;
   prerequisites?: string | null;
@@ -1386,6 +1392,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'subject-types';
         value: number | SubjectType;
+      } | null)
+    | ({
+        relationTo: 'study-programs';
+        value: number | StudyProgram;
       } | null)
     | ({
         relationTo: 'subjects';
@@ -1956,6 +1966,17 @@ export interface SubjectTypesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "study-programs_select".
+ */
+export interface StudyProgramsSelect<T extends boolean = true> {
+  title?: T;
+  value?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "subjects_select".
  */
 export interface SubjectsSelect<T extends boolean = true> {
@@ -1974,15 +1995,7 @@ export interface SubjectsSelect<T extends boolean = true> {
   language?: T;
   teachers?: T;
   teacherNames?: T;
-  studyPrograms?:
-    | T
-    | {
-        recommendedSemester?: T;
-        program?: T;
-        degree?: T;
-        method?: T;
-        id?: T;
-      };
+  studyPrograms?: T;
   learningOutcomes?: T;
   courseOutline?: T;
   prerequisites?: T;
@@ -2456,6 +2469,27 @@ export interface MainNavigation {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mais-settings".
+ */
+export interface MaisSetting {
+  id: number;
+  /**
+   * MAIS zvolenaFakultaId (e.g. 6878 for FEI)
+   */
+  facultyId?: string | null;
+  /**
+   * MAIS zvolenePracoviskoId (e.g. 7046 for KPS)
+   */
+  departmentId?: string | null;
+  /**
+   * MAIS zvolenyAkademickyRokId (changes every year)
+   */
+  academicYearId?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -2641,6 +2675,28 @@ export interface MainNavigationSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mais-settings_select".
+ */
+export interface MaisSettingsSelect<T extends boolean = true> {
+  facultyId?: T;
+  departmentId?: T;
+  academicYearId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "collections_widget".
+ */
+export interface CollectionsWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskSchedulePublish".
  */
 export interface TaskSchedulePublish {
@@ -2660,6 +2716,49 @@ export interface TaskSchedulePublish {
     user?: (number | null) | User;
   };
   output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FileLinkBlock".
+ */
+export interface FileLinkBlock {
+  file: number | Media;
+  /**
+   * Override display name. Defaults to the file name if empty.
+   */
+  label?: string | null;
+  /**
+   * e.g. "pdf, 786kB" — shown in parentheses after the label.
+   */
+  fileInfo?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'fileLink';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CollapsibleBlock".
+ */
+export interface CollapsibleBlock {
+  title: string;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'collapsible';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

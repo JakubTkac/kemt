@@ -17,6 +17,7 @@ export const CompletionTypes: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'value'],
+    group: { en: 'Subjects', sk: 'Predmety' },
   },
   fields: [
     {
