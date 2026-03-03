@@ -74,6 +74,9 @@ export interface Config {
     articles: Article;
     'contact-categories': ContactCategory;
     contacts: Contact;
+    'completion-types': CompletionType;
+    'subject-types': SubjectType;
+    subjects: Subject;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -98,6 +101,9 @@ export interface Config {
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
     'contact-categories': ContactCategoriesSelect<false> | ContactCategoriesSelect<true>;
     contacts: ContactsSelect<false> | ContactsSelect<true>;
+    'completion-types': CompletionTypesSelect<false> | CompletionTypesSelect<true>;
+    'subject-types': SubjectTypesSelect<false> | SubjectTypesSelect<true>;
+    subjects: SubjectsSelect<false> | SubjectsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -1068,6 +1074,98 @@ export interface Contact {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "completion-types".
+ */
+export interface CompletionType {
+  id: number;
+  title: string;
+  /**
+   * Unique identifier used internally (e.g. "graded-credit-test")
+   */
+  value: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subject-types".
+ */
+export interface SubjectType {
+  id: number;
+  title: string;
+  /**
+   * Unique identifier used internally (e.g. "C" for Course)
+   */
+  value: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subjects".
+ */
+export interface Subject {
+  id: number;
+  code: string;
+  abbreviation?: string | null;
+  credits?: number | null;
+  semester?: ('ZS' | 'LS' | 'ZS_LS') | null;
+  name: string;
+  completionType?: (number | null) | CompletionType;
+  subjectType?: (number | null) | SubjectType;
+  degreeLevel?: ('1' | '2' | '3') | null;
+  teachingForm?: string | null;
+  studyMethod?: string | null;
+  weeklyHours?: string | null;
+  semesterHours?: string | null;
+  language?: string | null;
+  /**
+   * Linked contacts from the Contacts collection
+   */
+  teachers?: (number | Contact)[] | null;
+  /**
+   * Raw teacher names from MAIS (auto-populated by scraper)
+   */
+  teacherNames?: string | null;
+  studyPrograms?:
+    | {
+        recommendedSemester?: string | null;
+        program?: string | null;
+        degree?: string | null;
+        method?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  learningOutcomes?: string | null;
+  courseOutline?: string | null;
+  prerequisites?: string | null;
+  completionConditions?: string | null;
+  recommendedLiterature?: string | null;
+  notes?: string | null;
+  totalGradedStudents?: number | null;
+  gradeDistribution?: {
+    A?: string | null;
+    B?: string | null;
+    C?: string | null;
+    D?: string | null;
+    E?: string | null;
+    FX?: string | null;
+  };
+  /**
+   * MAIS predmetId for scraping
+   */
+  maisId?: string | null;
+  lastScrapedAt?: string | null;
+  lastModifiedMais?: string | null;
+  /**
+   * Auto-generated from name. Leave empty to auto-generate.
+   */
+  slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -1280,6 +1378,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'contacts';
         value: number | Contact;
+      } | null)
+    | ({
+        relationTo: 'completion-types';
+        value: number | CompletionType;
+      } | null)
+    | ({
+        relationTo: 'subject-types';
+        value: number | SubjectType;
+      } | null)
+    | ({
+        relationTo: 'subjects';
+        value: number | Subject;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -1820,6 +1930,79 @@ export interface ContactsSelect<T extends boolean = true> {
   category?: T;
   maisId?: T;
   displaySchedule?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "completion-types_select".
+ */
+export interface CompletionTypesSelect<T extends boolean = true> {
+  title?: T;
+  value?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subject-types_select".
+ */
+export interface SubjectTypesSelect<T extends boolean = true> {
+  title?: T;
+  value?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subjects_select".
+ */
+export interface SubjectsSelect<T extends boolean = true> {
+  code?: T;
+  abbreviation?: T;
+  credits?: T;
+  semester?: T;
+  name?: T;
+  completionType?: T;
+  subjectType?: T;
+  degreeLevel?: T;
+  teachingForm?: T;
+  studyMethod?: T;
+  weeklyHours?: T;
+  semesterHours?: T;
+  language?: T;
+  teachers?: T;
+  teacherNames?: T;
+  studyPrograms?:
+    | T
+    | {
+        recommendedSemester?: T;
+        program?: T;
+        degree?: T;
+        method?: T;
+        id?: T;
+      };
+  learningOutcomes?: T;
+  courseOutline?: T;
+  prerequisites?: T;
+  completionConditions?: T;
+  recommendedLiterature?: T;
+  notes?: T;
+  totalGradedStudents?: T;
+  gradeDistribution?:
+    | T
+    | {
+        A?: T;
+        B?: T;
+        C?: T;
+        D?: T;
+        E?: T;
+        FX?: T;
+      };
+  maisId?: T;
+  lastScrapedAt?: T;
+  lastModifiedMais?: T;
   slug?: T;
   updatedAt?: T;
   createdAt?: T;

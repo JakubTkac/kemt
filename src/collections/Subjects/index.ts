@@ -1,0 +1,348 @@
+import type { CollectionConfig, FieldHook } from 'payload'
+import { authenticated } from '../../access/authenticated'
+import { anyone } from '../../access/anyone'
+
+export const Subjects: CollectionConfig = {
+  slug: 'subjects',
+  labels: {
+    singular: { en: 'Subject', sk: 'Predmet' },
+    plural: { en: 'Subjects', sk: 'Predmety' },
+  },
+  access: {
+    create: authenticated,
+    delete: authenticated,
+    read: anyone,
+    update: authenticated,
+  },
+  admin: {
+    useAsTitle: 'name',
+    defaultColumns: ['code', 'name', 'semester', 'credits', 'subjectType'],
+    components: {
+      beforeListTable: ['src/collections/Subjects/ScrapeButton'],
+    },
+  },
+  fields: [
+    {
+      type: 'tabs',
+      tabs: [
+        // ─── Tab 1: Basic Info ───
+        {
+          label: { en: 'Basic Info', sk: 'Základné údaje' },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'code',
+                  type: 'text',
+                  required: true,
+                  unique: true,
+                  label: { en: 'Code', sk: 'Kód' },
+                  admin: { width: '25%' },
+                },
+                {
+                  name: 'abbreviation',
+                  type: 'text',
+                  label: { en: 'Abbreviation', sk: 'Skratka' },
+                  admin: { width: '25%' },
+                },
+                {
+                  name: 'credits',
+                  type: 'number',
+                  label: { en: 'Credits', sk: 'Kredity' },
+                  admin: { width: '25%' },
+                },
+                {
+                  name: 'semester',
+                  type: 'select',
+                  label: { en: 'Semester', sk: 'Semester' },
+                  options: [
+                    { label: { en: 'Winter (ZS)', sk: 'Zimný (ZS)' }, value: 'ZS' },
+                    { label: { en: 'Summer (LS)', sk: 'Letný (LS)' }, value: 'LS' },
+                    { label: { en: 'Both (ZS+LS)', sk: 'Oba (ZS+LS)' }, value: 'ZS_LS' },
+                  ],
+                  admin: { width: '25%' },
+                },
+              ],
+            },
+            {
+              name: 'name',
+              type: 'text',
+              required: true,
+              localized: true,
+              label: { en: 'Name', sk: 'Názov' },
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'completionType',
+                  type: 'relationship',
+                  relationTo: 'completion-types',
+                  label: { en: 'Completion Type', sk: 'Typ ukončenia' },
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'subjectType',
+                  type: 'relationship',
+                  relationTo: 'subject-types',
+                  label: { en: 'Subject Type', sk: 'Typ predmetu' },
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+            {
+              name: 'degreeLevel',
+              type: 'select',
+              label: { en: 'Degree Level', sk: 'Stupeň štúdia' },
+              options: [
+                { label: { en: '1st (Bachelor)', sk: '1. (Bakalársky)' }, value: '1' },
+                { label: { en: '2nd (Master/Engineer)', sk: '2. (Inžiniersky)' }, value: '2' },
+                { label: { en: '3rd (Doctoral)', sk: '3. (Doktorandský)' }, value: '3' },
+              ],
+            },
+          ],
+        },
+        // ─── Tab 2: Teaching ───
+        {
+          label: { en: 'Teaching', sk: 'Výučba' },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'teachingForm',
+                  type: 'text',
+                  localized: true,
+                  label: { en: 'Teaching Form', sk: 'Forma výučby' },
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'studyMethod',
+                  type: 'text',
+                  localized: true,
+                  label: { en: 'Study Method', sk: 'Metóda štúdia' },
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'weeklyHours',
+                  type: 'text',
+                  label: { en: 'Weekly Hours (daily form)', sk: 'Hodiny za týždeň (denná forma)' },
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'semesterHours',
+                  type: 'text',
+                  label: {
+                    en: 'Semester Hours (external form)',
+                    sk: 'Hodiny za semester (externá forma)',
+                  },
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+            {
+              name: 'language',
+              type: 'text',
+              localized: true,
+              label: { en: 'Language', sk: 'Jazyk' },
+            },
+            {
+              name: 'teachers',
+              type: 'relationship',
+              relationTo: 'contacts',
+              hasMany: true,
+              label: { en: 'Teachers', sk: 'Vyučujúci' },
+              admin: {
+                description: {
+                  en: 'Linked contacts from the Contacts collection',
+                  sk: 'Prepojené kontakty z kolekcie Kontakty',
+                },
+              },
+            },
+            {
+              name: 'teacherNames',
+              type: 'textarea',
+              label: { en: 'Teacher Names (from MAIS)', sk: 'Mená vyučujúcich (z MAISu)' },
+              admin: {
+                readOnly: true,
+                description: {
+                  en: 'Raw teacher names from MAIS (auto-populated by scraper)',
+                  sk: 'Pôvodné mená vyučujúcich z MAISu (automaticky vyplnené scrapperom)',
+                },
+              },
+            },
+            {
+              name: 'studyPrograms',
+              type: 'array',
+              label: { en: 'Study Programs', sk: 'Študijné programy' },
+              admin: { initCollapsed: true },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'recommendedSemester',
+                      type: 'text',
+                      label: { en: 'Recommended Semester', sk: 'Odporúčaný semester' },
+                      admin: { width: '25%' },
+                    },
+                    {
+                      name: 'program',
+                      type: 'text',
+                      label: { en: 'Program', sk: 'Program' },
+                      admin: { width: '35%' },
+                    },
+                    {
+                      name: 'degree',
+                      type: 'text',
+                      label: { en: 'Degree', sk: 'Stupeň' },
+                      admin: { width: '15%' },
+                    },
+                    {
+                      name: 'method',
+                      type: 'text',
+                      label: { en: 'Method', sk: 'Metóda' },
+                      admin: { width: '25%' },
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        // ─── Tab 3: Content ───
+        {
+          label: { en: 'Content', sk: 'Obsah' },
+          fields: [
+            {
+              name: 'learningOutcomes',
+              type: 'textarea',
+              localized: true,
+              label: { en: 'Learning Outcomes', sk: 'Výsledky vzdelávania' },
+            },
+            {
+              name: 'courseOutline',
+              type: 'textarea',
+              localized: true,
+              label: { en: 'Course Outline', sk: 'Stručná osnova predmetu' },
+            },
+            {
+              name: 'prerequisites',
+              type: 'text',
+              localized: true,
+              label: { en: 'Prerequisites', sk: 'Podmieňujúce predmety' },
+            },
+            {
+              name: 'completionConditions',
+              type: 'textarea',
+              localized: true,
+              label: { en: 'Completion Conditions', sk: 'Podmienky na absolvovanie' },
+            },
+            {
+              name: 'recommendedLiterature',
+              type: 'textarea',
+              label: { en: 'Recommended Literature', sk: 'Odporúčaná literatúra' },
+            },
+            {
+              name: 'notes',
+              type: 'textarea',
+              localized: true,
+              label: { en: 'Notes', sk: 'Poznámky' },
+            },
+          ],
+        },
+        // ─── Tab 4: Grades ───
+        {
+          label: { en: 'Grades', sk: 'Hodnotenie' },
+          fields: [
+            {
+              name: 'totalGradedStudents',
+              type: 'number',
+              label: { en: 'Total Graded Students', sk: 'Celkový počet hodnotených študentov' },
+            },
+            {
+              name: 'gradeDistribution',
+              type: 'group',
+              label: { en: 'Grade Distribution', sk: 'Rozdelenie hodnotení' },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'A', type: 'text', label: 'A', admin: { width: '16%' } },
+                    { name: 'B', type: 'text', label: 'B', admin: { width: '16%' } },
+                    { name: 'C', type: 'text', label: 'C', admin: { width: '16%' } },
+                    { name: 'D', type: 'text', label: 'D', admin: { width: '16%' } },
+                    { name: 'E', type: 'text', label: 'E', admin: { width: '16%' } },
+                    { name: 'FX', type: 'text', label: 'FX', admin: { width: '16%' } },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    // ─── Sidebar fields ───
+    {
+      name: 'maisId',
+      type: 'text',
+      label: 'MAIS ID',
+      admin: {
+        position: 'sidebar',
+        description: {
+          en: 'MAIS predmetId for scraping',
+          sk: 'MAIS predmetId pre scraping',
+        },
+      },
+    },
+    {
+      name: 'lastScrapedAt',
+      type: 'date',
+      label: { en: 'Last Scraped', sk: 'Posledný scraping' },
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        date: { pickerAppearance: 'dayAndTime' },
+      },
+    },
+    {
+      name: 'lastModifiedMais',
+      type: 'text',
+      label: { en: 'Last Modified in MAIS', sk: 'Posledná zmena v MAISe' },
+      admin: { position: 'sidebar', readOnly: true },
+    },
+    {
+      name: 'slug',
+      type: 'text',
+      unique: true,
+      index: true,
+      admin: {
+        position: 'sidebar',
+        description: {
+          en: 'Auto-generated from name. Leave empty to auto-generate.',
+          sk: 'Automaticky vygenerované z názvu. Nechajte prázdne pre automatické generovanie.',
+        },
+      },
+      hooks: {
+        beforeChange: [
+          (({ data, value }) => {
+            if (value) return value
+            if (!data?.name) return value
+            return data.name
+              .toLowerCase()
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '')
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/^-|-$/g, '')
+          }) as FieldHook,
+        ],
+      },
+    },
+  ],
+}
