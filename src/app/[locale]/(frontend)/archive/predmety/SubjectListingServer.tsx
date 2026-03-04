@@ -20,6 +20,8 @@ export const SubjectListingServer: React.FC<Props> = async ({ locale, searchPara
   const semester = searchParams.semester || null
   const degree = searchParams.degree || null
   const year = searchParams.year || null
+  const obligation = searchParams.obligation || null
+  const profile = searchParams.profile || null
 
   // Build where clause
   const conditions: Where[] = []
@@ -56,6 +58,14 @@ export const SubjectListingServer: React.FC<Props> = async ({ locale, searchPara
 
   if (year) {
     conditions.push({ recommendedYear: { equals: year } })
+  }
+
+  if (obligation) {
+    conditions.push({ obligationType: { equals: obligation } })
+  }
+
+  if (profile) {
+    conditions.push({ profileSubjectType: { equals: profile } })
   }
 
   const where: Where = conditions.length > 1
@@ -114,6 +124,8 @@ export const SubjectListingServer: React.FC<Props> = async ({ locale, searchPara
       activeSemester={semester}
       activeDegree={degree}
       activeYear={year}
+      activeObligation={obligation}
+      activeProfile={profile}
     />
   )
 }

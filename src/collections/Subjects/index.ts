@@ -88,15 +88,35 @@ export const Subjects: CollectionConfig = {
                   type: 'relationship',
                   relationTo: 'completion-types',
                   label: { en: 'Completion Type', sk: 'Typ ukončenia' },
-                  admin: { width: '50%' },
+                  admin: { width: '33%' },
                 },
                 {
                   name: 'subjectType',
                   type: 'relationship',
                   relationTo: 'subject-types',
                   label: { en: 'Subject Type', sk: 'Typ predmetu' },
-                  admin: { width: '50%' },
+                  admin: { width: '33%' },
                 },
+                {
+                  name: 'obligationType',
+                  type: 'select',
+                  label: { en: 'Obligation Type', sk: 'Typ povinnosti' },
+                  options: [
+                    { label: { en: 'Compulsory (P)', sk: 'Povinný (P)' }, value: 'P' },
+                    { label: { en: 'Compulsory-elective (PV)', sk: 'Povinne voliteľný (PV)' }, value: 'PV' },
+                    { label: { en: 'Elective (V)', sk: 'Výberový (V)' }, value: 'V' },
+                  ],
+                  admin: { width: '33%' },
+                },
+              ],
+            },
+            {
+              name: 'profileSubjectType',
+              type: 'select',
+              label: { en: 'Profile Subject Type', sk: 'Druh profilového predmetu' },
+              options: [
+                { label: { en: 'Profile Subject (PP)', sk: 'Profilový predmet (PP)' }, value: 'PP' },
+                { label: { en: 'Further Profile Subject (DPP)', sk: 'Ďalší profilový predmet (DPP)' }, value: 'DPP' },
               ],
             },
             {

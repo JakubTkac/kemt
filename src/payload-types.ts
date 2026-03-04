@@ -1137,6 +1137,8 @@ export interface Subject {
   name: string;
   completionType?: (number | null) | CompletionType;
   subjectType?: (number | null) | SubjectType;
+  obligationType?: ('P' | 'PV' | 'V') | null;
+  profileSubjectType?: ('PP' | 'DPP') | null;
   degreeLevel?: ('1' | '2' | '3') | null;
   recommendedYear?: ('1' | '2' | '3') | null;
   teachingForm?: string | null;
@@ -2024,6 +2026,8 @@ export interface SubjectsSelect<T extends boolean = true> {
   name?: T;
   completionType?: T;
   subjectType?: T;
+  obligationType?: T;
+  profileSubjectType?: T;
   degreeLevel?: T;
   recommendedYear?: T;
   teachingForm?: T;
@@ -2531,6 +2535,22 @@ export interface MaisSetting {
    * MAIS zvolenyAkademickyRokId (changes every year)
    */
   academicYearId?: string | null;
+  /**
+   * MAIS zvolenyStudijnyProgramStudiaId for bachelor programme (e.g. 60572174)
+   */
+  bachelorProgramId?: string | null;
+  /**
+   * MAIS zvolenyStudijnyProgramStudiaId for master programme (e.g. 60572217)
+   */
+  masterProgramId?: string | null;
+  /**
+   * MAIS zvoleneObdobieId for winter semester (e.g. 59680896 for ZS 2025/2026)
+   */
+  winterPeriodId?: string | null;
+  /**
+   * MAIS zvoleneObdobieId for summer semester (e.g. 59681160 for LS 2025/2026)
+   */
+  summerPeriodId?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2727,6 +2747,10 @@ export interface MaisSettingsSelect<T extends boolean = true> {
   facultyId?: T;
   departmentId?: T;
   academicYearId?: T;
+  bachelorProgramId?: T;
+  masterProgramId?: T;
+  winterPeriodId?: T;
+  summerPeriodId?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

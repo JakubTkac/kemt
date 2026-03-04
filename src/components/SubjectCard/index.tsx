@@ -21,6 +21,16 @@ const degreeLabels: Record<string, Record<string, string>> = {
   en: { '1': 'Bc.', '2': 'Eng.', '3': 'PhD.' },
 }
 
+const obligationLabels: Record<string, Record<string, string>> = {
+  sk: { P: 'Povinný', PV: 'Povinne vol.', V: 'Výberový' },
+  en: { P: 'Compulsory', PV: 'Comp.-elective', V: 'Elective' },
+}
+
+const profileLabels: Record<string, Record<string, string>> = {
+  sk: { PP: 'Profilový', DPP: 'Ďalší profilový' },
+  en: { PP: 'Profile', DPP: 'Further profile' },
+}
+
 interface SubjectCardProps {
   subject: Subject
   className?: string
@@ -81,6 +91,16 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, className }) 
           {completionType?.title && (
             <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-[#F3F3F3] text-foreground">
               {completionType.title}
+            </span>
+          )}
+          {subject.obligationType && (
+            <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-[#F3F3F3] text-foreground">
+              {(obligationLabels[locale] || obligationLabels.sk)[subject.obligationType]}
+            </span>
+          )}
+          {subject.profileSubjectType && (
+            <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-[#F3F3F3] text-foreground">
+              {(profileLabels[locale] || profileLabels.sk)[subject.profileSubjectType]}
             </span>
           )}
         </div>

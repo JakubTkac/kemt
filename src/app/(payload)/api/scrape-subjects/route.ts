@@ -4,6 +4,7 @@ import configPromise from '@payload-config'
 import {
   parseSubjectList,
   parseSubjectDetail,
+  parseStudyProgramPage,
   type SubjectListItem,
 } from './parsers'
 
@@ -83,6 +84,36 @@ async function fetchDetailPage(
   }
 
   return postRes.text()
+}
+
+async function fetchProgrammePage(
+  facultyId: string,
+  academicYearId: string,
+  programId: string,
+  session: MaisSession,
+  lang: 'sk' | 'en' = 'sk',
+): Promise<string> {
+  const langParam = lang === 'en' ? '?lang=en' : ''
+
+  const body = new URLSearchParams({
+    akcia: 'zobraz_studijny_program',
+    zvolenaFakultaId: facultyId,
+    zvolenyARKSId: academicYearId,
+    zvolenaFormaStudia: '',
+    zvolenyStupenStudia: '',
+    zvolenyStudijnyProgramStudiaId: programId,
+  })
+
+  const res = await fetch(`${MAIS_URL}/studijneProgramy.mais${langParam}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Cookie: session.cookie,
+    },
+    body: body.toString(),
+  })
+
+  return res.text()
 }
 
 function delay(ms: number): Promise<void> {
@@ -205,7 +236,7 @@ async function findOrCreateStudyProgram(
       await payload.update({
         collection: 'study-programs',
         id: existing.docs[0].id,
-        data: { title: enName, slug: slugify(cleanProgramName(enName)) },
+        data: { title: enName, slug: slugify(enName) },
         locale: 'en',
       })
     }
@@ -214,7 +245,7 @@ async function findOrCreateStudyProgram(
 
   const created = await payload.create({
     collection: 'study-programs',
-    data: { title: skName, value, slug: slugify(cleanProgramName(skName)) },
+    data: { title: skName, value, slug: slugify(skName) },
     locale: 'sk',
   })
 
@@ -222,7 +253,7 @@ async function findOrCreateStudyProgram(
     await payload.update({
       collection: 'study-programs',
       id: created.id,
-      data: { title: enName, slug: slugify(cleanProgramName(enName)) },
+      data: { title: enName, slug: slugify(enName) },
       locale: 'en',
     })
   }
@@ -285,6 +316,8 @@ export async function POST(request: NextRequest) {
   const facultyId = (maisSettings.facultyId as string) || ''
   const departmentId = (maisSettings.departmentId as string) || ''
   const academicYearId = (maisSettings.academicYearId as string) || ''
+  const bachelorProgramId = (maisSettings.bachelorProgramId as string) || ''
+  const masterProgramId = (maisSettings.masterProgramId as string) || ''
 
   if (!facultyId || !departmentId || !academicYearId) {
     return NextResponse.json(
@@ -443,16 +476,18 @@ export async function POST(request: NextRequest) {
 
             if (enName) programsWithEn.add(code)
 
-            const valueSlug = slugify(cleanProgramName(skProg.program))
+            const cleanSkName = cleanProgramName(skProg.program)
+            const cleanEnName = enName ? cleanProgramName(enName) : ''
+            const valueSlug = slugify(cleanSkName)
             if (!studyProgramCache.has(code)) {
-              const id = await findOrCreateStudyProgram(payload, valueSlug, skProg.program, enName)
+              const id = await findOrCreateStudyProgram(payload, valueSlug, cleanSkName, cleanEnName)
               studyProgramCache.set(code, id)
-            } else if (enName) {
+            } else if (cleanEnName) {
               const existingId = studyProgramCache.get(code)!
               await payload.update({
                 collection: 'study-programs',
                 id: existingId,
-                data: { title: enName, slug: slugify(cleanProgramName(enName)) },
+                data: { title: cleanEnName, slug: slugify(cleanEnName) },
                 locale: 'en',
               })
               programsWithEn.add(code)
@@ -676,6 +711,311 @@ export async function POST(request: NextRequest) {
           )
         }
       }
+    }
+
+    // ─── Step 5: Scrape study programme pages for year info + missing subjects ───
+    const programIds = [
+      { id: bachelorProgramId, label: 'Bachelor', degree: '1' as const },
+      { id: masterProgramId, label: 'Master', degree: '2' as const },
+    ].filter((p) => p.id)
+
+    if (programIds.length > 0) {
+      log.push(`\n--- Step 5: Scraping study programme pages ---`)
+
+      // Collect all programme subjects with year info
+      const yearMap = new Map<string, string>() // code → year
+
+      for (const prog of programIds) {
+        try {
+          log.push(`Fetching ${prog.label} programme page (SK)...`)
+          await delay(300)
+          const skProgHtml = await fetchProgrammePage(
+            facultyId,
+            academicYearId,
+            prog.id,
+            skSession,
+            'sk',
+          )
+          const skProgSubjects = parseStudyProgramPage(skProgHtml)
+          log.push(`  Found ${skProgSubjects.length} subjects in ${prog.label} SK programme`)
+
+          if (skProgSubjects.length === 0) {
+            log.push(`  No subjects found in HTML (${skProgHtml.length} chars)`)
+          }
+
+          // Fetch EN version for English names
+          await delay(300)
+          const enProgHtml = await fetchProgrammePage(
+            facultyId,
+            academicYearId,
+            prog.id,
+            enSession,
+            'en',
+          )
+          const enProgSubjects = parseStudyProgramPage(enProgHtml)
+          log.push(`  Found ${enProgSubjects.length} subjects in ${prog.label} EN programme`)
+
+          // Build EN name lookup by code
+          const enNameByCode = new Map<string, string>()
+          for (const enSub of enProgSubjects) {
+            enNameByCode.set(enSub.code, enSub.name)
+          }
+
+          // Process each subject from this programme
+          let newSubjects = 0
+          let updatedSubjects = 0
+
+          for (const progSub of skProgSubjects) {
+            // Store the year (use the lowest year if subject appears in multiple)
+            const existingYear = yearMap.get(progSub.code)
+            if (!existingYear || parseInt(progSub.year) < parseInt(existingYear)) {
+              yearMap.set(progSub.code, progSub.year)
+            }
+
+            // Check if subject already exists in DB
+            const existing = await payload.find({
+              collection: 'subjects',
+              where: { code: { equals: progSub.code } },
+              limit: 1,
+              locale: 'sk',
+            })
+
+            if (existing.docs.length > 0) {
+              // Subject exists — update recommendedYear, obligationType, profileSubjectType
+              const doc = existing.docs[0] as unknown as Record<string, unknown>
+              const updateData: Record<string, unknown> = {}
+
+              const newYear = progSub.year as '1' | '2' | '3'
+              if (newYear && !doc.recommendedYear) {
+                updateData.recommendedYear = newYear
+              }
+
+              const oType = ['P', 'PV', 'V'].includes(progSub.subjectType)
+                ? progSub.subjectType : undefined
+              if (oType && !doc.obligationType) {
+                updateData.obligationType = oType
+              }
+
+              const pType = ['PP', 'DPP'].includes(progSub.profileSubjectType)
+                ? progSub.profileSubjectType : undefined
+              if (pType && !doc.profileSubjectType) {
+                updateData.profileSubjectType = pType
+              }
+
+              if (Object.keys(updateData).length > 0) {
+                await payload.update({
+                  collection: 'subjects',
+                  id: existing.docs[0].id,
+                  data: updateData,
+                  locale: 'sk',
+                })
+                updatedSubjects++
+              }
+            } else {
+              // Subject doesn't exist — fetch details and create it
+              try {
+                log.push(`  New subject: ${progSub.code} - ${progSub.name} (fetching details...)`)
+                await delay(200)
+                const detailHtml = await fetchDetailPage(progSub.maisId, skSession, 'sk')
+                const detail = parseSubjectDetail(detailHtml, 'sk')
+
+                await delay(200)
+                const enDetailHtml = await fetchDetailPage(progSub.maisId, enSession, 'en')
+                const enDetail = parseSubjectDetail(enDetailHtml, 'en')
+
+                // Find/create enum values
+                if (progSub.completionType && !completionTypeCache.has(progSub.completionType)) {
+                  const id = await findOrCreateCompletionType(
+                    payload,
+                    progSub.completionType,
+                    '',
+                  )
+                  completionTypeCache.set(progSub.completionType, id)
+                }
+                const completionTypeId = completionTypeCache.get(progSub.completionType)
+
+                // obligationType (P/PV/V) and profileSubjectType (PP/DPP)
+                // are select fields, no need for lookup — just pass the raw value
+                const obligationType = ['P', 'PV', 'V'].includes(progSub.subjectType)
+                  ? progSub.subjectType as 'P' | 'PV' | 'V'
+                  : undefined
+                const profileSubjectType = ['PP', 'DPP'].includes(progSub.profileSubjectType)
+                  ? progSub.profileSubjectType as 'PP' | 'DPP'
+                  : undefined
+
+                // Find teachers
+                const teacherNames = detail?.teachers || []
+                const teacherIds = await findContactsByNames(payload, teacherNames)
+
+                // Determine degree level
+                let degreeLevel: string = prog.degree
+                if (detail?.degreeLevel) {
+                  const dl = detail.degreeLevel
+                  if (dl.includes('1') || dl.includes('Bakalár')) degreeLevel = '1'
+                  else if (dl.includes('2') || dl.includes('Inžinier')) degreeLevel = '2'
+                  else if (dl.includes('3') || dl.includes('Doktor')) degreeLevel = '3'
+                }
+
+                // Find/create study programs from detail page
+                const studyProgramIds: number[] = []
+                if (detail?.studyPrograms?.length) {
+                  const seenCodes = new Set<string>()
+                  for (const sp of detail.studyPrograms) {
+                    if (!sp.program) continue
+                    const spCode = extractProgramCode(sp.program)
+                    if (!spCode || seenCodes.has(spCode)) continue
+                    seenCodes.add(spCode)
+
+                    const cleanSk = cleanProgramName(sp.program)
+                    const spValueSlug = slugify(cleanSk)
+                    if (!studyProgramCache.has(spCode)) {
+                      const spId = await findOrCreateStudyProgram(
+                        payload, spValueSlug, cleanSk, '',
+                      )
+                      studyProgramCache.set(spCode, spId)
+                    }
+                    const spId = studyProgramCache.get(spCode)!
+                    if (!studyProgramIds.includes(spId)) {
+                      studyProgramIds.push(spId)
+                    }
+                  }
+                }
+
+                const baseData = {
+                  code: progSub.code,
+                  abbreviation: progSub.abbreviation,
+                  name: progSub.name,
+                  semester: (progSub.semester || 'ZS') as 'ZS' | 'LS' | 'ZS_LS',
+                  credits: progSub.credits,
+                  completionType: completionTypeId || undefined,
+                  obligationType: obligationType || undefined,
+                  profileSubjectType: profileSubjectType || undefined,
+                  degreeLevel: (degreeLevel as '1' | '2' | '3') || undefined,
+                  recommendedYear: (progSub.year as '1' | '2' | '3') || undefined,
+                  maisId: progSub.maisId,
+                  lastScrapedAt: new Date().toISOString(),
+                  lastModifiedMais: detail?.lastModified || '',
+                  teachingForm: detail?.teachingForm || '',
+                  weeklyHours: detail?.weeklyHours || '',
+                  semesterHours: detail?.semesterHours || '',
+                  studyMethod: detail?.studyMethod || '',
+                  language: detail?.language || '',
+                  teachers: teacherIds.length > 0 ? teacherIds : undefined,
+                  teacherNames: teacherNames.join('\n'),
+                  studyPrograms: studyProgramIds.length > 0 ? studyProgramIds : undefined,
+                  learningOutcomes: detail?.learningOutcomes || '',
+                  courseOutline: detail?.courseOutline || '',
+                  prerequisites: detail?.prerequisites || '',
+                  completionConditions: detail?.completionConditions || '',
+                  recommendedLiterature: detail?.recommendedLiterature || '',
+                  notes: detail?.notes || '',
+                  totalGradedStudents: detail?.totalGradedStudents || 0,
+                  gradeDistribution: detail?.gradeDistribution || undefined,
+                }
+
+                // Create subject — handle localized 'required' validation error
+                // Payload may throw because EN locale name is missing, but the row
+                // IS persisted. Extract the ID from the error data and continue.
+                let createdId: number | undefined
+                try {
+                  const created = await payload.create({
+                    collection: 'subjects',
+                    data: baseData,
+                    locale: 'sk',
+                  })
+                  createdId = created.id
+                } catch (createErr: unknown) {
+                  // Check if the row was actually created despite the validation error
+                  const errData = (createErr as Record<string, unknown>).data as
+                    | Record<string, unknown>
+                    | undefined
+                  if (errData?.id && typeof errData.id === 'number') {
+                    createdId = errData.id
+                  } else {
+                    throw createErr // Re-throw if it's a real error
+                  }
+                }
+
+                // Update EN locale
+                const enName = enNameByCode.get(progSub.code)
+                const enData: Record<string, unknown> = {}
+                if (enName) enData.name = enName
+                // If no EN name from programme page, use SK name as fallback
+                if (!enData.name) enData.name = progSub.name
+                if (enDetail) {
+                  if (enDetail.teachingForm) enData.teachingForm = enDetail.teachingForm
+                  if (enDetail.studyMethod) enData.studyMethod = enDetail.studyMethod
+                  if (enDetail.language) enData.language = enDetail.language
+                  if (enDetail.learningOutcomes) enData.learningOutcomes = enDetail.learningOutcomes
+                  if (enDetail.courseOutline) enData.courseOutline = enDetail.courseOutline
+                  if (enDetail.prerequisites) enData.prerequisites = enDetail.prerequisites
+                  if (enDetail.completionConditions)
+                    enData.completionConditions = enDetail.completionConditions
+                  if (enDetail.notes) enData.notes = enDetail.notes
+                }
+                if (Object.keys(enData).length > 0) {
+                  await payload.update({
+                    collection: 'subjects',
+                    id: createdId,
+                    data: enData,
+                    locale: 'en',
+                  })
+                }
+
+                newSubjects++
+                processed++
+                log.push(`    Created: ${progSub.code} - ${progSub.name}`)
+              } catch (err: unknown) {
+                errors++
+                const msg = err instanceof Error ? err.message : 'Unknown'
+                log.push(`    Error creating ${progSub.code}: ${msg}`)
+              }
+            }
+          }
+
+          log.push(
+            `  ${prog.label}: ${updatedSubjects} updated with year, ${newSubjects} new subjects created`,
+          )
+        } catch (err) {
+          log.push(
+            `  Error fetching ${prog.label} programme: ${err instanceof Error ? err.message : 'Unknown'}`,
+          )
+        }
+      }
+
+      // Now update recommendedYear for all subjects we know about
+      log.push(`\nUpdating recommendedYear for ${yearMap.size} subjects...`)
+      let yearUpdates = 0
+      for (const [code, year] of yearMap) {
+        try {
+          const existing = await payload.find({
+            collection: 'subjects',
+            where: { code: { equals: code } },
+            limit: 1,
+            locale: 'sk',
+          })
+          if (existing.docs.length > 0) {
+            const currentYear = (existing.docs[0] as unknown as Record<string, unknown>)
+              .recommendedYear as string | undefined
+            if (currentYear !== year) {
+              await payload.update({
+                collection: 'subjects',
+                id: existing.docs[0].id,
+                data: { recommendedYear: year as '1' | '2' | '3' },
+                locale: 'sk',
+              })
+              yearUpdates++
+            }
+          }
+        } catch {
+          // Skip silently
+        }
+      }
+      log.push(`Updated recommendedYear on ${yearUpdates} subjects`)
+    } else {
+      log.push(
+        '\nSkipping study programme scraping (no bachelor/master programme IDs configured)',
+      )
     }
 
     log.push(`\nDone! Processed: ${processed}, Errors: ${errors}`)

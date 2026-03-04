@@ -70,13 +70,14 @@ interface SearchResult {
   email?: string
   phone?: string
   slug: string
-  collection: 'pages' | 'contacts' | 'articles'
+  collection: 'pages' | 'contacts' | 'articles' | 'subjects'
 }
 
 interface SearchResponse {
   pages: SearchResult[]
   contacts: SearchResult[]
   articles: SearchResult[]
+  subjects: SearchResult[]
 }
 
 export async function GET(req: NextRequest) {
@@ -87,7 +88,7 @@ export async function GET(req: NextRequest) {
   const payload = await getPayload({ config: configPromise })
   const isSearch = query && query.length >= 2
 
-  const [pagesResult, contactsResult, articlesResult] = await Promise.all([
+  const [pagesResult, contactsResult, articlesResult, subjectsResult] = await Promise.all([
     payload.find({
       collection: 'pages',
       locale,
@@ -123,6 +124,24 @@ export async function GET(req: NextRequest) {
       sort: '-updatedAt',
       where: { _status: { equals: 'published' } },
     }),
+    payload.find({
+      collection: 'subjects',
+      locale,
+      limit: 10,
+      pagination: false,
+      sort: '-updatedAt',
+      ...(isSearch
+        ? {
+            where: {
+              or: [
+                { name: { like: query } },
+                { code: { like: query } },
+                { abbreviation: { like: query } },
+              ],
+            },
+          }
+        : {}),
+    }),
   ])
 
   // --- Default mode: return 10 newest per collection ---
@@ -157,7 +176,15 @@ export async function GET(req: NextRequest) {
       collection: 'articles' as const,
     }))
 
-    return NextResponse.json({ pages, contacts, articles })
+    const subjects: SearchResult[] = subjectsResult.docs.slice(0, 10).map((subject) => ({
+      id: subject.id,
+      title: `${subject.code} - ${subject.name}`,
+      excerpt: subject.abbreviation || undefined,
+      slug: subject.slug || '',
+      collection: 'subjects' as const,
+    }))
+
+    return NextResponse.json({ pages, contacts, articles, subjects })
   }
 
   // --- Search mode ---
@@ -209,7 +236,16 @@ export async function GET(req: NextRequest) {
     })
   }
 
-  const response: SearchResponse = { pages, contacts, articles }
+  // Process subjects
+  const subjects: SearchResult[] = subjectsResult.docs.slice(0, 10).map((subject) => ({
+    id: subject.id,
+    title: `${subject.code} - ${subject.name}`,
+    excerpt: subject.abbreviation || undefined,
+    slug: subject.slug || '',
+    collection: 'subjects' as const,
+  }))
+
+  const response: SearchResponse = { pages, contacts, articles, subjects }
   return NextResponse.json(response)
 }
 

@@ -45,5 +45,49 @@ export const MaisSettings: GlobalConfig = {
         },
       },
     },
+    {
+      name: 'bachelorProgramId',
+      type: 'text',
+      label: { en: 'Bachelor Programme ID', sk: 'ID bakalárskeho programu' },
+      admin: {
+        description: {
+          en: 'MAIS zvolenyStudijnyProgramStudiaId for bachelor programme (e.g. 60572174)',
+          sk: 'MAIS zvolenyStudijnyProgramStudiaId pre bakalársky program (napr. 60572174)',
+        },
+      },
+    },
+    {
+      name: 'masterProgramId',
+      type: 'text',
+      label: { en: 'Master Programme ID', sk: 'ID inžinierskeho programu' },
+      admin: {
+        description: {
+          en: 'MAIS zvolenyStudijnyProgramStudiaId for master programme (e.g. 60572217)',
+          sk: 'MAIS zvolenyStudijnyProgramStudiaId pre inžiniersky program (napr. 60572217)',
+        },
+      },
+    },
+    {
+      name: 'winterPeriodId',
+      type: 'text',
+      label: { en: 'Winter Semester Period ID', sk: 'ID zimného semestra' },
+      admin: {
+        description: {
+          en: 'MAIS zvoleneObdobieId for winter semester (e.g. 59680896 for ZS 2025/2026)',
+          sk: 'MAIS zvoleneObdobieId pre zimný semester (napr. 59680896 pre ZS 2025/2026)',
+        },
+      },
+    },
+    {
+      name: 'summerPeriodId',
+      type: 'text',
+      label: { en: 'Summer Semester Period ID', sk: 'ID letného semestra' },
+      admin: {
+        description: {
+          en: 'MAIS zvoleneObdobieId for summer semester (e.g. 59681160 for LS 2025/2026)',
+          sk: 'MAIS zvoleneObdobieId pre letný semester (napr. 59681160 pre LS 2025/2026)',
+        },
+      },
+    },
   ],
 }

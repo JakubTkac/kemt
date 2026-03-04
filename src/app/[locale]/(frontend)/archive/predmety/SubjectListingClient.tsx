@@ -22,6 +22,10 @@ const labels = {
     semesters: { ZS: 'Zimný', LS: 'Letný', ZS_LS: 'Oba' },
     degrees: { '1': 'Bc.', '2': 'Ing.', '3': 'PhD.' },
     years: { '1': '1. ročník', '2': '2. ročník', '3': '3. ročník' },
+    obligation: 'Typ povinnosti',
+    obligations: { P: 'Povinný', PV: 'Povinne vol.', V: 'Výberový' },
+    profile: 'Profilový predmet',
+    profiles: { PP: 'Profilový', DPP: 'Ďalší prof.' },
   },
   en: {
     heading: 'Subjects',
@@ -37,6 +41,10 @@ const labels = {
     semesters: { ZS: 'Winter', LS: 'Summer', ZS_LS: 'Both' },
     degrees: { '1': 'Bc.', '2': 'Eng.', '3': 'PhD.' },
     years: { '1': '1st year', '2': '2nd year', '3': '3rd year' },
+    obligation: 'Obligation',
+    obligations: { P: 'Compulsory', PV: 'Comp.-elective', V: 'Elective' },
+    profile: 'Profile type',
+    profiles: { PP: 'Profile', DPP: 'Further prof.' },
   },
 } as const
 
@@ -55,6 +63,8 @@ interface SubjectListingClientProps {
   activeSemester: string | null
   activeDegree: string | null
   activeYear: string | null
+  activeObligation: string | null
+  activeProfile: string | null
 }
 
 export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
@@ -72,6 +82,8 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
   activeSemester,
   activeDegree,
   activeYear,
+  activeObligation,
+  activeProfile,
 }) => {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -221,6 +233,32 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
             >
               <span>{t.years[yr]}</span>
               {activeYear === yr && <X className="w-3 h-3" />}
+            </button>
+          ))}
+
+          <span className="text-sm font-medium text-foreground ml-4 mr-2">{t.obligation}:</span>
+          {(['P', 'PV', 'V'] as const).map((ob) => (
+            <button
+              key={ob}
+              type="button"
+              onClick={() => togglePill('obligation', ob, activeObligation)}
+              className={pillClass(activeObligation === ob)}
+            >
+              <span>{t.obligations[ob]}</span>
+              {activeObligation === ob && <X className="w-3 h-3" />}
+            </button>
+          ))}
+
+          <span className="text-sm font-medium text-foreground ml-4 mr-2">{t.profile}:</span>
+          {(['PP', 'DPP'] as const).map((pr) => (
+            <button
+              key={pr}
+              type="button"
+              onClick={() => togglePill('profile', pr, activeProfile)}
+              className={pillClass(activeProfile === pr)}
+            >
+              <span>{t.profiles[pr]}</span>
+              {activeProfile === pr && <X className="w-3 h-3" />}
             </button>
           ))}
         </div>

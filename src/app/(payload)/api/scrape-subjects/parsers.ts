@@ -23,6 +23,19 @@ export interface StudyProgram {
   method: string
 }
 
+export interface ProgramPageSubject {
+  code: string
+  name: string
+  abbreviation: string
+  year: string // "1", "2", "3"
+  semester: string // "ZS", "LS"
+  completionType: string
+  credits: number
+  subjectType: string // "P", "PV", "V" etc.
+  profileSubjectType: string // "PP", "DPP", or ""
+  maisId: string
+}
+
 export interface SubjectDetail {
   code: string
   name: string
@@ -357,4 +370,97 @@ export function parseSubjectDetail(html: string, lang: 'sk' | 'en'): SubjectDeta
     teachers,
     lastModified,
   }
+}
+
+// ─── Study Programme Page Parser ───
+
+/**
+ * Parse the MAIS study programme page (studijneProgramy.mais).
+ * Extracts subjects with their recommended year, semester, type, etc.
+ *
+ * The page has tables grouped by period ("1. rok ZS", "1. rok LS", etc.)
+ * Each table row has: #, Kód, Názov, Ukončenie, Kredity, Typ, Profilový predmet, Rozsah výučby, Detail
+ */
+export function parseStudyProgramPage(html: string): ProgramPageSubject[] {
+  const subjects: ProgramPageSubject[] = []
+
+  // Find all table rows in basic_grid tables
+  const tableMatches = [...html.matchAll(/<table class="basic_grid"[^>]*>([\s\S]*?)<\/table>/g)]
+  if (!tableMatches.length) return subjects
+
+  for (const tableMatch of tableMatches) {
+    const rows = [...tableMatch[1].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)]
+
+    for (const row of rows) {
+      const cells = [...row[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)]
+      if (cells.length < 8) continue
+
+      // Column 0: period (e.g. "1. rok ZS" or "1st year WT")
+      const period = clean(cells[0][1])
+      // Extract year number from period (SK: "1. rok", EN: "1st year")
+      const yearMatch = period.match(/(\d+)(?:\.\s*rok|(?:st|nd|rd|th)\s+year)/)
+      if (!yearMatch) continue // skip header rows
+
+      const year = yearMatch[1]
+
+      // Extract semester from period
+      let semester = ''
+      if (period.includes('ZS') || period.includes('WT')) semester = 'ZS'
+      else if (period.includes('LS') || period.includes('ST')) semester = 'LS'
+
+      // Column 1: code
+      const code = clean(cells[1][1])
+      if (!code || !/^\d+$/.test(code)) continue
+
+      // Column 2: name (may have abbreviation in parentheses)
+      const nameHtml = cells[2][1]
+      const rawName = clean(nameHtml)
+      let name: string
+      let abbreviation: string
+      const parenMatch = rawName.match(/^(.*?)\s*\(([^)]+)\)$/)
+      if (parenMatch) {
+        name = parenMatch[1].trim()
+        abbreviation = parenMatch[2].trim()
+      } else {
+        name = rawName
+        abbreviation = ''
+      }
+
+      // Column 3: completion type
+      const completionType = clean(cells[3][1])
+
+      // Column 4: credits
+      const credits = parseInt(clean(cells[4][1]), 10) || 0
+
+      // Column 5: subject type (P, PV, V, etc.)
+      const subjectType = clean(cells[5][1])
+
+      // Column 6: profile subject type (PP, DPP, or empty)
+      const profileSubjectType = cells.length > 6 ? clean(cells[6][1]) : ''
+
+      // Column 8 (last): detail link - extract maisId
+      const detailCell = cells[cells.length - 1][1]
+      const maisIdMatch = detailCell.match(/predmetId\.value=(\d+)/)
+      // Also try href-based patterns
+      const maisIdMatch2 = detailCell.match(/predmetId=(\d+)/)
+      const maisId = maisIdMatch?.[1] || maisIdMatch2?.[1] || ''
+
+      if (maisId) {
+        subjects.push({
+          code,
+          name,
+          abbreviation,
+          year,
+          semester,
+          completionType,
+          credits,
+          subjectType,
+          profileSubjectType,
+          maisId,
+        })
+      }
+    }
+  }
+
+  return subjects
 }

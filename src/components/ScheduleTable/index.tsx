@@ -6,6 +6,8 @@ import type { ScheduleData, ScheduleEntry } from '@/app/(payload)/api/schedule/[
 interface ScheduleTableProps {
   maisId: string
   locale: string
+  type?: 'subject'
+  semester?: string
 }
 
 const typeLabels: Record<string, Record<string, string>> = {
@@ -37,13 +39,18 @@ function getTypeColor(type: string): string {
   }
 }
 
-export function ScheduleTable({ maisId, locale }: ScheduleTableProps) {
+export function ScheduleTable({ maisId, locale, type, semester }: ScheduleTableProps) {
   const [data, setData] = useState<ScheduleData | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch(`/api/schedule/${maisId}`)
+    const params = new URLSearchParams()
+    if (type === 'subject') params.set('type', 'subject')
+    if (semester) params.set('semester', semester)
+    const qs = params.toString()
+    const url = `/api/schedule/${maisId}${qs ? `?${qs}` : ''}`
+    fetch(url)
       .then((res) => {
         if (!res.ok) throw new Error('Failed to fetch')
         return res.json()
@@ -51,7 +58,7 @@ export function ScheduleTable({ maisId, locale }: ScheduleTableProps) {
       .then((d: ScheduleData) => setData(d))
       .catch(() => setError(locale === 'sk' ? 'Nepodarilo sa načítať rozvrh' : 'Failed to load schedule'))
       .finally(() => setLoading(false))
-  }, [maisId, locale])
+  }, [maisId, locale, type, semester])
 
   if (loading) {
     return (

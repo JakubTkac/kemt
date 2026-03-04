@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getPayload } from 'payload'
+import configPromise from '@payload-config'
 
 const MAIS_URL = 'https://maisportal.tuke.sk/portal/rozvrhy.mais'
 
@@ -112,21 +114,61 @@ function parseCellContent(
 }
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ maisId: string }> },
 ) {
   const { maisId } = await params
+  const type = request.nextUrl.searchParams.get('type')
+  const semester = request.nextUrl.searchParams.get('semester')
 
   if (!maisId || !/^\d+$/.test(maisId)) {
     return NextResponse.json({ error: 'Invalid MAIS ID' }, { status: 400 })
   }
 
   try {
-    const body = new URLSearchParams({
-      akcia: 'zobraz_rozvrh',
-      reportFormat: 'html',
-      zvolenyZamestnanecId: maisId,
-    })
+    let body: URLSearchParams
+
+    if (type === 'subject') {
+      // Subject schedule — needs faculty/dept/period context from MAIS settings
+      const payload = await getPayload({ config: configPromise })
+      const settings = await payload.findGlobal({ slug: 'mais-settings' })
+
+      const facultyId = (settings.facultyId as string) || ''
+      const departmentId = (settings.departmentId as string) || ''
+      const winterPeriodId = (settings.winterPeriodId as string) || ''
+      const summerPeriodId = (settings.summerPeriodId as string) || ''
+
+      const periodId = semester === 'ZS' ? winterPeriodId : summerPeriodId
+
+      if (!periodId) {
+        return NextResponse.json(
+          { error: `Period ID for ${semester === 'ZS' ? 'winter' : 'summer'} semester not configured in MAIS Settings` },
+          { status: 500 },
+        )
+      }
+
+      const fetchParams: Record<string, string> = {
+        akcia: 'zobraz_rozvrh',
+        reportFormat: 'html',
+        searchRadio: 'PS',
+        typRadio: 'typ_tyzdenny',
+        zvolenyPredmetStudiaId: maisId,
+        zvoleneObdobieId: periodId,
+      }
+      if (facultyId) fetchParams.zvolenaFakultaId = facultyId
+      if (departmentId) fetchParams.zvolenePracoviskoId = departmentId
+
+      body = new URLSearchParams(fetchParams)
+    } else {
+      // Employee schedule (default)
+      body = new URLSearchParams({
+        akcia: 'zobraz_rozvrh',
+        reportFormat: 'html',
+        searchRadio: 'P',
+        typRadio: 'typ_tyzdenny',
+        zvolenyZamestnanecId: maisId,
+      })
+    }
 
     const response = await fetch(MAIS_URL, {
       method: 'POST',
@@ -134,7 +176,7 @@ export async function GET(
         'Content-Type': 'application/x-www-form-urlencoded',
       },
       body: body.toString(),
-      next: { revalidate: 3600 },
+      cache: 'no-store',
     })
 
     if (!response.ok) {
@@ -151,11 +193,7 @@ export async function GET(
       return NextResponse.json({ error: 'Could not parse schedule' }, { status: 502 })
     }
 
-    return NextResponse.json(schedule, {
-      headers: {
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200',
-      },
-    })
+    return NextResponse.json(schedule)
   } catch {
     return NextResponse.json({ error: 'Failed to fetch schedule' }, { status: 500 })
   }

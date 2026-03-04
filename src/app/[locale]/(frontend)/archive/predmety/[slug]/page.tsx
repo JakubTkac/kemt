@@ -16,6 +16,7 @@ import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
 import type { Contact, CompletionType, SubjectType, StudyProgram } from '@/payload-types'
 import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
+import { ScheduleTable } from '@/components/ScheduleTable'
 
 const subjectsPath: Record<string, string> = {
   sk: 'predmety',
@@ -105,6 +106,14 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
     ? { '1': '1. stupeň (Bc.)', '2': '2. stupeň (Ing.)', '3': '3. stupeň (PhD.)' }
     : { '1': '1st level (Bc.)', '2': '2nd level (Eng.)', '3': '3rd level (PhD.)' }
 
+  const obligationLabels: Record<string, string> = isSk
+    ? { P: 'Povinný', PV: 'Povinne voliteľný', V: 'Výberový' }
+    : { P: 'Compulsory', PV: 'Compulsory-elective', V: 'Elective' }
+
+  const profileLabels: Record<string, string> = isSk
+    ? { PP: 'Profilový predmet', DPP: 'Ďalší profilový predmet' }
+    : { PP: 'Profile Subject', DPP: 'Further Profile Subject' }
+
   const breadcrumbs: BreadcrumbItem[] = [
     { label: isSk ? 'Predmety' : 'Subjects', href: `/archive/${pathSegment}` },
     { label: subject.name, href: null },
@@ -168,6 +177,16 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
               {completionType?.title && (
                 <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-[#F3F3F3] text-foreground">
                   {completionType.title}
+                </span>
+              )}
+              {subject.obligationType && (
+                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-[#F3F3F3] text-foreground">
+                  {obligationLabels[subject.obligationType]}
+                </span>
+              )}
+              {subject.profileSubjectType && (
+                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-[#F3F3F3] text-foreground">
+                  {profileLabels[subject.profileSubjectType]}
                 </span>
               )}
             </div>
@@ -289,6 +308,16 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
                   </p>
                 )
               )}
+            </div>
+          )}
+
+          {/* Schedule */}
+          {subject.maisId && (
+            <div className="flex flex-col gap-4 border-b border-border pb-10">
+              <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
+                {isSk ? 'Rozvrh' : 'Schedule'}
+              </h2>
+              <ScheduleTable maisId={subject.maisId} locale={locale} type="subject" semester={subject.semester || undefined} />
             </div>
           )}
 
