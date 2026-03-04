@@ -1,7 +1,96 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, CollectionAfterChangeHook } from 'payload'
 import { authenticated } from '../../access/authenticated'
 import { anyone } from '../../access/anyone'
 import type { FieldHook } from 'payload'
+
+const TITLE_REGEX =
+  /(prof\.|doc\.|Ing\.|Mgr\.|RNDr\.|PhD\.|CSc\.|DrSc\.|PaedDr\.|JUDr\.|MUDr\.|PhDr\.)\s*/gi
+
+/**
+ * After a contact is created or updated, scan subjects' teacherNames
+ * for a match and auto-assign the subject to this contact (and vice versa).
+ */
+const autoAssignSubjects: CollectionAfterChangeHook = async ({ doc, req, operation }) => {
+  const lastName = (doc.lastName || '').trim()
+  if (!lastName) return doc
+
+  try {
+    // Find subjects where teacherNames contains this contact's last name
+    const subjects = await req.payload.find({
+      collection: 'subjects',
+      where: { teacherNames: { contains: lastName } },
+      limit: 0,
+      pagination: false,
+      locale: 'sk',
+      depth: 0,
+    })
+
+    if (subjects.docs.length === 0) return doc
+
+    const matchedSubjectIds: number[] = []
+
+    for (const subject of subjects.docs) {
+      const teacherNames = ((subject.teacherNames as string) || '').split('\n').filter(Boolean)
+
+      for (const name of teacherNames) {
+        const [mainPart] = name.split(',')
+        const stripped = mainPart.replace(TITLE_REGEX, '').trim()
+        const parts = stripped.split(/\s+/)
+        const parsedLastName = parts[parts.length - 1]
+        if (!parsedLastName || parsedLastName.toLowerCase() !== lastName.toLowerCase()) continue
+
+        // Check first name if available for disambiguation
+        if (parts.length >= 2 && doc.firstName) {
+          const parsedFirstName = parts[parts.length - 2]
+          if (parsedFirstName.toLowerCase() !== (doc.firstName as string).toLowerCase()) continue
+        }
+
+        matchedSubjectIds.push(subject.id)
+
+        // Add this contact to the subject's teachers if not already there
+        const existingTeacherIds = Array.isArray(subject.teachers)
+          ? (subject.teachers as (number | { id: number })[]).map((t) =>
+              typeof t === 'number' ? t : t.id,
+            )
+          : []
+
+        if (!existingTeacherIds.includes(doc.id)) {
+          await req.payload.update({
+            collection: 'subjects',
+            id: subject.id,
+            data: { teachers: [...existingTeacherIds, doc.id] },
+            depth: 0,
+          })
+        }
+        break // One match per subject is enough
+      }
+    }
+
+    // Update this contact's subjects list
+    if (matchedSubjectIds.length > 0) {
+      const existingSubjectIds = Array.isArray(doc.subjects)
+        ? (doc.subjects as (number | { id: number })[]).map((s) =>
+            typeof s === 'number' ? s : s.id,
+          )
+        : []
+      const mergedIds = [...new Set([...existingSubjectIds, ...matchedSubjectIds])]
+
+      if (mergedIds.length !== existingSubjectIds.length) {
+        await req.payload.update({
+          collection: 'contacts',
+          id: doc.id,
+          data: { subjects: mergedIds },
+          depth: 0,
+          context: { skipAutoAssign: true },
+        })
+      }
+    }
+  } catch {
+    // Don't block the save if auto-assign fails
+  }
+
+  return doc
+}
 
 export const Contacts: CollectionConfig = {
   slug: 'contacts',
@@ -15,10 +104,22 @@ export const Contacts: CollectionConfig = {
     read: anyone,
     update: authenticated,
   },
+  hooks: {
+    afterChange: [
+      (args) => {
+        // Skip if this update was triggered by autoAssignSubjects itself
+        if (args.req.context?.skipAutoAssign) return args.doc
+        return autoAssignSubjects(args)
+      },
+    ],
+  },
   admin: {
     useAsTitle: 'fullName',
     defaultColumns: ['lastName', 'firstName', 'category', 'email'],
     group: { en: 'Contacts', sk: 'Kontakty' },
+    components: {
+      beforeListTable: ['src/collections/Contacts/AssignSubjectsButton'],
+    },
   },
   fields: [
     {
@@ -30,19 +131,11 @@ export const Contacts: CollectionConfig = {
       hooks: {
         beforeChange: [
           ({ siblingData }) => {
-            delete siblingData.fullName
-          },
-        ],
-        afterRead: [
-          ({ data }) => {
-            if (!data) return ''
-            const parts = [
-              data.titlesBeforeName,
-              data.firstName,
-              data.lastName,
-              data.titlesAfterName,
-            ].filter(Boolean)
-            return parts.join(' ')
+            let name = [siblingData.titlesBeforeName, siblingData.firstName, siblingData.lastName]
+              .filter(Boolean)
+              .join(' ')
+            if (siblingData.titlesAfterName) name += `, ${siblingData.titlesAfterName}`
+            return name || ''
           },
         ],
       },
@@ -183,6 +276,20 @@ export const Contacts: CollectionConfig = {
       hasMany: true,
       admin: {
         position: 'sidebar',
+      },
+    },
+    {
+      name: 'subjects',
+      type: 'relationship',
+      relationTo: 'subjects',
+      hasMany: true,
+      label: { en: 'Subjects', sk: 'Predmety' },
+      admin: {
+        position: 'sidebar',
+        description: {
+          en: 'Subjects taught by this contact (auto-populated by scraper)',
+          sk: 'Predmety vyučované týmto kontaktom (automaticky vyplnené scrapperom)',
+        },
       },
     },
     {

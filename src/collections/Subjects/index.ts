@@ -22,7 +22,7 @@ export const Subjects: CollectionConfig = {
     update: authenticated,
   },
   admin: {
-    useAsTitle: 'name',
+    useAsTitle: 'displayTitle',
     defaultColumns: ['code', 'name', 'semester', 'credits', 'subjectType'],
     group: { en: 'Subjects', sk: 'Predmety' },
     components: {
@@ -30,6 +30,23 @@ export const Subjects: CollectionConfig = {
     },
   },
   fields: [
+    {
+      name: 'displayTitle',
+      type: 'text',
+      admin: { hidden: true },
+      hooks: {
+        beforeChange: [
+          ({ siblingData }) => {
+            const name = siblingData.name || ''
+            const abbr = siblingData.abbreviation || ''
+            const code = siblingData.code || ''
+            if (!name) return ''
+            const suffix = [abbr, code ? `(${code})` : ''].filter(Boolean).join(' ')
+            return suffix ? `${name} - ${suffix}` : name
+          },
+        ],
+      },
+    },
     {
       type: 'tabs',
       tabs: [
@@ -142,6 +159,7 @@ export const Subjects: CollectionConfig = {
                     { label: { en: '1st year', sk: '1. ročník' }, value: '1' },
                     { label: { en: '2nd year', sk: '2. ročník' }, value: '2' },
                     { label: { en: '3rd year', sk: '3. ročník' }, value: '3' },
+                    { label: { en: '4th year', sk: '4. ročník' }, value: '4' },
                   ],
                 },
               ],
@@ -213,12 +231,11 @@ export const Subjects: CollectionConfig = {
             {
               name: 'teacherNames',
               type: 'textarea',
-              label: { en: 'Teacher Names (from MAIS)', sk: 'Mená vyučujúcich (z MAISu)' },
+              label: { en: 'Teacher Names', sk: 'Mená vyučujúcich' },
               admin: {
-                readOnly: true,
                 description: {
-                  en: 'Raw teacher names from MAIS (auto-populated by scraper)',
-                  sk: 'Pôvodné mená vyučujúcich z MAISu (automaticky vyplnené scrapperom)',
+                  en: 'One teacher per line. Format: titles firstName lastName, afterTitles (auto-populated by scraper)',
+                  sk: 'Jeden vyučujúci na riadok. Formát: tituly meno priezvisko, tituly za (automaticky vyplnené scrapperom)',
                 },
               },
             },

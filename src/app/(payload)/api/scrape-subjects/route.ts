@@ -261,19 +261,40 @@ async function findOrCreateStudyProgram(
   return created.id
 }
 
+/**
+ * Format a contact's name as "titlesBeforeName firstName lastName, titlesAfterName"
+ */
+function formatContactName(contact: Record<string, unknown>): string {
+  const before = (contact.titlesBeforeName as string) || ''
+  const first = (contact.firstName as string) || ''
+  const last = (contact.lastName as string) || ''
+  const after = (contact.titlesAfterName as string) || ''
+
+  let name = [before, first, last].filter(Boolean).join(' ')
+  if (after) name += `, ${after}`
+  return name
+}
+
 async function findContactsByNames(
   payload: PayloadInstance,
   teacherNames: string[],
-): Promise<number[]> {
+): Promise<{ contactIds: number[]; formattedNames: string[] }> {
   const contactIds: number[] = []
+  const formattedNames: string[] = []
 
   for (const name of teacherNames) {
-    const parts = name
-      .replace(/^(prof\.|doc\.|Ing\.|Mgr\.|RNDr\.|PhD\.|CSc\.|DrSc\.)\s*/gi, '')
+    // Split on comma to separate "titles firstName lastName" from after-titles like "CSc."
+    const [mainPart] = name.split(',')
+    // Strip all known title prefixes (without ^ anchor so all occurrences are removed)
+    const stripped = mainPart
+      .replace(/(prof\.|doc\.|Ing\.|Mgr\.|RNDr\.|PhD\.|CSc\.|DrSc\.|PaedDr\.|JUDr\.|MUDr\.|PhDr\.)\s*/gi, '')
       .trim()
-      .split(/\s+/)
-    const lastName = parts[parts.length - 1]?.replace(/,$/, '')
-    if (!lastName) continue
+    const parts = stripped.split(/\s+/)
+    const lastName = parts[parts.length - 1]
+    if (!lastName) {
+      formattedNames.push(name)
+      continue
+    }
 
     const result = await payload.find({
       collection: 'contacts',
@@ -282,11 +303,15 @@ async function findContactsByNames(
     })
 
     if (result.docs.length > 0) {
+      const contact = result.docs[0] as unknown as Record<string, unknown>
       contactIds.push(result.docs[0].id)
+      formattedNames.push(formatContactName(contact))
+    } else {
+      formattedNames.push(name)
     }
   }
 
-  return contactIds
+  return { contactIds, formattedNames }
 }
 
 // ─── Main Scraper ───
@@ -318,6 +343,7 @@ export async function POST(request: NextRequest) {
   const academicYearId = (maisSettings.academicYearId as string) || ''
   const bachelorProgramId = (maisSettings.bachelorProgramId as string) || ''
   const masterProgramId = (maisSettings.masterProgramId as string) || ''
+  const doctorateProgramId = (maisSettings.doctorateProgramId as string) || ''
 
   if (!facultyId || !departmentId || !academicYearId) {
     return NextResponse.json(
@@ -409,6 +435,9 @@ export async function POST(request: NextRequest) {
     const studyProgramCache = new Map<string, number>()
     const programsWithEn = new Set<string>()
 
+    // Track contact → subject assignments for reverse linking
+    const contactSubjectsMap = new Map<number, Set<number>>()
+
     for (const maisId of allMaisIds) {
       const skItem = skMap.get(maisId)
       const enItem = enMap.get(maisId)
@@ -426,8 +455,9 @@ export async function POST(request: NextRequest) {
         const enDetail = parseSubjectDetail(enDetailHtml, 'en')
 
         // Find matching contacts for teachers
-        const teacherNames = skDetail?.teachers || []
-        const teacherIds = await findContactsByNames(payload, teacherNames)
+        const rawTeacherNames = skDetail?.teachers || []
+        const { contactIds: teacherIds, formattedNames: teacherNames } =
+          await findContactsByNames(payload, rawTeacherNames)
 
         // Determine degree level
         let degreeLevel = ''
@@ -586,6 +616,12 @@ export async function POST(request: NextRequest) {
           }
         }
 
+        // Track contact → subject for reverse linking
+        for (const cId of teacherIds) {
+          if (!contactSubjectsMap.has(cId)) contactSubjectsMap.set(cId, new Set())
+          contactSubjectsMap.get(cId)!.add(subjectId)
+        }
+
         processed++
         log.push(`[${processed}/${allMaisIds.length}] ${skItem.code} - ${skItem.name}`)
       } catch (err) {
@@ -717,6 +753,7 @@ export async function POST(request: NextRequest) {
     const programIds = [
       { id: bachelorProgramId, label: 'Bachelor', degree: '1' as const },
       { id: masterProgramId, label: 'Master', degree: '2' as const },
+      { id: doctorateProgramId, label: 'Doctorate', degree: '3' as const },
     ].filter((p) => p.id)
 
     if (programIds.length > 0) {
@@ -785,7 +822,7 @@ export async function POST(request: NextRequest) {
               const doc = existing.docs[0] as unknown as Record<string, unknown>
               const updateData: Record<string, unknown> = {}
 
-              const newYear = progSub.year as '1' | '2' | '3'
+              const newYear = progSub.year as '1' | '2' | '3' | '4'
               if (newYear && !doc.recommendedYear) {
                 updateData.recommendedYear = newYear
               }
@@ -844,8 +881,9 @@ export async function POST(request: NextRequest) {
                   : undefined
 
                 // Find teachers
-                const teacherNames = detail?.teachers || []
-                const teacherIds = await findContactsByNames(payload, teacherNames)
+                const rawTeacherNames = detail?.teachers || []
+                const { contactIds: teacherIds, formattedNames: teacherNames } =
+                  await findContactsByNames(payload, rawTeacherNames)
 
                 // Determine degree level
                 let degreeLevel: string = prog.degree
@@ -891,7 +929,7 @@ export async function POST(request: NextRequest) {
                   obligationType: obligationType || undefined,
                   profileSubjectType: profileSubjectType || undefined,
                   degreeLevel: (degreeLevel as '1' | '2' | '3') || undefined,
-                  recommendedYear: (progSub.year as '1' | '2' | '3') || undefined,
+                  recommendedYear: (progSub.year as '1' | '2' | '3' | '4') || undefined,
                   maisId: progSub.maisId,
                   lastScrapedAt: new Date().toISOString(),
                   lastModifiedMais: detail?.lastModified || '',
@@ -962,6 +1000,14 @@ export async function POST(request: NextRequest) {
                   })
                 }
 
+                // Track contact → subject for reverse linking
+                if (createdId) {
+                  for (const cId of teacherIds) {
+                    if (!contactSubjectsMap.has(cId)) contactSubjectsMap.set(cId, new Set())
+                    contactSubjectsMap.get(cId)!.add(createdId)
+                  }
+                }
+
                 newSubjects++
                 processed++
                 log.push(`    Created: ${progSub.code} - ${progSub.name}`)
@@ -1001,7 +1047,7 @@ export async function POST(request: NextRequest) {
               await payload.update({
                 collection: 'subjects',
                 id: existing.docs[0].id,
-                data: { recommendedYear: year as '1' | '2' | '3' },
+                data: { recommendedYear: year as '1' | '2' | '3' | '4' },
                 locale: 'sk',
               })
               yearUpdates++
@@ -1016,6 +1062,40 @@ export async function POST(request: NextRequest) {
       log.push(
         '\nSkipping study programme scraping (no bachelor/master programme IDs configured)',
       )
+    }
+
+    // ─── Step 6: Assign subjects to contacts (reverse linking) ───
+    if (contactSubjectsMap.size > 0) {
+      log.push(`\n--- Step 6: Assigning subjects to ${contactSubjectsMap.size} contacts ---`)
+      let contactUpdates = 0
+
+      for (const [contactId, subjectIds] of contactSubjectsMap) {
+        try {
+          const contact = await payload.findByID({
+            collection: 'contacts',
+            id: contactId,
+          })
+
+          // Merge with existing subjects
+          const existingSubjectIds = Array.isArray(contact.subjects)
+            ? (contact.subjects as { id: number }[]).map((s) =>
+                typeof s === 'number' ? s : s.id,
+              )
+            : []
+          const mergedIds = [...new Set([...existingSubjectIds, ...subjectIds])]
+
+          await payload.update({
+            collection: 'contacts',
+            id: contactId,
+            data: { subjects: mergedIds },
+          })
+          contactUpdates++
+        } catch {
+          // Skip silently
+        }
+      }
+
+      log.push(`Updated subjects on ${contactUpdates} contacts`)
     }
 
     log.push(`\nDone! Processed: ${processed}, Errors: ${errors}`)

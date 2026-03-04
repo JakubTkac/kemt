@@ -1064,6 +1064,10 @@ export interface Contact {
   } | null;
   category?: (number | ContactCategory)[] | null;
   /**
+   * Subjects taught by this contact (auto-populated by scraper)
+   */
+  subjects?: (number | Subject)[] | null;
+  /**
    * MAIS employee ID (e.g. 156327)
    */
   maisId?: string | null;
@@ -1080,56 +1084,11 @@ export interface Contact {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "completion-types".
- */
-export interface CompletionType {
-  id: number;
-  title: string;
-  /**
-   * Unique identifier used internally (e.g. "graded-credit-test")
-   */
-  value: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "subject-types".
- */
-export interface SubjectType {
-  id: number;
-  title: string;
-  /**
-   * Unique identifier used internally (e.g. "C" for Course)
-   */
-  value: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "study-programs".
- */
-export interface StudyProgram {
-  id: number;
-  title: string;
-  /**
-   * Unique identifier (e.g. "pocitacove-siete")
-   */
-  value: string;
-  /**
-   * URL-friendly slug for subpages (auto-generated from title per locale)
-   */
-  slug?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "subjects".
  */
 export interface Subject {
   id: number;
+  displayTitle?: string | null;
   code: string;
   abbreviation?: string | null;
   credits?: number | null;
@@ -1140,7 +1099,7 @@ export interface Subject {
   obligationType?: ('P' | 'PV' | 'V') | null;
   profileSubjectType?: ('PP' | 'DPP') | null;
   degreeLevel?: ('1' | '2' | '3') | null;
-  recommendedYear?: ('1' | '2' | '3') | null;
+  recommendedYear?: ('1' | '2' | '3' | '4') | null;
   teachingForm?: string | null;
   studyMethod?: string | null;
   weeklyHours?: string | null;
@@ -1151,7 +1110,7 @@ export interface Subject {
    */
   teachers?: (number | Contact)[] | null;
   /**
-   * Raw teacher names from MAIS (auto-populated by scraper)
+   * One teacher per line. Format: titles firstName lastName, afterTitles (auto-populated by scraper)
    */
   teacherNames?: string | null;
   studyPrograms?: (number | StudyProgram)[] | null;
@@ -1204,6 +1163,52 @@ export interface Subject {
   lastModifiedMais?: string | null;
   /**
    * Auto-generated from name. Leave empty to auto-generate.
+   */
+  slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "completion-types".
+ */
+export interface CompletionType {
+  id: number;
+  title: string;
+  /**
+   * Unique identifier used internally (e.g. "graded-credit-test")
+   */
+  value: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subject-types".
+ */
+export interface SubjectType {
+  id: number;
+  title: string;
+  /**
+   * Unique identifier used internally (e.g. "C" for Course)
+   */
+  value: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "study-programs".
+ */
+export interface StudyProgram {
+  id: number;
+  title: string;
+  /**
+   * Unique identifier (e.g. "pocitacove-siete")
+   */
+  value: string;
+  /**
+   * URL-friendly slug for subpages (auto-generated from title per locale)
    */
   slug?: string | null;
   updatedAt: string;
@@ -1977,6 +1982,7 @@ export interface ContactsSelect<T extends boolean = true> {
   scopus?: T;
   content?: T;
   category?: T;
+  subjects?: T;
   maisId?: T;
   displaySchedule?: T;
   slug?: T;
@@ -2019,6 +2025,7 @@ export interface StudyProgramsSelect<T extends boolean = true> {
  * via the `definition` "subjects_select".
  */
 export interface SubjectsSelect<T extends boolean = true> {
+  displayTitle?: T;
   code?: T;
   abbreviation?: T;
   credits?: T;
@@ -2544,6 +2551,10 @@ export interface MaisSetting {
    */
   masterProgramId?: string | null;
   /**
+   * MAIS zvolenyStudijnyProgramStudiaId for doctorate programme (e.g. 61995660)
+   */
+  doctorateProgramId?: string | null;
+  /**
    * MAIS zvoleneObdobieId for winter semester (e.g. 59680896 for ZS 2025/2026)
    */
   winterPeriodId?: string | null;
@@ -2749,6 +2760,7 @@ export interface MaisSettingsSelect<T extends boolean = true> {
   academicYearId?: T;
   bachelorProgramId?: T;
   masterProgramId?: T;
+  doctorateProgramId?: T;
   winterPeriodId?: T;
   summerPeriodId?: T;
   updatedAt?: T;

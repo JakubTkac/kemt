@@ -68,6 +68,17 @@ export const MaisSettings: GlobalConfig = {
       },
     },
     {
+      name: 'doctorateProgramId',
+      type: 'text',
+      label: { en: 'Doctorate Programme ID', sk: 'ID doktorandského programu' },
+      admin: {
+        description: {
+          en: 'MAIS zvolenyStudijnyProgramStudiaId for doctorate programme (e.g. 61995660)',
+          sk: 'MAIS zvolenyStudijnyProgramStudiaId pre doktorandský program (napr. 61995660)',
+        },
+      },
+    },
+    {
       name: 'winterPeriodId',
       type: 'text',
       label: { en: 'Winter Semester Period ID', sk: 'ID zimného semestra' },
