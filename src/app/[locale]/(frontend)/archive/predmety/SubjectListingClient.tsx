@@ -2,7 +2,7 @@
 
 import React, { useCallback, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import type { Subject, StudyProgram, CompletionType, SubjectType } from '@/payload-types'
+import type { Subject, StudyProgram, CompletionType, SubjectType, ObligationType } from '@/payload-types'
 import { SubjectCard } from '@/components/SubjectCard'
 import { ArticlesPagination } from '@/components/ArticlesPagination'
 import { Search, X } from 'lucide-react'
@@ -15,15 +15,14 @@ const labels = {
     program: 'Študijný program',
     completionType: 'Typ ukončenia',
     subjectType: 'Typ predmetu',
+    obligationType: 'Typ povinnosti',
     allOption: 'Všetky',
     semester: 'Semester',
     degree: 'Stupeň',
     year: 'Ročník',
     semesters: { ZS: 'Zimný', LS: 'Letný', ZS_LS: 'Oba' },
     degrees: { '1': 'Bc.', '2': 'Ing.', '3': 'PhD.' },
-    years: { '1': '1. ročník', '2': '2. ročník', '3': '3. ročník' },
-    obligation: 'Typ povinnosti',
-    obligations: { P: 'Povinný', PV: 'Povinne vol.', V: 'Výberový' },
+    years: { '1': '1. ročník', '2': '2. ročník', '3': '3. ročník', '4': '4. ročník' },
     profile: 'Profilový predmet',
     profiles: { PP: 'Profilový', DPP: 'Ďalší prof.' },
   },
@@ -34,15 +33,14 @@ const labels = {
     program: 'Study Program',
     completionType: 'Completion Type',
     subjectType: 'Subject Type',
+    obligationType: 'Obligation Type',
     allOption: 'All',
     semester: 'Semester',
     degree: 'Degree',
     year: 'Year',
     semesters: { ZS: 'Winter', LS: 'Summer', ZS_LS: 'Both' },
     degrees: { '1': 'Bc.', '2': 'Eng.', '3': 'PhD.' },
-    years: { '1': '1st year', '2': '2nd year', '3': '3rd year' },
-    obligation: 'Obligation',
-    obligations: { P: 'Compulsory', PV: 'Comp.-elective', V: 'Elective' },
+    years: { '1': '1st year', '2': '2nd year', '3': '3rd year', '4': '4th year' },
     profile: 'Profile type',
     profiles: { PP: 'Profile', DPP: 'Further prof.' },
   },
@@ -56,6 +54,7 @@ interface SubjectListingClientProps {
   programs: StudyProgram[]
   completionTypes: CompletionType[]
   subjectTypes: SubjectType[]
+  obligationTypes: ObligationType[]
   activeSearch: string | null
   activeProgram: string | null
   activeCompletion: string | null
@@ -75,6 +74,7 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
   programs,
   completionTypes,
   subjectTypes,
+  obligationTypes,
   activeSearch,
   activeProgram,
   activeCompletion,
@@ -132,31 +132,30 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
 
       {/* Filters */}
       <div className="flex w-full flex-col border-b pb-8 gap-6">
-        {/* Search + dropdowns row */}
-        <div className="flex flex-wrap items-end gap-4">
-          {/* Search */}
-          <form onSubmit={handleSearchSubmit} className="flex flex-1 min-w-[200px] max-w-md">
-            <input
-              type="search"
-              placeholder={t.searchPlaceholder}
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              className="flex-1 h-14 bg-secondary px-4 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            />
-            <button
-              type="submit"
-              className="h-14 w-14 flex items-center justify-center bg-foreground text-background flex-shrink-0"
-              aria-label="Search"
-            >
-              <Search className="w-5 h-5" />
-            </button>
-          </form>
+        {/* Search row */}
+        <form onSubmit={handleSearchSubmit} className="flex w-full max-w-md">
+          <input
+            type="search"
+            placeholder={t.searchPlaceholder}
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.target.value)}
+            className="flex-1 h-14 bg-secondary px-4 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+          <button
+            type="submit"
+            className="h-14 w-14 flex items-center justify-center bg-foreground text-background flex-shrink-0"
+            aria-label="Search"
+          >
+            <Search className="w-5 h-5" />
+          </button>
+        </form>
 
-          {/* Study program dropdown */}
+        {/* Dropdowns row */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           <select
             value={activeProgram || ''}
             onChange={(e) => updateParams({ program: e.target.value || null })}
-            className="h-14 bg-secondary px-4 text-base min-w-[180px]"
+            className="h-14 bg-secondary px-4 text-base"
           >
             <option value="">{t.program}: {t.allOption}</option>
             {programs.map((p) => (
@@ -166,11 +165,10 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
             ))}
           </select>
 
-          {/* Completion type dropdown */}
           <select
             value={activeCompletion || ''}
             onChange={(e) => updateParams({ completion: e.target.value || null })}
-            className="h-14 bg-secondary px-4 text-base min-w-[150px]"
+            className="h-14 bg-secondary px-4 text-base"
           >
             <option value="">{t.completionType}: {t.allOption}</option>
             {completionTypes.map((ct) => (
@@ -180,16 +178,28 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
             ))}
           </select>
 
-          {/* Subject type dropdown */}
           <select
             value={activeType || ''}
             onChange={(e) => updateParams({ type: e.target.value || null })}
-            className="h-14 bg-secondary px-4 text-base min-w-[150px]"
+            className="h-14 bg-secondary px-4 text-base"
           >
             <option value="">{t.subjectType}: {t.allOption}</option>
             {subjectTypes.map((st) => (
               <option key={st.id} value={st.id}>
                 {st.title}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={activeObligation || ''}
+            onChange={(e) => updateParams({ obligation: e.target.value || null })}
+            className="h-14 bg-secondary px-4 text-base"
+          >
+            <option value="">{t.obligationType}: {t.allOption}</option>
+            {obligationTypes.map((ot) => (
+              <option key={ot.id} value={ot.id}>
+                {ot.title}
               </option>
             ))}
           </select>
@@ -224,28 +234,15 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
           ))}
 
           <span className="text-sm font-medium text-foreground ml-4 mr-2">{t.year}:</span>
-          {(['1', '2', '3'] as const).map((yr) => (
+          {(['1', '2', '3', ...(activeDegree === '3' ? ['4'] : [])] as const).map((yr) => (
             <button
               key={yr}
               type="button"
               onClick={() => togglePill('year', yr, activeYear)}
               className={pillClass(activeYear === yr)}
             >
-              <span>{t.years[yr]}</span>
+              <span>{t.years[yr as keyof typeof t.years]}</span>
               {activeYear === yr && <X className="w-3 h-3" />}
-            </button>
-          ))}
-
-          <span className="text-sm font-medium text-foreground ml-4 mr-2">{t.obligation}:</span>
-          {(['P', 'PV', 'V'] as const).map((ob) => (
-            <button
-              key={ob}
-              type="button"
-              onClick={() => togglePill('obligation', ob, activeObligation)}
-              className={pillClass(activeObligation === ob)}
-            >
-              <span>{t.obligations[ob]}</span>
-              {activeObligation === ob && <X className="w-3 h-3" />}
             </button>
           ))}
 

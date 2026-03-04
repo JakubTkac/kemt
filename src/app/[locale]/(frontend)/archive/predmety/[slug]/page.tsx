@@ -14,7 +14,7 @@ import RichText from '@/components/RichText'
 import { generateMeta } from '@/utilities/generateMeta'
 import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
-import type { Contact, CompletionType, SubjectType, StudyProgram } from '@/payload-types'
+import type { Contact, CompletionType, SubjectType, StudyProgram, ObligationType } from '@/payload-types'
 import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
 import { ScheduleTable } from '@/components/ScheduleTable'
 
@@ -91,6 +91,7 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
 
   const completionType = subject.completionType as CompletionType | null
   const subjectType = subject.subjectType as SubjectType | null
+  const obligationType = subject.obligationType as ObligationType | null
   const teachers = (subject.teachers || []).filter(
     (t): t is Contact => typeof t !== 'number',
   )
@@ -105,10 +106,6 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
   const degreeLabels: Record<string, string> = isSk
     ? { '1': '1. stupeň (Bc.)', '2': '2. stupeň (Ing.)', '3': '3. stupeň (PhD.)' }
     : { '1': '1st level (Bc.)', '2': '2nd level (Eng.)', '3': '3rd level (PhD.)' }
-
-  const obligationLabels: Record<string, string> = isSk
-    ? { P: 'Povinný', PV: 'Povinne voliteľný', V: 'Výberový' }
-    : { P: 'Compulsory', PV: 'Compulsory-elective', V: 'Elective' }
 
   const profileLabels: Record<string, string> = isSk
     ? { PP: 'Profilový predmet', DPP: 'Ďalší profilový predmet' }
@@ -179,9 +176,9 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
                   {completionType.title}
                 </span>
               )}
-              {subject.obligationType && (
+              {obligationType?.title && (
                 <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-[#F3F3F3] text-foreground">
-                  {obligationLabels[subject.obligationType]}
+                  {obligationType.title}
                 </span>
               )}
               {subject.profileSubjectType && (

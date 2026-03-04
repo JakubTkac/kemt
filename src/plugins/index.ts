@@ -9,14 +9,36 @@ import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/
 import { searchFields } from '@/search/fieldOverrides'
 import { beforeSyncWithSearch } from '@/search/beforeSync'
 
-import { Page, Article } from '@/payload-types'
+import { Page, Article, Subject } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
 
-const generateTitle: GenerateTitle<Article | Page> = ({ doc }) => {
-  return doc?.title ? `${doc.title} | KEMT` : 'KEMT'
+const generateTitle: GenerateTitle<Article | Page | Subject> = ({ doc }) => {
+  if (!doc) return 'KEMT'
+
+  // Subject: "Name - Abbreviation (Code)"
+  const d = doc as unknown as Record<string, unknown>
+  if (d.code && d.abbreviation) {
+    return `${d.name} - ${d.abbreviation} (${d.code})`
+  }
+  if (d.code) {
+    return `${d.name} (${d.code})`
+  }
+
+  // Article/Page
+  if ('title' in doc && doc.title) return `${doc.title} | KEMT`
+  return 'KEMT'
 }
 
-const generateURL: GenerateURL<Article | Page> = ({ doc }) => {
+const generateDescription: (args: { doc: Record<string, unknown> }) => string = ({ doc }) => {
+  if (!doc) return ''
+  // Subject: use learningOutcomes
+  if (doc.learningOutcomes && typeof doc.learningOutcomes === 'string') {
+    return doc.learningOutcomes.slice(0, 160)
+  }
+  return ''
+}
+
+const generateURL: GenerateURL<Article | Page | Subject> = ({ doc }) => {
   const url = getServerSideURL()
 
   return doc?.slug ? `${url}/${doc.slug}` : url
@@ -50,6 +72,7 @@ export const plugins: Plugin[] = [
   }),
   seoPlugin({
     generateTitle,
+    generateDescription: generateDescription as any,
     generateURL,
   }),
   formBuilderPlugin({

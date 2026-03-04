@@ -305,6 +305,19 @@ export const Contacts: CollectionConfig = {
       },
     },
     {
+      name: 'displaySubjects',
+      type: 'checkbox',
+      label: { en: 'Display Subjects', sk: 'Zobraziť predmety' },
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description: {
+          en: 'Show assigned subjects on contact page',
+          sk: 'Zobraziť priradené predmety na stránke kontaktu',
+        },
+      },
+    },
+    {
       name: 'displaySchedule',
       type: 'checkbox',
       label: { en: 'Display Schedule', sk: 'Zobraziť rozvrh' },

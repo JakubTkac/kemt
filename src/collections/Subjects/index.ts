@@ -116,13 +116,9 @@ export const Subjects: CollectionConfig = {
                 },
                 {
                   name: 'obligationType',
-                  type: 'select',
+                  type: 'relationship',
+                  relationTo: 'obligation-types',
                   label: { en: 'Obligation Type', sk: 'Typ povinnosti' },
-                  options: [
-                    { label: { en: 'Compulsory (P)', sk: 'Povinný (P)' }, value: 'P' },
-                    { label: { en: 'Compulsory-elective (PV)', sk: 'Povinne voliteľný (PV)' }, value: 'PV' },
-                    { label: { en: 'Elective (V)', sk: 'Výberový (V)' }, value: 'V' },
-                  ],
                   admin: { width: '33%' },
                 },
               ],
@@ -348,7 +344,7 @@ export const Subjects: CollectionConfig = {
             }),
             MetaTitleField({ hasGenerateFn: true }),
             MetaImageField({ relationTo: 'media' }),
-            MetaDescriptionField({}),
+            MetaDescriptionField({ hasGenerateFn: true }),
             PreviewField({
               hasGenerateFn: true,
               titlePath: 'meta.title',

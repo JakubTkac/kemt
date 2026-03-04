@@ -18,6 +18,7 @@ import { ContactCategories } from './collections/ContactCategories'
 import { Contacts } from './collections/Contacts'
 import { CompletionTypes } from './collections/CompletionTypes'
 import { SubjectTypes } from './collections/SubjectTypes'
+import { ObligationTypes } from './collections/ObligationTypes'
 import { StudyPrograms } from './collections/StudyPrograms'
 import { Subjects } from './collections/Subjects'
 import { MaisSettings } from './globals/MaisSettings/config'
@@ -94,6 +95,7 @@ export default buildConfig({
     Contacts,
     CompletionTypes,
     SubjectTypes,
+    ObligationTypes,
     StudyPrograms,
     Subjects,
   ],

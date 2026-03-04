@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import type { ScheduleData, ScheduleEntry } from '@/app/(payload)/api/schedule/[maisId]/route'
 
 interface ScheduleTableProps {
@@ -37,6 +37,30 @@ function getTypeColor(type: string): string {
     default:
       return 'bg-gray-50 border-gray-300 text-gray-900'
   }
+}
+
+/** Split entries into non-overlapping rows */
+function splitIntoRows(entries: ScheduleEntry[]): ScheduleEntry[][] {
+  const sorted = [...entries].sort((a, b) => a.startSlot - b.startSlot)
+  const rows: ScheduleEntry[][] = []
+
+  for (const entry of sorted) {
+    // Find the first row where this entry doesn't overlap
+    let placed = false
+    for (const row of rows) {
+      const lastEntry = row[row.length - 1]
+      if (lastEntry.startSlot + lastEntry.span <= entry.startSlot) {
+        row.push(entry)
+        placed = true
+        break
+      }
+    }
+    if (!placed) {
+      rows.push([entry])
+    }
+  }
+
+  return rows
 }
 
 export function ScheduleTable({ maisId, locale, type, semester }: ScheduleTableProps) {
@@ -100,6 +124,9 @@ export function ScheduleTable({ maisId, locale, type, semester }: ScheduleTableP
     }
   }
 
+  // Clamp maxSlot to timeSlots length
+  if (maxSlot > data.timeSlots.length) maxSlot = data.timeSlots.length
+
   const visibleSlots = data.timeSlots.slice(minSlot, maxSlot)
 
   return (
@@ -123,7 +150,7 @@ export function ScheduleTable({ maisId, locale, type, semester }: ScheduleTableP
           </thead>
           <tbody>
             {activeDays.map((day) => (
-              <ScheduleRow
+              <ScheduleDayRows
                 key={day.name}
                 day={day}
                 minSlot={minSlot}
@@ -162,7 +189,7 @@ export function ScheduleTable({ maisId, locale, type, semester }: ScheduleTableP
   )
 }
 
-function ScheduleRow({
+function ScheduleDayRows({
   day,
   minSlot,
   maxSlot,
@@ -174,14 +201,46 @@ function ScheduleRow({
   locale: string
 }) {
   const totalCols = maxSlot - minSlot
+  const dayLabel = locale === 'sk' ? day.name : dayTranslations[day.name] || day.name
+
+  // Split overlapping entries into non-overlapping rows
+  const entryRows = splitIntoRows(day.entries)
+
+  return (
+    <>
+      {entryRows.map((rowEntries, rowIdx) => {
+        const cells = buildRowCells(rowEntries, minSlot, totalCols, locale)
+        return (
+          <tr key={`${day.name}-${rowIdx}`}>
+            {rowIdx === 0 && (
+              <td
+                rowSpan={entryRows.length}
+                className="py-2 px-3 font-semibold text-primary border border-border bg-background whitespace-nowrap"
+              >
+                {dayLabel}
+              </td>
+            )}
+            {cells}
+          </tr>
+        )
+      })}
+    </>
+  )
+}
+
+function buildRowCells(
+  entries: ScheduleEntry[],
+  minSlot: number,
+  totalCols: number,
+  locale: string,
+): React.ReactNode[] {
   const cells: React.ReactNode[] = []
   let col = 0
-
-  // Sort entries by startSlot
-  const sorted = [...day.entries].sort((a, b) => a.startSlot - b.startSlot)
+  const sorted = [...entries].sort((a, b) => a.startSlot - b.startSlot)
 
   for (const entry of sorted) {
     const relStart = entry.startSlot - minSlot
+    const span = Math.min(entry.span, totalCols - relStart)
 
     // Fill empty cells before this entry
     if (relStart > col) {
@@ -200,7 +259,7 @@ function ScheduleRow({
     cells.push(
       <td
         key={`entry-${entry.startSlot}`}
-        colSpan={entry.span}
+        colSpan={span}
         className={`border p-1.5 align-top ${colorClass}`}
       >
         <div className="font-semibold leading-tight">{entry.subject}</div>
@@ -210,28 +269,19 @@ function ScheduleRow({
       </td>,
     )
 
-    col = relStart + entry.span
+    col = relStart + span
   }
 
   // Fill remaining empty cells
   if (col < totalCols) {
     cells.push(
       <td
-        key={`empty-end`}
+        key="empty-end"
         colSpan={totalCols - col}
         className="border border-border bg-background"
       />,
     )
   }
 
-  const dayLabel = locale === 'sk' ? day.name : dayTranslations[day.name] || day.name
-
-  return (
-    <tr>
-      <td className="py-2 px-3 font-semibold text-primary border border-border bg-background whitespace-nowrap">
-        {dayLabel}
-      </td>
-      {cells}
-    </tr>
-  )
+  return cells
 }

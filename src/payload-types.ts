@@ -76,6 +76,7 @@ export interface Config {
     contacts: Contact;
     'completion-types': CompletionType;
     'subject-types': SubjectType;
+    'obligation-types': ObligationType;
     'study-programs': StudyProgram;
     subjects: Subject;
     redirects: Redirect;
@@ -104,6 +105,7 @@ export interface Config {
     contacts: ContactsSelect<false> | ContactsSelect<true>;
     'completion-types': CompletionTypesSelect<false> | CompletionTypesSelect<true>;
     'subject-types': SubjectTypesSelect<false> | SubjectTypesSelect<true>;
+    'obligation-types': ObligationTypesSelect<false> | ObligationTypesSelect<true>;
     'study-programs': StudyProgramsSelect<false> | StudyProgramsSelect<true>;
     subjects: SubjectsSelect<false> | SubjectsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
@@ -1072,6 +1074,10 @@ export interface Contact {
    */
   maisId?: string | null;
   /**
+   * Show assigned subjects on contact page
+   */
+  displaySubjects?: boolean | null;
+  /**
    * Show MAIS schedule on contact page
    */
   displaySchedule?: boolean | null;
@@ -1096,7 +1102,7 @@ export interface Subject {
   name: string;
   completionType?: (number | null) | CompletionType;
   subjectType?: (number | null) | SubjectType;
-  obligationType?: ('P' | 'PV' | 'V') | null;
+  obligationType?: (number | null) | ObligationType;
   profileSubjectType?: ('PP' | 'DPP') | null;
   degreeLevel?: ('1' | '2' | '3') | null;
   recommendedYear?: ('1' | '2' | '3' | '4') | null;
@@ -1191,6 +1197,20 @@ export interface SubjectType {
   title: string;
   /**
    * Unique identifier used internally (e.g. "C" for Course)
+   */
+  value: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "obligation-types".
+ */
+export interface ObligationType {
+  id: number;
+  title: string;
+  /**
+   * Unique identifier used internally (e.g. "P", "PV", "V")
    */
   value: string;
   updatedAt: string;
@@ -1436,6 +1456,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'subject-types';
         value: number | SubjectType;
+      } | null)
+    | ({
+        relationTo: 'obligation-types';
+        value: number | ObligationType;
       } | null)
     | ({
         relationTo: 'study-programs';
@@ -1984,6 +2008,7 @@ export interface ContactsSelect<T extends boolean = true> {
   category?: T;
   subjects?: T;
   maisId?: T;
+  displaySubjects?: T;
   displaySchedule?: T;
   slug?: T;
   updatedAt?: T;
@@ -2004,6 +2029,16 @@ export interface CompletionTypesSelect<T extends boolean = true> {
  * via the `definition` "subject-types_select".
  */
 export interface SubjectTypesSelect<T extends boolean = true> {
+  title?: T;
+  value?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "obligation-types_select".
+ */
+export interface ObligationTypesSelect<T extends boolean = true> {
   title?: T;
   value?: T;
   updatedAt?: T;

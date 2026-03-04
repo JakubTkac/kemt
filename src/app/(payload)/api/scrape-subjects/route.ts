@@ -261,6 +261,42 @@ async function findOrCreateStudyProgram(
   return created.id
 }
 
+const obligationTypeLabels: Record<string, { sk: string; en: string }> = {
+  P: { sk: 'Povinný', en: 'Compulsory' },
+  PV: { sk: 'Povinne voliteľný', en: 'Compulsory-elective' },
+  V: { sk: 'Voliteľný', en: 'Elective' },
+}
+
+async function findOrCreateObligationType(
+  payload: PayloadInstance,
+  value: string,
+): Promise<number> {
+  const existing = await payload.find({
+    collection: 'obligation-types',
+    where: { value: { equals: value } },
+    limit: 1,
+  })
+
+  if (existing.docs.length > 0) return existing.docs[0].id
+
+  const labels = obligationTypeLabels[value] || { sk: value, en: value }
+
+  const created = await payload.create({
+    collection: 'obligation-types',
+    data: { title: labels.sk, value },
+    locale: 'sk',
+  })
+
+  await payload.update({
+    collection: 'obligation-types',
+    id: created.id,
+    data: { title: labels.en },
+    locale: 'en',
+  })
+
+  return created.id
+}
+
 /**
  * Format a contact's name as "titlesBeforeName firstName lastName, titlesAfterName"
  */
@@ -437,6 +473,9 @@ export async function POST(request: NextRequest) {
 
     // Track contact → subject assignments for reverse linking
     const contactSubjectsMap = new Map<number, Set<number>>()
+
+    // Cache for obligation types
+    const obligationTypeCache = new Map<string, number>()
 
     for (const maisId of allMaisIds) {
       const skItem = skMap.get(maisId)
@@ -827,10 +866,14 @@ export async function POST(request: NextRequest) {
                 updateData.recommendedYear = newYear
               }
 
-              const oType = ['P', 'PV', 'V'].includes(progSub.subjectType)
+              const oTypeValue = ['P', 'PV', 'V'].includes(progSub.subjectType)
                 ? progSub.subjectType : undefined
-              if (oType && !doc.obligationType) {
-                updateData.obligationType = oType
+              if (oTypeValue && !doc.obligationType) {
+                if (!obligationTypeCache.has(oTypeValue)) {
+                  const oId = await findOrCreateObligationType(payload, oTypeValue)
+                  obligationTypeCache.set(oTypeValue, oId)
+                }
+                updateData.obligationType = obligationTypeCache.get(oTypeValue)
               }
 
               const pType = ['PP', 'DPP'].includes(progSub.profileSubjectType)
@@ -871,11 +914,17 @@ export async function POST(request: NextRequest) {
                 }
                 const completionTypeId = completionTypeCache.get(progSub.completionType)
 
-                // obligationType (P/PV/V) and profileSubjectType (PP/DPP)
-                // are select fields, no need for lookup — just pass the raw value
-                const obligationType = ['P', 'PV', 'V'].includes(progSub.subjectType)
-                  ? progSub.subjectType as 'P' | 'PV' | 'V'
-                  : undefined
+                // obligationType is now a relationship — look up or create
+                let obligationTypeId: number | undefined
+                const oTypeVal = ['P', 'PV', 'V'].includes(progSub.subjectType)
+                  ? progSub.subjectType : undefined
+                if (oTypeVal) {
+                  if (!obligationTypeCache.has(oTypeVal)) {
+                    const oId = await findOrCreateObligationType(payload, oTypeVal)
+                    obligationTypeCache.set(oTypeVal, oId)
+                  }
+                  obligationTypeId = obligationTypeCache.get(oTypeVal)
+                }
                 const profileSubjectType = ['PP', 'DPP'].includes(progSub.profileSubjectType)
                   ? progSub.profileSubjectType as 'PP' | 'DPP'
                   : undefined
@@ -926,7 +975,7 @@ export async function POST(request: NextRequest) {
                   semester: (progSub.semester || 'ZS') as 'ZS' | 'LS' | 'ZS_LS',
                   credits: progSub.credits,
                   completionType: completionTypeId || undefined,
-                  obligationType: obligationType || undefined,
+                  obligationType: obligationTypeId || undefined,
                   profileSubjectType: profileSubjectType || undefined,
                   degreeLevel: (degreeLevel as '1' | '2' | '3') || undefined,
                   recommendedYear: (progSub.year as '1' | '2' | '3' | '4') || undefined,

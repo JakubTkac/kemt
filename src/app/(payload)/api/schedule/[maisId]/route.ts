@@ -36,51 +36,113 @@ function parseScheduleHTML(html: string): ScheduleData | null {
   const rows = [...tableContent.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => m[1])
   if (rows.length < 4) return null
 
-  // Row index 2 has time slot headers (row 0 = sizing, row 1 = "Deň" + "HODINY")
+  // Row 2 has time slot headers (row 0 = sizing, row 1 = "Deň"+"HODINY", rows 2-4 = time headers)
+  // Build a column-to-time mapping that accounts for colspan
+  const columnToTime: Record<number, string> = {}
   const timeSlots: string[] = []
-  const thMatches = [...rows[2].matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)]
+  const timeToSlot: Record<string, number> = {}
+
+  const thMatches = [...rows[2].matchAll(/<th([^>]*)>([\s\S]*?)<\/th>/g)]
+  let headerCol = 0
   for (const th of thMatches) {
-    const text = th[1].replace(/<[^>]*>/g, '').trim()
-    if (text) timeSlots.push(text)
+    const attrs = th[1]
+    const text = th[2].replace(/<[^>]*>/g, '').trim()
+    const colspanMatch = attrs.match(/colspan="(\d+)"/)
+    const span = colspanMatch ? parseInt(colspanMatch[1], 10) : 1
+
+    if (text) {
+      for (let c = headerCol; c < headerCol + span; c++) {
+        columnToTime[c] = text
+      }
+      if (!(text in timeToSlot)) {
+        timeToSlot[text] = timeSlots.length
+        timeSlots.push(text)
+      }
+    }
+
+    headerCol += span
   }
 
-  // Day rows start at index 3
-  const dayNames = ['Pondelok', 'Utorok', 'Streda', 'Štvrtok', 'Piatok', 'Sobota', 'Nedeľa']
-  const days: ScheduleDay[] = []
-
-  for (let i = 3; i < rows.length; i++) {
-    const row = rows[i]
-
-    // Check if this is a day row (has orange_bold class)
-    const dayMatch = row.match(/<td class="orange_bold">(.*?)<\/td>/)
-    if (!dayMatch) continue
-
-    const dayName = dayMatch[1].trim()
-    if (!dayNames.includes(dayName)) continue
-
-    // Get all td elements after the day name cell
-    const afterDay = row.substring(row.indexOf('</td>') + 5)
-    const cells = [...afterDay.matchAll(/<td([^>]*)>([\s\S]*?)<\/td>/g)]
-
+  // Helper: extract entries from a row's data cells (after the day name cell or all cells for continuation rows)
+  function extractEntries(cellsHtml: string): ScheduleEntry[] {
+    const cells = [...cellsHtml.matchAll(/<td([^>]*)>([\s\S]*?)<\/td>/g)]
     const entries: ScheduleEntry[] = []
     let colPos = 0
 
     for (const cell of cells) {
       const attrs = cell[1]
       const content = cell[2].trim()
-
       const colspanMatch = attrs.match(/colspan="(\d+)"/)
-      const span = colspanMatch ? parseInt(colspanMatch[1], 10) : 1
+      const rawSpan = colspanMatch ? parseInt(colspanMatch[1], 10) : 1
 
-      if (content && content !== '&nbsp;') {
-        const entry = parseCellContent(content, colPos, span)
-        if (entry) entries.push(entry)
+      if (content && content !== '&nbsp;' && content.includes('<b>')) {
+        // Map raw column position to time slot index
+        const startTime = columnToTime[colPos]
+        if (startTime) {
+          // Find the last time slot covered by this entry
+          let lastTime = startTime
+          for (let c = colPos; c < colPos + rawSpan; c++) {
+            if (columnToTime[c]) lastTime = columnToTime[c]
+          }
+          const startSlot = timeToSlot[startTime]
+          const endSlot = timeToSlot[lastTime]
+          const slotSpan = endSlot - startSlot + 1
+
+          const entry = parseCellContent(content, startSlot, slotSpan)
+          if (entry) entries.push(entry)
+        }
       }
 
-      colPos += span
+      colPos += rawSpan
     }
 
-    days.push({ name: dayName, entries })
+    return entries
+  }
+
+  // Parse day rows — handle rowspan for days that span multiple <tr> rows
+  const dayNames = ['Pondelok', 'Utorok', 'Streda', 'Štvrtok', 'Piatok', 'Sobota', 'Nedeľa']
+  const days: ScheduleDay[] = []
+  let pendingDay: ScheduleDay | null = null
+  let remainingRowspan = 0
+
+  for (let i = 3; i < rows.length; i++) {
+    const row = rows[i]
+
+    // Check if this is a day row (has orange_bold class, possibly with other attrs like rowspan)
+    const dayMatch = row.match(/<td[^>]*class="orange_bold"[^>]*>(.*?)<\/td>/)
+
+    if (dayMatch) {
+      // Save any previous pending day
+      if (pendingDay) {
+        days.push(pendingDay)
+        pendingDay = null
+      }
+
+      const dayName = dayMatch[1].trim()
+      if (!dayNames.includes(dayName)) continue
+
+      // Check for rowspan on the day cell
+      const rowspanMatch = row.match(/<td[^>]*rowspan="(\d+)"[^>]*class="orange_bold"/)
+        || row.match(/<td[^>]*class="orange_bold"[^>]*rowspan="(\d+)"/)
+      remainingRowspan = rowspanMatch ? parseInt(rowspanMatch[1], 10) - 1 : 0
+
+      // Get data cells after the day name cell
+      const afterDay = row.substring(row.indexOf('</td>') + 5)
+      const entries = extractEntries(afterDay)
+
+      pendingDay = { name: dayName, entries }
+    } else if (remainingRowspan > 0 && pendingDay) {
+      // Continuation row for a multi-row day (e.g., Thursday with rowspan=2)
+      // All cells in this row are data cells (day column is covered by rowspan)
+      const entries = extractEntries(row)
+      pendingDay.entries.push(...entries)
+      remainingRowspan--
+    }
+  }
+
+  // Don't forget the last pending day
+  if (pendingDay) {
+    days.push(pendingDay)
   }
 
   return { timeSlots, days }

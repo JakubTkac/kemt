@@ -74,7 +74,7 @@ export const SubjectListingServer: React.FC<Props> = async ({ locale, searchPara
       ? conditions[0]
       : {}
 
-  const [subjectsResult, programsResult, completionTypesResult, subjectTypesResult] =
+  const [subjectsResult, programsResult, completionTypesResult, subjectTypesResult, obligationTypesResult] =
     await Promise.all([
       payload.find({
         collection: 'subjects',
@@ -106,6 +106,13 @@ export const SubjectListingServer: React.FC<Props> = async ({ locale, searchPara
         sort: 'title',
         locale,
       }),
+      payload.find({
+        collection: 'obligation-types',
+        limit: 0,
+        pagination: false,
+        sort: 'title',
+        locale,
+      }),
     ])
 
   return (
@@ -117,6 +124,7 @@ export const SubjectListingServer: React.FC<Props> = async ({ locale, searchPara
       programs={programsResult.docs}
       completionTypes={completionTypesResult.docs}
       subjectTypes={subjectTypesResult.docs}
+      obligationTypes={obligationTypesResult.docs}
       activeSearch={searchQuery}
       activeProgram={programId}
       activeCompletion={completionId}

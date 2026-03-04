@@ -12,8 +12,9 @@ import { generateMeta } from '@/utilities/generateMeta'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
-import type { Media } from '@/payload-types'
+import type { Media, Subject } from '@/payload-types'
 import Image from 'next/image'
+import Link from 'next/link'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
 import { ScheduleTable } from '@/components/ScheduleTable'
@@ -82,6 +83,12 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
       </article>
     )
   }
+
+  const subjectsPath: Record<string, string> = { sk: 'predmety', en: 'subjects' }
+  const subjectPathSegment = subjectsPath[locale] || 'predmety'
+  const subjects = contact.displaySubjects
+    ? ((contact.subjects || []).filter((s): s is Subject => typeof s !== 'number'))
+    : []
 
   const photo = contact.photo as Media | undefined
   const fullName =
@@ -237,6 +244,34 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
                         />
                       </svg>
                     </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Subjects */}
+          {subjects.length > 0 && (
+            <div className="flex flex-col gap-7 border-b border-border pb-10">
+              <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
+                {isSk ? 'Vyučované predmety' : 'Taught Subjects'}
+              </h2>
+              <ul className="flex flex-col gap-2">
+                {subjects.map((subject) => (
+                  <li key={subject.id}>
+                    {subject.slug ? (
+                      <Link
+                        href={`/archive/${subjectPathSegment}/${subject.slug}`}
+                        className="text-primary hover:underline"
+                      >
+                        {subject.name}
+                        {subject.abbreviation && (
+                          <span className="text-muted-foreground ml-1">({subject.abbreviation})</span>
+                        )}
+                      </Link>
+                    ) : (
+                      <span className="text-foreground">{subject.name}</span>
+                    )}
                   </li>
                 ))}
               </ul>

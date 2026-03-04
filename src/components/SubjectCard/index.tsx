@@ -3,7 +3,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import type { Subject, CompletionType, SubjectType } from '@/payload-types'
+import type { Subject, CompletionType, SubjectType, ObligationType } from '@/payload-types'
 import { cn } from '@/utilities/ui'
 
 const subjectsPath: Record<string, string> = {
@@ -21,10 +21,7 @@ const degreeLabels: Record<string, Record<string, string>> = {
   en: { '1': 'Bc.', '2': 'Eng.', '3': 'PhD.' },
 }
 
-const obligationLabels: Record<string, Record<string, string>> = {
-  sk: { P: 'Povinný', PV: 'Povinne vol.', V: 'Výberový' },
-  en: { P: 'Compulsory', PV: 'Comp.-elective', V: 'Elective' },
-}
+// obligationType is now a relationship, labels come from the collection
 
 const profileLabels: Record<string, Record<string, string>> = {
   sk: { PP: 'Profilový', DPP: 'Ďalší profilový' },
@@ -93,9 +90,9 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, className }) 
               {completionType.title}
             </span>
           )}
-          {subject.obligationType && (
+          {(subject.obligationType as ObligationType | null)?.title && (
             <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-[#F3F3F3] text-foreground">
-              {(obligationLabels[locale] || obligationLabels.sk)[subject.obligationType]}
+              {(subject.obligationType as ObligationType).title}
             </span>
           )}
           {subject.profileSubjectType && (
