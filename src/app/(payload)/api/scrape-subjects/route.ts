@@ -584,6 +584,8 @@ export async function POST(request: NextRequest) {
           code: skItem.code,
           abbreviation: skItem.abbreviation,
           name: skItem.name,
+          slug: slugify(skItem.name),
+          generateSlug: false,
           semester: skItem.semester as 'ZS' | 'LS' | 'ZS_LS',
           credits: skItem.credits,
           completionType: completionTypeId || undefined,
@@ -633,6 +635,8 @@ export async function POST(request: NextRequest) {
         if (enItem || enDetail) {
           const enData: Record<string, unknown> = {}
           if (enItem?.name) enData.name = enItem.name
+          enData.slug = slugify(enItem?.name || skItem.name)
+          enData.generateSlug = false
           if (enDetail) {
             if (enDetail.teachingForm) enData.teachingForm = enDetail.teachingForm
             if (enDetail.studyMethod) enData.studyMethod = enDetail.studyMethod
@@ -972,6 +976,8 @@ export async function POST(request: NextRequest) {
                   code: progSub.code,
                   abbreviation: progSub.abbreviation,
                   name: progSub.name,
+                  slug: slugify(progSub.name),
+                  generateSlug: false,
                   semester: (progSub.semester || 'ZS') as 'ZS' | 'LS' | 'ZS_LS',
                   credits: progSub.credits,
                   completionType: completionTypeId || undefined,
@@ -1029,6 +1035,8 @@ export async function POST(request: NextRequest) {
                 if (enName) enData.name = enName
                 // If no EN name from programme page, use SK name as fallback
                 if (!enData.name) enData.name = progSub.name
+                enData.slug = slugify((enName || progSub.name) as string)
+                enData.generateSlug = false
                 if (enDetail) {
                   if (enDetail.teachingForm) enData.teachingForm = enDetail.teachingForm
                   if (enDetail.studyMethod) enData.studyMethod = enDetail.studyMethod

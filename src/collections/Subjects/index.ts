@@ -1,4 +1,5 @@
-import type { CollectionConfig, FieldHook } from 'payload'
+import type { CollectionConfig } from 'payload'
+import { slugField } from 'payload'
 import { authenticated } from '../../access/authenticated'
 import { anyone } from '../../access/anyone'
 import {
@@ -383,32 +384,6 @@ export const Subjects: CollectionConfig = {
       label: { en: 'Last Modified in MAIS', sk: 'Posledná zmena v MAISe' },
       admin: { position: 'sidebar', readOnly: true },
     },
-    {
-      name: 'slug',
-      type: 'text',
-      unique: true,
-      index: true,
-      admin: {
-        position: 'sidebar',
-        description: {
-          en: 'Auto-generated from name. Leave empty to auto-generate.',
-          sk: 'Automaticky vygenerované z názvu. Nechajte prázdne pre automatické generovanie.',
-        },
-      },
-      hooks: {
-        beforeChange: [
-          (({ data, value }) => {
-            if (value) return value
-            if (!data?.name) return value
-            return data.name
-              .toLowerCase()
-              .normalize('NFD')
-              .replace(/[\u0300-\u036f]/g, '')
-              .replace(/[^a-z0-9]+/g, '-')
-              .replace(/^-|-$/g, '')
-          }) as FieldHook,
-        ],
-      },
-    },
+    slugField({ localized: true, useAsSlug: 'name' }),
   ],
 }

@@ -1154,9 +1154,10 @@ export interface Subject {
   lastScrapedAt?: string | null;
   lastModifiedMais?: string | null;
   /**
-   * Auto-generated from name. Leave empty to auto-generate.
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
-  slug?: string | null;
+  generateSlug?: boolean | null;
+  slug: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -2140,6 +2141,7 @@ export interface SubjectsSelect<T extends boolean = true> {
   maisId?: T;
   lastScrapedAt?: T;
   lastModifiedMais?: T;
+  generateSlug?: T;
   slug?: T;
   updatedAt?: T;
   createdAt?: T;

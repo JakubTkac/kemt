@@ -17,6 +17,7 @@ import type { Contact, CompletionType, SubjectType, StudyProgram, ObligationType
 import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
 import { ScheduleTable } from '@/components/ScheduleTable'
 import { ContactReferenceCard } from '@/blocks/ContactReference/Component'
+import { redirect } from 'next/navigation'
 
 const subjectsPath: Record<string, string> = {
   sk: 'predmety',
@@ -68,6 +69,32 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
   ])
 
   if (!subject) {
+    // Slug might be from another locale (e.g. user switched locale) — find and redirect
+    const payload = await getPayload({ config: configPromise })
+    for (const otherLocale of locales) {
+      if (otherLocale === locale) continue
+      const otherResult = await payload.find({
+        collection: 'subjects',
+        limit: 1,
+        locale: otherLocale,
+        pagination: false,
+        where: { slug: { equals: decodedSlug } },
+      })
+      if (otherResult.docs?.[0]) {
+        const correctResult = await payload.find({
+          collection: 'subjects',
+          limit: 1,
+          locale,
+          pagination: false,
+          select: { slug: true },
+          where: { id: { equals: otherResult.docs[0].id } },
+        })
+        const correctSlug = correctResult.docs?.[0]?.slug
+        if (correctSlug && correctSlug !== decodedSlug) {
+          redirect(`/${locale}/archive/${pathSegment}/${correctSlug}`)
+        }
+      }
+    }
     return <PayloadRedirects url={url} />
   }
 
@@ -414,9 +441,23 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     return { title: 'Not Found' }
   }
 
+  const payload = await getPayload({ config: configPromise })
   const languages: Record<string, string> = {}
   for (const loc of locales) {
-    languages[loc] = `${serverUrl}/${loc}/archive/${subjectsPath[loc]}/${decodedSlug}`
+    if (loc === locale) {
+      languages[loc] = `${serverUrl}/${loc}/archive/${subjectsPath[loc]}/${decodedSlug}`
+    } else {
+      const locResult = await payload.find({
+        collection: 'subjects',
+        limit: 1,
+        locale: loc,
+        pagination: false,
+        select: { slug: true },
+        where: { id: { equals: subject.id } },
+      })
+      const locSlug = locResult.docs?.[0]?.slug || decodedSlug
+      languages[loc] = `${serverUrl}/${loc}/archive/${subjectsPath[loc]}/${locSlug}`
+    }
   }
 
   // Use SEO meta fields if filled, otherwise fall back to subject data
