@@ -18,6 +18,8 @@ import { FileLinkBlockComponent } from '@/blocks/FileLink/Component'
 import { ContactListingBlockComponent } from '@/blocks/ContactListing/Component'
 import { ArticleListingBlockComponent } from '@/blocks/ArticleListing/Component'
 import { TableBlockComponent } from '@/blocks/Table/Component'
+import { ContactReferenceBlockComponent } from '@/blocks/ContactReference/Component'
+import { SubjectReferenceBlockComponent } from '@/blocks/SubjectReference/Component'
 
 const blockComponents = {
   content: ContentBlock,
@@ -36,6 +38,8 @@ const blockComponents = {
   contactListing: ContactListingBlockComponent,
   articleListing: ArticleListingBlockComponent,
   table: TableBlockComponent,
+  contactReference: ContactReferenceBlockComponent,
+  subjectReference: SubjectReferenceBlockComponent,
 }
 
 // Blocks that should render full-bleed without vertical margin

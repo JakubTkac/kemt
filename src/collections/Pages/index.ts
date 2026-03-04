@@ -18,6 +18,8 @@ import { FileLink } from '../../blocks/FileLink/config'
 import { ContactListing } from '../../blocks/ContactListing/config'
 import { ArticleListing } from '../../blocks/ArticleListing/config'
 import { Table } from '../../blocks/Table/config'
+import { ContactReference } from '../../blocks/ContactReference/config'
+import { SubjectReference } from '../../blocks/SubjectReference/config'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
@@ -98,6 +100,8 @@ export const Pages: CollectionConfig<'pages'> = {
                 ContactListing,
                 ArticleListing,
                 Table,
+                ContactReference,
+                SubjectReference,
               ],
               required: true,
               admin: {

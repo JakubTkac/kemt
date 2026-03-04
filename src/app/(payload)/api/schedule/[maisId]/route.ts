@@ -148,6 +148,28 @@ function parseScheduleHTML(html: string): ScheduleData | null {
   return { timeSlots, days }
 }
 
+// Known type codes and full-name-to-code mapping (employee schedules use full names)
+const TYPE_CODES = new Set(['P', 'CL', 'CN', 'S', 'PP'])
+const TYPE_NAME_TO_CODE: Record<string, string> = {
+  'Prednáška': 'P',
+  'Lecture': 'P',
+  'Laboratórne cvičenie': 'CL',
+  'Laboratory exercise': 'CL',
+  'Numerické cvičenie': 'CN',
+  'Cvičenie numerické': 'CN',
+  'Numerical exercise': 'CN',
+  'Seminár': 'S',
+  'Seminar': 'S',
+  'Projektová práca': 'PP',
+  'Project work': 'PP',
+}
+
+function resolveTypeCode(value: string): string {
+  if (TYPE_CODES.has(value)) return value
+  if (TYPE_NAME_TO_CODE[value]) return TYPE_NAME_TO_CODE[value]
+  return ''
+}
+
 function parseCellContent(
   html: string,
   startSlot: number,
@@ -161,9 +183,8 @@ function parseCellContent(
 
   if (parts.length < 2) return null
 
-  // Typical structure: Subject, Code, Room, Teacher, Type, Note
-  // Sometimes there may be fewer parts
-  return {
+  // Positional parse: Subject, Code, Room, Teacher, Type, Note
+  const entry: ScheduleEntry = {
     startSlot,
     span,
     subject: parts[0] || '',
@@ -173,6 +194,26 @@ function parseCellContent(
     type: parts[4] || '',
     note: parts[5] || '',
   }
+
+  // Check if positional type is a known code — subject schedule format
+  const resolved = resolveTypeCode(entry.type)
+  if (resolved) {
+    entry.type = resolved
+    return entry
+  }
+
+  // Otherwise scan ALL parts for a type code or full name (employee schedule format)
+  for (const part of parts) {
+    const code = resolveTypeCode(part)
+    if (code) {
+      entry.type = code
+      return entry
+    }
+  }
+
+  // No type found — clear to avoid showing garbage
+  entry.type = ''
+  return entry
 }
 
 export async function GET(
@@ -222,14 +263,34 @@ export async function GET(
 
       body = new URLSearchParams(fetchParams)
     } else {
-      // Employee schedule (default)
-      body = new URLSearchParams({
+      // Employee schedule (default) — also needs period ID
+      const payload = await getPayload({ config: configPromise })
+      const settings = await payload.findGlobal({ slug: 'mais-settings' })
+
+      const summerPeriodId = (settings.summerPeriodId as string) || ''
+      const winterPeriodId = (settings.winterPeriodId as string) || ''
+      // Use the semester param if provided, otherwise pick based on current month
+      let periodId = ''
+      if (semester === 'ZS') {
+        periodId = winterPeriodId
+      } else if (semester === 'LS') {
+        periodId = summerPeriodId
+      } else {
+        // Auto-detect: Sep-Jan = winter, Feb-Aug = summer
+        const month = new Date().getMonth() // 0-indexed
+        periodId = month >= 1 && month <= 7 ? summerPeriodId : winterPeriodId
+      }
+
+      const fetchParams: Record<string, string> = {
         akcia: 'zobraz_rozvrh',
         reportFormat: 'html',
         searchRadio: 'P',
         typRadio: 'typ_tyzdenny',
         zvolenyZamestnanecId: maisId,
-      })
+      }
+      if (periodId) fetchParams.zvoleneObdobieId = periodId
+
+      body = new URLSearchParams(fetchParams)
     }
 
     const response = await fetch(MAIS_URL, {

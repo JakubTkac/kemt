@@ -5,7 +5,6 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
 import React, { cache } from 'react'
-import Link from 'next/link'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
@@ -17,15 +16,11 @@ import { getServerSideURL } from '@/utilities/getURL'
 import type { Contact, CompletionType, SubjectType, StudyProgram, ObligationType } from '@/payload-types'
 import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
 import { ScheduleTable } from '@/components/ScheduleTable'
+import { ContactReferenceCard } from '@/blocks/ContactReference/Component'
 
 const subjectsPath: Record<string, string> = {
   sk: 'predmety',
   en: 'subjects',
-}
-
-const contactsPath: Record<string, string> = {
-  sk: 'kontakty',
-  en: 'contacts',
 }
 
 export async function generateStaticParams() {
@@ -87,8 +82,6 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
   }
 
   const isSk = locale === 'sk'
-  const contactPath = contactsPath[locale] || 'kontakty'
-
   const completionType = subject.completionType as CompletionType | null
   const subjectType = subject.subjectType as SubjectType | null
   const obligationType = subject.obligationType as ObligationType | null
@@ -270,34 +263,11 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
                 {isSk ? 'Vyučujúci' : 'Teachers'}
               </h2>
               {teachers.length > 0 ? (
-                <ul className="flex flex-col gap-2">
-                  {teachers.map((teacher) => {
-                    const fullName =
-                      teacher.fullName ||
-                      [
-                        teacher.titlesBeforeName,
-                        teacher.firstName,
-                        teacher.lastName,
-                        teacher.titlesAfterName,
-                      ]
-                        .filter(Boolean)
-                        .join(' ')
-                    return (
-                      <li key={teacher.id}>
-                        {teacher.slug ? (
-                          <Link
-                            href={`/archive/${contactPath}/${teacher.slug}`}
-                            className="text-primary hover:underline"
-                          >
-                            {fullName}
-                          </Link>
-                        ) : (
-                          <span className="text-foreground">{fullName}</span>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {teachers.map((teacher) => (
+                    <ContactReferenceCard key={teacher.id} contact={teacher} locale={locale} />
+                  ))}
+                </div>
               ) : (
                 subject.teacherNames && (
                   <p className="text-sm text-muted-foreground whitespace-pre-line">

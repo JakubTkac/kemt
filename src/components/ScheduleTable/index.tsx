@@ -12,8 +12,10 @@ interface ScheduleTableProps {
 
 const typeLabels: Record<string, Record<string, string>> = {
   P: { sk: 'Prednáška', en: 'Lecture' },
-  CL: { sk: 'Cvičenie', en: 'Lab' },
+  CL: { sk: 'Laboratórne cvičenie', en: 'Lab' },
+  CN: { sk: 'Numerické cvičenie', en: 'Numerical Exercise' },
   S: { sk: 'Seminár', en: 'Seminar' },
+  PP: { sk: 'Projektová práca', en: 'Project Work' },
 }
 
 const dayTranslations: Record<string, string> = {
@@ -26,16 +28,20 @@ const dayTranslations: Record<string, string> = {
   Nedeľa: 'Sunday',
 }
 
-function getTypeColor(type: string): string {
+function getTypeColor(type: string): { cell: string; legend: string } {
   switch (type) {
     case 'P':
-      return 'bg-blue-50 border-blue-300 text-blue-900'
+      return { cell: 'bg-blue-50 border-blue-300 text-blue-900', legend: 'bg-blue-400' }
     case 'CL':
-      return 'bg-green-50 border-green-300 text-green-900'
+      return { cell: 'bg-green-50 border-green-300 text-green-900', legend: 'bg-green-400' }
+    case 'CN':
+      return { cell: 'bg-teal-50 border-teal-300 text-teal-900', legend: 'bg-teal-400' }
     case 'S':
-      return 'bg-amber-50 border-amber-300 text-amber-900'
+      return { cell: 'bg-amber-50 border-amber-300 text-amber-900', legend: 'bg-amber-400' }
+    case 'PP':
+      return { cell: 'bg-purple-50 border-purple-300 text-purple-900', legend: 'bg-purple-400' }
     default:
-      return 'bg-gray-50 border-gray-300 text-gray-900'
+      return { cell: 'bg-gray-50 border-gray-300 text-gray-900', legend: 'bg-gray-400' }
   }
 }
 
@@ -162,16 +168,26 @@ export function ScheduleTable({ maisId, locale, type, semester }: ScheduleTableP
         </table>
       </div>
 
-      {/* Legend */}
+      {/* Legend — only show types present in the schedule */}
       <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <span className="inline-block w-3 h-3 rounded-sm bg-blue-50 border border-blue-300" />
-          {locale === 'sk' ? 'Prednáška' : 'Lecture'}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="inline-block w-3 h-3 rounded-sm bg-green-50 border border-green-300" />
-          {locale === 'sk' ? 'Cvičenie' : 'Lab'}
-        </span>
+        {(() => {
+          const usedTypes = new Set<string>()
+          for (const day of activeDays) {
+            for (const entry of day.entries) {
+              if (entry.type) usedTypes.add(entry.type)
+            }
+          }
+          return [...usedTypes].sort().map((t) => {
+            const { legend: legendBg } = getTypeColor(t)
+            const label = typeLabels[t]?.[locale] || t
+            return (
+              <span key={t} className="flex items-center gap-1.5">
+                <span className={`inline-block w-3 h-3 rounded-sm ${legendBg}`} />
+                {label}
+              </span>
+            )
+          })
+        })()}
       </div>
 
       <p className="text-xs text-muted-foreground">
@@ -253,7 +269,7 @@ function buildRowCells(
       )
     }
 
-    const colorClass = getTypeColor(entry.type)
+    const { cell: colorClass } = getTypeColor(entry.type)
     const typeLabel = typeLabels[entry.type]?.[locale] || entry.type
 
     cells.push(

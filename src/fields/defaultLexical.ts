@@ -17,6 +17,8 @@ import {
 import { linkableCollections } from '@/fields/linkCollections'
 import { FileLink } from '@/blocks/FileLink/config'
 import { Collapsible } from '@/blocks/Collapsible/config'
+import { ContactReference } from '@/blocks/ContactReference/config'
+import { SubjectReference } from '@/blocks/SubjectReference/config'
 
 // Rich Text Editor
 export const defaultLexical = lexicalEditor({
@@ -35,7 +37,7 @@ export const defaultLexical = lexicalEditor({
     FixedToolbarFeature(),
     InlineToolbarFeature(),
     BlocksFeature({
-      blocks: [FileLink, Collapsible],
+      blocks: [FileLink, Collapsible, ContactReference, SubjectReference],
     }),
     LinkFeature({
       enabledCollections: linkableCollections,

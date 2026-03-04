@@ -226,6 +226,18 @@ export interface Page {
     | ContactListingBlock
     | ArticleListingBlock
     | TableBlock
+    | {
+        contacts: (number | Contact)[];
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'contactReference';
+      }
+    | {
+        subjects: (number | Subject)[];
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'subjectReference';
+      }
   )[];
   meta?: {
     title?: string | null;
@@ -990,47 +1002,6 @@ export interface TableBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  name?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "contact-categories".
- */
-export interface ContactCategory {
-  id: number;
-  title: string;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contacts".
  */
 export interface Contact {
@@ -1085,6 +1056,21 @@ export interface Contact {
    * Auto-generated from name. Leave empty to auto-generate.
    */
   slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-categories".
+ */
+export interface ContactCategory {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -1233,6 +1219,32 @@ export interface StudyProgram {
   slug?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1556,6 +1568,8 @@ export interface PagesSelect<T extends boolean = true> {
         contactListing?: T | ContactListingBlockSelect<T>;
         articleListing?: T | ArticleListingBlockSelect<T>;
         table?: T | TableBlockSelect<T>;
+        contactReference?: T | ContactReferenceBlockSelect<T>;
+        subjectReference?: T | SubjectReferenceBlockSelect<T>;
       };
   meta?:
     | T
@@ -1820,6 +1834,24 @@ export interface TableBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactReferenceBlock_select".
+ */
+export interface ContactReferenceBlockSelect<T extends boolean = true> {
+  contacts?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SubjectReferenceBlock_select".
+ */
+export interface SubjectReferenceBlockSelect<T extends boolean = true> {
+  subjects?: T;
   id?: T;
   blockName?: T;
 }
@@ -2876,6 +2908,26 @@ export interface CollapsibleBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'collapsible';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactReferenceBlock".
+ */
+export interface ContactReferenceBlock {
+  contacts: (number | Contact)[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contactReference';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SubjectReferenceBlock".
+ */
+export interface SubjectReferenceBlock {
+  subjects: (number | Subject)[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'subjectReference';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

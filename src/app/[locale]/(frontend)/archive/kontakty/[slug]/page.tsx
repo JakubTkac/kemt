@@ -14,10 +14,10 @@ import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
 import type { Media, Subject } from '@/payload-types'
 import Image from 'next/image'
-import Link from 'next/link'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
 import { ScheduleTable } from '@/components/ScheduleTable'
+import { SubjectReferenceCard } from '@/blocks/SubjectReference/Component'
 
 const contactsPath: Record<string, string> = {
   sk: 'kontakty',
@@ -84,8 +84,6 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
     )
   }
 
-  const subjectsPath: Record<string, string> = { sk: 'predmety', en: 'subjects' }
-  const subjectPathSegment = subjectsPath[locale] || 'predmety'
   const subjects = contact.displaySubjects
     ? ((contact.subjects || []).filter((s): s is Subject => typeof s !== 'number'))
     : []
@@ -256,25 +254,11 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
               <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
                 {isSk ? 'Vyučované predmety' : 'Taught Subjects'}
               </h2>
-              <ul className="flex flex-col gap-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {subjects.map((subject) => (
-                  <li key={subject.id}>
-                    {subject.slug ? (
-                      <Link
-                        href={`/archive/${subjectPathSegment}/${subject.slug}`}
-                        className="text-primary hover:underline"
-                      >
-                        {subject.name}
-                        {subject.abbreviation && (
-                          <span className="text-muted-foreground ml-1">({subject.abbreviation})</span>
-                        )}
-                      </Link>
-                    ) : (
-                      <span className="text-foreground">{subject.name}</span>
-                    )}
-                  </li>
+                  <SubjectReferenceCard key={subject.id} subject={subject} locale={locale} />
                 ))}
-              </ul>
+              </div>
             </div>
           )}
 
