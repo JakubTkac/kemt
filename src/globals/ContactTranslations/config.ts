@@ -1,0 +1,187 @@
+import type { GlobalConfig } from 'payload'
+import { authenticated } from '../../access/authenticated'
+
+export const ContactTranslations: GlobalConfig = {
+  slug: 'contact-translations',
+  label: { en: 'Contact Translations', sk: 'Preklady kontaktov' },
+  access: {
+    read: () => true,
+    update: authenticated,
+  },
+  admin: {
+    group: { en: 'Translations', sk: 'Preklady' },
+  },
+  fields: [
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: { en: 'Detail Page', sk: 'Detailná stránka' },
+          fields: [
+            {
+              name: 'breadcrumb',
+              type: 'text',
+              localized: true,
+              defaultValue: 'Kontakty',
+              label: { en: 'Breadcrumb', sk: 'Drobčeková navigácia' },
+              admin: {
+                description: {
+                  en: 'Breadcrumb link text on contact detail page',
+                  sk: 'Text odkazu v drobčekovej navigácii na detaile kontaktu',
+                },
+              },
+            },
+            {
+              name: 'contactDetailsHeading',
+              type: 'text',
+              localized: true,
+              defaultValue: 'Kontaktné údaje',
+              label: { en: 'Contact Details heading', sk: 'Nadpis kontaktných údajov' },
+              admin: {
+                description: {
+                  en: 'Section heading for contact details (phone, email, office)',
+                  sk: 'Nadpis sekcie kontaktných údajov (telefón, email, kancelária)',
+                },
+              },
+            },
+            {
+              name: 'phoneNumberLabel',
+              type: 'text',
+              localized: true,
+              defaultValue: 'Telefónne číslo',
+              label: { en: 'Phone Number label', sk: 'Popis telefónneho čísla' },
+              admin: {
+                description: {
+                  en: 'Field label for phone number in contact details',
+                  sk: 'Popis poľa telefónneho čísla v kontaktných údajoch',
+                },
+              },
+            },
+            {
+              name: 'emailLabel',
+              type: 'text',
+              localized: true,
+              defaultValue: 'E-mail',
+              label: { en: 'Email label', sk: 'Popis e-mailu' },
+              admin: {
+                description: {
+                  en: 'Field label for email address in contact details',
+                  sk: 'Popis poľa e-mailovej adresy v kontaktných údajoch',
+                },
+              },
+            },
+            {
+              name: 'officeLabel',
+              type: 'text',
+              localized: true,
+              defaultValue: 'Kancelária',
+              label: { en: 'Office label', sk: 'Popis kancelárie' },
+              admin: {
+                description: {
+                  en: 'Field label for office location in contact details',
+                  sk: 'Popis poľa umiestnenia kancelárie v kontaktných údajoch',
+                },
+              },
+            },
+            {
+              name: 'publicationsHeading',
+              type: 'text',
+              localized: true,
+              defaultValue: 'Publikácie',
+              label: { en: 'Publications heading', sk: 'Nadpis publikácií' },
+              admin: {
+                description: {
+                  en: 'Section heading for publications list on contact detail',
+                  sk: 'Nadpis sekcie zoznamu publikácií na detaile kontaktu',
+                },
+              },
+            },
+            {
+              name: 'taughtSubjectsHeading',
+              type: 'text',
+              localized: true,
+              defaultValue: 'Vyučované predmety',
+              label: { en: 'Taught Subjects heading', sk: 'Nadpis vyučovaných predmetov' },
+              admin: {
+                description: {
+                  en: 'Section heading for taught subjects on contact detail',
+                  sk: 'Nadpis sekcie vyučovaných predmetov na detaile kontaktu',
+                },
+              },
+            },
+            {
+              name: 'scheduleHeading',
+              type: 'text',
+              localized: true,
+              defaultValue: 'Rozvrh',
+              label: { en: 'Schedule heading', sk: 'Nadpis rozvrhu' },
+              admin: {
+                description: {
+                  en: 'Section heading for schedule on contact detail page',
+                  sk: 'Nadpis sekcie rozvrhu na detaile kontaktu',
+                },
+              },
+            },
+          ],
+        },
+        {
+          label: { en: 'Listing Page', sk: 'Výpisová stránka' },
+          fields: [
+            {
+              name: 'listingHeading',
+              type: 'text',
+              localized: true,
+              defaultValue: 'Kontakty',
+              label: { en: 'Page heading', sk: 'Nadpis stránky' },
+              admin: {
+                description: {
+                  en: 'Main heading and browser tab title on contact listing page',
+                  sk: 'Hlavný nadpis a titulok záložky na výpise kontaktov',
+                },
+              },
+            },
+            {
+              name: 'searchPlaceholder',
+              type: 'text',
+              localized: true,
+              defaultValue: 'Hľadať kontakt...',
+              label: { en: 'Search placeholder', sk: 'Placeholder vyhľadávania' },
+              admin: {
+                description: {
+                  en: 'Placeholder text in the search input field',
+                  sk: 'Zástupný text vo vyhľadávacom poli',
+                },
+              },
+            },
+            {
+              name: 'uncategorizedLabel',
+              type: 'text',
+              localized: true,
+              defaultValue: 'Nezaradené',
+              label: { en: 'Uncategorized label', sk: 'Popis nezaradených' },
+              admin: {
+                description: {
+                  en: 'Category label for contacts without a category',
+                  sk: 'Popis kategórie pre kontakty bez kategórie',
+                },
+              },
+            },
+            {
+              name: 'noResults',
+              type: 'text',
+              localized: true,
+              defaultValue: 'Žiadne kontakty.',
+              label: { en: 'No results message', sk: 'Správa bez výsledkov' },
+              admin: {
+                description: {
+                  en: 'Message shown when no contacts match the search',
+                  sk: 'Správa zobrazená keď žiadne kontakty nezodpovedajú vyhľadávaniu',
+                },
+              },
+            },
+          ],
+        },
+      ],
+    },
+  ],
+}

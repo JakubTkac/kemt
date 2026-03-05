@@ -22,6 +22,10 @@ import { ObligationTypes } from './collections/ObligationTypes'
 import { StudyPrograms } from './collections/StudyPrograms'
 import { Subjects } from './collections/Subjects'
 import { MaisSettings } from './globals/MaisSettings/config'
+import { ArticleTranslations } from './globals/ArticleTranslations/config'
+import { ContactTranslations } from './globals/ContactTranslations/config'
+import { SubjectTranslations } from './globals/SubjectTranslations/config'
+import { UiTranslations } from './globals/UiTranslations/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
@@ -100,7 +104,16 @@ export default buildConfig({
     Subjects,
   ],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer, Navigation, MaisSettings],
+  globals: [
+    Header,
+    Footer,
+    Navigation,
+    MaisSettings,
+    ArticleTranslations,
+    ContactTranslations,
+    SubjectTranslations,
+    UiTranslations,
+  ],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,

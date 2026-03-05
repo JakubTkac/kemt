@@ -128,12 +128,20 @@ export interface Config {
     footer: Footer;
     'main-navigation': MainNavigation;
     'mais-settings': MaisSetting;
+    'article-translations': ArticleTranslation;
+    'contact-translations': ContactTranslation;
+    'subject-translations': SubjectTranslation;
+    'ui-translations': UiTranslation;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'main-navigation': MainNavigationSelect<false> | MainNavigationSelect<true>;
     'mais-settings': MaisSettingsSelect<false> | MaisSettingsSelect<true>;
+    'article-translations': ArticleTranslationsSelect<false> | ArticleTranslationsSelect<true>;
+    'contact-translations': ContactTranslationsSelect<false> | ContactTranslationsSelect<true>;
+    'subject-translations': SubjectTranslationsSelect<false> | SubjectTranslationsSelect<true>;
+    'ui-translations': UiTranslationsSelect<false> | UiTranslationsSelect<true>;
   };
   locale: 'sk' | 'en';
   widgets: {
@@ -2636,6 +2644,402 @@ export interface MaisSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "article-translations".
+ */
+export interface ArticleTranslation {
+  id: number;
+  /**
+   * Breadcrumb link text on article detail page
+   */
+  breadcrumb?: string | null;
+  /**
+   * Main heading and browser tab title on article listing page
+   */
+  listingHeading?: string | null;
+  /**
+   * Placeholder text in the search input field
+   */
+  searchPlaceholder?: string | null;
+  /**
+   * Label for the publication date filter
+   */
+  datePublishedLabel?: string | null;
+  /**
+   * Label for the "from" date in date range filter
+   */
+  dateFromLabel?: string | null;
+  /**
+   * Label for the "to" date in date range filter
+   */
+  dateToLabel?: string | null;
+  /**
+   * Message shown when no articles match the filters
+   */
+  noResults?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-translations".
+ */
+export interface ContactTranslation {
+  id: number;
+  /**
+   * Breadcrumb link text on contact detail page
+   */
+  breadcrumb?: string | null;
+  /**
+   * Section heading for contact details (phone, email, office)
+   */
+  contactDetailsHeading?: string | null;
+  /**
+   * Field label for phone number in contact details
+   */
+  phoneNumberLabel?: string | null;
+  /**
+   * Field label for email address in contact details
+   */
+  emailLabel?: string | null;
+  /**
+   * Field label for office location in contact details
+   */
+  officeLabel?: string | null;
+  /**
+   * Section heading for publications list on contact detail
+   */
+  publicationsHeading?: string | null;
+  /**
+   * Section heading for taught subjects on contact detail
+   */
+  taughtSubjectsHeading?: string | null;
+  /**
+   * Section heading for schedule on contact detail page
+   */
+  scheduleHeading?: string | null;
+  /**
+   * Main heading and browser tab title on contact listing page
+   */
+  listingHeading?: string | null;
+  /**
+   * Placeholder text in the search input field
+   */
+  searchPlaceholder?: string | null;
+  /**
+   * Category label for contacts without a category
+   */
+  uncategorizedLabel?: string | null;
+  /**
+   * Message shown when no contacts match the search
+   */
+  noResults?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subject-translations".
+ */
+export interface SubjectTranslation {
+  id: number;
+  /**
+   * Breadcrumb link text on subject detail page
+   */
+  breadcrumb?: string | null;
+  /**
+   * Text after credit number in badge (e.g. "6 credits")
+   */
+  credits?: string | null;
+  /**
+   * Label for winter semester badge on detail page
+   */
+  semesterWinter?: string | null;
+  /**
+   * Label for summer semester badge on detail page
+   */
+  semesterSummer?: string | null;
+  /**
+   * Label for both semesters badge on detail page
+   */
+  semesterBoth?: string | null;
+  /**
+   * Label for bachelor degree badge
+   */
+  degree1?: string | null;
+  /**
+   * Label for master/engineering degree badge
+   */
+  degree2?: string | null;
+  /**
+   * Label for doctoral degree badge
+   */
+  degree3?: string | null;
+  /**
+   * Label for profile subject (PP) badge
+   */
+  profileSubject?: string | null;
+  /**
+   * Label for further profile subject (DPP) badge
+   */
+  furtherProfileSubject?: string | null;
+  /**
+   * Section heading for study programs on detail page
+   */
+  studyProgramsHeading?: string | null;
+  /**
+   * Section heading for teaching information on detail page
+   */
+  teachingInfoHeading?: string | null;
+  /**
+   * Field label for teaching form in teaching info section
+   */
+  teachingFormLabel?: string | null;
+  /**
+   * Field label for study method in teaching info section
+   */
+  studyMethodLabel?: string | null;
+  /**
+   * Field label for language in teaching info section
+   */
+  languageLabel?: string | null;
+  /**
+   * Field label for weekly hours (full-time) in teaching info
+   */
+  weeklyHoursLabel?: string | null;
+  /**
+   * Field label for semester hours (part-time) in teaching info
+   */
+  semesterHoursLabel?: string | null;
+  /**
+   * Section heading for teachers on detail page
+   */
+  teachersHeading?: string | null;
+  /**
+   * Section heading for schedule on detail page
+   */
+  scheduleHeading?: string | null;
+  /**
+   * Section heading for prerequisites on detail page
+   */
+  prerequisitesHeading?: string | null;
+  /**
+   * Section heading for learning outcomes on detail page
+   */
+  learningOutcomesHeading?: string | null;
+  /**
+   * Section heading for course outline on detail page
+   */
+  courseOutlineHeading?: string | null;
+  /**
+   * Section heading for completion conditions on detail page
+   */
+  completionConditionsHeading?: string | null;
+  /**
+   * Section heading for recommended literature on detail page
+   */
+  recommendedLiteratureHeading?: string | null;
+  /**
+   * Section heading for notes on detail page
+   */
+  notesHeading?: string | null;
+  /**
+   * Section heading for grade distribution on detail page
+   */
+  gradeDistributionHeading?: string | null;
+  /**
+   * Label before total graded students count in grade section
+   */
+  totalGradedStudentsLabel?: string | null;
+  /**
+   * Main heading and browser tab title on subject listing page
+   */
+  listingHeading?: string | null;
+  /**
+   * Placeholder text in the search input field
+   */
+  searchPlaceholder?: string | null;
+  /**
+   * Message shown when no subjects match the filters
+   */
+  noResults?: string | null;
+  /**
+   * Label for the study program dropdown filter
+   */
+  programFilter?: string | null;
+  /**
+   * Label for the completion type dropdown filter
+   */
+  completionTypeFilter?: string | null;
+  /**
+   * Label for the subject type dropdown filter
+   */
+  subjectTypeFilter?: string | null;
+  /**
+   * Label for the obligation type dropdown filter
+   */
+  obligationTypeFilter?: string | null;
+  /**
+   * Default "All" option in dropdown filters
+   */
+  allOption?: string | null;
+  /**
+   * Label for semester filter buttons
+   */
+  semesterFilter?: string | null;
+  /**
+   * Label for degree filter buttons
+   */
+  degreeFilter?: string | null;
+  /**
+   * Label for year filter buttons
+   */
+  yearFilter?: string | null;
+  /**
+   * Short label for winter semester filter button
+   */
+  semesterWinterShort?: string | null;
+  /**
+   * Short label for summer semester filter button
+   */
+  semesterSummerShort?: string | null;
+  /**
+   * Short label for both semesters filter button
+   */
+  semesterBothShort?: string | null;
+  /**
+   * Short label for bachelor degree filter button
+   */
+  degree1Short?: string | null;
+  /**
+   * Short label for engineering degree filter button
+   */
+  degree2Short?: string | null;
+  /**
+   * Short label for doctoral degree filter button
+   */
+  degree3Short?: string | null;
+  /**
+   * Label for 1st year filter button
+   */
+  year1?: string | null;
+  /**
+   * Label for 2nd year filter button
+   */
+  year2?: string | null;
+  /**
+   * Label for 3rd year filter button
+   */
+  year3?: string | null;
+  /**
+   * Label for 4th year filter button
+   */
+  year4?: string | null;
+  /**
+   * Label for profile type filter buttons
+   */
+  profileFilter?: string | null;
+  /**
+   * Short label for profile subject (PP) filter button
+   */
+  profilePP?: string | null;
+  /**
+   * Short label for further profile subject (DPP) filter button
+   */
+  profileDPP?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ui-translations".
+ */
+export interface UiTranslation {
+  id: number;
+  /**
+   * Message shown on the 404 page
+   */
+  notFoundMessage?: string | null;
+  /**
+   * Button label on the 404 page that links back to homepage
+   */
+  notFoundButton?: string | null;
+  /**
+   * Message shown when search returns no results
+   */
+  searchNoResults?: string | null;
+  /**
+   * Label for pages group in search results
+   */
+  searchGroupPages?: string | null;
+  /**
+   * Label for contacts group in search results
+   */
+  searchGroupContacts?: string | null;
+  /**
+   * Label for articles group in search results
+   */
+  searchGroupArticles?: string | null;
+  /**
+   * Label for subjects group in search results
+   */
+  searchGroupSubjects?: string | null;
+  /**
+   * Prefix before email address in search results
+   */
+  searchEmailPrefix?: string | null;
+  /**
+   * Prefix before phone number in search results
+   */
+  searchPhonePrefix?: string | null;
+  /**
+   * Button label to expand gallery and show more images
+   */
+  galleryShowMore?: string | null;
+  /**
+   * Button label to collapse gallery and show fewer images
+   */
+  galleryShowLess?: string | null;
+  /**
+   * Fallback label for file download links when no label is set
+   */
+  downloadLabel?: string | null;
+  /**
+   * Label for the copy-to-clipboard button on code blocks
+   */
+  copyLabel?: string | null;
+  /**
+   * Confirmation text shown after successful copy
+   */
+  copiedLabel?: string | null;
+  /**
+   * Label for previous page button in pagination
+   */
+  paginationPrevious?: string | null;
+  /**
+   * Label for next page button in pagination
+   */
+  paginationNext?: string | null;
+  /**
+   * Message shown while a form is being submitted
+   */
+  formLoading?: string | null;
+  /**
+   * Generic error message when form submission fails
+   */
+  formError?: string | null;
+  /**
+   * Error message for server errors (HTTP 500)
+   */
+  formServerError?: string | null;
+  /**
+   * Validation message shown when a required field is empty
+   */
+  formFieldRequired?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -2832,6 +3236,132 @@ export interface MaisSettingsSelect<T extends boolean = true> {
   doctorateProgramId?: T;
   winterPeriodId?: T;
   summerPeriodId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "article-translations_select".
+ */
+export interface ArticleTranslationsSelect<T extends boolean = true> {
+  breadcrumb?: T;
+  listingHeading?: T;
+  searchPlaceholder?: T;
+  datePublishedLabel?: T;
+  dateFromLabel?: T;
+  dateToLabel?: T;
+  noResults?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-translations_select".
+ */
+export interface ContactTranslationsSelect<T extends boolean = true> {
+  breadcrumb?: T;
+  contactDetailsHeading?: T;
+  phoneNumberLabel?: T;
+  emailLabel?: T;
+  officeLabel?: T;
+  publicationsHeading?: T;
+  taughtSubjectsHeading?: T;
+  scheduleHeading?: T;
+  listingHeading?: T;
+  searchPlaceholder?: T;
+  uncategorizedLabel?: T;
+  noResults?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subject-translations_select".
+ */
+export interface SubjectTranslationsSelect<T extends boolean = true> {
+  breadcrumb?: T;
+  credits?: T;
+  semesterWinter?: T;
+  semesterSummer?: T;
+  semesterBoth?: T;
+  degree1?: T;
+  degree2?: T;
+  degree3?: T;
+  profileSubject?: T;
+  furtherProfileSubject?: T;
+  studyProgramsHeading?: T;
+  teachingInfoHeading?: T;
+  teachingFormLabel?: T;
+  studyMethodLabel?: T;
+  languageLabel?: T;
+  weeklyHoursLabel?: T;
+  semesterHoursLabel?: T;
+  teachersHeading?: T;
+  scheduleHeading?: T;
+  prerequisitesHeading?: T;
+  learningOutcomesHeading?: T;
+  courseOutlineHeading?: T;
+  completionConditionsHeading?: T;
+  recommendedLiteratureHeading?: T;
+  notesHeading?: T;
+  gradeDistributionHeading?: T;
+  totalGradedStudentsLabel?: T;
+  listingHeading?: T;
+  searchPlaceholder?: T;
+  noResults?: T;
+  programFilter?: T;
+  completionTypeFilter?: T;
+  subjectTypeFilter?: T;
+  obligationTypeFilter?: T;
+  allOption?: T;
+  semesterFilter?: T;
+  degreeFilter?: T;
+  yearFilter?: T;
+  semesterWinterShort?: T;
+  semesterSummerShort?: T;
+  semesterBothShort?: T;
+  degree1Short?: T;
+  degree2Short?: T;
+  degree3Short?: T;
+  year1?: T;
+  year2?: T;
+  year3?: T;
+  year4?: T;
+  profileFilter?: T;
+  profilePP?: T;
+  profileDPP?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ui-translations_select".
+ */
+export interface UiTranslationsSelect<T extends boolean = true> {
+  notFoundMessage?: T;
+  notFoundButton?: T;
+  searchNoResults?: T;
+  searchGroupPages?: T;
+  searchGroupContacts?: T;
+  searchGroupArticles?: T;
+  searchGroupSubjects?: T;
+  searchEmailPrefix?: T;
+  searchPhonePrefix?: T;
+  galleryShowMore?: T;
+  galleryShowLess?: T;
+  downloadLabel?: T;
+  copyLabel?: T;
+  copiedLabel?: T;
+  paginationPrevious?: T;
+  paginationNext?: T;
+  formLoading?: T;
+  formError?: T;
+  formServerError?: T;
+  formFieldRequired?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
