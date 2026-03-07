@@ -16,12 +16,16 @@ interface ContactCardProps {
   contact: Contact
   className?: string
   linkToDetail?: boolean
+  phoneLabel?: string
+  emailLabel?: string
 }
 
 export const ContactCard: React.FC<ContactCardProps> = ({
   contact,
   className,
   linkToDetail = true,
+  phoneLabel,
+  emailLabel,
 }) => {
   const params = useParams()
   const locale = (params?.locale as string) || 'sk'
@@ -75,13 +79,13 @@ export const ContactCard: React.FC<ContactCardProps> = ({
           <div className="flex flex-col md:flex-row md:gap-[30px] lg:ms-[120px]">
             {contact.phone && (
               <div>
-                <h3 className="text-[10px] font-normal text-primary">Phone Number</h3>
+                <h3 className="text-[10px] font-normal text-primary">{phoneLabel || 'Telefónne číslo'}</h3>
                 <div className="text-sm text-foreground pt-1">{contact.phone}</div>
               </div>
             )}
             {contact.email && (
               <div className="mt-2 md:mt-0">
-                <h3 className="text-[10px] font-normal text-primary">Email</h3>
+                <h3 className="text-[10px] font-normal text-primary">{emailLabel || 'E-mail'}</h3>
                 <div className="text-sm text-foreground pt-1">{contact.email}</div>
               </div>
             )}

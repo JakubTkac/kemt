@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { Search as SearchIcon, Loader2 } from 'lucide-react'
 import { useDebounce } from '@/utilities/useDebounce'
+import { useUiTranslations } from '@/providers/UiTranslationContext'
 
 interface SearchResult {
   id: number | string
@@ -28,10 +29,7 @@ interface SearchOverlayProps {
   searchLabel?: string
 }
 
-const collectionLabels: Record<string, Record<string, string>> = {
-  sk: { pages: 'Stránky', contacts: 'Kontakt', articles: 'Články', subjects: 'Predmety' },
-  en: { pages: 'Pages', contacts: 'Contacts', articles: 'Articles', subjects: 'Subjects' },
-}
+// collectionLabels moved into component body, sourced from ui-translations context
 
 function getResultUrl(result: SearchResult, locale: string): string {
   switch (result.collection) {
@@ -81,6 +79,16 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
   locale,
   searchLabel = 'Hľadať',
 }) => {
+  const t = useUiTranslations()
+  const labels = {
+    pages: t.searchGroupPages || 'Stránky',
+    contacts: t.searchGroupContacts || 'Kontakt',
+    articles: t.searchGroupArticles || 'Články',
+    subjects: t.searchGroupSubjects || 'Predmety',
+  }
+  const emailPrefix = t.searchEmailPrefix || 'Email: '
+  const phonePrefix = t.searchPhonePrefix || 'Tel.č.: '
+  const noResultsMsg = t.searchNoResults || 'Žiadne výsledky.'
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<SearchResponse | null>(null)
   const [loading, setLoading] = useState(false)
@@ -174,7 +182,6 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
 
   if (!isOpen) return null
 
-  const labels = collectionLabels[locale] || collectionLabels.sk
   const hasResults =
     results &&
     (results.pages.length > 0 || results.contacts.length > 0 || results.articles.length > 0 || results.subjects?.length > 0)
@@ -268,6 +275,8 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                 query={isSearching ? debouncedQuery : ''}
                 locale={locale}
                 onNavigate={navigateTo}
+                emailPrefix={emailPrefix}
+                phonePrefix={phonePrefix}
               />
             )}
             {results!.subjects?.length > 0 && (
@@ -284,7 +293,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
           !loading &&
           isSearching && (
             <p style={{ color: 'rgba(255,255,255,0.6)', padding: '32px 0' }}>
-              {locale === 'sk' ? 'Žiadne výsledky.' : 'No results found.'}
+              {noResultsMsg}
             </p>
           )
         )}
@@ -302,12 +311,16 @@ function ResultGroup({
   query,
   locale,
   onNavigate,
+  emailPrefix = 'Email: ',
+  phonePrefix = 'Tel.č.: ',
 }: {
   heading: string
   results: SearchResult[]
   query: string
   locale: string
   onNavigate: (url: string) => void
+  emailPrefix?: string
+  phonePrefix?: string
 }) {
   return (
     <section>
@@ -358,12 +371,12 @@ function ResultGroup({
                     <div style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', marginTop: 4 }}>
                       {result.email && (
                         <div>
-                          Email: {query ? highlightMatches(result.email, query) : result.email}
+                          {emailPrefix}{query ? highlightMatches(result.email, query) : result.email}
                         </div>
                       )}
                       {result.phone && (
                         <div>
-                          Tel.č.: {query ? highlightMatches(result.phone, query) : result.phone}
+                          {phonePrefix}{query ? highlightMatches(result.phone, query) : result.phone}
                         </div>
                       )}
                     </div>

@@ -10,6 +10,8 @@ import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { SubjectListingServer } from './SubjectListingServer'
 import { type Locale, defaultLocale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
+import { getCachedGlobal } from '@/utilities/getGlobals'
+import type { SubjectTranslation } from '@/payload-types'
 
 type Args = {
   params: Promise<{
@@ -50,9 +52,10 @@ export default async function SubjectsIndexPage({
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { locale = defaultLocale } = await paramsPromise
   const serverUrl = getServerSideURL()
+  const t = (await getCachedGlobal('subject-translations', 0, locale)()) as SubjectTranslation
 
   return {
-    title: locale === 'sk' ? 'Predmety' : 'Subjects',
+    title: t.listingHeading || 'Predmety',
     alternates: {
       languages: {
         sk: `${serverUrl}/sk/archive/predmety`,

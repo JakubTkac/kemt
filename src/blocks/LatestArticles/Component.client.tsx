@@ -15,18 +15,19 @@ interface LatestArticlesClientProps {
   viewAllUrl?: string
   articles: Article[]
   categoryTitle?: string
+  locale?: string
 }
 
-function formatDate(dateString: string): string {
+function formatDate(dateString: string, locale?: string): string {
   const date = new Date(dateString)
-  return date.toLocaleDateString('sk-SK', {
+  return date.toLocaleDateString(locale === 'en' ? 'en-GB' : 'sk-SK', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
   })
 }
 
-function ArticleCard({ article }: { article: Article }) {
+function ArticleCard({ article, locale }: { article: Article; locale?: string }) {
   const image = article.heroImage as Media | undefined
   const categoryTitle = typeof article.category === 'object' ? article.category.title : null
 
@@ -70,7 +71,7 @@ function ArticleCard({ article }: { article: Article }) {
                   orientation="vertical"
                   className="w-0.5 h-4 bg-primary"
                 />
-                <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
+                <time dateTime={article.publishedAt}>{formatDate(article.publishedAt, locale)}</time>
               </div>
             )}
           </div>
@@ -85,6 +86,7 @@ export const LatestArticlesClient: React.FC<LatestArticlesClientProps> = ({
   viewAllLabel,
   viewAllUrl,
   articles,
+  locale,
 }) => {
   const [activeMobile, setActiveMobile] = useState(0)
 
@@ -117,7 +119,7 @@ export const LatestArticlesClient: React.FC<LatestArticlesClientProps> = ({
       {/* Desktop + Tablet grid: md:2cols, lg:3cols */}
       <div className="hidden h-auto w-full gap-5 md:grid md:grid-cols-2 lg:grid-cols-3">
         {articles.map((article) => (
-          <ArticleCard key={article.id} article={article} />
+          <ArticleCard key={article.id} article={article} locale={locale} />
         ))}
       </div>
 
@@ -132,7 +134,7 @@ export const LatestArticlesClient: React.FC<LatestArticlesClientProps> = ({
           aria-roledescription="slide"
           aria-label={`Article ${activeMobile + 1} of ${articles.length}`}
         >
-          <ArticleCard article={articles[activeMobile]} />
+          <ArticleCard article={articles[activeMobile]} locale={locale} />
         </div>
 
         {/* Dot navigation — left-aligned */}

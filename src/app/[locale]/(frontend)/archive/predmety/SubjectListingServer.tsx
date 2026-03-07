@@ -3,6 +3,8 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import type { Locale } from '@/i18n/config'
 import type { Where } from 'payload'
+import type { SubjectTranslation } from '@/payload-types'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 import { SubjectListingClient } from './SubjectListingClient'
 
 type Props = {
@@ -74,7 +76,7 @@ export const SubjectListingServer: React.FC<Props> = async ({ locale, searchPara
       ? conditions[0]
       : {}
 
-  const [subjectsResult, programsResult, completionTypesResult, subjectTypesResult, obligationTypesResult] =
+  const [subjectsResult, programsResult, completionTypesResult, subjectTypesResult, obligationTypesResult, translations] =
     await Promise.all([
       payload.find({
         collection: 'subjects',
@@ -113,11 +115,11 @@ export const SubjectListingServer: React.FC<Props> = async ({ locale, searchPara
         sort: 'title',
         locale,
       }),
+      getCachedGlobal('subject-translations', 0, locale)() as Promise<SubjectTranslation>,
     ])
 
   return (
     <SubjectListingClient
-      locale={locale}
       subjects={subjectsResult.docs}
       totalPages={subjectsResult.totalPages}
       currentPage={currentPage}
@@ -134,6 +136,7 @@ export const SubjectListingServer: React.FC<Props> = async ({ locale, searchPara
       activeYear={year}
       activeObligation={obligation}
       activeProfile={profile}
+      translations={translations}
     />
   )
 }

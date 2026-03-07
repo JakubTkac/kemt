@@ -1,10 +1,11 @@
 import React from 'react'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import type { ArticleListingBlock } from '@/payload-types'
+import type { ArticleListingBlock, ArticleTranslation } from '@/payload-types'
 import { ArticleListingClient } from './Component.client'
 import type { Locale } from '@/i18n/config'
 import type { Where } from 'payload'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 
 type Props = ArticleListingBlock & {
   locale?: Locale
@@ -25,6 +26,7 @@ export const ArticleListingBlockComponent: React.FC<Props> = async (props) => {
     searchParams,
   } = props
 
+  const t = await (await getCachedGlobal('article-translations', 0, locale))() as ArticleTranslation
   const payload = await getPayload({ config: configPromise })
   const currentPage = Math.max(1, parseInt(searchParams?.page || '1', 10))
   const categorySlug = searchParams?.category || null
@@ -82,12 +84,12 @@ export const ArticleListingBlockComponent: React.FC<Props> = async (props) => {
 
   return (
     <ArticleListingClient
-      heading={heading}
-      searchPlaceholder={searchPlaceholder ?? undefined}
-      dateFromLabel={dateFromLabel ?? undefined}
-      dateToLabel={dateToLabel ?? undefined}
-      datePublishedLabel={datePublishedLabel ?? undefined}
-      noResultsLabel={noResultsLabel ?? undefined}
+      heading={heading || t.listingHeading || 'Články'}
+      searchPlaceholder={searchPlaceholder || t.searchPlaceholder || 'Hľadať články'}
+      dateFromLabel={dateFromLabel || t.dateFromLabel || 'od'}
+      dateToLabel={dateToLabel || t.dateToLabel || 'do'}
+      datePublishedLabel={datePublishedLabel || t.datePublishedLabel || 'Dátum publikovania'}
+      noResultsLabel={noResultsLabel || t.noResults || 'Žiadne články.'}
       rssUrl={rssUrl ?? undefined}
       articles={articlesResult.docs}
       categories={categoriesResult.docs}

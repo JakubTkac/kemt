@@ -11,6 +11,8 @@ import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { ArticleListingBlockComponent } from '@/blocks/ArticleListing/Component'
 import { type Locale, defaultLocale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
+import { getCachedGlobal } from '@/utilities/getGlobals'
+import type { ArticleTranslation } from '@/payload-types'
 
 type Args = {
   params: Promise<{
@@ -24,7 +26,10 @@ export default async function ArticlesIndexPage({ params: paramsPromise, searchP
   const { locale = defaultLocale } = await paramsPromise
   const searchParams = await searchParamsPromise
 
-  const page = await queryArticleIndexPage({ locale })
+  const [page, t] = await Promise.all([
+    queryArticleIndexPage({ locale }),
+    (await getCachedGlobal('article-translations', 0, locale))() as Promise<ArticleTranslation>,
+  ])
 
   if (page) {
     return (
@@ -40,12 +45,12 @@ export default async function ArticlesIndexPage({ params: paramsPromise, searchP
       {draft && <LivePreviewListener />}
       <div className="my-16">
         <ArticleListingBlockComponent
-          heading={locale === 'sk' ? 'Články' : 'Articles'}
-          searchPlaceholder={locale === 'sk' ? 'Hľadať články' : 'Search articles'}
-          datePublishedLabel={locale === 'sk' ? 'Dátum publikovania' : 'Publication date'}
-          dateFromLabel={locale === 'sk' ? 'od' : 'from'}
-          dateToLabel={locale === 'sk' ? 'do' : 'to'}
-          noResultsLabel={locale === 'sk' ? 'Žiadne články.' : 'No articles found.'}
+          heading={t.listingHeading || 'Články'}
+          searchPlaceholder={t.searchPlaceholder || 'Hľadať články'}
+          datePublishedLabel={t.datePublishedLabel || 'Dátum publikovania'}
+          dateFromLabel={t.dateFromLabel || 'od'}
+          dateToLabel={t.dateToLabel || 'do'}
+          noResultsLabel={t.noResults || 'Žiadne články.'}
           perPage={12}
           rssUrl={null}
           blockType="articleListing"
@@ -60,13 +65,16 @@ export default async function ArticlesIndexPage({ params: paramsPromise, searchP
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { locale = defaultLocale } = await paramsPromise
-  const page = await queryArticleIndexPage({ locale })
+  const [page, t] = await Promise.all([
+    queryArticleIndexPage({ locale }),
+    (await getCachedGlobal('article-translations', 0, locale))() as Promise<ArticleTranslation>,
+  ])
   const serverUrl = getServerSideURL()
 
   const meta = page
     ? await generateMeta({ doc: page })
     : {
-        title: locale === 'sk' ? 'Články' : 'Articles',
+        title: t.listingHeading || 'Články',
       }
 
   meta.alternates = {

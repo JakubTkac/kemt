@@ -3,10 +3,12 @@
 import React, { useState } from 'react'
 import Image from 'next/image'
 import type { GalleryBlock, Media } from '@/payload-types'
+import { useUiTranslations } from '@/providers/UiTranslationContext'
 
 type Props = GalleryBlock & { className?: string }
 
 export const GalleryBlockComponent: React.FC<Props> = ({ images, visibleRows = 1, className }) => {
+  const t = useUiTranslations()
   const [expanded, setExpanded] = useState(false)
 
   if (!images || images.length === 0) return null
@@ -46,7 +48,7 @@ export const GalleryBlockComponent: React.FC<Props> = ({ images, visibleRows = 1
               onClick={() => setExpanded(!expanded)}
               className="border border-foreground bg-transparent px-5 py-3 text-base text-[#111111] cursor-pointer transition-colors hover:bg-[#F3F3F3]"
             >
-              {expanded ? 'Show Less' : 'Show More'}
+              {expanded ? (t.galleryShowLess || 'Zobraziť menej') : (t.galleryShowMore || 'Zobraziť viac')}
             </button>
           </div>
         )}

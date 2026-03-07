@@ -12,7 +12,8 @@ import { generateMeta } from '@/utilities/generateMeta'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
-import type { Media, Subject } from '@/payload-types'
+import type { ContactTranslation, Media, Subject } from '@/payload-types'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 import Image from 'next/image'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
@@ -64,9 +65,10 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
   const decodedSlug = decodeURIComponent(slug)
   const url = `/archive/kontakty/${decodedSlug}`
 
-  const [contact, templatePage] = await Promise.all([
+  const [contact, templatePage, t] = await Promise.all([
     queryContactBySlug({ slug: decodedSlug, locale }),
     queryContactDetailTemplate({ locale }),
+    getCachedGlobal('contact-translations', 0, locale)() as Promise<ContactTranslation>,
   ])
 
   if (!contact) {
@@ -95,8 +97,6 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
       .filter(Boolean)
       .join(' ')
 
-  const isSk = locale === 'sk'
-
   // Academic profile links
   const academicLinks: { label: string; href: string }[] = []
   if (contact.orcid) {
@@ -120,7 +120,7 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
 
   const pathSegment = contactsPath[locale] || 'kontakty'
   const breadcrumbs: BreadcrumbItem[] = [
-    { label: isSk ? 'Kontakty' : 'Contacts', href: `/archive/${pathSegment}` },
+    { label: t.breadcrumb || 'Kontakty', href: `/archive/${pathSegment}` },
     { label: fullName, href: null },
   ]
 
@@ -169,14 +169,14 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
           {(contact.phone || contact.email || contact.office) && (
             <div className="flex flex-col gap-7 border-b border-border pb-10">
               <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                {isSk ? 'Kontaktné údaje' : 'Contact details'}
+                {t.contactDetailsHeading || 'Kontaktné údaje'}
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-5">
                 {contact.phone && (
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">
-                      {isSk ? 'Telefónne číslo' : 'Phone Number'}
+                      {t.phoneNumberLabel || 'Telefónne číslo'}
                     </h3>
                     <a
                       href={`tel:${contact.phone.replace(/\s/g, '')}`}
@@ -189,7 +189,7 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
                 {contact.email && (
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">
-                      {isSk ? 'E-mail' : 'Email'}
+                      {t.emailLabel || 'E-mail'}
                     </h3>
                     <a
                       href={`mailto:${contact.email}`}
@@ -202,7 +202,7 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
                 {contact.office && (
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">
-                      {isSk ? 'Kancelária' : 'Office'}
+                      {t.officeLabel || 'Kancelária'}
                     </h3>
                     <span className="text-sm text-foreground">{contact.office}</span>
                   </div>
@@ -215,7 +215,7 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
           {academicLinks.length > 0 && (
             <div className="flex flex-col gap-7 border-b border-border pb-10">
               <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                {isSk ? 'Publikácie' : 'Publications'}
+                {t.publicationsHeading || 'Publikácie'}
               </h2>
 
               <ul className="flex flex-col gap-3">
@@ -252,7 +252,7 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
           {subjects.length > 0 && (
             <div className="flex flex-col gap-7 border-b border-border pb-10">
               <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                {isSk ? 'Vyučované predmety' : 'Taught Subjects'}
+                {t.taughtSubjectsHeading || 'Vyučované predmety'}
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {subjects.map((subject) => (
@@ -273,7 +273,7 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
           {contact.maisId && contact.displaySchedule && (
             <div className="flex flex-col gap-7 border-t border-border pt-10">
               <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                {isSk ? 'Rozvrh' : 'Schedule'}
+                {t.scheduleHeading || 'Rozvrh'}
               </h2>
               <ScheduleTable maisId={contact.maisId} locale={locale} />
             </div>

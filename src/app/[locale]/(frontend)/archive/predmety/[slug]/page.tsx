@@ -13,11 +13,12 @@ import RichText from '@/components/RichText'
 import { generateMeta } from '@/utilities/generateMeta'
 import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
-import type { Contact, CompletionType, SubjectType, StudyProgram, ObligationType } from '@/payload-types'
+import type { Contact, CompletionType, SubjectType, StudyProgram, ObligationType, SubjectTranslation } from '@/payload-types'
 import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
 import { ScheduleTable } from '@/components/ScheduleTable'
 import { ContactReferenceCard } from '@/blocks/ContactReference/Component'
 import { redirect } from 'next/navigation'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 
 const subjectsPath: Record<string, string> = {
   sk: 'predmety',
@@ -63,9 +64,10 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
   const pathSegment = subjectsPath[locale] || 'predmety'
   const url = `/archive/${pathSegment}/${decodedSlug}`
 
-  const [subject, templatePage] = await Promise.all([
+  const [subject, templatePage, t] = await Promise.all([
     querySubjectBySlug({ slug: decodedSlug, locale }),
     querySubjectDetailTemplate({ locale }),
+    getCachedGlobal('subject-translations', 0, locale)() as Promise<SubjectTranslation>,
   ])
 
   if (!subject) {
@@ -108,31 +110,35 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
     )
   }
 
-  const isSk = locale === 'sk'
   const completionType = subject.completionType as CompletionType | null
   const subjectType = subject.subjectType as SubjectType | null
   const obligationType = subject.obligationType as ObligationType | null
   const teachers = (subject.teachers || []).filter(
-    (t): t is Contact => typeof t !== 'number',
+    (teacher): teacher is Contact => typeof teacher !== 'number',
   )
   const studyPrograms = (subject.studyPrograms || []).filter(
     (p): p is StudyProgram => typeof p !== 'number',
   )
 
-  const semesterLabels: Record<string, string> = isSk
-    ? { ZS: 'Zimný semester', LS: 'Letný semester', ZS_LS: 'Zimný + Letný semester' }
-    : { ZS: 'Winter semester', LS: 'Summer semester', ZS_LS: 'Winter + Summer semester' }
+  const semesterLabels: Record<string, string> = {
+    ZS: t.semesterWinter || 'Zimny semester',
+    LS: t.semesterSummer || 'Letny semester',
+    ZS_LS: t.semesterBoth || 'Zimny + Letny semester',
+  }
 
-  const degreeLabels: Record<string, string> = isSk
-    ? { '1': '1. stupeň (Bc.)', '2': '2. stupeň (Ing.)', '3': '3. stupeň (PhD.)' }
-    : { '1': '1st level (Bc.)', '2': '2nd level (Eng.)', '3': '3rd level (PhD.)' }
+  const degreeLabels: Record<string, string> = {
+    '1': t.degree1 || '1. stupen (Bc.)',
+    '2': t.degree2 || '2. stupen (Ing.)',
+    '3': t.degree3 || '3. stupen (PhD.)',
+  }
 
-  const profileLabels: Record<string, string> = isSk
-    ? { PP: 'Profilový predmet', DPP: 'Ďalší profilový predmet' }
-    : { PP: 'Profile Subject', DPP: 'Further Profile Subject' }
+  const profileLabels: Record<string, string> = {
+    PP: t.profileSubject || 'Profilovy predmet',
+    DPP: t.furtherProfileSubject || 'Dalsi profilovy predmet',
+  }
 
   const breadcrumbs: BreadcrumbItem[] = [
-    { label: isSk ? 'Predmety' : 'Subjects', href: `/archive/${pathSegment}` },
+    { label: t.breadcrumb || 'Predmety', href: `/archive/${pathSegment}` },
     { label: subject.name, href: null },
   ]
 
@@ -173,7 +179,7 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
             <div className="flex flex-wrap gap-2">
               {subject.credits != null && (
                 <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-primary text-white">
-                  {subject.credits} {isSk ? 'kreditov' : 'credits'}
+                  {subject.credits} {t.credits || 'kreditov'}
                 </span>
               )}
               {subject.semester && (
@@ -213,7 +219,7 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
           {studyPrograms.length > 0 && (
             <div className="flex flex-col gap-4 border-b border-border pb-10">
               <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                {isSk ? 'Študijné programy' : 'Study Programs'}
+                {t.studyProgramsHeading || 'Študijné programy'}
               </h2>
               <div className="flex flex-wrap gap-2">
                 {studyPrograms.map((prog) => (
@@ -236,13 +242,13 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
             subject.semesterHours) && (
             <div className="flex flex-col gap-4 border-b border-border pb-10">
               <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                {isSk ? 'Informácie o výučbe' : 'Teaching Information'}
+                {t.teachingInfoHeading || 'Informácie o výučbe'}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-5">
                 {subject.teachingForm && (
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">
-                      {isSk ? 'Forma výučby' : 'Teaching Form'}
+                      {t.teachingFormLabel || 'Forma výučby'}
                     </h3>
                     <span className="text-sm text-muted-foreground">{subject.teachingForm}</span>
                   </div>
@@ -250,7 +256,7 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
                 {subject.studyMethod && (
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">
-                      {isSk ? 'Metóda štúdia' : 'Study Method'}
+                      {t.studyMethodLabel || 'Metóda štúdia'}
                     </h3>
                     <span className="text-sm text-muted-foreground">{subject.studyMethod}</span>
                   </div>
@@ -258,7 +264,7 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
                 {subject.language && (
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">
-                      {isSk ? 'Jazyk' : 'Language'}
+                      {t.languageLabel || 'Jazyk'}
                     </h3>
                     <span className="text-sm text-muted-foreground">{subject.language}</span>
                   </div>
@@ -266,7 +272,7 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
                 {subject.weeklyHours && (
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">
-                      {isSk ? 'Hodiny za týždeň (denná)' : 'Weekly Hours (full-time)'}
+                      {t.weeklyHoursLabel || 'Hodiny za týždeň (denná)'}
                     </h3>
                     <span className="text-sm text-muted-foreground">{subject.weeklyHours}</span>
                   </div>
@@ -274,7 +280,7 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
                 {subject.semesterHours && (
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">
-                      {isSk ? 'Hodiny za semester (externá)' : 'Semester Hours (part-time)'}
+                      {t.semesterHoursLabel || 'Hodiny za semester (externá)'}
                     </h3>
                     <span className="text-sm text-muted-foreground">{subject.semesterHours}</span>
                   </div>
@@ -287,7 +293,7 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
           {(teachers.length > 0 || subject.teacherNames) && (
             <div className="flex flex-col gap-4 border-b border-border pb-10">
               <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                {isSk ? 'Vyučujúci' : 'Teachers'}
+                {t.teachersHeading || 'Vyučujúci'}
               </h2>
               {teachers.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -309,7 +315,7 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
           {subject.maisId && (
             <div className="flex flex-col gap-4 border-b border-border pb-10">
               <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                {isSk ? 'Rozvrh' : 'Schedule'}
+                {t.scheduleHeading || 'Rozvrh'}
               </h2>
               <ScheduleTable maisId={subject.maisId} locale={locale} type="subject" semester={subject.semester || undefined} />
             </div>
@@ -318,42 +324,42 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
           {/* Content sections */}
           {subject.prerequisites && (
             <ContentSection
-              title={isSk ? 'Podmieňujúce predmety' : 'Prerequisites'}
+              title={t.prerequisitesHeading || 'Podmieňujúce predmety'}
               content={subject.prerequisites}
             />
           )}
 
           {subject.learningOutcomes && (
             <ContentSection
-              title={isSk ? 'Výsledky vzdelávania' : 'Learning Outcomes'}
+              title={t.learningOutcomesHeading || 'Výsledky vzdelávania'}
               content={subject.learningOutcomes}
             />
           )}
 
           {subject.courseOutline && (
             <ContentSection
-              title={isSk ? 'Stručná osnova predmetu' : 'Course Outline'}
+              title={t.courseOutlineHeading || 'Stručná osnova predmetu'}
               content={subject.courseOutline}
             />
           )}
 
           {subject.completionConditions && (
             <ContentSection
-              title={isSk ? 'Podmienky na absolvovanie' : 'Completion Conditions'}
+              title={t.completionConditionsHeading || 'Podmienky na absolvovanie'}
               content={subject.completionConditions}
             />
           )}
 
           {subject.recommendedLiterature && (
             <ContentSection
-              title={isSk ? 'Odporúčaná literatúra' : 'Recommended Literature'}
+              title={t.recommendedLiteratureHeading || 'Odporúčaná literatúra'}
               content={subject.recommendedLiterature}
             />
           )}
 
           {subject.notes && (
             <ContentSection
-              title={isSk ? 'Poznámky' : 'Notes'}
+              title={t.notesHeading || 'Poznámky'}
               content={subject.notes}
             />
           )}
@@ -364,10 +370,10 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
             subject.totalGradedStudents > 0 && (
               <div className="flex flex-col gap-4 border-b border-border pb-10">
                 <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                  {isSk ? 'Hodnotenie' : 'Grade Distribution'}
+                  {t.gradeDistributionHeading || 'Hodnotenie'}
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  {isSk ? 'Celkový počet hodnotených študentov' : 'Total graded students'}:{' '}
+                  {t.totalGradedStudentsLabel || 'Celkový počet hodnotených študentov'}:{' '}
                   <strong>{subject.totalGradedStudents}</strong>
                 </p>
 

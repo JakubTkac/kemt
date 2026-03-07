@@ -10,6 +10,7 @@ import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
 
 import { fields } from './fields'
 import { getClientSideURL } from '@/utilities/getURL'
+import { useUiTranslations } from '@/providers/UiTranslationContext'
 
 export type FormBlockType = {
   blockName?: string
@@ -31,6 +32,7 @@ export const FormBlock: React.FC<
     introContent,
   } = props
 
+  const t = useUiTranslations()
   const formMethods = useForm({
     defaultValues: formFromProps.fields,
   })
@@ -82,7 +84,7 @@ export const FormBlock: React.FC<
             setIsLoading(false)
 
             setError({
-              message: res.errors?.[0]?.message || 'Internal Server Error',
+              message: res.errors?.[0]?.message || t.formServerError || 'Interná chyba servera',
               status: res.status,
             })
 
@@ -103,7 +105,7 @@ export const FormBlock: React.FC<
           console.warn(err)
           setIsLoading(false)
           setError({
-            message: 'Something went wrong.',
+            message: t.formError || 'Niečo sa pokazilo.',
           })
         }
       }
@@ -123,7 +125,7 @@ export const FormBlock: React.FC<
           {!isLoading && hasSubmitted && confirmationType === 'message' && (
             <RichText data={confirmationMessage} />
           )}
-          {isLoading && !hasSubmitted && <p>Loading, please wait...</p>}
+          {isLoading && !hasSubmitted && <p>{t.formLoading || 'Načítava sa, čakajte prosím...'}</p>}
           {error && <div>{`${error.status || '500'}: ${error.message || ''}`}</div>}
           {!hasSubmitted && (
             <form id={formID} onSubmit={handleSubmit(onSubmit)}>

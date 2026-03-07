@@ -1,14 +1,22 @@
+'use client'
 import React from 'react'
 import type { FileLinkBlock, Media } from '@/payload-types'
 import { ArrowRight } from 'lucide-react'
+import { useUiTranslations } from '@/providers/UiTranslationContext'
 
 type Props = FileLinkBlock & { className?: string }
 
-export const FileLinkBlockComponent: React.FC<Props> = ({ file, label, fileInfo, className }) => {
+export const FileLinkBlockComponent: React.FC<Props> = ({
+  file,
+  label,
+  fileInfo,
+  className,
+}) => {
+  const t = useUiTranslations()
   const media = file as Media | undefined
   if (!media?.url) return null
 
-  const displayLabel = label || media.filename || 'Download'
+  const displayLabel = label || media.filename || t.downloadLabel || 'Stiahnuť'
 
   return (
     <div className={className}>

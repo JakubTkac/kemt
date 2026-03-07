@@ -2751,6 +2751,10 @@ export interface SubjectTranslation {
    */
   credits?: string | null;
   /**
+   * Abbreviated credits suffix used on cards (e.g. "6 kr.")
+   */
+  creditsShort?: string | null;
+  /**
    * Label for winter semester badge on detail page
    */
   semesterWinter?: string | null;
@@ -3284,6 +3288,7 @@ export interface ContactTranslationsSelect<T extends boolean = true> {
 export interface SubjectTranslationsSelect<T extends boolean = true> {
   breadcrumb?: T;
   credits?: T;
+  creditsShort?: T;
   semesterWinter?: T;
   semesterSummer?: T;
   semesterBoth?: T;

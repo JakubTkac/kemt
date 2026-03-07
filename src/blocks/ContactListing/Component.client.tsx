@@ -10,6 +10,9 @@ interface ContactListingClientProps {
   heading: string
   searchPlaceholder?: string
   uncategorizedLabel?: string
+  noResultsLabel?: string
+  phoneLabel?: string
+  emailLabel?: string
   contacts: Contact[]
   categories: ContactCategory[]
 }
@@ -20,6 +23,9 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
   heading,
   searchPlaceholder = 'Hľadať kontakt...',
   uncategorizedLabel = 'Nezaradené',
+  noResultsLabel,
+  phoneLabel,
+  emailLabel,
   contacts,
   categories,
 }) => {
@@ -207,11 +213,11 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
             {filteredContacts.length > 0 ? (
               <div className="flex flex-col gap-6">
                 {filteredContacts.map((contact) => (
-                  <ContactCard key={contact.id} contact={contact} />
+                  <ContactCard key={contact.id} contact={contact} phoneLabel={phoneLabel} emailLabel={emailLabel} />
                 ))}
               </div>
             ) : (
-              <p className="text-muted-foreground py-8 text-center">Žiadne kontakty.</p>
+              <p className="text-muted-foreground py-8 text-center">{noResultsLabel || 'Žiadne kontakty.'}</p>
             )}
           </div>
         </div>

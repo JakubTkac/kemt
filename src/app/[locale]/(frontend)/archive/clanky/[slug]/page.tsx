@@ -13,11 +13,12 @@ import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { resolveTemplateMeta } from '@/utilities/resolveTemplateMeta'
 import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
-import type { Media, ArticleCategory } from '@/payload-types'
+import type { Media, ArticleCategory, ArticleTranslation } from '@/payload-types'
 import Image from 'next/image'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
 import { redirect } from 'next/navigation'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 
 const articlesPath: Record<string, string> = {
   sk: 'clanky',
@@ -64,9 +65,10 @@ export default async function ArticleDetailPage({ params: paramsPromise }: Args)
   const decodedSlug = decodeURIComponent(slug)
   const url = `/archive/clanky/${decodedSlug}`
 
-  const [article, templatePage] = await Promise.all([
+  const [article, templatePage, t] = await Promise.all([
     queryArticleBySlug({ slug: decodedSlug, locale }),
     queryArticleDetailTemplate({ locale }),
+    (await getCachedGlobal('article-translations', 0, locale))() as Promise<ArticleTranslation>,
   ])
 
   if (!article) {
@@ -114,16 +116,15 @@ export default async function ArticleDetailPage({ params: paramsPromise }: Args)
   // Fallback rendering when no template page exists
   const heroImage = article.heroImage as Media | undefined
   const category = article.category as ArticleCategory | undefined
-  const isSk = locale === 'sk'
   const pathSegment = articlesPath[locale] || 'clanky'
 
   const breadcrumbs: BreadcrumbItem[] = [
-    { label: isSk ? 'Články' : 'Articles', href: `/archive/${pathSegment}` },
+    { label: t.breadcrumb || 'Články', href: `/archive/${pathSegment}` },
     { label: article.title, href: null },
   ]
 
   const formattedDate = article.publishedAt
-    ? new Date(article.publishedAt).toLocaleDateString('sk-SK', {
+    ? new Date(article.publishedAt).toLocaleDateString(locale === 'sk' ? 'sk-SK' : 'en-GB', {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',

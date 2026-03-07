@@ -45,6 +45,19 @@ export const SubjectTranslations: GlobalConfig = {
               },
             },
             {
+              name: 'creditsShort',
+              type: 'text',
+              localized: true,
+              defaultValue: 'kr.',
+              label: { en: 'Credits (abbreviated)', sk: 'Kredity (skratka)' },
+              admin: {
+                description: {
+                  en: 'Abbreviated credits suffix used on cards (e.g. "6 kr.")',
+                  sk: 'Skrátená prípona kreditov používaná na kartičkách (napr. "6 kr.")',
+                },
+              },
+            },
+            {
               name: 'semesterWinter',
               type: 'text',
               localized: true,

@@ -39,7 +39,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
       </head>
       <body>
-        <Providers>
+        <Providers locale={locale || defaultLocale}>
           {/*<AdminBar adminBarProps={{ preview: isEnabled }} />*/}
           <Header locale={locale || defaultLocale} />
           {children}

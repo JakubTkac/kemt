@@ -31,9 +31,10 @@ const profileLabels: Record<string, Record<string, string>> = {
 interface SubjectCardProps {
   subject: Subject
   className?: string
+  creditsShort?: string
 }
 
-export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, className }) => {
+export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, className, creditsShort }) => {
   const params = useParams()
   const locale = (params?.locale as string) || 'sk'
   const pathSegment = subjectsPath[locale] || 'predmety'
@@ -67,7 +68,7 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, className }) 
         <div className="flex flex-wrap gap-2">
           {subject.credits != null && (
             <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-primary text-primary-foreground">
-              {subject.credits} {locale === 'sk' ? 'kr.' : 'cr.'}
+              {subject.credits} {creditsShort || 'kr.'}
             </span>
           )}
           {semLabel && (

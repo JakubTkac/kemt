@@ -2,52 +2,12 @@
 
 import React, { useCallback, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import type { Subject, StudyProgram, CompletionType, SubjectType, ObligationType } from '@/payload-types'
+import type { Subject, StudyProgram, CompletionType, SubjectType, ObligationType, SubjectTranslation } from '@/payload-types'
 import { SubjectCard } from '@/components/SubjectCard'
 import { ArticlesPagination } from '@/components/ArticlesPagination'
 import { Search, X } from 'lucide-react'
 
-const labels = {
-  sk: {
-    heading: 'Predmety',
-    searchPlaceholder: 'Hľadať podľa názvu alebo kódu',
-    noResults: 'Žiadne predmety.',
-    program: 'Študijný program',
-    completionType: 'Typ ukončenia',
-    subjectType: 'Typ predmetu',
-    obligationType: 'Typ povinnosti',
-    allOption: 'Všetky',
-    semester: 'Semester',
-    degree: 'Stupeň',
-    year: 'Ročník',
-    semesters: { ZS: 'Zimný', LS: 'Letný', ZS_LS: 'Oba' },
-    degrees: { '1': 'Bc.', '2': 'Ing.', '3': 'PhD.' },
-    years: { '1': '1. ročník', '2': '2. ročník', '3': '3. ročník', '4': '4. ročník' },
-    profile: 'Profilový predmet',
-    profiles: { PP: 'Profilový', DPP: 'Ďalší prof.' },
-  },
-  en: {
-    heading: 'Subjects',
-    searchPlaceholder: 'Search by name or code',
-    noResults: 'No subjects found.',
-    program: 'Study Program',
-    completionType: 'Completion Type',
-    subjectType: 'Subject Type',
-    obligationType: 'Obligation Type',
-    allOption: 'All',
-    semester: 'Semester',
-    degree: 'Degree',
-    year: 'Year',
-    semesters: { ZS: 'Winter', LS: 'Summer', ZS_LS: 'Both' },
-    degrees: { '1': 'Bc.', '2': 'Eng.', '3': 'PhD.' },
-    years: { '1': '1st year', '2': '2nd year', '3': '3rd year', '4': '4th year' },
-    profile: 'Profile type',
-    profiles: { PP: 'Profile', DPP: 'Further prof.' },
-  },
-} as const
-
 interface SubjectListingClientProps {
-  locale: string
   subjects: Subject[]
   totalPages: number
   currentPage: number
@@ -64,10 +24,10 @@ interface SubjectListingClientProps {
   activeYear: string | null
   activeObligation: string | null
   activeProfile: string | null
+  translations?: SubjectTranslation
 }
 
 export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
-  locale,
   subjects,
   totalPages,
   currentPage,
@@ -84,10 +44,32 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
   activeYear,
   activeObligation,
   activeProfile,
+  translations,
 }) => {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const t = labels[locale as keyof typeof labels] || labels.sk
+  const t = translations || ({} as SubjectTranslation)
+
+  const semesters: Record<string, string> = {
+    ZS: t.semesterWinterShort || 'Zimný',
+    LS: t.semesterSummerShort || 'Letný',
+    ZS_LS: t.semesterBothShort || 'Oba',
+  }
+  const degrees: Record<string, string> = {
+    '1': t.degree1Short || 'Bc.',
+    '2': t.degree2Short || 'Ing.',
+    '3': t.degree3Short || 'PhD.',
+  }
+  const years: Record<string, string> = {
+    '1': t.year1 || '1. ročník',
+    '2': t.year2 || '2. ročník',
+    '3': t.year3 || '3. ročník',
+    '4': t.year4 || '4. ročník',
+  }
+  const profiles: Record<string, string> = {
+    PP: t.profilePP || 'Profilový',
+    DPP: t.profileDPP || 'Ďalší prof.',
+  }
 
   const [searchValue, setSearchValue] = useState(activeSearch || '')
 
@@ -128,7 +110,7 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
 
   return (
     <section className="container mx-auto px-4">
-      <h1 className="text-3xl lg:text-4xl font-bold text-foreground mb-6">{t.heading}</h1>
+      <h1 className="text-3xl lg:text-4xl font-bold text-foreground mb-6">{t.listingHeading || 'Predmety'}</h1>
 
       {/* Filters */}
       <div className="flex w-full flex-col border-b pb-8 gap-6">
@@ -136,7 +118,7 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
         <form onSubmit={handleSearchSubmit} className="flex w-full max-w-md">
           <input
             type="search"
-            placeholder={t.searchPlaceholder}
+            placeholder={t.searchPlaceholder || 'Hľadať...'}
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
             className="flex-1 h-14 bg-secondary px-4 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -157,7 +139,7 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
             onChange={(e) => updateParams({ program: e.target.value || null })}
             className="h-14 bg-secondary px-4 text-base"
           >
-            <option value="">{t.program}: {t.allOption}</option>
+            <option value="">{t.programFilter || 'Študijný program'}: {t.allOption || 'Všetky'}</option>
             {programs.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.title}
@@ -170,7 +152,7 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
             onChange={(e) => updateParams({ completion: e.target.value || null })}
             className="h-14 bg-secondary px-4 text-base"
           >
-            <option value="">{t.completionType}: {t.allOption}</option>
+            <option value="">{t.completionTypeFilter || 'Typ ukončenia'}: {t.allOption || 'Všetky'}</option>
             {completionTypes.map((ct) => (
               <option key={ct.id} value={ct.id}>
                 {ct.title}
@@ -183,7 +165,7 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
             onChange={(e) => updateParams({ type: e.target.value || null })}
             className="h-14 bg-secondary px-4 text-base"
           >
-            <option value="">{t.subjectType}: {t.allOption}</option>
+            <option value="">{t.subjectTypeFilter || 'Typ predmetu'}: {t.allOption || 'Všetky'}</option>
             {subjectTypes.map((st) => (
               <option key={st.id} value={st.id}>
                 {st.title}
@@ -196,7 +178,7 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
             onChange={(e) => updateParams({ obligation: e.target.value || null })}
             className="h-14 bg-secondary px-4 text-base"
           >
-            <option value="">{t.obligationType}: {t.allOption}</option>
+            <option value="">{t.obligationTypeFilter || 'Typ povinnosti'}: {t.allOption || 'Všetky'}</option>
             {obligationTypes.map((ot) => (
               <option key={ot.id} value={ot.id}>
                 {ot.title}
@@ -207,7 +189,7 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
 
         {/* Pills row */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-foreground mr-2">{t.semester}:</span>
+          <span className="text-sm font-medium text-foreground mr-2">{t.semesterFilter || 'Semester'}:</span>
           {(['ZS', 'LS', 'ZS_LS'] as const).map((sem) => (
             <button
               key={sem}
@@ -215,12 +197,12 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
               onClick={() => togglePill('semester', sem, activeSemester)}
               className={pillClass(activeSemester === sem)}
             >
-              <span>{t.semesters[sem]}</span>
+              <span>{semesters[sem]}</span>
               {activeSemester === sem && <X className="w-3 h-3" />}
             </button>
           ))}
 
-          <span className="text-sm font-medium text-foreground ml-4 mr-2">{t.degree}:</span>
+          <span className="text-sm font-medium text-foreground ml-4 mr-2">{t.degreeFilter || 'Stupeň'}:</span>
           {(['1', '2', '3'] as const).map((deg) => (
             <button
               key={deg}
@@ -228,12 +210,12 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
               onClick={() => togglePill('degree', deg, activeDegree)}
               className={pillClass(activeDegree === deg)}
             >
-              <span>{t.degrees[deg]}</span>
+              <span>{degrees[deg]}</span>
               {activeDegree === deg && <X className="w-3 h-3" />}
             </button>
           ))}
 
-          <span className="text-sm font-medium text-foreground ml-4 mr-2">{t.year}:</span>
+          <span className="text-sm font-medium text-foreground ml-4 mr-2">{t.yearFilter || 'Ročník'}:</span>
           {(['1', '2', '3', ...(activeDegree === '3' ? ['4'] : [])] as const).map((yr) => (
             <button
               key={yr}
@@ -241,12 +223,12 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
               onClick={() => togglePill('year', yr, activeYear)}
               className={pillClass(activeYear === yr)}
             >
-              <span>{t.years[yr as keyof typeof t.years]}</span>
+              <span>{years[yr]}</span>
               {activeYear === yr && <X className="w-3 h-3" />}
             </button>
           ))}
 
-          <span className="text-sm font-medium text-foreground ml-4 mr-2">{t.profile}:</span>
+          <span className="text-sm font-medium text-foreground ml-4 mr-2">{t.profileFilter || 'Profilový predmet'}:</span>
           {(['PP', 'DPP'] as const).map((pr) => (
             <button
               key={pr}
@@ -254,7 +236,7 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
               onClick={() => togglePill('profile', pr, activeProfile)}
               className={pillClass(activeProfile === pr)}
             >
-              <span>{t.profiles[pr]}</span>
+              <span>{profiles[pr]}</span>
               {activeProfile === pr && <X className="w-3 h-3" />}
             </button>
           ))}
@@ -266,11 +248,11 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
         {subjects.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 px-4">
             {subjects.map((subject) => (
-              <SubjectCard key={subject.id} subject={subject} />
+              <SubjectCard key={subject.id} subject={subject} creditsShort={t?.creditsShort || 'kr.'} />
             ))}
           </div>
         ) : (
-          <p className="text-muted-foreground py-8 text-center">{t.noResults}</p>
+          <p className="text-muted-foreground py-8 text-center">{t.noResults || 'Žiadne predmety.'}</p>
         )}
       </div>
 

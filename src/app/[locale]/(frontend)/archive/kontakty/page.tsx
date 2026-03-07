@@ -11,6 +11,8 @@ import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { ContactListingBlockComponent } from '@/blocks/ContactListing/Component'
 import { type Locale, defaultLocale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
+import { getCachedGlobal } from '@/utilities/getGlobals'
+import type { ContactTranslation } from '@/payload-types'
 
 type Args = {
   params: Promise<{
@@ -22,7 +24,10 @@ export default async function ContactsIndexPage({ params: paramsPromise }: Args)
   const { isEnabled: draft } = await draftMode()
   const { locale = defaultLocale } = await paramsPromise
 
-  const page = await queryContactIndexPage({ locale })
+  const [page, t] = await Promise.all([
+    queryContactIndexPage({ locale }),
+    getCachedGlobal('contact-translations', 0, locale)() as Promise<ContactTranslation>,
+  ])
 
   if (page) {
     return (
@@ -38,9 +43,9 @@ export default async function ContactsIndexPage({ params: paramsPromise }: Args)
       {draft && <LivePreviewListener />}
       <div className="my-16">
         <ContactListingBlockComponent
-          heading={locale === 'sk' ? 'Kontakty' : 'Contacts'}
-          searchPlaceholder={locale === 'sk' ? 'Hľadať kontakt...' : 'Search for contacts...'}
-          uncategorizedLabel={locale === 'sk' ? 'Nezaradené' : 'Uncategorized'}
+          heading={t.listingHeading || 'Kontakty'}
+          searchPlaceholder={t.searchPlaceholder || 'Hľadať kontakt...'}
+          uncategorizedLabel={t.uncategorizedLabel || 'Nezaradené'}
           blockType="contactListing"
           blockName={null}
           locale={locale}
@@ -52,11 +57,14 @@ export default async function ContactsIndexPage({ params: paramsPromise }: Args)
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { locale = defaultLocale } = await paramsPromise
-  const page = await queryContactIndexPage({ locale })
+  const [page, t] = await Promise.all([
+    queryContactIndexPage({ locale }),
+    getCachedGlobal('contact-translations', 0, locale)() as Promise<ContactTranslation>,
+  ])
   const serverUrl = getServerSideURL()
 
   const meta = page ? await generateMeta({ doc: page }) : {
-    title: locale === 'sk' ? 'Kontakty' : 'Contacts',
+    title: t.listingHeading || 'Kontakty',
   }
 
   meta.alternates = {
