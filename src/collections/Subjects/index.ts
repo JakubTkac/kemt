@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
 import { authenticated } from '../../access/authenticated'
 import { anyone } from '../../access/anyone'
+import { subjectBlocks } from '../../fields/contentBlocks'
 import {
   MetaDescriptionField,
   MetaImageField,
@@ -320,14 +321,15 @@ export const Subjects: CollectionConfig = {
           label: { en: 'Extra Content', sk: 'Doplnkový obsah' },
           fields: [
             {
-              name: 'content',
-              type: 'richText',
-              localized: true,
+              name: 'layout',
+              type: 'blocks',
+              blocks: subjectBlocks,
               label: { en: 'Content', sk: 'Obsah' },
               admin: {
+                initCollapsed: true,
                 description: {
-                  en: 'Additional rich text content displayed on the subject detail page.',
-                  sk: 'Doplnkový formátovaný obsah zobrazený na stránke detailu predmetu.',
+                  en: 'Additional block content displayed on the subject detail page.',
+                  sk: 'Doplnkový blokový obsah zobrazený na stránke detailu predmetu.',
                 },
               },
             },
@@ -386,4 +388,7 @@ export const Subjects: CollectionConfig = {
     },
     slugField({ localized: true, useAsSlug: 'name' }),
   ],
+  hooks: {
+    afterChange: [],
+  },
 }

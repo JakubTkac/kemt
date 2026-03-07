@@ -2,6 +2,7 @@ import type { CollectionConfig, CollectionAfterChangeHook } from 'payload'
 import { authenticated } from '../../access/authenticated'
 import { anyone } from '../../access/anyone'
 import type { FieldHook } from 'payload'
+import { contactBlocks } from '../../fields/contentBlocks'
 
 const TITLE_REGEX =
   /(prof\.|doc\.|Ing\.|Mgr\.|RNDr\.|PhD\.|CSc\.|DrSc\.|PaedDr\.|JUDr\.|MUDr\.|PhDr\.)\s*/gi
@@ -261,9 +262,12 @@ export const Contacts: CollectionConfig = {
           label: { en: 'Content', sk: 'Obsah' },
           fields: [
             {
-              name: 'content',
-              type: 'richText',
-              localized: true,
+              name: 'layout',
+              type: 'blocks',
+              blocks: contactBlocks,
+              admin: {
+                initCollapsed: true,
+              },
             },
           ],
         },

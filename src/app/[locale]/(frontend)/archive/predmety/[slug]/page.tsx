@@ -9,7 +9,6 @@ import React, { cache } from 'react'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
-import RichText from '@/components/RichText'
 import { generateMeta } from '@/utilities/generateMeta'
 import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -414,11 +413,9 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
               </div>
             )}
 
-          {/* Rich text content from moderator */}
-          {subject.content && (
-            <div className="flex w-full h-auto flex-col gap-7">
-              <RichText data={subject.content} enableGutter={false} enableProse={false} />
-            </div>
+          {/* Block content from moderator */}
+          {subject.layout && subject.layout.length > 0 && (
+            <RenderBlocks blocks={subject.layout} locale={locale} />
           )}
         </div>
       </div>

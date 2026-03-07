@@ -7,7 +7,6 @@ import { draftMode } from 'next/headers'
 import React, { cache } from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
-import RichText from '@/components/RichText'
 import { generateMeta } from '@/utilities/generateMeta'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { resolveTemplateMeta } from '@/utilities/resolveTemplateMeta'
@@ -170,11 +169,9 @@ export default async function ArticleDetailPage({ params: paramsPromise }: Args)
         {/* Title */}
         <h1 className="text-3xl lg:text-4xl font-bold text-foreground mb-10">{article.title}</h1>
 
-        {/* Rich text content */}
-        {article.content && (
-          <div className="flex w-full h-auto flex-col gap-7">
-            <RichText data={article.content} enableGutter={false} enableProse={false} />
-          </div>
+        {/* Block content */}
+        {article.layout && article.layout.length > 0 && (
+          <RenderBlocks blocks={article.layout} article={article} locale={locale} />
         )}
       </div>
     </article>

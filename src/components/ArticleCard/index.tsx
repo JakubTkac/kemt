@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import type { Article, Media, ArticleCategory } from '@/payload-types'
-import { extractTextFromLexical } from '@/utilities/extractTextFromLexical'
+import { extractTextFromBlocks } from '@/utilities/extractTextFromBlocks'
 
 const articlesPath: Record<string, string> = {
   sk: 'clanky',
@@ -33,7 +33,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
   const _category = article.category as ArticleCategory | undefined
 
   const description =
-    article.meta?.description || extractTextFromLexical(article.content)
+    article.meta?.description || extractTextFromBlocks(article.layout as Record<string, unknown>[])
 
   return (
     <Link

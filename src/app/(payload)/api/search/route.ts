@@ -169,8 +169,8 @@ export async function GET(req: NextRequest) {
     const articles: SearchResult[] = articlesResult.docs.map((article) => ({
       id: article.id,
       title: article.title,
-      excerpt: article.content
-        ? extractTextFromLexical(article.content, 200).substring(0, 200)
+      excerpt: article.layout
+        ? extractPageText(article.layout as any[], 200).substring(0, 200)
         : '',
       slug: article.slug || '',
       collection: 'articles' as const,
@@ -217,12 +217,12 @@ export async function GET(req: NextRequest) {
     collection: 'contacts' as const,
   }))
 
-  // Process articles — extract text from richtext content
+  // Process articles — extract text from layout blocks
   const articles: SearchResult[] = []
   for (const article of articlesResult.docs) {
     if (articles.length >= 10) break
-    const contentText = article.content
-      ? extractTextFromLexical(article.content, 1000)
+    const contentText = article.layout
+      ? extractPageText(article.layout as any[], 1000)
       : ''
     const titleMatch = article.title.toLowerCase().includes(lowerQuery)
     const contentMatch = contentText.toLowerCase().includes(lowerQuery)

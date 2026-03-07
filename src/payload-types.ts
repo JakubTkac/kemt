@@ -186,16 +186,129 @@ export interface Page {
   title: string;
   layout: (
     | HeroBlock
-    | HeadingBlock
-    | CallToActionBlock
-    | ContentBlock
-    | MediaBlock
+    | {
+        text: string;
+        level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+        alignment?: ('left' | 'center' | 'right') | null;
+        accentLine?: boolean | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'heading';
+      }
+    | {
+        richText?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        links?:
+          | {
+              link: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'articles';
+                      value: number | Article;
+                    } | null);
+                url?: string | null;
+                label: string;
+                /**
+                 * Choose how the link should be rendered.
+                 */
+                appearance?: ('default' | 'outline') | null;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'cta';
+      }
+    | {
+        columns?:
+          | {
+              size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
+              richText?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              enableLink?: boolean | null;
+              link?: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'articles';
+                      value: number | Article;
+                    } | null);
+                url?: string | null;
+                label: string;
+                /**
+                 * Choose how the link should be rendered.
+                 */
+                appearance?: ('default' | 'outline') | null;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'content';
+      }
+    | {
+        media: number | Media;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'mediaBlock';
+      }
     | FormBlock
     | LatestArticlesBlock
     | StatsBlock
     | QuickLinksBlock
     | SectionBlock
-    | GalleryBlock
+    | {
+        images: {
+          image: number | Media;
+          id?: string | null;
+        }[];
+        /**
+         * Number of rows (3 images each) to show before "Show More". Default: 1.
+         */
+        visibleRows?: number | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'gallery';
+      }
     | {
         title: string;
         content?: {
@@ -233,7 +346,57 @@ export interface Page {
       }
     | ContactListingBlock
     | ArticleListingBlock
-    | TableBlock
+    | {
+        headerRow?: boolean | null;
+        stripedRows?: boolean | null;
+        enableSorting?: boolean | null;
+        /**
+         * Column index to sort by initially (0 = first column)
+         */
+        initialSortField?: number | null;
+        sortDirection?: ('asc' | 'desc') | null;
+        rows?:
+          | {
+              cells?:
+                | {
+                    content?: {
+                      root: {
+                        type: string;
+                        children: {
+                          type: any;
+                          version: number;
+                          [k: string]: unknown;
+                        }[];
+                        direction: ('ltr' | 'rtl') | null;
+                        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                        indent: number;
+                        version: number;
+                      };
+                      [k: string]: unknown;
+                    } | null;
+                    /**
+                     * How many columns this cell spans
+                     */
+                    colSpan?: number | null;
+                    /**
+                     * How many rows this cell spans
+                     */
+                    rowSpan?: number | null;
+                    backgroundColor?: ('none' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
+                    /**
+                     * Enter a hex color code (e.g. #FF5733)
+                     */
+                    customBackgroundColor?: string | null;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'table';
+      }
     | {
         contacts: (number | Contact)[];
         id?: string | null;
@@ -441,88 +604,189 @@ export interface FolderInterface {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "HeadingBlock".
- */
-export interface HeadingBlock {
-  text: string;
-  level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
-  alignment?: ('left' | 'center' | 'right') | null;
-  accentLine?: boolean | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'heading';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CallToActionBlock".
- */
-export interface CallToActionBlock {
-  richText?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  links?:
-    | {
-        link: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'articles';
-                value: number | Article;
-              } | null);
-          url?: string | null;
-          label: string;
-          /**
-           * Choose how the link should be rendered.
-           */
-          appearance?: ('default' | 'outline') | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'cta';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "articles".
  */
 export interface Article {
   id: number;
   title: string;
   heroImage?: (number | null) | Media;
-  content: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
+  layout?:
+    | (
+        | {
+            columns?:
+              | {
+                  size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
+                  richText?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  enableLink?: boolean | null;
+                  link?: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null);
+                    url?: string | null;
+                    label: string;
+                    /**
+                     * Choose how the link should be rendered.
+                     */
+                    appearance?: ('default' | 'outline') | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'content';
+          }
+        | {
+            text: string;
+            level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+            alignment?: ('left' | 'center' | 'right') | null;
+            accentLine?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'heading';
+          }
+        | {
+            media: number | Media;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'mediaBlock';
+          }
+        | {
+            images: {
+              image: number | Media;
+              id?: string | null;
+            }[];
+            /**
+             * Number of rows (3 images each) to show before "Show More". Default: 1.
+             */
+            visibleRows?: number | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'gallery';
+          }
+        | {
+            headerRow?: boolean | null;
+            stripedRows?: boolean | null;
+            enableSorting?: boolean | null;
+            /**
+             * Column index to sort by initially (0 = first column)
+             */
+            initialSortField?: number | null;
+            sortDirection?: ('asc' | 'desc') | null;
+            rows?:
+              | {
+                  cells?:
+                    | {
+                        content?: {
+                          root: {
+                            type: string;
+                            children: {
+                              type: any;
+                              version: number;
+                              [k: string]: unknown;
+                            }[];
+                            direction: ('ltr' | 'rtl') | null;
+                            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                            indent: number;
+                            version: number;
+                          };
+                          [k: string]: unknown;
+                        } | null;
+                        /**
+                         * How many columns this cell spans
+                         */
+                        colSpan?: number | null;
+                        /**
+                         * How many rows this cell spans
+                         */
+                        rowSpan?: number | null;
+                        backgroundColor?: ('none' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
+                        /**
+                         * Enter a hex color code (e.g. #FF5733)
+                         */
+                        customBackgroundColor?: string | null;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'table';
+          }
+        | {
+            title: string;
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'collapsible';
+          }
+        | {
+            file: number | Media;
+            /**
+             * Override display name. Defaults to the file name if empty.
+             */
+            label?: string | null;
+            /**
+             * e.g. "pdf, 786kB" — shown in parentheses after the label.
+             */
+            fileInfo?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'fileLink';
+          }
+        | {
+            contacts: (number | Contact)[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactReference';
+          }
+        | {
+            subjects: (number | Subject)[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'subjectReference';
+          }
+        | CallToActionBlock
+      )[]
+    | null;
   meta?: {
     title?: string | null;
     /**
@@ -544,16 +808,384 @@ export interface Article {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "article-categories".
+ * via the `definition` "contacts".
  */
-export interface ArticleCategory {
+export interface Contact {
   id: number;
-  title: string;
+  fullName?: string | null;
+  titlesBeforeName?: string | null;
+  firstName: string;
+  lastName: string;
+  titlesAfterName?: string | null;
+  subtitle?: string | null;
+  photo?: (number | null) | Media;
+  email?: string | null;
+  phone?: string | null;
+  office?: string | null;
+  orcid?: string | null;
+  publons?: string | null;
+  wos?: string | null;
+  scopus?: string | null;
+  layout?:
+    | (
+        | {
+            columns?:
+              | {
+                  size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
+                  richText?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  enableLink?: boolean | null;
+                  link?: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null);
+                    url?: string | null;
+                    label: string;
+                    /**
+                     * Choose how the link should be rendered.
+                     */
+                    appearance?: ('default' | 'outline') | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'content';
+          }
+        | {
+            text: string;
+            level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+            alignment?: ('left' | 'center' | 'right') | null;
+            accentLine?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'heading';
+          }
+        | {
+            media: number | Media;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'mediaBlock';
+          }
+        | {
+            headerRow?: boolean | null;
+            stripedRows?: boolean | null;
+            enableSorting?: boolean | null;
+            /**
+             * Column index to sort by initially (0 = first column)
+             */
+            initialSortField?: number | null;
+            sortDirection?: ('asc' | 'desc') | null;
+            rows?:
+              | {
+                  cells?:
+                    | {
+                        content?: {
+                          root: {
+                            type: string;
+                            children: {
+                              type: any;
+                              version: number;
+                              [k: string]: unknown;
+                            }[];
+                            direction: ('ltr' | 'rtl') | null;
+                            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                            indent: number;
+                            version: number;
+                          };
+                          [k: string]: unknown;
+                        } | null;
+                        /**
+                         * How many columns this cell spans
+                         */
+                        colSpan?: number | null;
+                        /**
+                         * How many rows this cell spans
+                         */
+                        rowSpan?: number | null;
+                        backgroundColor?: ('none' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
+                        /**
+                         * Enter a hex color code (e.g. #FF5733)
+                         */
+                        customBackgroundColor?: string | null;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'table';
+          }
+        | {
+            title: string;
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'collapsible';
+          }
+        | {
+            file: number | Media;
+            /**
+             * Override display name. Defaults to the file name if empty.
+             */
+            label?: string | null;
+            /**
+             * e.g. "pdf, 786kB" — shown in parentheses after the label.
+             */
+            fileInfo?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'fileLink';
+          }
+        | {
+            subjects: (number | Subject)[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'subjectReference';
+          }
+      )[]
+    | null;
+  category?: (number | ContactCategory)[] | null;
+  /**
+   * Subjects taught by this contact (auto-populated by scraper)
+   */
+  subjects?: (number | Subject)[] | null;
+  /**
+   * MAIS employee ID (e.g. 156327)
+   */
+  maisId?: string | null;
+  /**
+   * Show assigned subjects on contact page
+   */
+  displaySubjects?: boolean | null;
+  /**
+   * Show MAIS schedule on contact page
+   */
+  displaySchedule?: boolean | null;
+  /**
+   * Auto-generated from name. Leave empty to auto-generate.
+   */
+  slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subjects".
+ */
+export interface Subject {
+  id: number;
+  displayTitle?: string | null;
+  code: string;
+  abbreviation?: string | null;
+  credits?: number | null;
+  semester?: ('ZS' | 'LS' | 'ZS_LS') | null;
+  name: string;
+  completionType?: (number | null) | CompletionType;
+  subjectType?: (number | null) | SubjectType;
+  obligationType?: (number | null) | ObligationType;
+  profileSubjectType?: ('PP' | 'DPP') | null;
+  degreeLevel?: ('1' | '2' | '3') | null;
+  recommendedYear?: ('1' | '2' | '3' | '4') | null;
+  teachingForm?: string | null;
+  studyMethod?: string | null;
+  weeklyHours?: string | null;
+  semesterHours?: string | null;
+  language?: string | null;
+  /**
+   * Linked contacts from the Contacts collection
+   */
+  teachers?: (number | Contact)[] | null;
+  /**
+   * One teacher per line. Format: titles firstName lastName, afterTitles (auto-populated by scraper)
+   */
+  teacherNames?: string | null;
+  studyPrograms?: (number | StudyProgram)[] | null;
+  learningOutcomes?: string | null;
+  courseOutline?: string | null;
+  prerequisites?: string | null;
+  completionConditions?: string | null;
+  recommendedLiterature?: string | null;
+  notes?: string | null;
+  totalGradedStudents?: number | null;
+  gradeDistribution?: {
+    A?: string | null;
+    B?: string | null;
+    C?: string | null;
+    D?: string | null;
+    E?: string | null;
+    FX?: string | null;
+  };
+  /**
+   * Additional block content displayed on the subject detail page.
+   */
+  layout?:
+    | (
+        | ContentBlock
+        | HeadingBlock
+        | MediaBlock
+        | TableBlock
+        | {
+            title: string;
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'collapsible';
+          }
+        | {
+            file: number | Media;
+            /**
+             * Override display name. Defaults to the file name if empty.
+             */
+            label?: string | null;
+            /**
+             * e.g. "pdf, 786kB" — shown in parentheses after the label.
+             */
+            fileInfo?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'fileLink';
+          }
+        | GalleryBlock
+        | {
+            contacts: (number | Contact)[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactReference';
+          }
+      )[]
+    | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
+  /**
+   * MAIS predmetId for scraping
+   */
+  maisId?: string | null;
+  lastScrapedAt?: string | null;
+  lastModifiedMais?: string | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
   generateSlug?: boolean | null;
   slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "completion-types".
+ */
+export interface CompletionType {
+  id: number;
+  title: string;
+  /**
+   * Unique identifier used internally (e.g. "graded-credit-test")
+   */
+  value: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subject-types".
+ */
+export interface SubjectType {
+  id: number;
+  title: string;
+  /**
+   * Unique identifier used internally (e.g. "C" for Course)
+   */
+  value: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "obligation-types".
+ */
+export interface ObligationType {
+  id: number;
+  title: string;
+  /**
+   * Unique identifier used internally (e.g. "P", "PV", "V")
+   */
+  value: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "study-programs".
+ */
+export interface StudyProgram {
+  id: number;
+  title: string;
+  /**
+   * Unique identifier (e.g. "pocitacove-siete")
+   */
+  value: string;
+  /**
+   * URL-friendly slug for subpages (auto-generated from title per locale)
+   */
+  slug?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -609,6 +1241,19 @@ export interface ContentBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeadingBlock".
+ */
+export interface HeadingBlock {
+  text: string;
+  level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+  alignment?: ('left' | 'center' | 'right') | null;
+  accentLine?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'heading';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "MediaBlock".
  */
 export interface MediaBlock {
@@ -616,6 +1261,156 @@ export interface MediaBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'mediaBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TableBlock".
+ */
+export interface TableBlock {
+  headerRow?: boolean | null;
+  stripedRows?: boolean | null;
+  enableSorting?: boolean | null;
+  /**
+   * Column index to sort by initially (0 = first column)
+   */
+  initialSortField?: number | null;
+  sortDirection?: ('asc' | 'desc') | null;
+  rows?:
+    | {
+        cells?:
+          | {
+              content?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              /**
+               * How many columns this cell spans
+               */
+              colSpan?: number | null;
+              /**
+               * How many rows this cell spans
+               */
+              rowSpan?: number | null;
+              backgroundColor?: ('none' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
+              /**
+               * Enter a hex color code (e.g. #FF5733)
+               */
+              customBackgroundColor?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'table';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GalleryBlock".
+ */
+export interface GalleryBlock {
+  images: {
+    image: number | Media;
+    id?: string | null;
+  }[];
+  /**
+   * Number of rows (3 images each) to show before "Show More". Default: 1.
+   */
+  visibleRows?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'gallery';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-categories".
+ */
+export interface ContactCategory {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CallToActionBlock".
+ */
+export interface CallToActionBlock {
+  richText?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'cta';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "article-categories".
+ */
+export interface ArticleCategory {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -909,23 +1704,6 @@ export interface SectionBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "GalleryBlock".
- */
-export interface GalleryBlock {
-  images: {
-    image: number | Media;
-    id?: string | null;
-  }[];
-  /**
-   * Number of rows (3 images each) to show before "Show More". Default: 1.
-   */
-  visibleRows?: number | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'gallery';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ContactListingBlock".
  */
 export interface ContactListingBlock {
@@ -952,282 +1730,6 @@ export interface ArticleListingBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'articleListing';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TableBlock".
- */
-export interface TableBlock {
-  headerRow?: boolean | null;
-  stripedRows?: boolean | null;
-  enableSorting?: boolean | null;
-  /**
-   * Column index to sort by initially (0 = first column)
-   */
-  initialSortField?: number | null;
-  sortDirection?: ('asc' | 'desc') | null;
-  rows?:
-    | {
-        cells?:
-          | {
-              content?: {
-                root: {
-                  type: string;
-                  children: {
-                    type: any;
-                    version: number;
-                    [k: string]: unknown;
-                  }[];
-                  direction: ('ltr' | 'rtl') | null;
-                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                  indent: number;
-                  version: number;
-                };
-                [k: string]: unknown;
-              } | null;
-              /**
-               * How many columns this cell spans
-               */
-              colSpan?: number | null;
-              /**
-               * How many rows this cell spans
-               */
-              rowSpan?: number | null;
-              backgroundColor?: ('none' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
-              /**
-               * Enter a hex color code (e.g. #FF5733)
-               */
-              customBackgroundColor?: string | null;
-              id?: string | null;
-            }[]
-          | null;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'table';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "contacts".
- */
-export interface Contact {
-  id: number;
-  fullName?: string | null;
-  titlesBeforeName?: string | null;
-  firstName: string;
-  lastName: string;
-  titlesAfterName?: string | null;
-  subtitle?: string | null;
-  photo?: (number | null) | Media;
-  email?: string | null;
-  phone?: string | null;
-  office?: string | null;
-  orcid?: string | null;
-  publons?: string | null;
-  wos?: string | null;
-  scopus?: string | null;
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  category?: (number | ContactCategory)[] | null;
-  /**
-   * Subjects taught by this contact (auto-populated by scraper)
-   */
-  subjects?: (number | Subject)[] | null;
-  /**
-   * MAIS employee ID (e.g. 156327)
-   */
-  maisId?: string | null;
-  /**
-   * Show assigned subjects on contact page
-   */
-  displaySubjects?: boolean | null;
-  /**
-   * Show MAIS schedule on contact page
-   */
-  displaySchedule?: boolean | null;
-  /**
-   * Auto-generated from name. Leave empty to auto-generate.
-   */
-  slug?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "contact-categories".
- */
-export interface ContactCategory {
-  id: number;
-  title: string;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "subjects".
- */
-export interface Subject {
-  id: number;
-  displayTitle?: string | null;
-  code: string;
-  abbreviation?: string | null;
-  credits?: number | null;
-  semester?: ('ZS' | 'LS' | 'ZS_LS') | null;
-  name: string;
-  completionType?: (number | null) | CompletionType;
-  subjectType?: (number | null) | SubjectType;
-  obligationType?: (number | null) | ObligationType;
-  profileSubjectType?: ('PP' | 'DPP') | null;
-  degreeLevel?: ('1' | '2' | '3') | null;
-  recommendedYear?: ('1' | '2' | '3' | '4') | null;
-  teachingForm?: string | null;
-  studyMethod?: string | null;
-  weeklyHours?: string | null;
-  semesterHours?: string | null;
-  language?: string | null;
-  /**
-   * Linked contacts from the Contacts collection
-   */
-  teachers?: (number | Contact)[] | null;
-  /**
-   * One teacher per line. Format: titles firstName lastName, afterTitles (auto-populated by scraper)
-   */
-  teacherNames?: string | null;
-  studyPrograms?: (number | StudyProgram)[] | null;
-  learningOutcomes?: string | null;
-  courseOutline?: string | null;
-  prerequisites?: string | null;
-  completionConditions?: string | null;
-  recommendedLiterature?: string | null;
-  notes?: string | null;
-  totalGradedStudents?: number | null;
-  gradeDistribution?: {
-    A?: string | null;
-    B?: string | null;
-    C?: string | null;
-    D?: string | null;
-    E?: string | null;
-    FX?: string | null;
-  };
-  /**
-   * Additional rich text content displayed on the subject detail page.
-   */
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  meta?: {
-    title?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-    description?: string | null;
-  };
-  /**
-   * MAIS predmetId for scraping
-   */
-  maisId?: string | null;
-  lastScrapedAt?: string | null;
-  lastModifiedMais?: string | null;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "completion-types".
- */
-export interface CompletionType {
-  id: number;
-  title: string;
-  /**
-   * Unique identifier used internally (e.g. "graded-credit-test")
-   */
-  value: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "subject-types".
- */
-export interface SubjectType {
-  id: number;
-  title: string;
-  /**
-   * Unique identifier used internally (e.g. "C" for Course)
-   */
-  value: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "obligation-types".
- */
-export interface ObligationType {
-  id: number;
-  title: string;
-  /**
-   * Unique identifier used internally (e.g. "P", "PV", "V")
-   */
-  value: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "study-programs".
- */
-export interface StudyProgram {
-  id: number;
-  title: string;
-  /**
-   * Unique identifier (e.g. "pocitacove-siete")
-   */
-  value: string;
-  /**
-   * URL-friendly slug for subpages (auto-generated from title per locale)
-   */
-  slug?: string | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1999,7 +2501,20 @@ export interface ArticleCategoriesSelect<T extends boolean = true> {
 export interface ArticlesSelect<T extends boolean = true> {
   title?: T;
   heroImage?: T;
-  content?: T;
+  layout?:
+    | T
+    | {
+        content?: T | ContentBlockSelect<T>;
+        heading?: T | HeadingBlockSelect<T>;
+        mediaBlock?: T | MediaBlockSelect<T>;
+        gallery?: T | GalleryBlockSelect<T>;
+        table?: T | TableBlockSelect<T>;
+        collapsible?: T | CollapsibleBlockSelect<T>;
+        fileLink?: T | FileLinkBlockSelect<T>;
+        contactReference?: T | ContactReferenceBlockSelect<T>;
+        subjectReference?: T | SubjectReferenceBlockSelect<T>;
+        cta?: T | CallToActionBlockSelect<T>;
+      };
   meta?:
     | T
     | {
@@ -2045,7 +2560,17 @@ export interface ContactsSelect<T extends boolean = true> {
   publons?: T;
   wos?: T;
   scopus?: T;
-  content?: T;
+  layout?:
+    | T
+    | {
+        content?: T | ContentBlockSelect<T>;
+        heading?: T | HeadingBlockSelect<T>;
+        mediaBlock?: T | MediaBlockSelect<T>;
+        table?: T | TableBlockSelect<T>;
+        collapsible?: T | CollapsibleBlockSelect<T>;
+        fileLink?: T | FileLinkBlockSelect<T>;
+        subjectReference?: T | SubjectReferenceBlockSelect<T>;
+      };
   category?: T;
   subjects?: T;
   maisId?: T;
@@ -2138,7 +2663,18 @@ export interface SubjectsSelect<T extends boolean = true> {
         E?: T;
         FX?: T;
       };
-  content?: T;
+  layout?:
+    | T
+    | {
+        content?: T | ContentBlockSelect<T>;
+        heading?: T | HeadingBlockSelect<T>;
+        mediaBlock?: T | MediaBlockSelect<T>;
+        table?: T | TableBlockSelect<T>;
+        collapsible?: T | CollapsibleBlockSelect<T>;
+        fileLink?: T | FileLinkBlockSelect<T>;
+        gallery?: T | GalleryBlockSelect<T>;
+        contactReference?: T | ContactReferenceBlockSelect<T>;
+      };
   meta?:
     | T
     | {

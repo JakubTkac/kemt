@@ -4,6 +4,7 @@ import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
+import { articleBlocks } from '../../fields/contentBlocks'
 
 import {
   MetaDescriptionField,
@@ -71,10 +72,12 @@ export const Articles: CollectionConfig = {
               label: { en: 'Hero Image', sk: 'Hlavný obrázok' },
             },
             {
-              name: 'content',
-              type: 'richText',
-              localized: true,
-              required: true,
+              name: 'layout',
+              type: 'blocks',
+              blocks: articleBlocks,
+              admin: {
+                initCollapsed: true,
+              },
             },
           ],
         },
@@ -123,6 +126,7 @@ export const Articles: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [populatePublishedAt],
+    afterChange: [],
   },
   versions: {
     drafts: {

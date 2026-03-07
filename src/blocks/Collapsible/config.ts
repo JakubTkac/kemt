@@ -54,6 +54,7 @@ export const Collapsible: Block = {
     {
       name: 'content',
       type: 'richText',
+      localized: true,
       label: { en: 'Content', sk: 'Obsah' },
       editor: collapsibleEditor,
     },

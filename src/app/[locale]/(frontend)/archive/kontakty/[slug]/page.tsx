@@ -7,7 +7,6 @@ import { draftMode } from 'next/headers'
 import React, { cache } from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
-import RichText from '@/components/RichText'
 import { generateMeta } from '@/utilities/generateMeta'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { type Locale, locales, defaultLocale } from '@/i18n/config'
@@ -262,11 +261,9 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
             </div>
           )}
 
-          {/* Rich text content */}
-          {contact.content && (
-            <div className="flex w-full h-auto flex-col gap-7">
-              <RichText data={contact.content} enableGutter={false} enableProse={false} />
-            </div>
+          {/* Block content */}
+          {contact.layout && contact.layout.length > 0 && (
+            <RenderBlocks blocks={contact.layout} contact={contact} locale={locale} />
           )}
 
           {/* MAIS Schedule */}

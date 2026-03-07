@@ -46,7 +46,8 @@ const blockComponents = {
 const fullBleedBlocks: string[] = ['hero']
 
 export const RenderBlocks: React.FC<{
-  blocks: Page['layout'][0][]
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  blocks: Page['layout'][0][] | { blockType: string; [key: string]: any }[]
   article?: Article | null
   contact?: Contact | null
   locale?: string
@@ -63,7 +64,7 @@ export const RenderBlocks: React.FC<{
           const { blockType } = block
 
           if (blockType && blockType in blockComponents) {
-            const Block = blockComponents[blockType]
+            const Block = blockComponents[blockType as keyof typeof blockComponents]
 
             if (Block) {
               const isFullBleed = fullBleedBlocks.includes(blockType)
