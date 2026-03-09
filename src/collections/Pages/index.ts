@@ -20,6 +20,10 @@ import { ArticleListing } from '../../blocks/ArticleListing/config'
 import { Table } from '../../blocks/Table/config'
 import { ContactReference } from '../../blocks/ContactReference/config'
 import { SubjectReference } from '../../blocks/SubjectReference/config'
+import { Image } from '../../blocks/Image/config'
+import { ButtonLink } from '../../blocks/ButtonLink/config'
+import { Banner } from '../../blocks/Banner/config'
+import { PageLinks } from '../../blocks/PageLinks/config'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
@@ -88,6 +92,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 Heading,
                 CallToAction,
                 Content,
+                Image,
                 MediaBlock,
                 FormBlock,
                 LatestArticles,
@@ -102,6 +107,9 @@ export const Pages: CollectionConfig<'pages'> = {
                 Table,
                 ContactReference,
                 SubjectReference,
+                ButtonLink,
+                Banner,
+                PageLinks,
               ],
               required: true,
               admin: {
@@ -180,6 +188,32 @@ export const Pages: CollectionConfig<'pages'> = {
         description: {
           en: 'Display sidebar navigation showing sibling pages at the same level.',
           sk: 'Zobrazuje bočnú navigáciu so susednými stránkami na rovnakej úrovni.',
+        },
+      },
+    },
+    {
+      name: 'showTableOfContents',
+      type: 'checkbox',
+      defaultValue: false,
+      label: { en: 'Show Table of Contents', sk: 'Zobraziť obsah stránky' },
+      admin: {
+        position: 'sidebar',
+        description: {
+          en: 'Display a numbered sidebar with links to all Section headings on this page.',
+          sk: 'Zobrazuje číslovaný bočný panel s odkazmi na všetky sekcie na tejto stránke.',
+        },
+      },
+    },
+    {
+      name: 'showChildPages',
+      type: 'checkbox',
+      defaultValue: false,
+      label: { en: 'Show Child Pages', sk: 'Zobraziť podstránky' },
+      admin: {
+        position: 'sidebar',
+        description: {
+          en: 'Display a list of child pages from the navigation tree below the content.',
+          sk: 'Zobrazuje zoznam podstránok z navigačného stromu pod obsahom.',
         },
       },
     },

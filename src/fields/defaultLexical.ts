@@ -7,9 +7,11 @@ import {
   InlineToolbarFeature,
   ItalicFeature,
   LinkFeature,
+  OrderedListFeature,
   ParagraphFeature,
   lexicalEditor,
   UnderlineFeature,
+  UnorderedListFeature,
   TextStateFeature,
   defaultColors,
   type LinkFields,
@@ -19,6 +21,7 @@ import { FileLink } from '@/blocks/FileLink/config'
 import { Collapsible } from '@/blocks/Collapsible/config'
 import { ContactReference } from '@/blocks/ContactReference/config'
 import { SubjectReference } from '@/blocks/SubjectReference/config'
+import { Image } from '@/blocks/Image/config'
 
 // Rich Text Editor
 export const defaultLexical = lexicalEditor({
@@ -34,10 +37,12 @@ export const defaultLexical = lexicalEditor({
         background: defaultColors.background,
       },
     }),
+    UnorderedListFeature(),
+    OrderedListFeature(),
     FixedToolbarFeature(),
     InlineToolbarFeature(),
     BlocksFeature({
-      blocks: [FileLink, Collapsible, ContactReference, SubjectReference],
+      blocks: [Image, FileLink, Collapsible, ContactReference, SubjectReference],
     }),
     LinkFeature({
       enabledCollections: linkableCollections,

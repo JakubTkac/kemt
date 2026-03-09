@@ -7,6 +7,7 @@ export const Gallery: Block = {
     singular: { en: 'Gallery', sk: 'Galéria' },
     plural: { en: 'Galleries', sk: 'Galérie' },
   },
+  admin: { group: { en: 'Layout', sk: 'Rozloženie' } },
   fields: [
     {
       name: 'images',

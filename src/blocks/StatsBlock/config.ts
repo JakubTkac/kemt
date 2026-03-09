@@ -7,6 +7,7 @@ export const StatsBlock: Block = {
     singular: { en: 'Stats Block', sk: 'Blok štatistík' },
     plural: { en: 'Stats Blocks', sk: 'Bloky štatistík' },
   },
+  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
   fields: [
     {
       name: 'heading',

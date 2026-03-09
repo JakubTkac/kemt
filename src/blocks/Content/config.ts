@@ -1,6 +1,7 @@
 import type { Block, Field } from 'payload'
 
 import {
+  BlocksFeature,
   FixedToolbarFeature,
   HeadingFeature,
   InlineToolbarFeature,
@@ -8,6 +9,11 @@ import {
 } from '@payloadcms/richtext-lexical'
 
 import { link } from '@/fields/link'
+import { FileLink } from '@/blocks/FileLink/config'
+import { Collapsible } from '@/blocks/Collapsible/config'
+import { ContactReference } from '@/blocks/ContactReference/config'
+import { SubjectReference } from '@/blocks/SubjectReference/config'
+import { Image } from '@/blocks/Image/config'
 
 const columnFields: Field[] = [
   {
@@ -44,6 +50,9 @@ const columnFields: Field[] = [
           HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),
           FixedToolbarFeature(),
           InlineToolbarFeature(),
+          BlocksFeature({
+            blocks: [Image, FileLink, Collapsible, ContactReference, SubjectReference],
+          }),
         ]
       },
     }),
@@ -71,6 +80,7 @@ export const Content: Block = {
     singular: { en: 'Content', sk: 'Obsah' },
     plural: { en: 'Content Blocks', sk: 'Obsahové bloky' },
   },
+  admin: { group: { en: 'Layout', sk: 'Rozloženie' } },
   fields: [
     {
       name: 'columns',

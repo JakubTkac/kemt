@@ -7,6 +7,7 @@ export const LatestArticles: Block = {
     singular: { en: 'Latest Articles', sk: 'Najnovšie články' },
     plural: { en: 'Latest Articles', sk: 'Najnovšie články' },
   },
+  admin: { group: { en: 'References', sk: 'Referencie' } },
   fields: [
     {
       name: 'heading',

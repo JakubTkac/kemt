@@ -1,0 +1,40 @@
+import React from 'react'
+import { toSlug } from '@/utilities/toSlug'
+
+interface TocEntry {
+  heading: string
+  id: string
+}
+
+interface TableOfContentsProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  blocks: { blockType: string; [key: string]: any }[]
+}
+
+export const TableOfContents: React.FC<TableOfContentsProps> = ({ blocks }) => {
+  const entries: TocEntry[] = blocks
+    .filter((block) => block.blockType === 'section' && block.heading)
+    .map((block) => ({
+      heading: block.heading as string,
+      id: toSlug(block.heading as string),
+    }))
+
+  if (entries.length === 0) return null
+
+  return (
+    <nav aria-label="Table of contents" className="flex flex-col gap-2 w-full">
+      {entries.map((entry, index) => (
+        <a
+          key={entry.id}
+          href={`#${entry.id}`}
+          className="flex items-center gap-3 bg-[#F3F3F3] px-5 py-3 text-foreground no-underline transition-colors hover:bg-secondary"
+        >
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-primary text-sm font-bold text-primary-foreground">
+            {index + 1}
+          </span>
+          <span>{entry.heading}</span>
+        </a>
+      ))}
+    </nav>
+  )
+}

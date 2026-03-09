@@ -7,6 +7,7 @@ export const ContactReference: Block = {
     singular: { en: 'Contact Reference', sk: 'Odkaz na kontakt' },
     plural: { en: 'Contact References', sk: 'Odkazy na kontakty' },
   },
+  admin: { group: { en: 'References', sk: 'Referencie' } },
   fields: [
     {
       name: 'contacts',

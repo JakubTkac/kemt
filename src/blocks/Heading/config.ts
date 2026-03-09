@@ -7,6 +7,7 @@ export const Heading: Block = {
     singular: { en: 'Heading', sk: 'Nadpis' },
     plural: { en: 'Headings', sk: 'Nadpisy' },
   },
+  admin: { group: { en: 'Text', sk: 'Text' } },
   fields: [
     {
       name: 'text',

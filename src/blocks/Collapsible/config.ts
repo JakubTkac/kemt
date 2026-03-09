@@ -43,6 +43,7 @@ export const Collapsible: Block = {
     singular: { en: 'Collapsible', sk: 'Rozbaľovací blok' },
     plural: { en: 'Collapsibles', sk: 'Rozbaľovacie bloky' },
   },
+  admin: { group: { en: 'Text', sk: 'Text' } },
   fields: [
     {
       name: 'title',

@@ -20,9 +20,16 @@ import { ArticleListingBlockComponent } from '@/blocks/ArticleListing/Component'
 import { TableBlockComponent } from '@/blocks/Table/Component'
 import { ContactReferenceBlockComponent } from '@/blocks/ContactReference/Component'
 import { SubjectReferenceBlockComponent } from '@/blocks/SubjectReference/Component'
+import { ImageBlockComponent } from '@/blocks/Image/Component'
+import { ButtonLinkBlockComponent } from '@/blocks/ButtonLink/Component'
+import { BannerBlock } from '@/blocks/Banner/Component'
+import { PageLinksBlockComponent } from '@/blocks/PageLinks/Component'
 
 const blockComponents = {
   content: ContentBlock,
+  image: ImageBlockComponent,
+  buttonLink: ButtonLinkBlockComponent,
+  banner: BannerBlock,
   cta: CallToActionBlock,
   formBlock: FormBlock,
   hero: Hero,
@@ -40,6 +47,7 @@ const blockComponents = {
   table: TableBlockComponent,
   contactReference: ContactReferenceBlockComponent,
   subjectReference: SubjectReferenceBlockComponent,
+  pageLinks: PageLinksBlockComponent,
 }
 
 // Blocks that should render full-bleed without vertical margin

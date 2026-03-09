@@ -7,6 +7,7 @@ export const FileLink: Block = {
     singular: { en: 'File Link', sk: 'Odkaz na súbor' },
     plural: { en: 'File Links', sk: 'Odkazy na súbory' },
   },
+  admin: { group: { en: 'Media & Files', sk: 'Médiá a súbory' } },
   fields: [
     {
       name: 'file',

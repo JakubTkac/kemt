@@ -286,6 +286,12 @@ export interface Page {
         blockType: 'content';
       }
     | {
+        image: number | Media;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'image';
+      }
+    | {
         media: number | Media;
         id?: string | null;
         blockName?: string | null;
@@ -409,6 +415,74 @@ export interface Page {
         blockName?: string | null;
         blockType: 'subjectReference';
       }
+    | {
+        text: string;
+        size?: ('full' | 'auto') | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+        };
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'buttonLink';
+      }
+    | {
+        style: 'info' | 'warning' | 'error' | 'success';
+        content: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        };
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'banner';
+      }
+    | {
+        items?:
+          | {
+              label: string;
+              icon?: ('arrow' | 'externalLink' | 'download' | 'chevron') | null;
+              link?: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'articles';
+                      value: number | Article;
+                    } | null);
+                url?: string | null;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'pageLinks';
+      }
   )[];
   meta?: {
     title?: string | null;
@@ -440,6 +514,14 @@ export interface Page {
    * Display sidebar navigation showing sibling pages at the same level.
    */
   showSideNav?: boolean | null;
+  /**
+   * Display a numbered sidebar with links to all Section headings on this page.
+   */
+  showTableOfContents?: boolean | null;
+  /**
+   * Display a list of child pages from the navigation tree below the content.
+   */
+  showChildPages?: boolean | null;
   publishedAt?: string | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
@@ -668,6 +750,12 @@ export interface Article {
             blockType: 'heading';
           }
         | {
+            image: number | Media;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'image';
+          }
+        | {
             media: number | Media;
             id?: string | null;
             blockName?: string | null;
@@ -785,6 +873,74 @@ export interface Article {
             blockType: 'subjectReference';
           }
         | CallToActionBlock
+        | {
+            text: string;
+            size?: ('full' | 'auto') | null;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null);
+              url?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'buttonLink';
+          }
+        | {
+            style: 'info' | 'warning' | 'error' | 'success';
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'banner';
+          }
+        | {
+            items?:
+              | {
+                  label: string;
+                  icon?: ('arrow' | 'externalLink' | 'download' | 'chevron') | null;
+                  link?: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null);
+                    url?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'pageLinks';
+          }
       )[]
     | null;
   meta?: {
@@ -884,6 +1040,12 @@ export interface Contact {
             blockType: 'heading';
           }
         | {
+            image: number | Media;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'image';
+          }
+        | {
             media: number | Media;
             id?: string | null;
             blockName?: string | null;
@@ -981,6 +1143,74 @@ export interface Contact {
             blockName?: string | null;
             blockType: 'subjectReference';
           }
+        | {
+            text: string;
+            size?: ('full' | 'auto') | null;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null);
+              url?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'buttonLink';
+          }
+        | {
+            style: 'info' | 'warning' | 'error' | 'success';
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'banner';
+          }
+        | {
+            items?:
+              | {
+                  label: string;
+                  icon?: ('arrow' | 'externalLink' | 'download' | 'chevron') | null;
+                  link?: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null);
+                    url?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'pageLinks';
+          }
       )[]
     | null;
   category?: (number | ContactCategory)[] | null;
@@ -1061,6 +1291,12 @@ export interface Subject {
     | (
         | ContentBlock
         | HeadingBlock
+        | {
+            image: number | Media;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'image';
+          }
         | MediaBlock
         | TableBlock
         | {
@@ -1105,6 +1341,9 @@ export interface Subject {
             blockName?: string | null;
             blockType: 'contactReference';
           }
+        | ButtonLinkBlock
+        | BannerBlock
+        | PageLinksBlock
       )[]
     | null;
   meta?: {
@@ -1333,6 +1572,86 @@ export interface GalleryBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'gallery';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ButtonLinkBlock".
+ */
+export interface ButtonLinkBlock {
+  text: string;
+  size?: ('full' | 'auto') | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'articles';
+          value: number | Article;
+        } | null);
+    url?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'buttonLink';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BannerBlock".
+ */
+export interface BannerBlock {
+  style: 'info' | 'warning' | 'error' | 'success';
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'banner';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PageLinksBlock".
+ */
+export interface PageLinksBlock {
+  items?:
+    | {
+        label: string;
+        icon?: ('arrow' | 'externalLink' | 'download' | 'chevron') | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'pageLinks';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2067,6 +2386,7 @@ export interface PagesSelect<T extends boolean = true> {
         heading?: T | HeadingBlockSelect<T>;
         cta?: T | CallToActionBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
+        image?: T | ImageBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
         latestArticles?: T | LatestArticlesBlockSelect<T>;
@@ -2081,6 +2401,9 @@ export interface PagesSelect<T extends boolean = true> {
         table?: T | TableBlockSelect<T>;
         contactReference?: T | ContactReferenceBlockSelect<T>;
         subjectReference?: T | SubjectReferenceBlockSelect<T>;
+        buttonLink?: T | ButtonLinkBlockSelect<T>;
+        banner?: T | BannerBlockSelect<T>;
+        pageLinks?: T | PageLinksBlockSelect<T>;
       };
   meta?:
     | T
@@ -2092,6 +2415,8 @@ export interface PagesSelect<T extends boolean = true> {
   pageType?: T;
   showBreadcrumbs?: T;
   showSideNav?: T;
+  showTableOfContents?: T;
+  showChildPages?: T;
   publishedAt?: T;
   generateSlug?: T;
   slug?: T;
@@ -2176,6 +2501,15 @@ export interface ContentBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageBlock_select".
+ */
+export interface ImageBlockSelect<T extends boolean = true> {
+  image?: T;
   id?: T;
   blockName?: T;
 }
@@ -2368,6 +2702,57 @@ export interface SubjectReferenceBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ButtonLinkBlock_select".
+ */
+export interface ButtonLinkBlockSelect<T extends boolean = true> {
+  text?: T;
+  size?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BannerBlock_select".
+ */
+export interface BannerBlockSelect<T extends boolean = true> {
+  style?: T;
+  content?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PageLinksBlock_select".
+ */
+export interface PageLinksBlockSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        label?: T;
+        icon?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
@@ -2506,6 +2891,7 @@ export interface ArticlesSelect<T extends boolean = true> {
     | {
         content?: T | ContentBlockSelect<T>;
         heading?: T | HeadingBlockSelect<T>;
+        image?: T | ImageBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
         gallery?: T | GalleryBlockSelect<T>;
         table?: T | TableBlockSelect<T>;
@@ -2514,6 +2900,9 @@ export interface ArticlesSelect<T extends boolean = true> {
         contactReference?: T | ContactReferenceBlockSelect<T>;
         subjectReference?: T | SubjectReferenceBlockSelect<T>;
         cta?: T | CallToActionBlockSelect<T>;
+        buttonLink?: T | ButtonLinkBlockSelect<T>;
+        banner?: T | BannerBlockSelect<T>;
+        pageLinks?: T | PageLinksBlockSelect<T>;
       };
   meta?:
     | T
@@ -2565,11 +2954,15 @@ export interface ContactsSelect<T extends boolean = true> {
     | {
         content?: T | ContentBlockSelect<T>;
         heading?: T | HeadingBlockSelect<T>;
+        image?: T | ImageBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
         table?: T | TableBlockSelect<T>;
         collapsible?: T | CollapsibleBlockSelect<T>;
         fileLink?: T | FileLinkBlockSelect<T>;
         subjectReference?: T | SubjectReferenceBlockSelect<T>;
+        buttonLink?: T | ButtonLinkBlockSelect<T>;
+        banner?: T | BannerBlockSelect<T>;
+        pageLinks?: T | PageLinksBlockSelect<T>;
       };
   category?: T;
   subjects?: T;
@@ -2668,12 +3061,16 @@ export interface SubjectsSelect<T extends boolean = true> {
     | {
         content?: T | ContentBlockSelect<T>;
         heading?: T | HeadingBlockSelect<T>;
+        image?: T | ImageBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
         table?: T | TableBlockSelect<T>;
         collapsible?: T | CollapsibleBlockSelect<T>;
         fileLink?: T | FileLinkBlockSelect<T>;
         gallery?: T | GalleryBlockSelect<T>;
         contactReference?: T | ContactReferenceBlockSelect<T>;
+        buttonLink?: T | ButtonLinkBlockSelect<T>;
+        banner?: T | BannerBlockSelect<T>;
+        pageLinks?: T | PageLinksBlockSelect<T>;
       };
   meta?:
     | T
@@ -3938,6 +4335,16 @@ export interface TaskSchedulePublish {
     user?: (number | null) | User;
   };
   output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageBlock".
+ */
+export interface ImageBlock {
+  image: number | Media;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'image';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

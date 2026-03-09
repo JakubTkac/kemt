@@ -19,6 +19,8 @@ import type {
   MediaBlock as MediaBlockProps,
   FileLinkBlock as FileLinkBlockProps,
   CollapsibleBlock as CollapsibleBlockProps,
+  ImageBlock as ImageBlockProps,
+  ButtonLinkBlock as ButtonLinkBlockProps,
 } from '@/payload-types'
 
 type BannerBlockProps = {
@@ -30,6 +32,8 @@ import { BannerBlock } from '@/blocks/Banner/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { FileLinkBlockComponent } from '@/blocks/FileLink/Component'
 import { CollapsibleBlockComponent } from '@/blocks/Collapsible/Component'
+import { ImageBlockComponent } from '@/blocks/Image/Component'
+import { ButtonLinkBlockComponent } from '@/blocks/ButtonLink/Component'
 import { cn } from '@/utilities/ui'
 import { getCollectionUrl } from '@/utilities/getCollectionUrl'
 
@@ -69,7 +73,7 @@ function getTextStateStyles(nodeState: Record<string, string>): React.CSSPropert
 
 type NodeTypes =
   | DefaultNodeTypes
-  | SerializedBlockNode<CTABlockProps | MediaBlockProps | BannerBlockProps | CodeBlockProps | FileLinkBlockProps | CollapsibleBlockProps>
+  | SerializedBlockNode<CTABlockProps | MediaBlockProps | BannerBlockProps | CodeBlockProps | FileLinkBlockProps | CollapsibleBlockProps | ImageBlockProps | ButtonLinkBlockProps>
 
 const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   const { value, relationTo } = linkNode.fields.doc!
@@ -108,7 +112,7 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     return text
   },
   blocks: {
-    banner: ({ node }) => <BannerBlock className="col-start-2 mb-4" {...node.fields} />,
+    banner: ({ node }) => <BannerBlock className="mb-4" {...node.fields} />,
     mediaBlock: ({ node }) => (
       <MediaBlock
         className="col-start-1 col-span-3"
@@ -123,6 +127,8 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     cta: ({ node }) => <CallToActionBlock {...node.fields} />,
     fileLink: ({ node }) => <FileLinkBlockComponent className="pl-4" {...node.fields} />,
     collapsible: ({ node }) => <CollapsibleBlockComponent {...node.fields} />,
+    image: ({ node }) => <ImageBlockComponent {...node.fields} />,
+    buttonLink: ({ node }) => <ButtonLinkBlockComponent {...node.fields} />,
   },
 })
 

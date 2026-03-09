@@ -7,6 +7,7 @@ export const MediaBlock: Block = {
     singular: { en: 'Media', sk: 'Médiá' },
     plural: { en: 'Media Blocks', sk: 'Mediálne bloky' },
   },
+  admin: { group: { en: 'Media & Files', sk: 'Médiá a súbory' } },
   fields: [
     {
       name: 'media',

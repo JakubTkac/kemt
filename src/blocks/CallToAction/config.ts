@@ -12,6 +12,7 @@ import { linkGroup } from '../../fields/linkGroup'
 export const CallToAction: Block = {
   slug: 'cta',
   interfaceName: 'CallToActionBlock',
+  admin: { group: { en: 'Text', sk: 'Text' } },
   fields: [
     {
       name: 'richText',

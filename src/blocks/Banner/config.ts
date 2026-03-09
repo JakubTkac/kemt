@@ -8,10 +8,12 @@ import {
 
 export const Banner: Block = {
   slug: 'banner',
+  interfaceName: 'BannerBlock',
   labels: {
     singular: { en: 'Banner', sk: 'Banner' },
     plural: { en: 'Banners', sk: 'Bannery' },
   },
+  admin: { group: { en: 'Text', sk: 'Text' } },
   fields: [
     {
       name: 'style',
@@ -28,6 +30,7 @@ export const Banner: Block = {
     {
       name: 'content',
       type: 'richText',
+      localized: true,
       editor: lexicalEditor({
         features: ({ rootFeatures }) => {
           return [...rootFeatures, FixedToolbarFeature(), InlineToolbarFeature()]
@@ -37,5 +40,4 @@ export const Banner: Block = {
       required: true,
     },
   ],
-  interfaceName: 'BannerBlock',
 }

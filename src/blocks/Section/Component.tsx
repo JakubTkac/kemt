@@ -1,15 +1,7 @@
 import React from 'react'
 import type { SectionBlock } from '@/payload-types'
 import RichText from '@/components/RichText'
-
-function toSlug(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '')
-}
+import { toSlug } from '@/utilities/toSlug'
 
 export const SectionBlockComponent: React.FC<SectionBlock> = ({ heading, content }) => {
   if (!heading) return null

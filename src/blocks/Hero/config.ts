@@ -13,6 +13,7 @@ import {
 
 export const Hero: Block = {
   slug: 'hero',
+  admin: { group: { en: 'Layout', sk: 'Rozloženie' } },
   interfaceName: 'HeroBlock',
   labels: {
     singular: { en: 'Hero', sk: 'Hero' },

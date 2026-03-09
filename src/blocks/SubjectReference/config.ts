@@ -7,6 +7,7 @@ export const SubjectReference: Block = {
     singular: { en: 'Subject Reference', sk: 'Odkaz na predmet' },
     plural: { en: 'Subject References', sk: 'Odkazy na predmety' },
   },
+  admin: { group: { en: 'References', sk: 'Referencie' } },
   fields: [
     {
       name: 'subjects',

@@ -32,6 +32,7 @@ export const Table: Block = {
     singular: { en: 'Table', sk: 'Tabuľka' },
     plural: { en: 'Tables', sk: 'Tabuľky' },
   },
+  admin: { group: { en: 'Media & Files', sk: 'Médiá a súbory' } },
   fields: [
     {
       name: 'headerRow',

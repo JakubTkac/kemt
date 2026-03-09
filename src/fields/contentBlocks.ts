@@ -10,10 +10,15 @@ import { FileLink } from '@/blocks/FileLink/config'
 import { ContactReference } from '@/blocks/ContactReference/config'
 import { SubjectReference } from '@/blocks/SubjectReference/config'
 import { CallToAction } from '@/blocks/CallToAction/config'
+import { Image } from '@/blocks/Image/config'
+import { ButtonLink } from '@/blocks/ButtonLink/config'
+import { Banner } from '@/blocks/Banner/config'
+import { PageLinks } from '@/blocks/PageLinks/config'
 
 export const articleBlocks: Block[] = [
   Content,
   Heading,
+  Image,
   MediaBlock,
   Gallery,
   Table,
@@ -22,25 +27,36 @@ export const articleBlocks: Block[] = [
   ContactReference,
   SubjectReference,
   CallToAction,
+  ButtonLink,
+  Banner,
+  PageLinks,
 ]
 
 export const contactBlocks: Block[] = [
   Content,
   Heading,
+  Image,
   MediaBlock,
   Table,
   Collapsible,
   FileLink,
   SubjectReference,
+  ButtonLink,
+  Banner,
+  PageLinks,
 ]
 
 export const subjectBlocks: Block[] = [
   Content,
   Heading,
+  Image,
   MediaBlock,
   Table,
   Collapsible,
   FileLink,
   Gallery,
   ContactReference,
+  ButtonLink,
+  Banner,
+  PageLinks,
 ]

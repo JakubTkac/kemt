@@ -11,6 +11,8 @@ import { generateMeta } from '@/utilities/generateMeta'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { SideNav } from '@/components/SideNav'
+import { TableOfContents } from '@/components/TableOfContents'
+import { ChildPages } from '@/components/ChildPages'
 import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -72,7 +74,7 @@ export default async function Page({ params: paramsPromise }: Args) {
 
   // Resolve navigation context for breadcrumbs / side nav
   let navContext: ReturnType<typeof resolveNavigationContext> = null
-  if (page.showBreadcrumbs || page.showSideNav) {
+  if (page.showBreadcrumbs || page.showSideNav || page.showChildPages) {
     const navigationData = (await getCachedGlobal(
       'main-navigation',
       1,
@@ -84,6 +86,9 @@ export default async function Page({ params: paramsPromise }: Args) {
 
   const showBreadcrumbs = page.showBreadcrumbs && navContext?.breadcrumbs
   const showSideNav = page.showSideNav && navContext
+  const showTableOfContents = page.showTableOfContents
+  const showChildPages = page.showChildPages && navContext?.children && navContext.children.length > 0
+  const hasSidebar = showSideNav || showTableOfContents
 
   return (
     <article>
@@ -91,20 +96,33 @@ export default async function Page({ params: paramsPromise }: Args) {
 
       {draft && <LivePreviewListener />}
 
-      {showSideNav ? (
+      {hasSidebar ? (
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8 lg:gap-12">
             <aside className="lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:self-start py-6">
-              <SideNav
-                parent={navContext!.parent}
-                siblings={navContext!.siblings}
-                current={navContext!.current}
-                locale={locale}
-              />
+              {showTableOfContents && <TableOfContents blocks={layout} />}
+              {showSideNav && (
+                <SideNav
+                  parent={navContext!.parent}
+                  siblings={navContext!.siblings}
+                  current={navContext!.current}
+                  locale={locale}
+                />
+              )}
             </aside>
             <div className="min-w-0 [&_.container]:max-w-full [&_.container]:px-0">
               {showBreadcrumbs && <Breadcrumbs items={navContext!.breadcrumbs} locale={locale} />}
+              <div className="flex w-full flex-col border-b border-border pb-10 gap-7">
+                <h1 className="text-3xl leading-tight font-semibold md:text-[39px]">
+                  {page.title}
+                </h1>
+              </div>
               <RenderBlocks blocks={layout} locale={locale} />
+              {showChildPages && (
+                <div className="my-16">
+                  <ChildPages items={navContext!.children} locale={locale} />
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -115,7 +133,19 @@ export default async function Page({ params: paramsPromise }: Args) {
               <Breadcrumbs items={navContext!.breadcrumbs} locale={locale} />
             </div>
           )}
+          <div className="container mx-auto px-4">
+            <div className="flex w-full flex-col border-b border-border pb-10 gap-7">
+              <h1 className="text-3xl leading-tight font-semibold md:text-[39px]">
+                {page.title}
+              </h1>
+            </div>
+          </div>
           <RenderBlocks blocks={layout} locale={locale} />
+          {showChildPages && (
+            <div className="container mx-auto px-4 my-16">
+              <ChildPages items={navContext!.children} locale={locale} />
+            </div>
+          )}
         </>
       )}
     </article>

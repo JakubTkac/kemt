@@ -7,6 +7,7 @@ export const ContactListing: Block = {
     singular: { en: 'Contact Listing', sk: 'Zoznam kontaktov' },
     plural: { en: 'Contact Listings', sk: 'Zoznamy kontaktov' },
   },
+  admin: { group: { en: 'References', sk: 'Referencie' } },
   fields: [
     {
       name: 'heading',
