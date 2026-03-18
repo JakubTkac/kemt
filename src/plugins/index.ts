@@ -11,6 +11,7 @@ import { beforeSyncWithSearch } from '@/search/beforeSync'
 
 import { Page, Article, Subject, Contact } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
+import { extractTextFromBlocks } from '@/utilities/extractTextFromBlocks'
 
 const generateTitle: GenerateTitle<Article | Page | Subject | Contact> = ({ doc }) => {
   if (!doc) return 'KEMT'
@@ -36,14 +37,23 @@ const generateTitle: GenerateTitle<Article | Page | Subject | Contact> = ({ doc 
 
 const generateDescription: (args: { doc: Record<string, unknown> }) => string = ({ doc }) => {
   if (!doc) return ''
+
   // Subject: use learningOutcomes
   if (doc.learningOutcomes && typeof doc.learningOutcomes === 'string') {
-    return doc.learningOutcomes.slice(0, 160)
+    return doc.learningOutcomes.slice(0, 150)
   }
-  // Contact: use subtitle
+
+  // Contact: use subtitle, then fall through to layout
   if (doc.subtitle && typeof doc.subtitle === 'string') {
-    return doc.subtitle.slice(0, 160)
+    return doc.subtitle.slice(0, 150)
   }
+
+  // Pages, Articles, Contacts, Subjects (extra content): extract from layout blocks
+  if (doc.layout && Array.isArray(doc.layout)) {
+    const text = extractTextFromBlocks(doc.layout, 150)
+    if (text) return text
+  }
+
   return ''
 }
 

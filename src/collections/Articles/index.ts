@@ -2,8 +2,9 @@ import type { CollectionConfig } from 'payload'
 import { authenticated } from '../../access/authenticated'
 import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
 import { slugField } from 'payload'
-import { withUniqueSlug } from '../../hooks/ensureUniqueSlug'
+import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
+import { populateMeta } from '../../hooks/populateMeta'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { articleBlocks } from '../../fields/contentBlocks'
 
@@ -123,10 +124,10 @@ export const Articles: CollectionConfig = {
         },
       },
     },
-    slugField({ localized: true, overrides: withUniqueSlug('articles') }),
+    slugField({ localized: true }),
   ],
   hooks: {
-    beforeChange: [populatePublishedAt],
+    beforeChange: [populatePublishedAt, populateMeta, ensureUniqueSlug('articles')],
     afterChange: [],
   },
   versions: {

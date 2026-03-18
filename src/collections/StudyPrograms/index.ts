@@ -62,9 +62,11 @@ export const StudyPrograms: CollectionConfig = {
             if (!data?.title) return value
             return toSlug(data.title)
           },
-          ensureUniqueSlug('study-programs'),
         ],
       },
     },
   ],
+  hooks: {
+    beforeChange: [ensureUniqueSlug('study-programs')],
+  },
 }

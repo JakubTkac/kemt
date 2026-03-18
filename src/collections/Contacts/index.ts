@@ -4,6 +4,7 @@ import { anyone } from '../../access/anyone'
 import type { FieldHook } from 'payload'
 import { contactBlocks } from '../../fields/contentBlocks'
 import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
+import { populateMeta } from '../../hooks/populateMeta'
 import {
   MetaDescriptionField,
   MetaImageField,
@@ -114,6 +115,7 @@ export const Contacts: CollectionConfig = {
     update: authenticated,
   },
   hooks: {
+    beforeChange: [populateMeta, ensureUniqueSlug('contacts')],
     afterChange: [
       (args) => {
         // Skip if this update was triggered by autoAssignSubjects itself
@@ -391,7 +393,6 @@ export const Contacts: CollectionConfig = {
               .replace(/[^a-z0-9]+/g, '-')
               .replace(/^-|-$/g, '')
           }) as FieldHook,
-          ensureUniqueSlug('contacts'),
         ],
       },
     },

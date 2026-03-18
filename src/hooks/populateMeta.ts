@@ -1,0 +1,76 @@
+import type { CollectionBeforeChangeHook } from 'payload'
+import { extractTextFromBlocks } from '@/utilities/extractTextFromBlocks'
+
+const MAX_DESCRIPTION_LENGTH = 150
+
+/**
+ * Auto-populates meta.title and meta.description on create/update
+ * if they are not already set.
+ *
+ * Supports:
+ * - Pages/Articles: title from `title`, description from `layout` blocks
+ * - Contacts: title from `fullName`, description from `subtitle` or `layout` blocks
+ * - Subjects: title from `name`/`abbreviation`/`code`, description from `learningOutcomes` or `layout` blocks
+ */
+export const populateMeta: CollectionBeforeChangeHook = ({ data, operation }) => {
+  if (operation !== 'create' && operation !== 'update') return data
+
+  const meta = data.meta || {}
+  let changed = false
+
+  // Auto-populate meta.title
+  if (!meta.title) {
+    let title = ''
+
+    // Subject pattern
+    if (data.code && data.name) {
+      const abbr = data.abbreviation || ''
+      const code = data.code || ''
+      const suffix = [abbr, code ? `(${code})` : ''].filter(Boolean).join(' ')
+      title = suffix ? `${data.name} - ${suffix}` : data.name
+    }
+    // Contact pattern
+    else if (data.fullName) {
+      title = `${data.fullName} | KEMT`
+    }
+    // Page/Article pattern
+    else if (data.title) {
+      title = `${data.title} | KEMT`
+    }
+
+    if (title) {
+      meta.title = title
+      changed = true
+    }
+  }
+
+  // Auto-populate meta.description
+  if (!meta.description) {
+    let description = ''
+
+    // Subject: learningOutcomes
+    if (data.learningOutcomes && typeof data.learningOutcomes === 'string') {
+      description = data.learningOutcomes.slice(0, MAX_DESCRIPTION_LENGTH)
+    }
+    // Contact: subtitle
+    else if (data.subtitle && typeof data.subtitle === 'string') {
+      description = data.subtitle.slice(0, MAX_DESCRIPTION_LENGTH)
+    }
+
+    // Fall through to layout blocks if no description yet
+    if (!description && data.layout && Array.isArray(data.layout)) {
+      description = extractTextFromBlocks(data.layout, MAX_DESCRIPTION_LENGTH)
+    }
+
+    if (description) {
+      meta.description = description
+      changed = true
+    }
+  }
+
+  if (changed) {
+    return { ...data, meta }
+  }
+
+  return data
+}

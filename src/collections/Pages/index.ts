@@ -25,8 +25,9 @@ import { ButtonLink } from '../../blocks/ButtonLink/config'
 import { Banner } from '../../blocks/Banner/config'
 import { PageLinks } from '../../blocks/PageLinks/config'
 import { slugField } from 'payload'
-import { withUniqueSlug } from '../../hooks/ensureUniqueSlug'
+import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
+import { populateMeta } from '../../hooks/populateMeta'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { revalidateDelete, revalidatePage } from './hooks/revalidatePage'
 import {
@@ -226,11 +227,11 @@ export const Pages: CollectionConfig<'pages'> = {
         position: 'sidebar',
       },
     },
-    slugField({ localized: true, overrides: withUniqueSlug('pages') }),
+    slugField({ localized: true }),
   ],
   hooks: {
     afterChange: [revalidatePage],
-    beforeChange: [populatePublishedAt],
+    beforeChange: [populatePublishedAt, populateMeta, ensureUniqueSlug('pages')],
     afterDelete: [revalidateDelete],
   },
   versions: {

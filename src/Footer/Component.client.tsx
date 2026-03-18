@@ -61,8 +61,14 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData, l
               className="flex items-center gap-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {logo?.url && (
-                <div className="w-16 h-16 relative flex-shrink-0">
-                  <Image src={logo.url} alt={logo.alt || ''} fill className="object-contain" />
+                <div className="flex-shrink-0">
+                  <Image
+                    src={logo.url}
+                    alt={logo.alt || ''}
+                    width={logo.width || 141}
+                    height={logo.height || 136}
+                    className="h-16 w-auto"
+                  />
                 </div>
               )}
               {data?.branding?.title && (

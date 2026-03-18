@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
-import { withUniqueSlug } from '../../hooks/ensureUniqueSlug'
+import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
+import { populateMeta } from '../../hooks/populateMeta'
 import { authenticated } from '../../access/authenticated'
 import { anyone } from '../../access/anyone'
 import { subjectBlocks } from '../../fields/contentBlocks'
@@ -387,9 +388,10 @@ export const Subjects: CollectionConfig = {
       label: { en: 'Last Modified in MAIS', sk: 'Posledná zmena v MAISe' },
       admin: { position: 'sidebar', readOnly: true },
     },
-    slugField({ localized: true, useAsSlug: 'name', overrides: withUniqueSlug('subjects') }),
+    slugField({ localized: true, useAsSlug: 'name' }),
   ],
   hooks: {
+    beforeChange: [populateMeta, ensureUniqueSlug('subjects')],
     afterChange: [],
   },
 }

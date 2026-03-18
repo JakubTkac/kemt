@@ -195,6 +195,7 @@ const queryPageBySlug = cache(async ({ slug, locale }: { slug: string; locale?: 
 
   const result = await payload.find({
     collection: 'pages',
+    depth: 2,
     draft,
     limit: 1,
     locale: locale || defaultLocale,

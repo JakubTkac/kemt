@@ -115,23 +115,25 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
             className="flex items-center gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
           >
             {desktopLogo?.url && (
-              <div className="hidden md:block h-14 w-14 relative shrink-0">
+              <div className="hidden md:block shrink-0">
                 <Image
                   src={desktopLogo.url}
                   alt={desktopLogo.alt || ''}
-                  fill
-                  className="object-contain"
+                  width={desktopLogo.width || 450}
+                  height={desktopLogo.height || 117}
+                  className="h-14 w-auto"
                   priority
                 />
               </div>
             )}
             {mobileLogo?.url && (
-              <div className="md:hidden h-10 w-10 relative shrink-0">
+              <div className="md:hidden shrink-0">
                 <Image
                   src={mobileLogo.url}
                   alt={mobileLogo.alt || ''}
-                  fill
-                  className="object-contain"
+                  width={mobileLogo.width || 141}
+                  height={mobileLogo.height || 136}
+                  className="h-10 w-auto"
                   priority
                 />
               </div>
