@@ -25,6 +25,7 @@ import { ButtonLink } from '../../blocks/ButtonLink/config'
 import { Banner } from '../../blocks/Banner/config'
 import { PageLinks } from '../../blocks/PageLinks/config'
 import { slugField } from 'payload'
+import { withUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { revalidateDelete, revalidatePage } from './hooks/revalidatePage'
@@ -150,6 +151,7 @@ export const Pages: CollectionConfig<'pages'> = {
       defaultValue: 'default',
       options: [
         { label: { en: 'Default Page', sk: 'Štandardná stránka' }, value: 'default' },
+        { label: { en: 'Home Page', sk: 'Domovská stránka' }, value: 'home' },
         { label: { en: 'Article Index Page', sk: 'Stránka zoznamu článkov' }, value: 'articleIndex' },
         { label: { en: 'Article Detail Page', sk: 'Stránka detailu článku' }, value: 'articleDetail' },
         { label: { en: 'Contact Index Page', sk: 'Stránka zoznamu kontaktov' }, value: 'contactIndex' },
@@ -224,7 +226,7 @@ export const Pages: CollectionConfig<'pages'> = {
         position: 'sidebar',
       },
     },
-    slugField({ localized: true }),
+    slugField({ localized: true, overrides: withUniqueSlug('pages') }),
   ],
   hooks: {
     afterChange: [revalidatePage],
@@ -233,9 +235,6 @@ export const Pages: CollectionConfig<'pages'> = {
   },
   versions: {
     drafts: {
-      autosave: {
-        interval: 100,
-      },
       schedulePublish: true,
     },
     maxPerDoc: 50,

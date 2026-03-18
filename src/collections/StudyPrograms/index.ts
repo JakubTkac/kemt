@@ -1,6 +1,8 @@
 import type { CollectionConfig } from 'payload'
 import { authenticated } from '../../access/authenticated'
 import { anyone } from '../../access/anyone'
+import { toSlug } from '../../utilities/toSlug'
+import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 
 export const StudyPrograms: CollectionConfig = {
   slug: 'study-programs',
@@ -49,9 +51,19 @@ export const StudyPrograms: CollectionConfig = {
       label: { en: 'Slug', sk: 'Slug' },
       admin: {
         description: {
-          en: 'URL-friendly slug for subpages (auto-generated from title per locale)',
-          sk: 'URL slug pre podstránky (automaticky generovaný z názvu podľa jazyka)',
+          en: 'Auto-generated from title. Leave empty to auto-generate.',
+          sk: 'Automaticky vygenerované z názvu. Nechajte prázdne pre automatické generovanie.',
         },
+      },
+      hooks: {
+        beforeChange: [
+          ({ data, value }) => {
+            if (value) return value
+            if (!data?.title) return value
+            return toSlug(data.title)
+          },
+          ensureUniqueSlug('study-programs'),
+        ],
       },
     },
   ],

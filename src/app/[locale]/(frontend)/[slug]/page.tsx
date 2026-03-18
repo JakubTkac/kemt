@@ -39,7 +39,7 @@ export async function generateStaticParams() {
     })
 
     for (const doc of pages.docs) {
-      if (doc.slug && doc.slug !== 'home' && (!doc.pageType || doc.pageType === 'default')) {
+      if (doc.slug && doc.slug !== 'home' && (!doc.pageType || doc.pageType === 'default' || doc.pageType === 'home')) {
         params.push({ locale, slug: doc.slug })
       }
     }
@@ -84,10 +84,12 @@ export default async function Page({ params: paramsPromise }: Args) {
     navContext = resolveNavigationContext(items, page.id)
   }
 
+  const isHomePage = page.pageType === 'home'
   const showBreadcrumbs = page.showBreadcrumbs && navContext?.breadcrumbs
   const showSideNav = page.showSideNav && navContext
   const showTableOfContents = page.showTableOfContents
   const showChildPages = page.showChildPages && navContext?.children && navContext.children.length > 0
+  const showTitle = !isHomePage
   const hasSidebar = showSideNav || showTableOfContents
 
   return (
@@ -112,11 +114,13 @@ export default async function Page({ params: paramsPromise }: Args) {
             </aside>
             <div className="min-w-0 [&_.container]:max-w-full [&_.container]:px-0">
               {showBreadcrumbs && <Breadcrumbs items={navContext!.breadcrumbs} locale={locale} />}
-              <div className="flex w-full flex-col border-b border-border pb-10 gap-7">
-                <h1 className="text-3xl leading-tight font-semibold md:text-[39px]">
-                  {page.title}
-                </h1>
-              </div>
+              {showTitle && (
+                <div className="flex w-full flex-col border-b border-border pb-10 gap-7">
+                  <h1 className="text-3xl leading-tight font-semibold md:text-[39px]">
+                    {page.title}
+                  </h1>
+                </div>
+              )}
               <RenderBlocks blocks={layout} locale={locale} />
               {showChildPages && (
                 <div className="my-16">
@@ -133,13 +137,15 @@ export default async function Page({ params: paramsPromise }: Args) {
               <Breadcrumbs items={navContext!.breadcrumbs} locale={locale} />
             </div>
           )}
-          <div className="container mx-auto px-4">
-            <div className="flex w-full flex-col border-b border-border pb-10 gap-7">
-              <h1 className="text-3xl leading-tight font-semibold md:text-[39px]">
-                {page.title}
-              </h1>
+          {showTitle && (
+            <div className="container mx-auto px-4">
+              <div className="flex w-full flex-col border-b border-border pb-10 gap-7">
+                <h1 className="text-3xl leading-tight font-semibold md:text-[39px]">
+                  {page.title}
+                </h1>
+              </div>
             </div>
-          </div>
+          )}
           <RenderBlocks blocks={layout} locale={locale} />
           {showChildPages && (
             <div className="container mx-auto px-4 my-16">
@@ -204,6 +210,7 @@ const queryPageBySlug = cache(async ({ slug, locale }: { slug: string; locale?: 
         {
           or: [
             { pageType: { equals: 'default' } },
+            { pageType: { equals: 'home' } },
             { pageType: { exists: false } },
           ],
         },

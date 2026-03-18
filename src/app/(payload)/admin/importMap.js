@@ -23,6 +23,7 @@ import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 }
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { default as default_3da483df7e175bc9db3849bb34a33f09 } from 'src/collections/Contacts/ScrapeContactsButton'
 import { default as default_09ced1b5af87ab1748bc9e6b920f1fda } from 'src/collections/Contacts/AssignSubjectsButton'
 import { default as default_6df59a300f522777aa7c4a2e0b431e2a } from 'src/collections/Subjects/ScrapeButton'
 import { LinkToDoc as LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
@@ -56,6 +57,7 @@ export const importMap = {
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "src/collections/Contacts/ScrapeContactsButton#default": default_3da483df7e175bc9db3849bb34a33f09,
   "src/collections/Contacts/AssignSubjectsButton#default": default_09ced1b5af87ab1748bc9e6b920f1fda,
   "src/collections/Subjects/ScrapeButton#default": default_6df59a300f522777aa7c4a2e0b431e2a,
   "@payloadcms/plugin-search/client#LinkToDoc": LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634,

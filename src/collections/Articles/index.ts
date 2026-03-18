@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { authenticated } from '../../access/authenticated'
 import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
 import { slugField } from 'payload'
+import { withUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { articleBlocks } from '../../fields/contentBlocks'
@@ -122,7 +123,7 @@ export const Articles: CollectionConfig = {
         },
       },
     },
-    slugField({ localized: true }),
+    slugField({ localized: true, overrides: withUniqueSlug('articles') }),
   ],
   hooks: {
     beforeChange: [populatePublishedAt],
@@ -130,9 +131,6 @@ export const Articles: CollectionConfig = {
   },
   versions: {
     drafts: {
-      autosave: {
-        interval: 100,
-      },
       schedulePublish: true,
     },
     maxPerDoc: 50,

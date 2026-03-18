@@ -9,10 +9,10 @@ import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/
 import { searchFields } from '@/search/fieldOverrides'
 import { beforeSyncWithSearch } from '@/search/beforeSync'
 
-import { Page, Article, Subject } from '@/payload-types'
+import { Page, Article, Subject, Contact } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
 
-const generateTitle: GenerateTitle<Article | Page | Subject> = ({ doc }) => {
+const generateTitle: GenerateTitle<Article | Page | Subject | Contact> = ({ doc }) => {
   if (!doc) return 'KEMT'
 
   // Subject: "Name - Abbreviation (Code)"
@@ -22,6 +22,11 @@ const generateTitle: GenerateTitle<Article | Page | Subject> = ({ doc }) => {
   }
   if (d.code) {
     return `${d.name} (${d.code})`
+  }
+
+  // Contact: use fullName
+  if (d.fullName) {
+    return `${d.fullName} | KEMT`
   }
 
   // Article/Page
@@ -35,10 +40,14 @@ const generateDescription: (args: { doc: Record<string, unknown> }) => string = 
   if (doc.learningOutcomes && typeof doc.learningOutcomes === 'string') {
     return doc.learningOutcomes.slice(0, 160)
   }
+  // Contact: use subtitle
+  if (doc.subtitle && typeof doc.subtitle === 'string') {
+    return doc.subtitle.slice(0, 160)
+  }
   return ''
 }
 
-const generateURL: GenerateURL<Article | Page | Subject> = ({ doc }) => {
+const generateURL: GenerateURL<Article | Page | Subject | Contact> = ({ doc }) => {
   const url = getServerSideURL()
 
   return doc?.slug ? `${url}/${doc.slug}` : url

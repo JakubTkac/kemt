@@ -27,13 +27,19 @@ function formatDate(dateString: string, locale?: string): string {
   })
 }
 
+const articlesPath: Record<string, string> = {
+  sk: 'clanky',
+  en: 'articles',
+}
+
 function ArticleCard({ article, locale }: { article: Article; locale?: string }) {
   const image = article.heroImage as Media | undefined
   const categoryTitle = typeof article.category === 'object' ? article.category.title : null
+  const pathSegment = articlesPath[locale || 'sk'] || 'clanky'
 
   return (
     <Link
-      href={`/articles/${article.slug}`}
+      href={`/archive/${pathSegment}/${article.slug}`}
       className="flex h-full flex-col overflow-hidden border-b-8 border-primary bg-card text-card-foreground hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
     >
       {/* Image — 2:1 aspect ratio */}

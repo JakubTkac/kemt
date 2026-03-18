@@ -298,8 +298,8 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   }
 
   return {
-    title: contact.fullName || `${contact.firstName} ${contact.lastName}`,
-    description: contact.subtitle || undefined,
+    title: contact.meta?.title || contact.fullName || `${contact.firstName} ${contact.lastName}`,
+    description: contact.meta?.description || contact.subtitle || undefined,
     alternates: { languages },
   }
 }

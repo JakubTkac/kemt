@@ -27,7 +27,7 @@ export const LatestArticles: Block = {
       name: 'viewAllUrl',
       type: 'text',
       label: { en: 'View All URL', sk: 'URL pre "Zobraziť všetky"' },
-      defaultValue: '/articles',
+      defaultValue: '/archive/clanky',
     },
     {
       name: 'category',

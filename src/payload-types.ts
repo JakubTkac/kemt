@@ -498,6 +498,7 @@ export interface Page {
   pageType?:
     | (
         | 'default'
+        | 'home'
         | 'articleIndex'
         | 'articleDetail'
         | 'contactIndex'
@@ -1213,6 +1214,14 @@ export interface Contact {
           }
       )[]
     | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
   category?: (number | ContactCategory)[] | null;
   /**
    * Subjects taught by this contact (auto-populated by scraper)
@@ -1422,7 +1431,7 @@ export interface StudyProgram {
    */
   value: string;
   /**
-   * URL-friendly slug for subpages (auto-generated from title per locale)
+   * Auto-generated from title. Leave empty to auto-generate.
    */
   slug?: string | null;
   updatedAt: string;
@@ -2964,6 +2973,13 @@ export interface ContactsSelect<T extends boolean = true> {
         banner?: T | BannerBlockSelect<T>;
         pageLinks?: T | PageLinksBlockSelect<T>;
       };
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
   category?: T;
   subjects?: T;
   maisId?: T;
@@ -3363,8 +3379,8 @@ export interface Header {
   logo: {
     desktop: number | Media;
     mobile: number | Media;
-    textFull: string;
-    textShort: string;
+    textFull?: string | null;
+    textShort?: string | null;
   };
   studyLink: {
     label: string;

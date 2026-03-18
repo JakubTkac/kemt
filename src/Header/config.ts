@@ -26,6 +26,7 @@ export const Header: GlobalConfig = {
           relationTo: 'media',
           label: { en: 'Desktop Logo', sk: 'Logo pre počítač' },
           required: true,
+          localized: true,
         },
         {
           name: 'mobile',
@@ -33,6 +34,7 @@ export const Header: GlobalConfig = {
           relationTo: 'media',
           label: { en: 'Mobile Logo', sk: 'Logo pre mobil' },
           required: true,
+          localized: true,
         },
         {
           name: 'textFull',
@@ -40,7 +42,6 @@ export const Header: GlobalConfig = {
           label: { en: 'Logo Text (Desktop)', sk: 'Text loga (počítač)' },
           defaultValue: 'Fakulta elektrotechniky a informatiky',
           localized: true,
-          required: true,
         },
         {
           name: 'textShort',
@@ -48,7 +49,6 @@ export const Header: GlobalConfig = {
           label: { en: 'Logo Text (Mobile)', sk: 'Text loga (mobil)' },
           defaultValue: 'FEI',
           localized: true,
-          required: true,
         },
       ],
     },

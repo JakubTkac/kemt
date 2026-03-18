@@ -4,6 +4,10 @@ import configPromise from '@payload-config'
 
 const MAIS_URL = 'https://maisportal.tuke.sk/portal/rozvrhy.mais'
 
+// In-memory cache: key = "maisId:type:periodId", value = parsed schedule + timestamp
+const CACHE_TTL = 24 * 60 * 60 * 1000 // 24 hours
+const scheduleCache = new Map<string, { data: ScheduleData; fetchedAt: number }>()
+
 export interface ScheduleEntry {
   startSlot: number
   span: number
@@ -229,27 +233,53 @@ export async function GET(
   }
 
   try {
+    // Resolve MAIS settings and period ID (shared by both branches)
+    const payload = await getPayload({ config: configPromise })
+    const settings = await payload.findGlobal({ slug: 'mais-settings' })
+
+    const facultyId = (settings.facultyId as string) || ''
+    const departmentId = (settings.departmentId as string) || ''
+    const winterPeriodId = (settings.winterPeriodId as string) || ''
+    const summerPeriodId = (settings.summerPeriodId as string) || ''
+
+    let periodId = ''
+    if (semester === 'ZS') {
+      periodId = winterPeriodId
+    } else if (semester === 'LS') {
+      periodId = summerPeriodId
+    } else if (type === 'subject') {
+      // Subject schedules require explicit semester — default to summer
+      periodId = summerPeriodId
+    } else {
+      // Employee: auto-detect based on current month (Sep-Jan = winter, Feb-Aug = summer)
+      const month = new Date().getMonth()
+      periodId = month >= 1 && month <= 7 ? summerPeriodId : winterPeriodId
+    }
+
+    if (!periodId) {
+      return NextResponse.json(
+        { error: 'Period ID not configured in MAIS Settings' },
+        { status: 500 },
+      )
+    }
+
+    // Check cache
+    const cacheKey = `${maisId}:${type || 'employee'}:${periodId}`
+    const cached = scheduleCache.get(cacheKey)
+
+    if (cached && Date.now() - cached.fetchedAt < CACHE_TTL) {
+      return NextResponse.json(cached.data, {
+        headers: {
+          'Cache-Control': 'public, max-age=86400',
+          'X-Cache': 'HIT',
+        },
+      })
+    }
+
+    // Build MAIS request
     let body: URLSearchParams
 
     if (type === 'subject') {
-      // Subject schedule — needs faculty/dept/period context from MAIS settings
-      const payload = await getPayload({ config: configPromise })
-      const settings = await payload.findGlobal({ slug: 'mais-settings' })
-
-      const facultyId = (settings.facultyId as string) || ''
-      const departmentId = (settings.departmentId as string) || ''
-      const winterPeriodId = (settings.winterPeriodId as string) || ''
-      const summerPeriodId = (settings.summerPeriodId as string) || ''
-
-      const periodId = semester === 'ZS' ? winterPeriodId : summerPeriodId
-
-      if (!periodId) {
-        return NextResponse.json(
-          { error: `Period ID for ${semester === 'ZS' ? 'winter' : 'summer'} semester not configured in MAIS Settings` },
-          { status: 500 },
-        )
-      }
-
       const fetchParams: Record<string, string> = {
         akcia: 'zobraz_rozvrh',
         reportFormat: 'html',
@@ -263,32 +293,14 @@ export async function GET(
 
       body = new URLSearchParams(fetchParams)
     } else {
-      // Employee schedule (default) — also needs period ID
-      const payload = await getPayload({ config: configPromise })
-      const settings = await payload.findGlobal({ slug: 'mais-settings' })
-
-      const summerPeriodId = (settings.summerPeriodId as string) || ''
-      const winterPeriodId = (settings.winterPeriodId as string) || ''
-      // Use the semester param if provided, otherwise pick based on current month
-      let periodId = ''
-      if (semester === 'ZS') {
-        periodId = winterPeriodId
-      } else if (semester === 'LS') {
-        periodId = summerPeriodId
-      } else {
-        // Auto-detect: Sep-Jan = winter, Feb-Aug = summer
-        const month = new Date().getMonth() // 0-indexed
-        periodId = month >= 1 && month <= 7 ? summerPeriodId : winterPeriodId
-      }
-
       const fetchParams: Record<string, string> = {
         akcia: 'zobraz_rozvrh',
         reportFormat: 'html',
         searchRadio: 'P',
         typRadio: 'typ_tyzdenny',
         zvolenyZamestnanecId: maisId,
+        zvoleneObdobieId: periodId,
       }
-      if (periodId) fetchParams.zvoleneObdobieId = periodId
 
       body = new URLSearchParams(fetchParams)
     }
@@ -299,7 +311,6 @@ export async function GET(
         'Content-Type': 'application/x-www-form-urlencoded',
       },
       body: body.toString(),
-      cache: 'no-store',
     })
 
     if (!response.ok) {
@@ -316,7 +327,15 @@ export async function GET(
       return NextResponse.json({ error: 'Could not parse schedule' }, { status: 502 })
     }
 
-    return NextResponse.json(schedule)
+    // Store in cache
+    scheduleCache.set(cacheKey, { data: schedule, fetchedAt: Date.now() })
+
+    return NextResponse.json(schedule, {
+      headers: {
+        'Cache-Control': 'public, max-age=86400',
+        'X-Cache': 'MISS',
+      },
+    })
   } catch {
     return NextResponse.json({ error: 'Failed to fetch schedule' }, { status: 500 })
   }

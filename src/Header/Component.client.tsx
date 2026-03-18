@@ -115,7 +115,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
             className="flex items-center gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
           >
             {desktopLogo?.url && (
-              <div className="hidden md:block w-10 h-10 relative">
+              <div className="hidden md:block h-14 w-14 relative shrink-0">
                 <Image
                   src={desktopLogo.url}
                   alt={desktopLogo.alt || ''}
@@ -126,7 +126,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
               </div>
             )}
             {mobileLogo?.url && (
-              <div className="md:hidden w-10 h-10 relative">
+              <div className="md:hidden h-10 w-10 relative shrink-0">
                 <Image
                   src={mobileLogo.url}
                   alt={mobileLogo.alt || ''}
@@ -136,12 +136,16 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                 />
               </div>
             )}
-            <span className="hidden lg:block font-medium text-primary-foreground">
-              {data?.logo?.textFull}
-            </span>
-            <span className="lg:hidden font-medium text-primary-foreground">
-              {data?.logo?.textShort}
-            </span>
+            {data?.logo?.textFull && (
+              <span className="hidden lg:block font-medium text-primary-foreground">
+                {data.logo.textFull}
+              </span>
+            )}
+            {data?.logo?.textShort && (
+              <span className="lg:hidden font-medium text-primary-foreground">
+                {data.logo.textShort}
+              </span>
+            )}
           </Link>
 
           {/* Nav Items */}

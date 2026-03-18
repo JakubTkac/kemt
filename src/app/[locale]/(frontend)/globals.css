@@ -131,6 +131,15 @@
   gap: 0.5rem;
 }
 
+/* Allow inline color styles to override prose defaults on bold/links */
+.payload-richtext strong {
+  color: inherit;
+}
+
+.payload-richtext a {
+  color: inherit;
+}
+
 /* Date inputs: hide native icon, clickable area opens picker */
 input.date-dmy {
   position: relative;

@@ -3,6 +3,14 @@ import { authenticated } from '../../access/authenticated'
 import { anyone } from '../../access/anyone'
 import type { FieldHook } from 'payload'
 import { contactBlocks } from '../../fields/contentBlocks'
+import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
+import {
+  MetaDescriptionField,
+  MetaImageField,
+  MetaTitleField,
+  OverviewField,
+  PreviewField,
+} from '@payloadcms/plugin-seo/fields'
 
 const TITLE_REGEX =
   /(prof\.|doc\.|Ing\.|Mgr\.|RNDr\.|PhD\.|CSc\.|DrSc\.|PaedDr\.|JUDr\.|MUDr\.|PhDr\.)\s*/gi
@@ -11,7 +19,7 @@ const TITLE_REGEX =
  * After a contact is created or updated, scan subjects' teacherNames
  * for a match and auto-assign the subject to this contact (and vice versa).
  */
-const autoAssignSubjects: CollectionAfterChangeHook = async ({ doc, req, operation }) => {
+const autoAssignSubjects: CollectionAfterChangeHook = async ({ doc, req, operation: _operation }) => {
   const lastName = (doc.lastName || '').trim()
   if (!lastName) return doc
 
@@ -119,7 +127,10 @@ export const Contacts: CollectionConfig = {
     defaultColumns: ['lastName', 'firstName', 'category', 'email'],
     group: { en: 'Contacts', sk: 'Kontakty' },
     components: {
-      beforeListTable: ['src/collections/Contacts/AssignSubjectsButton'],
+      beforeListTable: [
+        'src/collections/Contacts/ScrapeContactsButton',
+        'src/collections/Contacts/AssignSubjectsButton',
+      ],
     },
   },
   fields: [
@@ -271,6 +282,25 @@ export const Contacts: CollectionConfig = {
             },
           ],
         },
+        {
+          name: 'meta',
+          label: { en: 'SEO', sk: 'SEO' },
+          fields: [
+            OverviewField({
+              titlePath: 'meta.title',
+              descriptionPath: 'meta.description',
+              imagePath: 'meta.image',
+            }),
+            MetaTitleField({ hasGenerateFn: true }),
+            MetaImageField({ relationTo: 'media' }),
+            MetaDescriptionField({}),
+            PreviewField({
+              hasGenerateFn: true,
+              titlePath: 'meta.title',
+              descriptionPath: 'meta.description',
+            }),
+          ],
+        },
       ],
     },
     {
@@ -361,6 +391,7 @@ export const Contacts: CollectionConfig = {
               .replace(/[^a-z0-9]+/g, '-')
               .replace(/^-|-$/g, '')
           }) as FieldHook,
+          ensureUniqueSlug('contacts'),
         ],
       },
     },
