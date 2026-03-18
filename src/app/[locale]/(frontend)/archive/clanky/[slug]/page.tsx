@@ -244,7 +244,7 @@ const queryArticleBySlug = cache(async ({ slug, locale }: { slug: string; locale
     collection: 'articles',
     draft,
     limit: 1,
-    depth: 2,
+    depth: 3,
     locale: locale || defaultLocale,
     pagination: false,
     overrideAccess: draft,

@@ -2,8 +2,8 @@
 
 import React from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
-import type { Footer, Media } from '@/payload-types'
+import type { Footer, Media as MediaType } from '@/payload-types'
+import { Media } from '@/components/Media'
 import { Facebook, Linkedin, Youtube, Instagram, Rss, Twitter } from 'lucide-react'
 import { useLivePreview } from '@payloadcms/live-preview-react'
 import * as Separator from '@radix-ui/react-separator'
@@ -45,7 +45,8 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData, l
     ...(locale ? { locale } : {}),
   })
 
-  const logo = data?.branding?.logo as Media | undefined
+  const logo = data?.branding?.logo
+  const logoMedia = typeof logo === 'object' && logo !== null ? (logo as MediaType) : null
 
   return (
     <Tooltip.Provider delayDuration={300}>
@@ -60,14 +61,11 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData, l
               href="/"
               className="flex items-center gap-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
-              {logo?.url && (
-                <div className="flex-shrink-0">
-                  <Image
-                    src={logo.url}
-                    alt={logo.alt || ''}
-                    width={logo.width || 141}
-                    height={logo.height || 136}
-                    className="h-16 w-auto"
+              {logoMedia?.url && (
+                <div className="flex-shrink-0 h-16">
+                  <Media
+                    resource={logoMedia}
+                    imgClassName="h-16 w-auto"
                   />
                 </div>
               )}

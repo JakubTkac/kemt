@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import React, { useState, useEffect } from 'react'
-import Image from 'next/image'
-import type { Header, MainNavigation, Media } from '@/payload-types'
+import type { Header, MainNavigation, Media as MediaType } from '@/payload-types'
+import { Media } from '@/components/Media'
 import { ExternalLink, Search, Globe, Menu as MenuIcon, ChevronDown, X } from 'lucide-react'
 import { Menu as MenuPanel } from './Menu'
 import { SearchOverlay } from './SearchOverlay'
@@ -32,8 +32,10 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
 
-  const desktopLogo = data?.logo?.desktop as Media | undefined
-  const mobileLogo = data?.logo?.mobile as Media | undefined
+  const desktopLogoRaw = data?.logo?.desktop
+  const desktopLogo = typeof desktopLogoRaw === 'object' && desktopLogoRaw !== null ? (desktopLogoRaw as MediaType) : null
+  const mobileLogoRaw = data?.logo?.mobile
+  const mobileLogo = typeof mobileLogoRaw === 'object' && mobileLogoRaw !== null ? (mobileLogoRaw as MediaType) : null
 
   // Lock body scroll when menu or search is open
   useEffect(() => {
@@ -115,25 +117,19 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
             className="flex items-center gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
           >
             {desktopLogo?.url && (
-              <div className="hidden md:block shrink-0">
-                <Image
-                  src={desktopLogo.url}
-                  alt={desktopLogo.alt || ''}
-                  width={desktopLogo.width || 450}
-                  height={desktopLogo.height || 117}
-                  className="h-14 w-auto"
+              <div className="hidden md:block shrink-0 h-14">
+                <Media
+                  resource={desktopLogo}
+                  imgClassName="h-14 w-auto"
                   priority
                 />
               </div>
             )}
             {mobileLogo?.url && (
-              <div className="md:hidden shrink-0">
-                <Image
-                  src={mobileLogo.url}
-                  alt={mobileLogo.alt || ''}
-                  width={mobileLogo.width || 141}
-                  height={mobileLogo.height || 136}
-                  className="h-10 w-auto"
+              <div className="md:hidden shrink-0 h-10">
+                <Media
+                  resource={mobileLogo}
+                  imgClassName="h-10 w-auto"
                   priority
                 />
               </div>
