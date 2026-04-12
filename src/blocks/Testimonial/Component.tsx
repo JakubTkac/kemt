@@ -15,10 +15,10 @@ export const TestimonialBlockComponent: React.FC<TestimonialBlock> = ({ items })
           return (
             <div
               key={item.id || i}
-              className="relative bg-[#E7EDF5] px-6 py-5 border-b-[6px] border-primary sm:px-8 lg:px-14 xl:px-20"
+              className="relative bg-secondary px-6 py-5 border-b-[6px] border-primary sm:px-8 lg:px-14 xl:px-20"
             >
               <div className="flex items-center gap-5 mb-4">
-                <div className="relative flex h-[60px] w-[60px] min-w-[60px] items-center justify-center overflow-hidden rounded-full bg-[#ccc] md:h-[100px] md:w-[100px] md:min-w-[100px]">
+                <div className="relative flex h-[60px] w-[60px] min-w-[60px] items-center justify-center overflow-hidden rounded-full bg-muted-foreground md:h-[100px] md:w-[100px] md:min-w-[100px]">
                   {avatar?.url ? (
                     <NextImage
                       src={avatar.url}
@@ -32,14 +32,14 @@ export const TestimonialBlockComponent: React.FC<TestimonialBlock> = ({ items })
                   )}
                 </div>
                 <div className="flex min-w-0 flex-col gap-1">
-                  <h3 className="text-base font-bold text-[#111] md:text-xl">{item.name}</h3>
+                  <h3 className="text-base font-bold text-foreground md:text-xl">{item.name}</h3>
                   {item.subtitle && (
-                    <p className="text-xs text-[#111] md:text-sm">{item.subtitle}</p>
+                    <p className="text-xs text-foreground md:text-sm">{item.subtitle}</p>
                   )}
                 </div>
               </div>
               {item.quote && (
-                <p className="text-center text-[#111] italic">{item.quote}</p>
+                <p className="text-center text-foreground italic">{item.quote}</p>
               )}
             </div>
           )

@@ -182,32 +182,32 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
                 </span>
               )}
               {subject.semester && (
-                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-[#F3F3F3] text-foreground">
+                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-secondary text-foreground">
                   {semesterLabels[subject.semester]}
                 </span>
               )}
               {subject.degreeLevel && (
-                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-[#F3F3F3] text-foreground">
+                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-secondary text-foreground">
                   {degreeLabels[subject.degreeLevel]}
                 </span>
               )}
               {subjectType?.title && (
-                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-[#F3F3F3] text-foreground">
+                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-secondary text-foreground">
                   {subjectType.title}
                 </span>
               )}
               {completionType?.title && (
-                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-[#F3F3F3] text-foreground">
+                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-secondary text-foreground">
                   {completionType.title}
                 </span>
               )}
               {obligationType?.title && (
-                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-[#F3F3F3] text-foreground">
+                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-secondary text-foreground">
                   {obligationType.title}
                 </span>
               )}
               {subject.profileSubjectType && (
-                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-[#F3F3F3] text-foreground">
+                <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-secondary text-foreground">
                   {profileLabels[subject.profileSubjectType]}
                 </span>
               )}
@@ -224,7 +224,7 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
                 {studyPrograms.map((prog) => (
                   <span
                     key={prog.id}
-                    className="inline-flex items-center px-3 py-1 text-sm bg-[#F3F3F3] text-foreground"
+                    className="inline-flex items-center px-3 py-1 text-sm bg-secondary text-foreground"
                   >
                     {prog.title}
                   </span>

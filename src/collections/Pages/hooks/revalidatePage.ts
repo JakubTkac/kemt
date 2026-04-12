@@ -3,12 +3,19 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'paylo
 import { revalidatePath, revalidateTag } from 'next/cache'
 
 import type { Page } from '../../../payload-types'
+import { locales } from '@/i18n/config'
 
 function getPagePath(doc: Page): string {
   const pageType = doc.pageType
   if (pageType === 'articleIndex') return '/archive/clanky'
   if (pageType === 'articleDetail') return '/archive/clanky/[slug]'
   return doc.slug === 'home' ? '/' : `/${doc.slug}`
+}
+
+function revalidateAllLocales(path: string) {
+  for (const locale of locales) {
+    revalidatePath(`/${locale}${path === '/' ? '' : path}`)
+  }
 }
 
 export const revalidatePage: CollectionAfterChangeHook<Page> = ({
@@ -22,7 +29,7 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = ({
 
       payload.logger.info(`Revalidating page at path: ${path}`)
 
-      revalidatePath(path)
+      revalidateAllLocales(path)
       revalidateTag('pages-sitemap')
     }
 
@@ -32,7 +39,7 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = ({
 
       payload.logger.info(`Revalidating old page at path: ${oldPath}`)
 
-      revalidatePath(oldPath)
+      revalidateAllLocales(oldPath)
       revalidateTag('pages-sitemap')
     }
   }
@@ -42,7 +49,7 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = ({
 export const revalidateDelete: CollectionAfterDeleteHook<Page> = ({ doc, req: { context } }) => {
   if (!context.disableRevalidate) {
     const path = getPagePath(doc)
-    revalidatePath(path)
+    revalidateAllLocales(path)
     revalidateTag('pages-sitemap')
   }
 

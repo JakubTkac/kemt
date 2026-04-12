@@ -56,8 +56,8 @@ export const SideNav: React.FC<SideNavProps> = ({ parent, siblings, current, loc
             className={cn(
               'block px-5 py-3 transition-colors',
               isActive
-                ? 'bg-black text-white'
-                : 'bg-[#F3F3F3] text-[#111111] hover:bg-secondary',
+                ? 'bg-foreground text-background'
+                : 'bg-secondary text-foreground hover:bg-border',
             )}
             aria-current={isActive ? 'page' : undefined}
           >
@@ -66,7 +66,7 @@ export const SideNav: React.FC<SideNavProps> = ({ parent, siblings, current, loc
         ) : (
           <span
             key={sibling.id || index}
-            className="block px-5 py-3 bg-[#F3F3F3] text-[#111111]"
+            className="block px-5 py-3 bg-secondary text-foreground"
           >
             {sibling.label}
           </span>

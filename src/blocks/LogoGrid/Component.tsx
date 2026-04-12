@@ -45,7 +45,7 @@ export const LogoGridBlockComponent: React.FC<LogoGridBlock> = ({
           const media = item.image as Media | undefined
           if (!media?.url) return null
 
-          const href = getItemHref(item.link)
+          const href = item.enableLink ? getItemHref(item.link) : undefined
           const newTabProps = item.link?.newTab
             ? { target: '_blank' as const, rel: 'noopener noreferrer' }
             : {}

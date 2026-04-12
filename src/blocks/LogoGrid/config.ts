@@ -68,14 +68,21 @@ export const LogoGrid: Block = {
             condition: (data) => data?.showDescriptions === true,
           },
         },
+        {
+          name: 'enableLink',
+          type: 'checkbox',
+          label: { en: 'Add link', sk: 'Pridať odkaz' },
+          defaultValue: false,
+        },
         link({
           disableLabel: true,
           appearances: false,
           overrides: {
             admin: {
+              condition: (_data, siblingData) => Boolean(siblingData?.enableLink),
               description: {
-                en: 'Optional link — logo will be clickable',
-                sk: 'Voliteľný odkaz — logo bude klikateľné',
+                en: 'Logo will be clickable',
+                sk: 'Logo bude klikateľné',
               },
             },
           },

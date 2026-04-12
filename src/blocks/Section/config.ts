@@ -40,7 +40,8 @@ export const Section: Block = {
           defaultValue: 'none',
           options: [
             { label: { en: 'None', sk: 'Žiadna' }, value: 'none' },
-            { label: { en: 'Dark (navy)', sk: 'Tmavá (tmavomodrá)' }, value: 'dark' },
+            { label: { en: 'Black', sk: 'Čierna' }, value: 'black' },
+            { label: { en: 'Dark Gray', sk: 'Tmavá sivá' }, value: 'darkGray' },
             { label: { en: 'Gold', sk: 'Zlatá' }, value: 'gold' },
             { label: { en: 'Light Gold', sk: 'Svetlá zlatá' }, value: 'lightGold' },
             { label: { en: 'Light Gray', sk: 'Svetlá sivá' }, value: 'lightGray' },
@@ -56,7 +57,7 @@ export const Section: Block = {
           type: 'text',
           label: { en: 'Custom Color (hex)', sk: 'Vlastná farba (hex)' },
           admin: {
-            placeholder: '#1B2A4A',
+            placeholder: '#333333',
             width: '50%',
             condition: (_, siblingData) => siblingData?.backgroundColor === 'custom',
           },
@@ -64,7 +65,7 @@ export const Section: Block = {
             if (siblingData?.backgroundColor !== 'custom') return true
             if (!value) return 'Hex color is required when using custom background'
             if (!/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(value)) {
-              return 'Please enter a valid hex color (e.g. #1B2A4A or #F53)'
+              return 'Please enter a valid hex color (e.g. #333333 or #F53)'
             }
             return true
           },

@@ -16,7 +16,7 @@ export default function NotFound() {
         <h2 className="text-center text-4xl leading-tight font-bold text-foreground">
           {t.notFoundTitle || 'Niečo chýba.'}
         </h2>
-        <p className="text-center text-lg leading-7 font-light text-[#333]">
+        <p className="text-center text-lg leading-7 font-light text-muted-foreground">
           {t.notFoundMessage || 'Je nám ľúto, ale túto stránku nemôžeme nájsť. Na domovskej stránke nájdete veľa zaujímavých informácií.'}
         </p>
       </div>

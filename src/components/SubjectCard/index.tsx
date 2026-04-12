@@ -72,32 +72,32 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, className, cr
             </span>
           )}
           {semLabel && (
-            <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-[#F3F3F3] text-foreground">
+            <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-secondary text-foreground">
               {semLabel}
             </span>
           )}
           {degLabel && (
-            <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-[#F3F3F3] text-foreground">
+            <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-secondary text-foreground">
               {degLabel}
             </span>
           )}
           {subjectType?.title && (
-            <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-[#F3F3F3] text-foreground">
+            <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-secondary text-foreground">
               {subjectType.title}
             </span>
           )}
           {completionType?.title && (
-            <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-[#F3F3F3] text-foreground">
+            <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-secondary text-foreground">
               {completionType.title}
             </span>
           )}
           {(subject.obligationType as ObligationType | null)?.title && (
-            <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-[#F3F3F3] text-foreground">
+            <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-secondary text-foreground">
               {(subject.obligationType as ObligationType).title}
             </span>
           )}
           {subject.profileSubjectType && (
-            <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-[#F3F3F3] text-foreground">
+            <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-secondary text-foreground">
               {(profileLabels[locale] || profileLabels.sk)[subject.profileSubjectType]}
             </span>
           )}

@@ -12,8 +12,8 @@ export const BarListBlockComponent: React.FC<BarListBlock> = ({ items }) => {
           // 0% = darkest shade (80% black + 20% primary), 50% = pure primary, 100% = lightest shade (80% white + 20% primary)
           const bgColor =
             lightness <= 50
-              ? `color-mix(in srgb, var(--color-primary) ${20 + lightness * 1.6}%, black)`
-              : `color-mix(in srgb, var(--color-primary) ${20 + (100 - lightness) * 1.6}%, white)`
+              ? `color-mix(in srgb, var(--brand-primary) ${20 + lightness * 1.6}%, black)`
+              : `color-mix(in srgb, var(--brand-primary) ${20 + (100 - lightness) * 1.6}%, white)`
 
           return (
             <div

@@ -61,7 +61,7 @@ export const GalleryBlockComponent: React.FC<Props> = ({ images, visibleRows = 1
             <button
               type="button"
               onClick={() => setExpanded(!expanded)}
-              className="border border-foreground bg-transparent px-5 py-3 text-base text-[#111111] cursor-pointer transition-colors hover:bg-[#F3F3F3]"
+              className="border border-foreground bg-transparent px-5 py-3 text-base text-foreground cursor-pointer transition-colors hover:bg-secondary"
             >
               {expanded ? (t.galleryShowLess || 'Zobraziť menej') : (t.galleryShowMore || 'Zobraziť viac')}
             </button>

@@ -27,7 +27,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ blocks }) => {
         <a
           key={entry.id}
           href={`#${entry.id}`}
-          className="flex items-center gap-3 bg-[#F3F3F3] px-5 py-3 text-foreground no-underline transition-colors hover:bg-secondary"
+          className="flex items-center gap-3 bg-secondary px-5 py-3 text-foreground no-underline transition-colors hover:bg-border"
         >
           <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-primary text-sm font-bold text-primary-foreground">
             {index + 1}

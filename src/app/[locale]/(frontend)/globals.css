@@ -14,6 +14,8 @@
   }
 
   :root {
+    --brand-primary: #E4A800;
+
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
 
@@ -137,7 +139,12 @@
 }
 
 .payload-richtext a {
-  color: inherit;
+  color: #104B98;
+  text-decoration: underline;
+}
+
+.payload-richtext a:hover {
+  color: #0a3268;
 }
 
 /* Date inputs: hide native icon, clickable area opens picker */

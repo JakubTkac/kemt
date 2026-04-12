@@ -194,7 +194,7 @@ export interface Page {
         text: string;
         level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
         alignment?: ('left' | 'center' | 'right') | null;
-        accentLine?: boolean | null;
+        style?: ('none' | 'underline' | 'leftBorder') | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'heading';
@@ -532,6 +532,7 @@ export interface Page {
         description?: string | null;
         tag?: ('none' | 'new' | 'recommended' | 'popular' | 'updated' | 'custom') | null;
         customTag?: string | null;
+        enableLink?: boolean | null;
         link?: {
           type?: ('reference' | 'custom') | null;
           newTab?: boolean | null;
@@ -558,8 +559,9 @@ export interface Page {
           | {
               image: number | Media;
               description?: string | null;
+              enableLink?: boolean | null;
               /**
-               * Optional link — logo will be clickable
+               * Logo will be clickable
                */
               link?: {
                 type?: ('reference' | 'custom') | null;
@@ -616,7 +618,9 @@ export interface Page {
         blockType: 'testimonial';
       }
     | {
-        backgroundColor?: ('none' | 'dark' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
+        backgroundColor?:
+          | ('none' | 'black' | 'darkGray' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom')
+          | null;
         customBackgroundColor?: string | null;
         content?: {
           root: {
@@ -883,7 +887,7 @@ export interface Article {
             text: string;
             level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
             alignment?: ('left' | 'center' | 'right') | null;
-            accentLine?: boolean | null;
+            style?: ('none' | 'underline' | 'leftBorder') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'heading';
@@ -1230,7 +1234,7 @@ export interface Contact {
             text: string;
             level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
             alignment?: ('left' | 'center' | 'right') | null;
-            accentLine?: boolean | null;
+            style?: ('none' | 'underline' | 'leftBorder') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'heading';
@@ -1759,7 +1763,7 @@ export interface HeadingBlock {
   text: string;
   level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
   alignment?: ('left' | 'center' | 'right') | null;
-  accentLine?: boolean | null;
+  style?: ('none' | 'underline' | 'leftBorder') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'heading';
@@ -2056,6 +2060,7 @@ export interface FeatureCardBlock {
   description?: string | null;
   tag?: ('none' | 'new' | 'recommended' | 'popular' | 'updated' | 'custom') | null;
   customTag?: string | null;
+  enableLink?: boolean | null;
   link?: {
     type?: ('reference' | 'custom') | null;
     newTab?: boolean | null;
@@ -2086,8 +2091,9 @@ export interface LogoGridBlock {
     | {
         image: number | Media;
         description?: string | null;
+        enableLink?: boolean | null;
         /**
-         * Optional link — logo will be clickable
+         * Logo will be clickable
          */
         link?: {
           type?: ('reference' | 'custom') | null;
@@ -2156,7 +2162,7 @@ export interface TestimonialBlock {
  * via the `definition` "ContainerBlock".
  */
 export interface ContainerBlock {
-  backgroundColor?: ('none' | 'dark' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
+  backgroundColor?: ('none' | 'black' | 'darkGray' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
   customBackgroundColor?: string | null;
   content?: {
     root: {
@@ -2463,7 +2469,7 @@ export interface QuickLinksBlock {
  */
 export interface SectionBlock {
   heading: string;
-  backgroundColor?: ('none' | 'dark' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
+  backgroundColor?: ('none' | 'black' | 'darkGray' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
   customBackgroundColor?: string | null;
   content?: {
     root: {
@@ -2922,7 +2928,7 @@ export interface HeadingBlockSelect<T extends boolean = true> {
   text?: T;
   level?: T;
   alignment?: T;
-  accentLine?: T;
+  style?: T;
   id?: T;
   blockName?: T;
 }
@@ -3273,6 +3279,7 @@ export interface FeatureCardBlockSelect<T extends boolean = true> {
   description?: T;
   tag?: T;
   customTag?: T;
+  enableLink?: T;
   link?:
     | T
     | {
@@ -3297,6 +3304,7 @@ export interface LogoGridBlockSelect<T extends boolean = true> {
     | {
         image?: T;
         description?: T;
+        enableLink?: T;
         link?:
           | T
           | {

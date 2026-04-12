@@ -122,7 +122,7 @@ export const PageLinksBlockComponent: React.FC<PageLinksBlockProps> = ({ items, 
             <Link
               key={item.id || label}
               href={href}
-              className={`group flex items-center justify-between border-l-4 border-primary bg-[#F3F3F3] ${s.padding} text-foreground no-underline transition-colors hover:bg-[#E8E8E8]`}
+              className={`group flex items-center justify-between border-l-4 border-primary bg-secondary ${s.padding} text-foreground no-underline transition-colors hover:bg-border`}
               {...newTabProps}
             >
               <h3 className={s.text}>{label}</h3>

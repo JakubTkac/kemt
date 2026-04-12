@@ -4,11 +4,12 @@ import RichText from '@/components/RichText'
 import { cn } from '@/utilities/ui'
 
 const bgPresets: Record<string, string> = {
-  dark: 'bg-[#1B2A4A]',
+  black: 'bg-foreground',
+  darkGray: 'bg-muted-foreground',
   gold: 'bg-primary',
-  lightGold: 'bg-[#F5DFA0]',
-  lightGray: 'bg-[#F0F0F0]',
-  white: 'bg-white',
+  lightGold: 'bg-primary/20',
+  lightGray: 'bg-secondary',
+  white: 'bg-surface',
 }
 
 export const ContainerBlockComponent: React.FC<ContainerBlock> = ({

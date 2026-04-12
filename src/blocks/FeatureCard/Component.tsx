@@ -17,6 +17,7 @@ export const FeatureCardBlockComponent: React.FC<FeatureCardBlock & { locale?: s
   description,
   tag,
   customTag,
+  enableLink,
   link,
   locale,
 }) => {
@@ -24,12 +25,13 @@ export const FeatureCardBlockComponent: React.FC<FeatureCardBlock & { locale?: s
 
   const media = image as Media | undefined
 
-  const href =
-    link?.type === 'reference' &&
-    typeof link.reference?.value === 'object' &&
-    link.reference.value.slug
-      ? getCollectionUrl(link.reference.relationTo as LinkableCollection, link.reference.value.slug)
-      : link?.url || undefined
+  const href = enableLink
+    ? link?.type === 'reference' &&
+      typeof link.reference?.value === 'object' &&
+      link.reference.value.slug
+        ? getCollectionUrl(link.reference.relationTo as LinkableCollection, link.reference.value.slug)
+        : link?.url || undefined
+    : undefined
 
   const tagText =
     tag === 'custom'
@@ -42,48 +44,52 @@ export const FeatureCardBlockComponent: React.FC<FeatureCardBlock & { locale?: s
     <>
       {title}
       {tagText && (
-        <span className="ml-3 inline-block rounded bg-[#E8E8E8] px-2 py-0.5 align-middle text-xs font-bold uppercase text-[#555]">
+        <span className="ml-3 inline-block rounded bg-secondary px-2 py-0.5 align-middle text-xs font-bold uppercase text-muted-foreground">
           {tagText}
         </span>
       )}
     </>
   )
 
-  return (
-    <div className="container mx-auto px-4">
-      <div className="flex flex-col overflow-hidden md:flex-row md:min-h-[250px]">
-        {media?.url && (
-          <div className="relative h-auto min-h-[250px] w-full overflow-hidden md:w-2/5">
-            <NextImage
-              src={media.url}
-              alt={media.alt || title}
-              fill
-              className="object-cover object-center"
-              sizes="(max-width: 768px) 100vw, 40vw"
-            />
-          </div>
-        )}
-        <div className="flex h-auto grow flex-col justify-between gap-5 bg-[#F3F3F3] p-4 lg:p-8 w-full">
-          <div className="flex grow flex-col gap-4">
-            <h2 className="text-2xl font-bold">
-              {href ? (
-                <Link
-                  href={href}
-                  className="text-primary-foreground hover:underline"
-                  {...(link?.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                >
-                  {TitleContent}
-                </Link>
-              ) : (
-                TitleContent
-              )}
-            </h2>
-            {description && (
-              <p className="text-[#111]">{description}</p>
-            )}
-          </div>
+  const newTabProps = link?.newTab ? { target: '_blank' as const, rel: 'noopener noreferrer' } : {}
+
+  const cardContent = (
+    <>
+      {media?.url && (
+        <div className="relative h-auto min-h-[250px] w-full overflow-hidden md:w-2/5">
+          <NextImage
+            src={media.url}
+            alt={media.alt || title}
+            fill
+            className="object-cover object-center"
+            sizes="(max-width: 768px) 100vw, 40vw"
+          />
+        </div>
+      )}
+      <div className="flex h-auto grow flex-col justify-between gap-5 bg-secondary p-4 lg:p-8 w-full">
+        <div className="flex grow flex-col gap-4">
+          <h2 className="text-2xl font-bold text-foreground">
+            {TitleContent}
+          </h2>
+          {description && (
+            <p className="text-foreground">{description}</p>
+          )}
         </div>
       </div>
+    </>
+  )
+
+  return (
+    <div className="container mx-auto px-4">
+      {href ? (
+        <Link href={href} className="flex flex-col overflow-hidden md:flex-row md:min-h-[250px] no-underline" {...newTabProps}>
+          {cardContent}
+        </Link>
+      ) : (
+        <div className="flex flex-col overflow-hidden md:flex-row md:min-h-[250px]">
+          {cardContent}
+        </div>
+      )}
     </div>
   )
 }

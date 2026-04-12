@@ -55,9 +55,20 @@ export const FeatureCard: Block = {
         condition: (_, siblingData) => siblingData?.tag === 'custom',
       },
     },
+    {
+      name: 'enableLink',
+      type: 'checkbox',
+      label: { en: 'Add link', sk: 'Pridať odkaz' },
+      defaultValue: false,
+    },
     link({
       disableLabel: true,
       appearances: false,
+      overrides: {
+        admin: {
+          condition: (_data, siblingData) => Boolean(siblingData?.enableLink),
+        },
+      },
     }),
   ],
 }

@@ -154,7 +154,7 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
                 )}
               </div>
               <div className="flex min-w-0 flex-col gap-2">
-                <h1 className="text-2xl font-bold text-[#111111]">{fullName}</h1>
+                <h1 className="text-2xl font-bold text-foreground">{fullName}</h1>
                 {contact.subtitle && (
                   <p className="inline-block self-start text-base text-white bg-primary px-2 py-1">
                     {contact.subtitle}

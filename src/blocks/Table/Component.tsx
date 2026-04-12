@@ -7,8 +7,8 @@ import { cn } from '@/utilities/ui'
 
 const bgClasses: Record<string, string> = {
   gold: 'bg-primary text-primary-foreground',
-  lightGold: 'bg-[#F5DFA0]',
-  lightGray: 'bg-[#F0F0F0]',
+  lightGold: 'bg-primary/20',
+  lightGray: 'bg-secondary',
   white: 'bg-white',
 }
 

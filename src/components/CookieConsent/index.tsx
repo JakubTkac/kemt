@@ -114,9 +114,9 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
 
   return (
     <div className="fixed bottom-0 left-1/2 -translate-x-1/2 z-[9999] w-full max-w-[1017px] mb-4 px-4" role="dialog" aria-label={t.cookieTitle || 'Cookie consent'}>
-      <div className="bg-[#111111] text-white px-6 py-6 sm:px-8 lg:px-14 xl:px-20 shadow-2xl">
+      <div className="bg-foreground text-background px-6 py-6 sm:px-8 lg:px-14 xl:px-20 shadow-2xl">
         {/* Description */}
-        <p className="text-[16px] leading-[24px] text-white mb-4 text-left">
+        <p className="text-[16px] leading-[24px] text-background mb-4 text-left">
           {t.cookieDescription ||
             'Používame cookies, ktoré pomáhajú webovej stránke fungovať, a tiež na sledovanie, ako s ňou interagujete. Cookies použijeme iba v prípade, že s tým súhlasíte kliknutím na "Prijať všetky cookies". Môžete si tiež nastaviť individuálne preferencie cookies.'}
         </p>
@@ -128,10 +128,10 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
             <li className="flex items-start gap-3 cursor-default">
               <CheckIcon />
               <div>
-                <span className="font-semibold text-[14px] block text-white">
+                <span className="font-semibold text-[14px] block text-background">
                   {t.cookieEssentialTitle || 'Nevyhnutné'}
                 </span>
-                <span className="text-[14px] font-extralight leading-snug text-white block mt-1">
+                <span className="text-[14px] font-extralight leading-snug text-background block mt-1">
                   {t.cookieEssentialDescription}
                 </span>
               </div>
@@ -144,10 +144,10 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
             >
               {prefs.analytics ? <CheckIcon /> : <EmptyCheck />}
               <div>
-                <span className="font-semibold text-[14px] block text-white">
+                <span className="font-semibold text-[14px] block text-background">
                   {t.cookieAnalyticsTitle || 'Analytické'}
                 </span>
-                <span className="text-[14px] font-extralight leading-snug text-white block mt-1">
+                <span className="text-[14px] font-extralight leading-snug text-background block mt-1">
                   {t.cookieAnalyticsDescription}
                 </span>
               </div>
@@ -160,10 +160,10 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
             >
               {prefs.marketing ? <CheckIcon /> : <EmptyCheck />}
               <div>
-                <span className="font-semibold text-[14px] block text-white">
+                <span className="font-semibold text-[14px] block text-background">
                   {t.cookieMarketingTitle || 'Marketingové'}
                 </span>
-                <span className="text-[14px] font-extralight leading-snug text-white block mt-1">
+                <span className="text-[14px] font-extralight leading-snug text-background block mt-1">
                   {t.cookieMarketingDescription}
                 </span>
               </div>
@@ -175,7 +175,7 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={showPreferences ? handleSave : () => setShowPreferences(true)}
-            className="text-[16px] underline underline-offset-2 text-white hover:text-primary transition-colors"
+            className="text-[16px] underline underline-offset-2 text-background hover:text-primary transition-colors"
           >
             {showPreferences
               ? (t.cookieSave || 'Uložiť nastavenia cookies')

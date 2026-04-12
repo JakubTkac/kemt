@@ -84,29 +84,9 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   return getCollectionUrl(relationTo, slug)
 }
 
-const rawLinkConverters = LinkJSXConverter({ internalDocToHref })
-
-const styledLinkConverters: Record<string, unknown> = {}
-for (const [key, converter] of Object.entries(rawLinkConverters)) {
-  if (typeof converter === 'function') {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    styledLinkConverters[key] = (props: any) => {
-      const result = (converter as (p: unknown) => React.ReactNode)(props)
-      if (React.isValidElement(result) && result.type === 'a') {
-        return React.cloneElement(result as React.ReactElement<React.AnchorHTMLAttributes<HTMLAnchorElement>>, {
-          className: 'text-[#044C99] underline hover:text-[#03396e]',
-        })
-      }
-      return result
-    }
-  } else {
-    styledLinkConverters[key] = converter
-  }
-}
-
 const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => ({
   ...defaultConverters,
-  ...styledLinkConverters,
+  ...LinkJSXConverter({ internalDocToHref }),
   text: ({ node }) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const n = node as any

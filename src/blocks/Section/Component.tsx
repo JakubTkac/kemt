@@ -5,11 +5,12 @@ import { toSlug } from '@/utilities/toSlug'
 import { cn } from '@/utilities/ui'
 
 const bgPresets: Record<string, { className: string; textClassName?: string }> = {
-  dark: { className: 'bg-[#1B2A4A]', textClassName: 'text-white' },
+  black: { className: 'bg-foreground', textClassName: 'text-background' },
+  darkGray: { className: 'bg-muted-foreground', textClassName: 'text-background' },
   gold: { className: 'bg-primary', textClassName: 'text-primary-foreground' },
-  lightGold: { className: 'bg-[#F5DFA0]' },
-  lightGray: { className: 'bg-[#F0F0F0]' },
-  white: { className: 'bg-white' },
+  lightGold: { className: 'bg-primary/20' },
+  lightGray: { className: 'bg-secondary' },
+  white: { className: 'bg-surface' },
 }
 
 export const SectionBlockComponent: React.FC<SectionBlock> = ({

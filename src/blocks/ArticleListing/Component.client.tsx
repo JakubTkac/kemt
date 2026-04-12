@@ -111,11 +111,11 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
               placeholder={searchPlaceholder}
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              className="flex-1 h-14 bg-[#F3F3F3] px-4 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex-1 h-14 bg-secondary px-4 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <button
               type="submit"
-              className="h-14 w-14 flex items-center justify-center bg-[#111111] text-white flex-shrink-0"
+              className="h-14 w-14 flex items-center justify-center bg-foreground text-background flex-shrink-0"
               aria-label="Search"
             >
               <Search className="w-5 h-5" />
@@ -131,7 +131,7 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
               </span>
             </div>
 
-            <div className="flex items-center bg-[#F3F3F3] px-4 py-3 gap-2">
+            <div className="flex items-center bg-secondary px-4 py-3 gap-2">
               <span className="text-base font-bold">{dateFromLabel}</span>
               <input
                 type="date"
@@ -145,7 +145,7 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
               />
             </div>
 
-            <div className="flex items-center bg-[#F3F3F3] px-4 py-3 gap-2">
+            <div className="flex items-center bg-secondary px-4 py-3 gap-2">
               <span className="text-base font-bold">{dateToLabel}</span>
               <input
                 type="date"
@@ -173,7 +173,7 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
                 onClick={() => toggleCategory(cat.slug || '')}
                 className={`flex items-center gap-2 px-4 py-2 text-base transition-all border ${
                   isActive
-                    ? 'bg-[#111111] text-white border-[#111111]'
+                    ? 'bg-foreground text-background border-foreground'
                     : 'bg-white text-foreground border-foreground hover:bg-gray-50'
                 }`}
               >
@@ -196,7 +196,7 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
       </div>
 
       {/* Articles list */}
-      <div className="bg-[#F3F3F3] flex h-fit w-full flex-col gap-6 py-5">
+      <div className="bg-secondary flex h-fit w-full flex-col gap-6 py-5">
         {articles.length > 0 ? (
           <div className="flex flex-col gap-5 py-6 px-6">
             {articles.map((article) => (

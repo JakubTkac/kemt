@@ -33,7 +33,8 @@ export const Container: Block = {
           defaultValue: 'lightGray',
           options: [
             { label: { en: 'None', sk: 'Žiadna' }, value: 'none' },
-            { label: { en: 'Dark (navy)', sk: 'Tmavá (tmavomodrá)' }, value: 'dark' },
+            { label: { en: 'Black', sk: 'Čierna' }, value: 'black' },
+            { label: { en: 'Dark Gray', sk: 'Tmavá sivá' }, value: 'darkGray' },
             { label: { en: 'Gold', sk: 'Zlatá' }, value: 'gold' },
             { label: { en: 'Light Gold', sk: 'Svetlá zlatá' }, value: 'lightGold' },
             { label: { en: 'Light Gray', sk: 'Svetlá sivá' }, value: 'lightGray' },
@@ -47,7 +48,7 @@ export const Container: Block = {
           type: 'text',
           label: { en: 'Custom Color (hex)', sk: 'Vlastná farba (hex)' },
           admin: {
-            placeholder: '#165EA0',
+            placeholder: '#333333',
             width: '50%',
             condition: (_, siblingData) => siblingData?.backgroundColor === 'custom',
           },

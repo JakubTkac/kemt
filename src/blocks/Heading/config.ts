@@ -44,10 +44,15 @@ export const Heading: Block = {
       ],
     },
     {
-      name: 'accentLine',
-      type: 'checkbox',
-      label: { en: 'Show decorative accent line', sk: 'Zobraziť dekoratívnu linku' },
-      defaultValue: false,
+      name: 'style',
+      type: 'select',
+      label: { en: 'Style', sk: 'Štýl' },
+      defaultValue: 'none',
+      options: [
+        { label: { en: 'None', sk: 'Žiadny' }, value: 'none' },
+        { label: { en: 'Underline', sk: 'Podčiarknutie' }, value: 'underline' },
+        { label: { en: 'Left Border', sk: 'Ľavý okraj' }, value: 'leftBorder' },
+      ],
     },
   ],
 }

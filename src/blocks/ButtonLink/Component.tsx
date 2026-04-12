@@ -6,8 +6,8 @@ import { cn } from '@/utilities/ui'
 
 const styleClasses: Record<string, string> = {
   outline: 'border border-border bg-transparent text-foreground hover:bg-muted',
-  primary: 'bg-[#044C99] text-white hover:bg-[#03396e] border-none',
-  dark: 'bg-[#1B2A4A] text-white hover:bg-[#0f1a30] border-none',
+  primary: 'bg-primary text-primary-foreground hover:bg-primary/80 border-none',
+  dark: 'bg-foreground text-background hover:bg-muted-foreground border-none',
 }
 
 const alignClasses: Record<string, string> = {

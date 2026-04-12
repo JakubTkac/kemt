@@ -24,7 +24,7 @@ export const CollapsibleBlockComponent: React.FC<Props> = ({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between bg-primary/15 px-5 py-4 text-base font-medium text-[#111111] cursor-pointer transition-colors hover:bg-primary/25"
+        className="flex w-full items-center justify-between bg-primary/15 px-5 py-4 text-base font-medium text-foreground cursor-pointer transition-colors hover:bg-primary/25"
         aria-expanded={open}
       >
         <span className="flex items-center gap-3">
@@ -46,7 +46,7 @@ export const CollapsibleBlockComponent: React.FC<Props> = ({
         )}
       </button>
       {open && content && (
-        <div className="bg-[#F3F3F3] px-8 py-6">
+        <div className="bg-secondary px-8 py-6">
           <RichText data={content} enableGutter={false} enableProse={false} />
         </div>
       )}

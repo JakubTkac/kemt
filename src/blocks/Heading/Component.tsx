@@ -1,7 +1,7 @@
 import React from 'react'
 import type { HeadingBlock } from '@/payload-types'
 import { cn } from '@/utilities/ui'
-import * as Separator from '@radix-ui/react-separator'
+import { toSlug } from '@/utilities/toSlug'
 
 const levelStyles: Record<string, string> = {
   h1: 'text-4xl lg:text-5xl font-bold tracking-tight',
@@ -28,18 +28,37 @@ export const HeadingBlockComponent: React.FC<HeadingBlock> = ({
   text,
   level,
   alignment,
-  accentLine,
+  style,
 }) => {
   if (!text) return null
 
   const Tag = (level ?? 'h2') as React.ElementType
+  const headingLevel = level ?? 'h2'
+  const isAnchored = headingLevel === 'h1' || headingLevel === 'h2'
+  const id = isAnchored ? toSlug(text) : undefined
+  const effectiveStyle = style || 'none'
+  const isLeftBorder = effectiveStyle === 'leftBorder'
+
+  const headingContent = isAnchored ? (
+    <a href={`#${id}`}>{text}</a>
+  ) : (
+    text
+  )
 
   return (
     <div className={cn('container mx-auto px-4', alignmentStyles[alignment ?? 'left'])}>
-      <Tag className={cn(levelStyles[level ?? 'h2'], 'text-foreground')}>{text}</Tag>
-      {accentLine && (
-        <Separator.Root
-          decorative
+      <Tag
+        id={id}
+        className={cn(
+          levelStyles[headingLevel],
+          'text-foreground scroll-mt-28',
+          isLeftBorder && 'border-l-4 border-primary pl-3',
+        )}
+      >
+        {headingContent}
+      </Tag>
+      {effectiveStyle === 'underline' && (
+        <div
           className={cn('w-16 h-1 bg-primary mt-4', accentAlignmentStyles[alignment ?? 'left'])}
         />
       )}

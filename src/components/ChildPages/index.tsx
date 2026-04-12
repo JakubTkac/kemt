@@ -64,7 +64,7 @@ export const ChildPages: React.FC<ChildPagesProps> = ({ items, locale }) => {
             href={localizedHref}
             target={isExternal ? '_blank' : undefined}
             rel={isExternal ? 'noopener noreferrer' : undefined}
-            className="group flex items-center justify-between border-l-4 border-primary bg-[#F3F3F3] px-5 py-4 text-foreground no-underline transition-colors hover:bg-[#E8E8E8]"
+            className="group flex items-center justify-between border-l-4 border-primary bg-secondary px-5 py-4 text-foreground no-underline transition-colors hover:bg-border"
           >
             <h3 className="text-lg font-semibold">{child.label}</h3>
             <Icon className="size-5 shrink-0 transition-transform duration-500 group-hover:translate-x-1.5" />
