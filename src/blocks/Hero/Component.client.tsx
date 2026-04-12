@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useCallback, useRef } from 'react'
+import NextImage from 'next/image'
 import type { HeroBlock, Media } from '@/payload-types'
 import { ArrowLeft, ArrowRight, Play, Pause } from 'lucide-react'
 import RichText from '@/components/RichText'
@@ -78,8 +79,15 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
 
     if (media?.url) {
       return (
-        /* eslint-disable-next-line @next/next/no-img-element */
-        <img src={media.url} alt={media.alt || ''} className="h-full w-full object-cover" />
+        <NextImage
+          src={media.url}
+          alt={media.alt || ''}
+          fill
+          className="object-cover"
+          priority
+          sizes="100vw"
+          fetchPriority="high"
+        />
       )
     }
 

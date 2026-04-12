@@ -41,6 +41,7 @@ export const GalleryBlockComponent: React.FC<Props> = ({ images, visibleRows = 1
               <button
                 key={item.id || index}
                 type="button"
+                aria-label={media.alt || `Image ${index + 1}`}
                 className="relative aspect-square cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                 onClick={() => setLightboxIndex(mediaIndex >= 0 ? mediaIndex : index)}
               >

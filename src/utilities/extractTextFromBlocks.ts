@@ -32,5 +32,5 @@ export function extractTextFromBlocks(
 
   const text = parts.join(' ').trim()
   if (text.length <= maxLength) return text
-  return text.substring(0, maxLength) + '...'
+  return text.substring(0, maxLength - 3) + '...'
 }

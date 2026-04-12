@@ -40,12 +40,14 @@ const generateDescription: (args: { doc: Record<string, unknown> }) => string = 
 
   // Subject: use learningOutcomes
   if (doc.learningOutcomes && typeof doc.learningOutcomes === 'string') {
-    return doc.learningOutcomes.slice(0, 150)
+    const text = doc.learningOutcomes as string
+    return text.length > 150 ? text.slice(0, 147) + '...' : text
   }
 
   // Contact: use subtitle, then fall through to layout
   if (doc.subtitle && typeof doc.subtitle === 'string') {
-    return doc.subtitle.slice(0, 150)
+    const text = doc.subtitle as string
+    return text.length > 150 ? text.slice(0, 147) + '...' : text
   }
 
   // Pages, Articles, Contacts, Subjects (extra content): extract from layout blocks
@@ -91,7 +93,8 @@ export const plugins: Plugin[] = [
   }),
   seoPlugin({
     generateTitle,
-    generateDescription: generateDescription as any,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    generateDescription: generateDescription as (...args: any[]) => string,
     generateURL,
   }),
   formBuilderPlugin({

@@ -114,6 +114,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
           {/* Logo */}
           <Link
             href="/"
+            aria-label="Home"
             className="flex items-center gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
           >
             {desktopLogo?.url && (

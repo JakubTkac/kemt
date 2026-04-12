@@ -39,7 +39,7 @@ export const TestimonialBlockComponent: React.FC<TestimonialBlock> = ({ items })
                 </div>
               </div>
               {item.quote && (
-                <p className="text-center text-foreground italic">{item.quote}</p>
+                <p className="text-center text-foreground">{item.quote}</p>
               )}
             </div>
           )

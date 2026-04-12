@@ -22,7 +22,8 @@ import { draftMode } from 'next/headers'
 import { type Locale, defaultLocale } from '@/i18n/config'
 import { CookieConsent } from '@/components/CookieConsent'
 import { getCachedGlobal } from '@/utilities/getGlobals'
-import type { UiTranslation } from '@/payload-types'
+import type { UiTranslation, WebsiteSetting } from '@/payload-types'
+import { GoogleAnalytics } from '@/components/GoogleAnalytics'
 
 import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -40,6 +41,10 @@ export default async function RootLayout({ children, params }: LayoutProps) {
   const uiT = (await getCachedGlobal('ui-translations', 0, currentLocale))() as Promise<UiTranslation>
   const t = await uiT
 
+  const wsPromise = (await getCachedGlobal('website-settings', 0, currentLocale))() as Promise<WebsiteSetting>
+  const websiteSettings = await wsPromise
+  const gaId = websiteSettings?.googleAnalyticsId
+
   return (
     <html
       className={cn(onest.variable, GeistMono.variable)}
@@ -48,16 +53,20 @@ export default async function RootLayout({ children, params }: LayoutProps) {
     >
       <head>
         {/*<InitTheme />*/}
-        <link href="/favicon.ico" rel="icon" sizes="32x32" />
-        <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+        {websiteSettings?.favicon && typeof websiteSettings.favicon === 'object' && websiteSettings.favicon.url ? (
+          <link href={websiteSettings.favicon.url} rel="icon" sizes="32x32" />
+        ) : (
+          <link href="/favicon.ico" rel="icon" sizes="32x32" />
+        )}
       </head>
       <body>
         <Providers locale={currentLocale}>
           {/*<AdminBar adminBarProps={{ preview: isEnabled }} />*/}
           <Header locale={currentLocale} />
-          {children}
+          <main>{children}</main>
           <Footer locale={currentLocale} />
           <CookieConsent translations={t} />
+          <GoogleAnalytics gaId={gaId} />
           {/*<ThemeToggle />*/}
         </Providers>
       </body>

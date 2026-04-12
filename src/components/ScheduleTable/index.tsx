@@ -41,7 +41,7 @@ function getTypeColor(type: string): { cell: string; legend: string } {
     case 'PP':
       return { cell: 'bg-purple-50 border-purple-300 text-purple-900', legend: 'bg-purple-400' }
     default:
-      return { cell: 'bg-gray-50 border-gray-300 text-gray-900', legend: 'bg-gray-400' }
+      return { cell: 'bg-secondary border-border text-foreground', legend: 'bg-muted-foreground' }
   }
 }
 

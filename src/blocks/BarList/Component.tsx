@@ -18,7 +18,7 @@ export const BarListBlockComponent: React.FC<BarListBlock> = ({ items }) => {
           return (
             <div
               key={item.id || i}
-              className="flex items-center px-5 py-4 text-white font-medium text-base"
+              className={`flex items-center px-5 py-4 font-medium text-base ${lightness > 35 ? 'text-foreground' : 'text-background'}`}
               style={{
                 backgroundColor: bgColor,
                 width: `${item.width || 100}%`,

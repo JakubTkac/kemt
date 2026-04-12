@@ -55,7 +55,7 @@ function ArticleCard({ article, locale }: { article: Article; locale?: string })
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-primary-foreground/30 text-6xl font-bold" aria-hidden="true">
+            <span className="text-primary-foreground/50 text-6xl font-bold" aria-hidden="true">
               FEI
             </span>
           </div>

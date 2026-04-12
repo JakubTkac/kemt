@@ -51,7 +51,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData, l
 
   return (
     <Tooltip.Provider delayDuration={300}>
-      <footer role="contentinfo" className="bg-gray-100 text-gray-900">
+      <footer role="contentinfo" className="bg-secondary text-foreground">
         {/* Top Accent Border */}
         <Separator.Root decorative className="h-1 bg-primary" />
 
@@ -164,7 +164,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData, l
 
           {/* Bottom Section - Copyright and Links */}
           <div className="py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <p className="text-sm text-gray-500">{data?.bottom?.copyright}</p>
+            <p className="text-sm text-muted-foreground">{data?.bottom?.copyright}</p>
 
             <nav aria-label="Legal links" className="flex flex-wrap gap-4 md:gap-6">
               {data?.bottom?.links?.map((link, index) => (

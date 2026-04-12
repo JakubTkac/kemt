@@ -66,7 +66,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
           )}
         </div>
         {article.publishedAt && (
-          <time dateTime={article.publishedAt} className="text-primary text-sm">
+          <time dateTime={article.publishedAt} className="text-muted-foreground text-sm">
             {formatDate(article.publishedAt)}
           </time>
         )}

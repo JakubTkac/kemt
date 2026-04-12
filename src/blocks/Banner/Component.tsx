@@ -28,7 +28,7 @@ export const BannerBlock: React.FC<Props> = ({ className, content, style = 'info
         className,
       )}
     >
-      <div className="font-semibold italic text-foreground">
+      <div className="text-foreground">
         {content && <RichText data={content} enableGutter={false} enableProse={false} />}
       </div>
     </div>
