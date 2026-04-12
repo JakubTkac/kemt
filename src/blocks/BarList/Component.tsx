@@ -1,0 +1,34 @@
+import React from 'react'
+import type { BarListBlock } from '@/payload-types'
+
+export const BarListBlockComponent: React.FC<BarListBlock> = ({ items }) => {
+  if (!items || items.length === 0) return null
+
+  return (
+    <div className="container mx-auto px-4">
+      <div className="flex flex-col gap-5">
+        {items.map((item, i) => {
+          const lightness = item.lightness ?? 50
+          // 0% = darkest shade (80% black + 20% primary), 50% = pure primary, 100% = lightest shade (80% white + 20% primary)
+          const bgColor =
+            lightness <= 50
+              ? `color-mix(in srgb, var(--color-primary) ${20 + lightness * 1.6}%, black)`
+              : `color-mix(in srgb, var(--color-primary) ${20 + (100 - lightness) * 1.6}%, white)`
+
+          return (
+            <div
+              key={item.id || i}
+              className="flex items-center px-5 py-4 text-white font-medium text-base"
+              style={{
+                backgroundColor: bgColor,
+                width: `${item.width || 100}%`,
+              }}
+            >
+              {item.label}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}

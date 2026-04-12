@@ -20,4 +20,5 @@ export interface Props {
   src?: StaticImageData // for static media
   style?: CSSProperties // for custom styles like objectPosition
   videoClassName?: string
+  videoPlayer?: boolean // show full video player with controls instead of background video
 }

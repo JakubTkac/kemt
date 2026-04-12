@@ -27,6 +27,11 @@ import { PageLinksBlockComponent } from '@/blocks/PageLinks/Component'
 import { MapBlockComponent } from '@/blocks/Map/Component'
 import { DocumentPreviewBlockComponent } from '@/blocks/DocumentPreview/Component'
 import { ArticleReferenceBlockComponent } from '@/blocks/ArticleReference/Component'
+import { FeatureCardBlockComponent } from '@/blocks/FeatureCard/Component'
+import { LogoGridBlockComponent } from '@/blocks/LogoGrid/Component'
+import { BarListBlockComponent } from '@/blocks/BarList/Component'
+import { TestimonialBlockComponent } from '@/blocks/Testimonial/Component'
+import { ContainerBlockComponent } from '@/blocks/Container/Component'
 
 const blockComponents = {
   content: ContentBlock,
@@ -54,6 +59,11 @@ const blockComponents = {
   map: MapBlockComponent,
   documentPreview: DocumentPreviewBlockComponent,
   articleReference: ArticleReferenceBlockComponent,
+  featureCard: FeatureCardBlockComponent,
+  logoGrid: LogoGridBlockComponent,
+  barList: BarListBlockComponent,
+  testimonial: TestimonialBlockComponent,
+  container: ContainerBlockComponent,
 }
 
 // Blocks that should render full-bleed without vertical margin

@@ -8,7 +8,6 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 
-import { link } from '@/fields/link'
 import { FileLink } from '@/blocks/FileLink/config'
 import { Collapsible } from '@/blocks/Collapsible/config'
 import { ContactReference } from '@/blocks/ContactReference/config'
@@ -58,19 +57,6 @@ const columnFields: Field[] = [
     }),
     label: false,
   },
-  {
-    name: 'enableLink',
-    type: 'checkbox',
-  },
-  link({
-    overrides: {
-      admin: {
-        condition: (_data, siblingData) => {
-          return Boolean(siblingData?.enableLink)
-        },
-      },
-    },
-  }),
 ]
 
 export const Content: Block = {

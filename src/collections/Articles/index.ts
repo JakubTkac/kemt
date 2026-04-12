@@ -39,6 +39,11 @@ export const Articles: CollectionConfig = {
     group: { en: 'Articles', sk: 'Články' },
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'publishedAt', 'updatedAt'],
+    components: {
+      beforeListTable: [
+        'src/collections/Articles/ScrapeArticlesButton',
+      ],
+    },
     livePreview: {
       url: ({ data, req }) =>
         generatePreviewPath({

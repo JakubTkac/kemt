@@ -1,0 +1,102 @@
+import type { GlobalConfig } from 'payload'
+
+export const WebsiteSettings: GlobalConfig = {
+  slug: 'website-settings',
+  access: {
+    read: () => true,
+  },
+  admin: {
+    group: { en: 'Settings', sk: 'Nastavenia' },
+  },
+  fields: [
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: { en: 'General', sk: 'Všeobecné' },
+          fields: [
+            {
+              name: 'departmentName',
+              type: 'text',
+              label: { en: 'Department Abbreviation', sk: 'Skratka katedry' },
+              required: true,
+              defaultValue: 'KPS',
+              admin: {
+                description: {
+                  en: 'Short name used in SEO titles (e.g. "Page Title | KPS"), Open Graph, and metadata',
+                  sk: 'Krátky názov použitý v SEO titulkoch (napr. "Názov stránky | KPS"), Open Graph a metadátach',
+                },
+              },
+            },
+            {
+              name: 'departmentFullName',
+              type: 'text',
+              label: { en: 'Department Full Name', sk: 'Celý názov katedry' },
+              localized: true,
+              defaultValue: 'Katedra počítačových sietí',
+              admin: {
+                description: {
+                  en: 'Full name for Open Graph site name and other places',
+                  sk: 'Celý názov pre Open Graph a ďalšie miesta',
+                },
+              },
+            },
+            {
+              name: 'favicon',
+              type: 'upload',
+              relationTo: 'media',
+              label: { en: 'Favicon', sk: 'Favicon' },
+              admin: {
+                description: {
+                  en: 'Browser tab icon. Recommended: 32x32 PNG or SVG',
+                  sk: 'Ikona v záložke prehliadača. Odporúčané: 32x32 PNG alebo SVG',
+                },
+              },
+            },
+            {
+              name: 'defaultOgImage',
+              type: 'upload',
+              relationTo: 'media',
+              label: { en: 'Default OG Image', sk: 'Predvolený OG obrázok' },
+              admin: {
+                description: {
+                  en: 'Default image shown when sharing pages on social media (1200x630 recommended). Used when page has no specific image.',
+                  sk: 'Predvolený obrázok pri zdieľaní stránok na sociálnych sieťach (odporúčané 1200x630). Použije sa, keď stránka nemá vlastný obrázok.',
+                },
+              },
+            },
+          ],
+        },
+        {
+          label: { en: 'SEO & Analytics', sk: 'SEO a analytika' },
+          fields: [
+            {
+              name: 'metaDescription',
+              type: 'textarea',
+              label: { en: 'Default Meta Description', sk: 'Predvolený meta popis' },
+              localized: true,
+              admin: {
+                description: {
+                  en: 'Fallback description for pages without their own meta description',
+                  sk: 'Záložný popis pre stránky bez vlastného meta popisu',
+                },
+              },
+            },
+            {
+              name: 'googleAnalyticsId',
+              type: 'text',
+              label: { en: 'Google Analytics ID', sk: 'Google Analytics ID' },
+              admin: {
+                placeholder: 'G-XXXXXXXXXX',
+                description: {
+                  en: 'Google Analytics 4 Measurement ID. Leave empty to disable.',
+                  sk: 'Google Analytics 4 Measurement ID. Nechajte prázdne pre deaktiváciu.',
+                },
+              },
+            },
+          ],
+        },
+      ],
+    },
+  ],
+}

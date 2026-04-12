@@ -8,33 +8,20 @@ import {
   InlineToolbarFeature,
   ItalicFeature,
   LinkFeature,
+  OrderedListFeature,
   ParagraphFeature,
-  lexicalEditor,
   UnderlineFeature,
+  UnorderedListFeature,
+  TextStateFeature,
+  defaultColors,
+  lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 
 import { FileLink } from '@/blocks/FileLink/config'
+import { Image } from '@/blocks/Image/config'
+import { ContactReference } from '@/blocks/ContactReference/config'
+import { SubjectReference } from '@/blocks/SubjectReference/config'
 import { linkableCollections } from '@/fields/linkCollections'
-
-// Dedicated editor for Collapsible content — includes FileLink but NOT Collapsible
-// (to avoid infinite recursion since defaultLexical includes Collapsible)
-const collapsibleEditor = lexicalEditor({
-  features: [
-    ParagraphFeature(),
-    HeadingFeature({ enabledHeadingSizes: ['h3', 'h4'] }),
-    UnderlineFeature(),
-    BoldFeature(),
-    ItalicFeature(),
-    FixedToolbarFeature(),
-    InlineToolbarFeature(),
-    BlocksFeature({
-      blocks: [FileLink],
-    }),
-    LinkFeature({
-      enabledCollections: linkableCollections,
-    }),
-  ],
-})
 
 export const Collapsible: Block = {
   slug: 'collapsible',
@@ -54,11 +41,49 @@ export const Collapsible: Block = {
       localized: true,
     },
     {
+      name: 'image',
+      type: 'upload',
+      relationTo: 'media',
+      label: { en: 'Image', sk: 'Obrázok' },
+      admin: {
+        description: {
+          en: 'Optional image displayed in the header (e.g. flag, icon)',
+          sk: 'Voliteľný obrázok zobrazený v hlavičke (napr. vlajka, ikona)',
+        },
+      },
+    },
+    {
       name: 'content',
       type: 'richText',
       localized: true,
       label: { en: 'Content', sk: 'Obsah' },
-      editor: collapsibleEditor,
+      // Full editor matching Section — all formatting + inline blocks
+      // Does NOT include Collapsible itself (prevents recursion)
+      editor: lexicalEditor({
+        features: [
+          ParagraphFeature(),
+          HeadingFeature({ enabledHeadingSizes: ['h3', 'h4'] }),
+          UnderlineFeature(),
+          BoldFeature(),
+          ItalicFeature(),
+          TextStateFeature({
+            state: {
+              color: defaultColors.text,
+              background: defaultColors.background,
+            },
+          }),
+          UnorderedListFeature(),
+          OrderedListFeature(),
+          FixedToolbarFeature(),
+          InlineToolbarFeature(),
+          BlocksFeature({
+            blocks: [Image, FileLink, ContactReference, SubjectReference],
+          }),
+          LinkFeature({
+            enabledCollections: linkableCollections,
+          }),
+        ],
+      }),
     },
   ],
 }

@@ -4,11 +4,12 @@ import type { Media, Page, Article, Contact, Subject, Config } from '../payload-
 
 import { mergeOpenGraph } from './mergeOpenGraph'
 import { getServerSideURL } from './getURL'
+import { getWebsiteSettings, getDepartmentName } from './getWebsiteSettings'
 
-const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
+const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null, fallbackUrl?: string) => {
   const serverUrl = getServerSideURL()
 
-  let url = serverUrl + '/kemt_logo.webp'
+  let url = fallbackUrl || serverUrl + '/kemt_logo.webp'
 
   if (image && typeof image === 'object' && 'url' in image) {
     const ogUrl = image.sizes?.og?.url
@@ -23,10 +24,16 @@ export const generateMeta = async (args: {
   doc: Partial<Page> | Partial<Article> | Partial<Contact> | Partial<Subject> | null
 }): Promise<Metadata> => {
   const { doc } = args
+  const settings = await getWebsiteSettings()
+  const deptName = getDepartmentName(settings)
 
-  const ogImage = getImageURL(doc?.meta?.image)
+  const defaultOgUrl = settings.defaultOgImage && typeof settings.defaultOgImage === 'object'
+    ? getServerSideURL() + (settings.defaultOgImage.sizes?.og?.url || settings.defaultOgImage.url)
+    : undefined
 
-  const title = doc?.meta?.title ? doc?.meta?.title + ' | KEMT Faculty' : 'KEMT Faculty'
+  const ogImage = getImageURL(doc?.meta?.image, defaultOgUrl)
+
+  const title = doc?.meta?.title ? `${doc.meta.title} | ${deptName}` : deptName
 
   return {
     description: doc?.meta?.description,

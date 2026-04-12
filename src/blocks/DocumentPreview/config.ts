@@ -22,6 +22,9 @@ export const DocumentPreview: Block = {
           relationTo: 'media',
           required: true,
           label: { en: 'PDF File', sk: 'PDF súbor' },
+          filterOptions: {
+            mimeType: { contains: 'pdf' },
+          },
           admin: {
             description: {
               en: 'Upload the PDF document',

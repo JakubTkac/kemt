@@ -1,12 +1,5 @@
 import type { Block } from 'payload'
 
-import {
-  FixedToolbarFeature,
-  HeadingFeature,
-  InlineToolbarFeature,
-  lexicalEditor,
-} from '@payloadcms/richtext-lexical'
-
 import { linkGroup } from '../../fields/linkGroup'
 
 export const CallToAction: Block = {
@@ -16,25 +9,22 @@ export const CallToAction: Block = {
   admin: { group: { en: 'Text', sk: 'Text' } },
   fields: [
     {
-      name: 'richText',
-      type: 'richText',
+      name: 'heading',
+      type: 'text',
+      label: { en: 'Heading', sk: 'Nadpis' },
+      required: true,
       localized: true,
-      editor: lexicalEditor({
-        features: ({ rootFeatures }) => {
-          return [
-            ...rootFeatures,
-            HeadingFeature({ enabledHeadingSizes: ['h1', 'h2', 'h3', 'h4'] }),
-            FixedToolbarFeature(),
-            InlineToolbarFeature(),
-          ]
-        },
-      }),
-      label: false,
+    },
+    {
+      name: 'description',
+      type: 'textarea',
+      label: { en: 'Description', sk: 'Popis' },
+      localized: true,
     },
     linkGroup({
       appearances: ['default', 'outline'],
       overrides: {
-        maxRows: 2,
+        maxRows: 4,
       },
     }),
   ],

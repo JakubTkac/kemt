@@ -14,7 +14,7 @@ import { getServerSideURL } from '@/utilities/getURL'
 import { extractTextFromBlocks } from '@/utilities/extractTextFromBlocks'
 
 const generateTitle: GenerateTitle<Article | Page | Subject | Contact> = ({ doc }) => {
-  if (!doc) return 'KEMT'
+  if (!doc) return 'KPS'
 
   // Subject: "Name - Abbreviation (Code)"
   const d = doc as unknown as Record<string, unknown>
@@ -27,12 +27,12 @@ const generateTitle: GenerateTitle<Article | Page | Subject | Contact> = ({ doc 
 
   // Contact: use fullName
   if (d.fullName) {
-    return `${d.fullName} | KEMT`
+    return `${d.fullName} | KPS`
   }
 
   // Article/Page
-  if ('title' in doc && doc.title) return `${doc.title} | KEMT`
-  return 'KEMT'
+  if ('title' in doc && doc.title) return `${doc.title} | KPS`
+  return 'KPS'
 }
 
 const generateDescription: (args: { doc: Record<string, unknown> }) => string = ({ doc }) => {

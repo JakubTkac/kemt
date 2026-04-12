@@ -23,6 +23,22 @@ export const Media: CollectionConfig = {
     read: anyone,
     update: authenticated,
   },
+  hooks: {
+    beforeChange: [
+      ({ data, req }) => {
+        // Auto-generate alt text from filename if not provided
+        if (!data?.alt && req?.file?.name) {
+          const name = req.file.name
+            .replace(/\.[^.]+$/, '') // remove extension
+            .replace(/[-_]+/g, ' ') // replace dashes/underscores with spaces
+            .replace(/\b\w/g, (c: string) => c.toUpperCase()) // capitalize words
+            .trim()
+          data.alt = name
+        }
+        return data
+      },
+    ],
+  },
   fields: [
     {
       name: 'alt',

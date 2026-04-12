@@ -17,7 +17,8 @@ import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { resolveNavigationContext } from '@/utilities/resolveNavigation'
-import type { MainNavigation } from '@/payload-types'
+import type { MainNavigation, FindMore } from '@/payload-types'
+import { FindMoreComponent } from '@/globals/FindMore/Component'
 import type { NavItem } from '@/utilities/resolveNavUrl'
 
 export async function generateStaticParams() {
@@ -84,11 +85,17 @@ export default async function Page({ params: paramsPromise }: Args) {
     navContext = resolveNavigationContext(items, page.id)
   }
 
+  let findMoreData: FindMore | null = null
+  if (page.showFindMore) {
+    findMoreData = (await getCachedGlobal('find-more', 1, locale)()) as FindMore
+  }
+
   const isHomePage = page.pageType === 'home'
   const showBreadcrumbs = page.showBreadcrumbs && navContext?.breadcrumbs
   const showSideNav = page.showSideNav && navContext
   const showTableOfContents = page.showTableOfContents
   const showChildPages = page.showChildPages && navContext?.children && navContext.children.length > 0
+  const showFindMore = page.showFindMore && findMoreData
   const showTitle = !isHomePage
   const hasSidebar = showSideNav || showTableOfContents
 
@@ -115,8 +122,8 @@ export default async function Page({ params: paramsPromise }: Args) {
             <div className="min-w-0 [&_.container]:max-w-full [&_.container]:px-0">
               {showBreadcrumbs && <Breadcrumbs items={navContext!.breadcrumbs} locale={locale} />}
               {showTitle && (
-                <div className="flex w-full flex-col border-b border-border pb-10 gap-7">
-                  <h1 className="text-3xl leading-tight font-semibold md:text-[39px]">
+                <div className="flex w-full flex-col border-b border-border pb-10 gap-7 mt-6">
+                  <h1 className="border-l-4 border-primary pl-3 text-3xl leading-tight font-semibold md:text-[39px]">
                     {page.title}
                   </h1>
                 </div>
@@ -154,6 +161,8 @@ export default async function Page({ params: paramsPromise }: Args) {
           )}
         </>
       )}
+
+      {showFindMore && <FindMoreComponent data={findMoreData!} />}
     </article>
   )
 }

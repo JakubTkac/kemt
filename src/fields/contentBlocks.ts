@@ -17,6 +17,11 @@ import { PageLinks } from '@/blocks/PageLinks/config'
 import { Map } from '@/blocks/Map/config'
 import { DocumentPreview } from '@/blocks/DocumentPreview/config'
 import { ArticleReference } from '@/blocks/ArticleReference/config'
+import { FeatureCard } from '@/blocks/FeatureCard/config'
+import { LogoGrid } from '@/blocks/LogoGrid/config'
+import { BarList } from '@/blocks/BarList/config'
+import { Testimonial } from '@/blocks/Testimonial/config'
+import { Container } from '@/blocks/Container/config'
 
 export const articleBlocks: Block[] = [
   Content,
@@ -36,6 +41,11 @@ export const articleBlocks: Block[] = [
   Map,
   DocumentPreview,
   ArticleReference,
+  FeatureCard,
+  LogoGrid,
+  BarList,
+  Testimonial,
+  Container,
 ]
 
 export const contactBlocks: Block[] = [

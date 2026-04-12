@@ -9,6 +9,7 @@ import { useLivePreview } from '@payloadcms/live-preview-react'
 import * as Separator from '@radix-ui/react-separator'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import * as NavigationMenu from '@radix-ui/react-navigation-menu'
+import { reopenCookieConsent } from '@/components/CookieConsent'
 
 interface FooterClientProps {
   data: Footer
@@ -165,19 +166,24 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData, l
           <div className="py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <p className="text-sm text-gray-500">{data?.bottom?.copyright}</p>
 
-            {data?.bottom?.links && data.bottom.links.length > 0 && (
-              <nav aria-label="Legal links" className="flex flex-wrap gap-4 md:gap-6">
-                {data.bottom.links.map((link, index) => (
-                  <Link
-                    key={index}
-                    href={link.url || '#'}
-                    className="text-sm underline hover:no-underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </nav>
-            )}
+            <nav aria-label="Legal links" className="flex flex-wrap gap-4 md:gap-6">
+              {data?.bottom?.links?.map((link, index) => (
+                <Link
+                  key={index}
+                  href={link.url || '#'}
+                  className="text-sm underline hover:no-underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
+                >
+                  {link.label}
+                </Link>
+              ))}
+              <button
+                type="button"
+                onClick={reopenCookieConsent}
+                className="text-sm underline hover:no-underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded cursor-pointer"
+              >
+                Cookies
+              </button>
+            </nav>
           </div>
         </div>
       </footer>

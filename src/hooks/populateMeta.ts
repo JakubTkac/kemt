@@ -31,11 +31,11 @@ export const populateMeta: CollectionBeforeChangeHook = ({ data, operation }) =>
     }
     // Contact pattern
     else if (data.fullName) {
-      title = `${data.fullName} | KEMT`
+      title = `${data.fullName} | KPS`
     }
     // Page/Article pattern
     else if (data.title) {
-      title = `${data.title} | KEMT`
+      title = `${data.title} | KPS`
     }
 
     if (title) {

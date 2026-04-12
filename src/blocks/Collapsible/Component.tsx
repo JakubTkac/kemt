@@ -1,14 +1,21 @@
 'use client'
 
 import React, { useState } from 'react'
+import NextImage from 'next/image'
 import { ChevronDown, ChevronUp } from 'lucide-react'
-import type { CollapsibleBlock } from '@/payload-types'
+import type { CollapsibleBlock, Media } from '@/payload-types'
 import RichText from '@/components/RichText'
 
 type Props = CollapsibleBlock & { className?: string }
 
-export const CollapsibleBlockComponent: React.FC<Props> = ({ title, content, className }) => {
+export const CollapsibleBlockComponent: React.FC<Props> = ({
+  title,
+  image,
+  content,
+  className,
+}) => {
   const [open, setOpen] = useState(false)
+  const media = image as Media | undefined
 
   if (!title) return null
 
@@ -17,10 +24,21 @@ export const CollapsibleBlockComponent: React.FC<Props> = ({ title, content, cla
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between bg-[#F3F3F3] px-5 py-4 text-base font-medium text-[#111111] cursor-pointer transition-colors hover:bg-[#E8E8E8]"
+        className="flex w-full items-center justify-between bg-primary/15 px-5 py-4 text-base font-medium text-[#111111] cursor-pointer transition-colors hover:bg-primary/25"
         aria-expanded={open}
       >
-        <span>{title}</span>
+        <span className="flex items-center gap-3">
+          {media?.url && (
+            <NextImage
+              src={media.url}
+              alt={media.alt || title}
+              width={48}
+              height={32}
+              className="h-full w-full object-cover"
+            />
+          )}
+          {title}
+        </span>
         {open ? (
           <ChevronUp className="w-5 h-5 shrink-0" />
         ) : (

@@ -1,0 +1,56 @@
+import type { Block } from 'payload'
+
+export const Testimonial: Block = {
+  slug: 'testimonial',
+  imageURL: '/blocks/testimonial.svg',
+  interfaceName: 'TestimonialBlock',
+  labels: {
+    singular: { en: 'Testimonial', sk: 'Referencia' },
+    plural: { en: 'Testimonials', sk: 'Referencie' },
+  },
+  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
+  fields: [
+    {
+      name: 'items',
+      type: 'array',
+      label: { en: 'Testimonials', sk: 'Referencie' },
+      minRows: 1,
+      fields: [
+        {
+          name: 'avatar',
+          type: 'upload',
+          relationTo: 'media',
+          label: { en: 'Avatar', sk: 'Fotografia' },
+          admin: {
+            description: {
+              en: 'Optional photo. A placeholder will be shown if empty.',
+              sk: 'Voliteľná fotografia. Ak je prázdna, zobrazí sa zástupný obrázok.',
+            },
+          },
+        },
+        {
+          name: 'name',
+          type: 'text',
+          label: { en: 'Name', sk: 'Meno' },
+          required: true,
+          localized: true,
+        },
+        {
+          name: 'subtitle',
+          type: 'text',
+          label: { en: 'Position / Company', sk: 'Pozícia / Firma' },
+          localized: true,
+        },
+        {
+          name: 'quote',
+          type: 'textarea',
+          label: { en: 'Quote', sk: 'Citát' },
+          localized: true,
+        },
+      ],
+      admin: {
+        initCollapsed: true,
+      },
+    },
+  ],
+}

@@ -26,6 +26,8 @@ import { ArticleTranslations } from './globals/ArticleTranslations/config'
 import { ContactTranslations } from './globals/ContactTranslations/config'
 import { SubjectTranslations } from './globals/SubjectTranslations/config'
 import { UiTranslations } from './globals/UiTranslations/config'
+import { FindMore } from './globals/FindMore/config'
+import { WebsiteSettings } from './globals/WebsiteSettings/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
@@ -87,6 +89,7 @@ export default buildConfig({
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URI || '',
+      max: 3,
     },
     push: true, // Enable auto schema push in development
   }),
@@ -114,6 +117,8 @@ export default buildConfig({
     ContactTranslations,
     SubjectTranslations,
     UiTranslations,
+    FindMore,
+    WebsiteSettings,
   ],
   plugins,
   secret: process.env.PAYLOAD_SECRET,

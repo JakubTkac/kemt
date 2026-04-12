@@ -3,14 +3,14 @@ import { getServerSideURL } from './getURL'
 
 const defaultOpenGraph: Metadata['openGraph'] = {
   type: 'website',
-  description: 'KEMT Faculty',
+  description: '',
   images: [
     {
       url: `${getServerSideURL()}/kemt_logo.webp`,
     },
   ],
-  siteName: 'KEMT Faculty',
-  title: 'KEMT Faculty',
+  siteName: 'KPS',
+  title: 'KPS',
 }
 
 export const mergeOpenGraph = (og?: Metadata['openGraph']): Metadata['openGraph'] => {

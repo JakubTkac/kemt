@@ -27,6 +27,11 @@ import { PageLinks } from '../../blocks/PageLinks/config'
 import { Map } from '../../blocks/Map/config'
 import { DocumentPreview } from '../../blocks/DocumentPreview/config'
 import { ArticleReference } from '../../blocks/ArticleReference/config'
+import { FeatureCard } from '../../blocks/FeatureCard/config'
+import { LogoGrid } from '../../blocks/LogoGrid/config'
+import { BarList } from '../../blocks/BarList/config'
+import { Testimonial } from '../../blocks/Testimonial/config'
+import { Container } from '../../blocks/Container/config'
 import { slugField } from 'payload'
 import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
@@ -118,6 +123,11 @@ export const Pages: CollectionConfig<'pages'> = {
                 Map,
                 DocumentPreview,
                 ArticleReference,
+                FeatureCard,
+                LogoGrid,
+                BarList,
+                Testimonial,
+                Container,
               ],
               required: true,
               admin: {
@@ -223,6 +233,19 @@ export const Pages: CollectionConfig<'pages'> = {
         description: {
           en: 'Display a list of child pages from the navigation tree below the content.',
           sk: 'Zobrazuje zoznam podstránok z navigačného stromu pod obsahom.',
+        },
+      },
+    },
+    {
+      name: 'showFindMore',
+      type: 'checkbox',
+      defaultValue: false,
+      label: { en: 'Show Find More', sk: 'Zobraziť Zistiť viac' },
+      admin: {
+        position: 'sidebar',
+        description: {
+          en: 'Display the "Find More" link section at the bottom of the page.',
+          sk: 'Zobrazuje sekciu „Zistiť viac" s odkazmi v spodnej časti stránky.',
         },
       },
     },

@@ -132,6 +132,8 @@ export interface Config {
     'contact-translations': ContactTranslation;
     'subject-translations': SubjectTranslation;
     'ui-translations': UiTranslation;
+    'find-more': FindMore;
+    'website-settings': WebsiteSetting;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
@@ -142,6 +144,8 @@ export interface Config {
     'contact-translations': ContactTranslationsSelect<false> | ContactTranslationsSelect<true>;
     'subject-translations': SubjectTranslationsSelect<false> | SubjectTranslationsSelect<true>;
     'ui-translations': UiTranslationsSelect<false> | UiTranslationsSelect<true>;
+    'find-more': FindMoreSelect<false> | FindMoreSelect<true>;
+    'website-settings': WebsiteSettingsSelect<false> | WebsiteSettingsSelect<true>;
   };
   locale: 'sk' | 'en';
   widgets: {
@@ -196,21 +200,8 @@ export interface Page {
         blockType: 'heading';
       }
     | {
-        richText?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
+        heading: string;
+        description?: string | null;
         links?:
           | {
               link: {
@@ -258,26 +249,6 @@ export interface Page {
                 };
                 [k: string]: unknown;
               } | null;
-              enableLink?: boolean | null;
-              link?: {
-                type?: ('reference' | 'custom') | null;
-                newTab?: boolean | null;
-                reference?:
-                  | ({
-                      relationTo: 'pages';
-                      value: number | Page;
-                    } | null)
-                  | ({
-                      relationTo: 'articles';
-                      value: number | Article;
-                    } | null);
-                url?: string | null;
-                label: string;
-                /**
-                 * Choose how the link should be rendered.
-                 */
-                appearance?: ('default' | 'outline') | null;
-              };
               id?: string | null;
             }[]
           | null;
@@ -326,6 +297,10 @@ export interface Page {
       }
     | {
         title: string;
+        /**
+         * Optional image displayed in the header (e.g. flag, icon)
+         */
+        image?: (number | null) | Media;
         content?: {
           root: {
             type: string;
@@ -427,7 +402,9 @@ export interface Page {
       }
     | {
         text: string;
+        style?: ('outline' | 'primary' | 'dark') | null;
         size?: ('full' | 'auto') | null;
+        align?: ('left' | 'center' | 'right') | null;
         link?: {
           type?: ('reference' | 'custom') | null;
           newTab?: boolean | null;
@@ -549,6 +526,117 @@ export interface Page {
         blockName?: string | null;
         blockType: 'articleReference';
       }
+    | {
+        image: number | Media;
+        title: string;
+        description?: string | null;
+        tag?: ('none' | 'new' | 'recommended' | 'popular' | 'updated' | 'custom') | null;
+        customTag?: string | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+        };
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'featureCard';
+      }
+    | {
+        columns?: ('3' | '4' | '5' | '6' | '7' | '8') | null;
+        grayscale?: boolean | null;
+        showDescriptions?: boolean | null;
+        items?:
+          | {
+              image: number | Media;
+              description?: string | null;
+              /**
+               * Optional link — logo will be clickable
+               */
+              link?: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'articles';
+                      value: number | Article;
+                    } | null);
+                url?: string | null;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'logoGrid';
+      }
+    | {
+        items?:
+          | {
+              label: string;
+              width: number;
+              /**
+               * 0% = darkest shade, 50% = primary color, 100% = lightest shade
+               */
+              lightness: number;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'barList';
+      }
+    | {
+        items?:
+          | {
+              /**
+               * Optional photo. A placeholder will be shown if empty.
+               */
+              avatar?: (number | null) | Media;
+              name: string;
+              subtitle?: string | null;
+              quote?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'testimonial';
+      }
+    | {
+        backgroundColor?: ('none' | 'dark' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
+        customBackgroundColor?: string | null;
+        content?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'container';
+      }
   )[];
   meta?: {
     title?: string | null;
@@ -589,6 +677,10 @@ export interface Page {
    * Display a list of child pages from the navigation tree below the content.
    */
   showChildPages?: boolean | null;
+  /**
+   * Display the "Find More" link section at the bottom of the page.
+   */
+  showFindMore?: boolean | null;
   publishedAt?: string | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
@@ -780,26 +872,6 @@ export interface Article {
                     };
                     [k: string]: unknown;
                   } | null;
-                  enableLink?: boolean | null;
-                  link?: {
-                    type?: ('reference' | 'custom') | null;
-                    newTab?: boolean | null;
-                    reference?:
-                      | ({
-                          relationTo: 'pages';
-                          value: number | Page;
-                        } | null)
-                      | ({
-                          relationTo: 'articles';
-                          value: number | Article;
-                        } | null);
-                    url?: string | null;
-                    label: string;
-                    /**
-                     * Choose how the link should be rendered.
-                     */
-                    appearance?: ('default' | 'outline') | null;
-                  };
                   id?: string | null;
                 }[]
               | null;
@@ -903,6 +975,10 @@ export interface Article {
           }
         | {
             title: string;
+            /**
+             * Optional image displayed in the header (e.g. flag, icon)
+             */
+            image?: (number | null) | Media;
             content?: {
               root: {
                 type: string;
@@ -952,7 +1028,9 @@ export interface Article {
         | CallToActionBlock
         | {
             text: string;
+            style?: ('outline' | 'primary' | 'dark') | null;
             size?: ('full' | 'auto') | null;
+            align?: ('left' | 'center' | 'right') | null;
             link?: {
               type?: ('reference' | 'custom') | null;
               newTab?: boolean | null;
@@ -1074,6 +1152,11 @@ export interface Article {
             blockName?: string | null;
             blockType: 'articleReference';
           }
+        | FeatureCardBlock
+        | LogoGridBlock
+        | BarListBlock
+        | TestimonialBlock
+        | ContainerBlock
       )[]
     | null;
   meta?: {
@@ -1136,26 +1219,6 @@ export interface Contact {
                     };
                     [k: string]: unknown;
                   } | null;
-                  enableLink?: boolean | null;
-                  link?: {
-                    type?: ('reference' | 'custom') | null;
-                    newTab?: boolean | null;
-                    reference?:
-                      | ({
-                          relationTo: 'pages';
-                          value: number | Page;
-                        } | null)
-                      | ({
-                          relationTo: 'articles';
-                          value: number | Article;
-                        } | null);
-                    url?: string | null;
-                    label: string;
-                    /**
-                     * Choose how the link should be rendered.
-                     */
-                    appearance?: ('default' | 'outline') | null;
-                  };
                   id?: string | null;
                 }[]
               | null;
@@ -1246,6 +1309,10 @@ export interface Contact {
           }
         | {
             title: string;
+            /**
+             * Optional image displayed in the header (e.g. flag, icon)
+             */
+            image?: (number | null) | Media;
             content?: {
               root: {
                 type: string;
@@ -1288,7 +1355,9 @@ export interface Contact {
           }
         | {
             text: string;
+            style?: ('outline' | 'primary' | 'dark') | null;
             size?: ('full' | 'auto') | null;
+            align?: ('left' | 'center' | 'right') | null;
             link?: {
               type?: ('reference' | 'custom') | null;
               newTab?: boolean | null;
@@ -1517,6 +1586,10 @@ export interface Subject {
         | TableBlock
         | {
             title: string;
+            /**
+             * Optional image displayed in the header (e.g. flag, icon)
+             */
+            image?: (number | null) | Media;
             content?: {
               root: {
                 type: string;
@@ -1671,26 +1744,6 @@ export interface ContentBlock {
           };
           [k: string]: unknown;
         } | null;
-        enableLink?: boolean | null;
-        link?: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'articles';
-                value: number | Article;
-              } | null);
-          url?: string | null;
-          label: string;
-          /**
-           * Choose how the link should be rendered.
-           */
-          appearance?: ('default' | 'outline') | null;
-        };
         id?: string | null;
       }[]
     | null;
@@ -1799,7 +1852,9 @@ export interface GalleryBlock {
  */
 export interface ButtonLinkBlock {
   text: string;
+  style?: ('outline' | 'primary' | 'dark') | null;
   size?: ('full' | 'auto') | null;
+  align?: ('left' | 'center' | 'right') | null;
   link?: {
     type?: ('reference' | 'custom') | null;
     newTab?: boolean | null;
@@ -1961,21 +2016,8 @@ export interface ContactCategory {
  * via the `definition` "CallToActionBlock".
  */
 export interface CallToActionBlock {
-  richText?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
+  heading: string;
+  description?: string | null;
   links?:
     | {
         link: {
@@ -2003,6 +2045,137 @@ export interface CallToActionBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'cta';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeatureCardBlock".
+ */
+export interface FeatureCardBlock {
+  image: number | Media;
+  title: string;
+  description?: string | null;
+  tag?: ('none' | 'new' | 'recommended' | 'popular' | 'updated' | 'custom') | null;
+  customTag?: string | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'articles';
+          value: number | Article;
+        } | null);
+    url?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'featureCard';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LogoGridBlock".
+ */
+export interface LogoGridBlock {
+  columns?: ('3' | '4' | '5' | '6' | '7' | '8') | null;
+  grayscale?: boolean | null;
+  showDescriptions?: boolean | null;
+  items?:
+    | {
+        image: number | Media;
+        description?: string | null;
+        /**
+         * Optional link — logo will be clickable
+         */
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'logoGrid';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BarListBlock".
+ */
+export interface BarListBlock {
+  items?:
+    | {
+        label: string;
+        width: number;
+        /**
+         * 0% = darkest shade, 50% = primary color, 100% = lightest shade
+         */
+        lightness: number;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'barList';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TestimonialBlock".
+ */
+export interface TestimonialBlock {
+  items?:
+    | {
+        /**
+         * Optional photo. A placeholder will be shown if empty.
+         */
+        avatar?: (number | null) | Media;
+        name: string;
+        subtitle?: string | null;
+        quote?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'testimonial';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContainerBlock".
+ */
+export interface ContainerBlock {
+  backgroundColor?: ('none' | 'dark' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
+  customBackgroundColor?: string | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'container';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2290,6 +2463,8 @@ export interface QuickLinksBlock {
  */
 export interface SectionBlock {
   heading: string;
+  backgroundColor?: ('none' | 'dark' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
+  customBackgroundColor?: string | null;
   content?: {
     root: {
       type: string;
@@ -2695,6 +2870,11 @@ export interface PagesSelect<T extends boolean = true> {
         map?: T | MapBlockSelect<T>;
         documentPreview?: T | DocumentPreviewBlockSelect<T>;
         articleReference?: T | ArticleReferenceBlockSelect<T>;
+        featureCard?: T | FeatureCardBlockSelect<T>;
+        logoGrid?: T | LogoGridBlockSelect<T>;
+        barList?: T | BarListBlockSelect<T>;
+        testimonial?: T | TestimonialBlockSelect<T>;
+        container?: T | ContainerBlockSelect<T>;
       };
   meta?:
     | T
@@ -2708,6 +2888,7 @@ export interface PagesSelect<T extends boolean = true> {
   showSideNav?: T;
   showTableOfContents?: T;
   showChildPages?: T;
+  showFindMore?: T;
   publishedAt?: T;
   generateSlug?: T;
   slug?: T;
@@ -2750,7 +2931,8 @@ export interface HeadingBlockSelect<T extends boolean = true> {
  * via the `definition` "CallToActionBlock_select".
  */
 export interface CallToActionBlockSelect<T extends boolean = true> {
-  richText?: T;
+  heading?: T;
+  description?: T;
   links?:
     | T
     | {
@@ -2779,17 +2961,6 @@ export interface ContentBlockSelect<T extends boolean = true> {
     | {
         size?: T;
         richText?: T;
-        enableLink?: T;
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-              appearance?: T;
-            };
         id?: T;
       };
   id?: T;
@@ -2881,6 +3052,8 @@ export interface QuickLinksBlockSelect<T extends boolean = true> {
  */
 export interface SectionBlockSelect<T extends boolean = true> {
   heading?: T;
+  backgroundColor?: T;
+  customBackgroundColor?: T;
   content?: T;
   id?: T;
   blockName?: T;
@@ -2906,6 +3079,7 @@ export interface GalleryBlockSelect<T extends boolean = true> {
  */
 export interface CollapsibleBlockSelect<T extends boolean = true> {
   title?: T;
+  image?: T;
   content?: T;
   id?: T;
   blockName?: T;
@@ -3001,7 +3175,9 @@ export interface SubjectReferenceBlockSelect<T extends boolean = true> {
  */
 export interface ButtonLinkBlockSelect<T extends boolean = true> {
   text?: T;
+  style?: T;
   size?: T;
+  align?: T;
   link?:
     | T
     | {
@@ -3084,6 +3260,97 @@ export interface DocumentPreviewBlockSelect<T extends boolean = true> {
  */
 export interface ArticleReferenceBlockSelect<T extends boolean = true> {
   articles?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeatureCardBlock_select".
+ */
+export interface FeatureCardBlockSelect<T extends boolean = true> {
+  image?: T;
+  title?: T;
+  description?: T;
+  tag?: T;
+  customTag?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LogoGridBlock_select".
+ */
+export interface LogoGridBlockSelect<T extends boolean = true> {
+  columns?: T;
+  grayscale?: T;
+  showDescriptions?: T;
+  items?:
+    | T
+    | {
+        image?: T;
+        description?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BarListBlock_select".
+ */
+export interface BarListBlockSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        label?: T;
+        width?: T;
+        lightness?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TestimonialBlock_select".
+ */
+export interface TestimonialBlockSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        avatar?: T;
+        name?: T;
+        subtitle?: T;
+        quote?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContainerBlock_select".
+ */
+export interface ContainerBlockSelect<T extends boolean = true> {
+  backgroundColor?: T;
+  customBackgroundColor?: T;
+  content?: T;
   id?: T;
   blockName?: T;
 }
@@ -3242,6 +3509,11 @@ export interface ArticlesSelect<T extends boolean = true> {
         map?: T | MapBlockSelect<T>;
         documentPreview?: T | DocumentPreviewBlockSelect<T>;
         articleReference?: T | ArticleReferenceBlockSelect<T>;
+        featureCard?: T | FeatureCardBlockSelect<T>;
+        logoGrid?: T | LogoGridBlockSelect<T>;
+        barList?: T | BarListBlockSelect<T>;
+        testimonial?: T | TestimonialBlockSelect<T>;
+        container?: T | ContainerBlockSelect<T>;
       };
   meta?:
     | T
@@ -4345,6 +4617,74 @@ export interface UiTranslation {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "find-more".
+ */
+export interface FindMore {
+  id: number;
+  heading: string;
+  columns?:
+    | {
+        links?:
+          | {
+              link: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'articles';
+                      value: number | Article;
+                    } | null);
+                url?: string | null;
+                label: string;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "website-settings".
+ */
+export interface WebsiteSetting {
+  id: number;
+  /**
+   * Short name used in SEO titles (e.g. "Page Title | KPS"), Open Graph, and metadata
+   */
+  departmentName: string;
+  /**
+   * Full name for Open Graph site name and other places
+   */
+  departmentFullName?: string | null;
+  /**
+   * Browser tab icon. Recommended: 32x32 PNG or SVG
+   */
+  favicon?: (number | null) | Media;
+  /**
+   * Default image shown when sharing pages on social media (1200x630 recommended). Used when page has no specific image.
+   */
+  defaultOgImage?: (number | null) | Media;
+  /**
+   * Fallback description for pages without their own meta description
+   */
+  metaDescription?: string | null;
+  /**
+   * Google Analytics 4 Measurement ID. Leave empty to disable.
+   */
+  googleAnalyticsId?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -4687,6 +5027,50 @@ export interface UiTranslationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "find-more_select".
+ */
+export interface FindMoreSelect<T extends boolean = true> {
+  heading?: T;
+  columns?:
+    | T
+    | {
+        links?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "website-settings_select".
+ */
+export interface WebsiteSettingsSelect<T extends boolean = true> {
+  departmentName?: T;
+  departmentFullName?: T;
+  favicon?: T;
+  defaultOgImage?: T;
+  metaDescription?: T;
+  googleAnalyticsId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
@@ -4757,10 +5141,34 @@ export interface FileLinkBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactReferenceBlock".
+ */
+export interface ContactReferenceBlock {
+  contacts: (number | Contact)[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contactReference';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SubjectReferenceBlock".
+ */
+export interface SubjectReferenceBlock {
+  subjects: (number | Subject)[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'subjectReference';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CollapsibleBlock".
  */
 export interface CollapsibleBlock {
   title: string;
+  /**
+   * Optional image displayed in the header (e.g. flag, icon)
+   */
+  image?: (number | null) | Media;
   content?: {
     root: {
       type: string;
@@ -4779,26 +5187,6 @@ export interface CollapsibleBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'collapsible';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ContactReferenceBlock".
- */
-export interface ContactReferenceBlock {
-  contacts: (number | Contact)[];
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'contactReference';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "SubjectReferenceBlock".
- */
-export interface SubjectReferenceBlock {
-  subjects: (number | Subject)[];
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'subjectReference';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

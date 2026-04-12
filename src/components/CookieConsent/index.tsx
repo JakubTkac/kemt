@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react'
 
-interface CookieConsentTranslations {
+export interface CookieConsentTranslations {
   cookieTitle?: string | null
   cookieDescription?: string | null
   cookiePreferences?: string | null
@@ -45,6 +45,15 @@ function setCookieConsent(prefs: CookiePreferences) {
   document.cookie = `${COOKIE_NAME}=${encodeURIComponent(JSON.stringify(prefs))};path=/;max-age=${COOKIE_MAX_AGE};SameSite=Lax`
 }
 
+// Global event to reopen the cookie banner from anywhere (e.g. footer link)
+const REOPEN_EVENT = 'cookie-consent-reopen'
+
+export function reopenCookieConsent() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(REOPEN_EVENT))
+  }
+}
+
 export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t }) => {
   const [visible, setVisible] = useState(false)
   const [showPreferences, setShowPreferences] = useState(false)
@@ -58,18 +67,31 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
     const existing = getCookieConsent()
     if (!existing) {
       setVisible(true)
+    } else {
+      setPrefs(existing)
     }
+
+    const handleReopen = () => {
+      const current = getCookieConsent()
+      if (current) setPrefs(current)
+      setShowPreferences(false)
+      setVisible(true)
+    }
+    window.addEventListener(REOPEN_EVENT, handleReopen)
+    return () => window.removeEventListener(REOPEN_EVENT, handleReopen)
   }, [])
 
   const handleAcceptAll = useCallback(() => {
     const allAccepted = { essential: true, analytics: true, marketing: true }
     setCookieConsent(allAccepted)
+    setPrefs(allAccepted)
     setVisible(false)
   }, [])
 
   const handleDecline = useCallback(() => {
     const essentialOnly = { essential: true, analytics: false, marketing: false }
     setCookieConsent(essentialOnly)
+    setPrefs(essentialOnly)
     setVisible(false)
   }, [])
 
@@ -80,110 +102,96 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
 
   if (!visible) return null
 
-  return (
-    <div
-      className="fixed bottom-0 left-0 right-0 z-[9999] bg-[#111] text-white"
-      role="dialog"
-      aria-label={t.cookieTitle || 'Cookie consent'}
-    >
-      <div className="container mx-auto px-4 py-6 sm:px-6 lg:px-8">
-        {/* Title */}
-        <h2 className="text-lg font-semibold text-primary mb-2">
-          {t.cookieTitle || 'Táto webová stránka používa cookies'}
-        </h2>
+  const CheckIcon = () => (
+    <svg className="w-5 h-5 mt-0.5 shrink-0 text-primary" viewBox="0 0 20 20" fill="currentColor">
+      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+    </svg>
+  )
 
+  const EmptyCheck = () => (
+    <div className="w-5 h-5 mt-0.5 shrink-0 border-2 border-gray-500 rounded-sm" />
+  )
+
+  return (
+    <div className="fixed bottom-0 left-1/2 -translate-x-1/2 z-[9999] w-full max-w-[1017px] mb-4 px-4" role="dialog" aria-label={t.cookieTitle || 'Cookie consent'}>
+      <div className="bg-[#111111] text-white px-6 py-6 sm:px-8 lg:px-14 xl:px-20 shadow-2xl">
         {/* Description */}
-        <p className="text-sm text-gray-300 mb-4 max-w-4xl leading-relaxed">
-          {t.cookieDescription}
+        <p className="text-[16px] leading-[24px] text-white mb-4 text-left">
+          {t.cookieDescription ||
+            'Používame cookies, ktoré pomáhajú webovej stránke fungovať, a tiež na sledovanie, ako s ňou interagujete. Cookies použijeme iba v prípade, že s tým súhlasíte kliknutím na "Prijať všetky cookies". Môžete si tiež nastaviť individuálne preferencie cookies.'}
         </p>
 
-        {/* Preferences panel */}
+        {/* Preferences panel — 2 columns */}
         {showPreferences && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4 mx-0 p-0 list-none">
             {/* Essential — always on */}
-            <label className="flex items-start gap-3 cursor-default">
-              <input
-                type="checkbox"
-                checked
-                disabled
-                className="mt-1 accent-primary h-4 w-4"
-              />
+            <li className="flex items-start gap-3 cursor-default">
+              <CheckIcon />
               <div>
-                <span className="font-semibold text-sm block">
+                <span className="font-semibold text-[14px] block text-white">
                   {t.cookieEssentialTitle || 'Nevyhnutné'}
                 </span>
-                <span className="text-xs text-gray-400 leading-snug block mt-1">
+                <span className="text-[14px] font-extralight leading-snug text-white block mt-1">
                   {t.cookieEssentialDescription}
                 </span>
               </div>
-            </label>
+            </li>
 
             {/* Analytics */}
-            <label className="flex items-start gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={prefs.analytics}
-                onChange={(e) => setPrefs((p) => ({ ...p, analytics: e.target.checked }))}
-                className="mt-1 accent-primary h-4 w-4 cursor-pointer"
-              />
+            <li
+              className="flex items-start gap-3 cursor-pointer"
+              onClick={() => setPrefs((p) => ({ ...p, analytics: !p.analytics }))}
+            >
+              {prefs.analytics ? <CheckIcon /> : <EmptyCheck />}
               <div>
-                <span className="font-semibold text-sm block">
+                <span className="font-semibold text-[14px] block text-white">
                   {t.cookieAnalyticsTitle || 'Analytické'}
                 </span>
-                <span className="text-xs text-gray-400 leading-snug block mt-1">
+                <span className="text-[14px] font-extralight leading-snug text-white block mt-1">
                   {t.cookieAnalyticsDescription}
                 </span>
               </div>
-            </label>
+            </li>
 
             {/* Marketing */}
-            <label className="flex items-start gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={prefs.marketing}
-                onChange={(e) => setPrefs((p) => ({ ...p, marketing: e.target.checked }))}
-                className="mt-1 accent-primary h-4 w-4 cursor-pointer"
-              />
+            <li
+              className="flex items-start gap-3 cursor-pointer"
+              onClick={() => setPrefs((p) => ({ ...p, marketing: !p.marketing }))}
+            >
+              {prefs.marketing ? <CheckIcon /> : <EmptyCheck />}
               <div>
-                <span className="font-semibold text-sm block">
+                <span className="font-semibold text-[14px] block text-white">
                   {t.cookieMarketingTitle || 'Marketingové'}
                 </span>
-                <span className="text-xs text-gray-400 leading-snug block mt-1">
+                <span className="text-[14px] font-extralight leading-snug text-white block mt-1">
                   {t.cookieMarketingDescription}
                 </span>
               </div>
-            </label>
-          </div>
+            </li>
+          </ul>
         )}
 
         {/* Actions */}
         <div className="flex flex-wrap items-center gap-3">
-          {showPreferences ? (
-            <button
-              onClick={handleSave}
-              className="text-sm underline underline-offset-2 text-white hover:text-primary transition-colors"
-            >
-              {t.cookieSave || 'Uložiť nastavenia cookies'}
-            </button>
-          ) : (
-            <button
-              onClick={() => setShowPreferences(true)}
-              className="text-sm underline underline-offset-2 text-white hover:text-primary transition-colors"
-            >
-              {t.cookiePreferences || 'Nastavenia cookies'}
-            </button>
-          )}
+          <button
+            onClick={showPreferences ? handleSave : () => setShowPreferences(true)}
+            className="text-[16px] underline underline-offset-2 text-white hover:text-primary transition-colors"
+          >
+            {showPreferences
+              ? (t.cookieSave || 'Uložiť nastavenia cookies')
+              : (t.cookiePreferences || 'Nastavenia cookies')}
+          </button>
 
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex items-center gap-2.5">
             <button
               onClick={handleDecline}
-              className="px-5 py-2.5 text-sm font-medium border border-gray-500 text-white hover:border-white transition-colors"
+              className="px-5 py-3 text-[16px] font-medium bg-primary text-primary-foreground hover:bg-primary/80 transition-colors"
             >
               {t.cookieDecline || 'Odmietnuť'}
             </button>
             <button
               onClick={handleAcceptAll}
-              className="px-5 py-2.5 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+              className="px-5 py-3 text-[16px] font-medium bg-primary text-primary-foreground hover:bg-primary/80 transition-colors"
             >
               {t.cookieAcceptAll || 'Prijať všetky cookies'}
             </button>
