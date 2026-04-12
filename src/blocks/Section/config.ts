@@ -15,6 +15,7 @@ import { Image } from '@/blocks/Image/config'
 
 export const Section: Block = {
   slug: 'section',
+  imageURL: '/blocks/section.svg',
   interfaceName: 'SectionBlock',
   labels: {
     singular: { en: 'Section', sk: 'Sekcia' },

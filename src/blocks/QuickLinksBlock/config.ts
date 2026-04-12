@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 export const QuickLinksBlock: Block = {
   slug: 'quickLinks',
+  imageURL: '/blocks/quick-links.svg',
   interfaceName: 'QuickLinksBlock',
   labels: {
     singular: { en: 'Quick Links', sk: 'Rýchle odkazy' },

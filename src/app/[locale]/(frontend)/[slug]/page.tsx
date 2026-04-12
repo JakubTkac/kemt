@@ -199,6 +199,7 @@ const queryPageBySlug = cache(async ({ slug, locale }: { slug: string; locale?: 
     draft,
     limit: 1,
     locale: locale || defaultLocale,
+    fallbackLocale: defaultLocale,
     pagination: false,
     overrideAccess: draft,
     where: {

@@ -66,6 +66,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData, l
                   <Media
                     resource={logoMedia}
                     imgClassName="h-16 w-auto"
+                    size="200px"
                   />
                 </div>
               )}

@@ -287,6 +287,15 @@ export interface Page {
       }
     | {
         image: number | Media;
+        size?: ('full' | 'large' | 'medium' | 'small') | null;
+        /**
+         * Override horizontal focal point (0 = left, 50 = center, 100 = right). Leave empty to use the value from media library.
+         */
+        focalX?: number | null;
+        /**
+         * Override vertical focal point (0 = top, 50 = center, 100 = bottom). Leave empty to use the value from media library.
+         */
+        focalY?: number | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'image';
@@ -346,6 +355,7 @@ export interface Page {
          * e.g. "pdf, 786kB" — shown in parentheses after the label.
          */
         fileInfo?: string | null;
+        icon?: ('document' | 'arrow' | 'download' | 'externalLink') | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'fileLink';
@@ -458,6 +468,7 @@ export interface Page {
         blockType: 'banner';
       }
     | {
+        size?: ('xs' | 'small' | 'medium' | 'large') | null;
         items?:
           | {
               label: string;
@@ -482,6 +493,61 @@ export interface Page {
         id?: string | null;
         blockName?: string | null;
         blockType: 'pageLinks';
+      }
+    | {
+        /**
+         * e.g. 48.7313 for TUKE
+         */
+        latitude: number;
+        /**
+         * e.g. 21.2453 for TUKE
+         */
+        longitude: number;
+        /**
+         * 1 = world view, 16 = street level, 21 = max zoom
+         */
+        zoom?: number | null;
+        /**
+         * Map height in pixels (200-800)
+         */
+        height?: number | null;
+        mapType?: ('roadmap' | 'satellite') | null;
+        /**
+         * Text shown on the map marker (optional)
+         */
+        markerLabel?: string | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'map';
+      }
+    | {
+        documents?:
+          | {
+              /**
+               * Upload the PDF document
+               */
+              file: number | Media;
+              /**
+               * Upload a screenshot/image of the first page. If empty, a generic PDF icon will be shown.
+               */
+              preview?: (number | null) | Media;
+              /**
+               * Optional label shown below the preview. Defaults to the file name.
+               */
+              label?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        columns?: ('2' | '3' | '4') | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'documentPreview';
+      }
+    | {
+        articles: (number | Article)[];
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'articleReference';
       }
   )[];
   meta?: {
@@ -752,6 +818,15 @@ export interface Article {
           }
         | {
             image: number | Media;
+            size?: ('full' | 'large' | 'medium' | 'small') | null;
+            /**
+             * Override horizontal focal point (0 = left, 50 = center, 100 = right). Leave empty to use the value from media library.
+             */
+            focalX?: number | null;
+            /**
+             * Override vertical focal point (0 = top, 50 = center, 100 = bottom). Leave empty to use the value from media library.
+             */
+            focalY?: number | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'image';
@@ -857,6 +932,7 @@ export interface Article {
              * e.g. "pdf, 786kB" — shown in parentheses after the label.
              */
             fileInfo?: string | null;
+            icon?: ('document' | 'arrow' | 'download' | 'externalLink') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'fileLink';
@@ -917,6 +993,7 @@ export interface Article {
             blockType: 'banner';
           }
         | {
+            size?: ('xs' | 'small' | 'medium' | 'large') | null;
             items?:
               | {
                   label: string;
@@ -941,6 +1018,61 @@ export interface Article {
             id?: string | null;
             blockName?: string | null;
             blockType: 'pageLinks';
+          }
+        | {
+            /**
+             * e.g. 48.7313 for TUKE
+             */
+            latitude: number;
+            /**
+             * e.g. 21.2453 for TUKE
+             */
+            longitude: number;
+            /**
+             * 1 = world view, 16 = street level, 21 = max zoom
+             */
+            zoom?: number | null;
+            /**
+             * Map height in pixels (200-800)
+             */
+            height?: number | null;
+            mapType?: ('roadmap' | 'satellite') | null;
+            /**
+             * Text shown on the map marker (optional)
+             */
+            markerLabel?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'map';
+          }
+        | {
+            documents?:
+              | {
+                  /**
+                   * Upload the PDF document
+                   */
+                  file: number | Media;
+                  /**
+                   * Upload a screenshot/image of the first page. If empty, a generic PDF icon will be shown.
+                   */
+                  preview?: (number | null) | Media;
+                  /**
+                   * Optional label shown below the preview. Defaults to the file name.
+                   */
+                  label?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            columns?: ('2' | '3' | '4') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'documentPreview';
+          }
+        | {
+            articles: (number | Article)[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'articleReference';
           }
       )[]
     | null;
@@ -1042,6 +1174,15 @@ export interface Contact {
           }
         | {
             image: number | Media;
+            size?: ('full' | 'large' | 'medium' | 'small') | null;
+            /**
+             * Override horizontal focal point (0 = left, 50 = center, 100 = right). Leave empty to use the value from media library.
+             */
+            focalX?: number | null;
+            /**
+             * Override vertical focal point (0 = top, 50 = center, 100 = bottom). Leave empty to use the value from media library.
+             */
+            focalY?: number | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'image';
@@ -1134,6 +1275,7 @@ export interface Contact {
              * e.g. "pdf, 786kB" — shown in parentheses after the label.
              */
             fileInfo?: string | null;
+            icon?: ('document' | 'arrow' | 'download' | 'externalLink') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'fileLink';
@@ -1187,6 +1329,7 @@ export interface Contact {
             blockType: 'banner';
           }
         | {
+            size?: ('xs' | 'small' | 'medium' | 'large') | null;
             items?:
               | {
                   label: string;
@@ -1211,6 +1354,61 @@ export interface Contact {
             id?: string | null;
             blockName?: string | null;
             blockType: 'pageLinks';
+          }
+        | {
+            /**
+             * e.g. 48.7313 for TUKE
+             */
+            latitude: number;
+            /**
+             * e.g. 21.2453 for TUKE
+             */
+            longitude: number;
+            /**
+             * 1 = world view, 16 = street level, 21 = max zoom
+             */
+            zoom?: number | null;
+            /**
+             * Map height in pixels (200-800)
+             */
+            height?: number | null;
+            mapType?: ('roadmap' | 'satellite') | null;
+            /**
+             * Text shown on the map marker (optional)
+             */
+            markerLabel?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'map';
+          }
+        | {
+            documents?:
+              | {
+                  /**
+                   * Upload the PDF document
+                   */
+                  file: number | Media;
+                  /**
+                   * Upload a screenshot/image of the first page. If empty, a generic PDF icon will be shown.
+                   */
+                  preview?: (number | null) | Media;
+                  /**
+                   * Optional label shown below the preview. Defaults to the file name.
+                   */
+                  label?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            columns?: ('2' | '3' | '4') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'documentPreview';
+          }
+        | {
+            articles: (number | Article)[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'articleReference';
           }
       )[]
     | null;
@@ -1302,6 +1500,15 @@ export interface Subject {
         | HeadingBlock
         | {
             image: number | Media;
+            size?: ('full' | 'large' | 'medium' | 'small') | null;
+            /**
+             * Override horizontal focal point (0 = left, 50 = center, 100 = right). Leave empty to use the value from media library.
+             */
+            focalX?: number | null;
+            /**
+             * Override vertical focal point (0 = top, 50 = center, 100 = bottom). Leave empty to use the value from media library.
+             */
+            focalY?: number | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'image';
@@ -1339,6 +1546,7 @@ export interface Subject {
              * e.g. "pdf, 786kB" — shown in parentheses after the label.
              */
             fileInfo?: string | null;
+            icon?: ('document' | 'arrow' | 'download' | 'externalLink') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'fileLink';
@@ -1353,6 +1561,9 @@ export interface Subject {
         | ButtonLinkBlock
         | BannerBlock
         | PageLinksBlock
+        | MapBlock
+        | DocumentPreviewBlock
+        | ArticleReferenceBlock
       )[]
     | null;
   meta?: {
@@ -1637,6 +1848,7 @@ export interface BannerBlock {
  * via the `definition` "PageLinksBlock".
  */
 export interface PageLinksBlock {
+  size?: ('xs' | 'small' | 'medium' | 'large') | null;
   items?:
     | {
         label: string;
@@ -1661,6 +1873,73 @@ export interface PageLinksBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'pageLinks';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MapBlock".
+ */
+export interface MapBlock {
+  /**
+   * e.g. 48.7313 for TUKE
+   */
+  latitude: number;
+  /**
+   * e.g. 21.2453 for TUKE
+   */
+  longitude: number;
+  /**
+   * 1 = world view, 16 = street level, 21 = max zoom
+   */
+  zoom?: number | null;
+  /**
+   * Map height in pixels (200-800)
+   */
+  height?: number | null;
+  mapType?: ('roadmap' | 'satellite') | null;
+  /**
+   * Text shown on the map marker (optional)
+   */
+  markerLabel?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'map';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DocumentPreviewBlock".
+ */
+export interface DocumentPreviewBlock {
+  documents?:
+    | {
+        /**
+         * Upload the PDF document
+         */
+        file: number | Media;
+        /**
+         * Upload a screenshot/image of the first page. If empty, a generic PDF icon will be shown.
+         */
+        preview?: (number | null) | Media;
+        /**
+         * Optional label shown below the preview. Defaults to the file name.
+         */
+        label?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  columns?: ('2' | '3' | '4') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'documentPreview';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ArticleReferenceBlock".
+ */
+export interface ArticleReferenceBlock {
+  articles: (number | Article)[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'articleReference';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2413,6 +2692,9 @@ export interface PagesSelect<T extends boolean = true> {
         buttonLink?: T | ButtonLinkBlockSelect<T>;
         banner?: T | BannerBlockSelect<T>;
         pageLinks?: T | PageLinksBlockSelect<T>;
+        map?: T | MapBlockSelect<T>;
+        documentPreview?: T | DocumentPreviewBlockSelect<T>;
+        articleReference?: T | ArticleReferenceBlockSelect<T>;
       };
   meta?:
     | T
@@ -2519,6 +2801,9 @@ export interface ContentBlockSelect<T extends boolean = true> {
  */
 export interface ImageBlockSelect<T extends boolean = true> {
   image?: T;
+  size?: T;
+  focalX?: T;
+  focalY?: T;
   id?: T;
   blockName?: T;
 }
@@ -2633,6 +2918,7 @@ export interface FileLinkBlockSelect<T extends boolean = true> {
   file?: T;
   label?: T;
   fileInfo?: T;
+  icon?: T;
   id?: T;
   blockName?: T;
 }
@@ -2742,6 +3028,7 @@ export interface BannerBlockSelect<T extends boolean = true> {
  * via the `definition` "PageLinksBlock_select".
  */
 export interface PageLinksBlockSelect<T extends boolean = true> {
+  size?: T;
   items?:
     | T
     | {
@@ -2757,6 +3044,46 @@ export interface PageLinksBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MapBlock_select".
+ */
+export interface MapBlockSelect<T extends boolean = true> {
+  latitude?: T;
+  longitude?: T;
+  zoom?: T;
+  height?: T;
+  mapType?: T;
+  markerLabel?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DocumentPreviewBlock_select".
+ */
+export interface DocumentPreviewBlockSelect<T extends boolean = true> {
+  documents?:
+    | T
+    | {
+        file?: T;
+        preview?: T;
+        label?: T;
+        id?: T;
+      };
+  columns?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ArticleReferenceBlock_select".
+ */
+export interface ArticleReferenceBlockSelect<T extends boolean = true> {
+  articles?: T;
   id?: T;
   blockName?: T;
 }
@@ -2912,6 +3239,9 @@ export interface ArticlesSelect<T extends boolean = true> {
         buttonLink?: T | ButtonLinkBlockSelect<T>;
         banner?: T | BannerBlockSelect<T>;
         pageLinks?: T | PageLinksBlockSelect<T>;
+        map?: T | MapBlockSelect<T>;
+        documentPreview?: T | DocumentPreviewBlockSelect<T>;
+        articleReference?: T | ArticleReferenceBlockSelect<T>;
       };
   meta?:
     | T
@@ -2972,6 +3302,9 @@ export interface ContactsSelect<T extends boolean = true> {
         buttonLink?: T | ButtonLinkBlockSelect<T>;
         banner?: T | BannerBlockSelect<T>;
         pageLinks?: T | PageLinksBlockSelect<T>;
+        map?: T | MapBlockSelect<T>;
+        documentPreview?: T | DocumentPreviewBlockSelect<T>;
+        articleReference?: T | ArticleReferenceBlockSelect<T>;
       };
   meta?:
     | T
@@ -3087,6 +3420,9 @@ export interface SubjectsSelect<T extends boolean = true> {
         buttonLink?: T | ButtonLinkBlockSelect<T>;
         banner?: T | BannerBlockSelect<T>;
         pageLinks?: T | PageLinksBlockSelect<T>;
+        map?: T | MapBlockSelect<T>;
+        documentPreview?: T | DocumentPreviewBlockSelect<T>;
+        articleReference?: T | ArticleReferenceBlockSelect<T>;
       };
   meta?:
     | T
@@ -3909,7 +4245,11 @@ export interface SubjectTranslation {
 export interface UiTranslation {
   id: number;
   /**
-   * Message shown on the 404 page
+   * Title shown on the 404 page below the number
+   */
+  notFoundTitle?: string | null;
+  /**
+   * Description text shown on the 404 page
    */
   notFoundMessage?: string | null;
   /**
@@ -3988,6 +4328,18 @@ export interface UiTranslation {
    * Validation message shown when a required field is empty
    */
   formFieldRequired?: string | null;
+  cookieTitle?: string | null;
+  cookieDescription?: string | null;
+  cookiePreferences?: string | null;
+  cookieDecline?: string | null;
+  cookieAcceptAll?: string | null;
+  cookieSave?: string | null;
+  cookieEssentialTitle?: string | null;
+  cookieEssentialDescription?: string | null;
+  cookieAnalyticsTitle?: string | null;
+  cookieAnalyticsDescription?: string | null;
+  cookieMarketingTitle?: string | null;
+  cookieMarketingDescription?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -4296,6 +4648,7 @@ export interface SubjectTranslationsSelect<T extends boolean = true> {
  * via the `definition` "ui-translations_select".
  */
 export interface UiTranslationsSelect<T extends boolean = true> {
+  notFoundTitle?: T;
   notFoundMessage?: T;
   notFoundButton?: T;
   searchNoResults?: T;
@@ -4316,6 +4669,18 @@ export interface UiTranslationsSelect<T extends boolean = true> {
   formError?: T;
   formServerError?: T;
   formFieldRequired?: T;
+  cookieTitle?: T;
+  cookieDescription?: T;
+  cookiePreferences?: T;
+  cookieDecline?: T;
+  cookieAcceptAll?: T;
+  cookieSave?: T;
+  cookieEssentialTitle?: T;
+  cookieEssentialDescription?: T;
+  cookieAnalyticsTitle?: T;
+  cookieAnalyticsDescription?: T;
+  cookieMarketingTitle?: T;
+  cookieMarketingDescription?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -4358,6 +4723,15 @@ export interface TaskSchedulePublish {
  */
 export interface ImageBlock {
   image: number | Media;
+  size?: ('full' | 'large' | 'medium' | 'small') | null;
+  /**
+   * Override horizontal focal point (0 = left, 50 = center, 100 = right). Leave empty to use the value from media library.
+   */
+  focalX?: number | null;
+  /**
+   * Override vertical focal point (0 = top, 50 = center, 100 = bottom). Leave empty to use the value from media library.
+   */
+  focalY?: number | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'image';
@@ -4376,6 +4750,7 @@ export interface FileLinkBlock {
    * e.g. "pdf, 786kB" — shown in parentheses after the label.
    */
   fileInfo?: string | null;
+  icon?: ('document' | 'arrow' | 'download' | 'externalLink') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'fileLink';

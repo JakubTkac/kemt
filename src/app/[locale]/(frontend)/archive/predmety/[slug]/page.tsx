@@ -487,6 +487,7 @@ const querySubjectBySlug = cache(async ({ slug, locale }: { slug: string; locale
     limit: 1,
     depth: 3,
     locale: locale || defaultLocale,
+    fallbackLocale: defaultLocale,
     pagination: false,
     overrideAccess: draft,
     where: {

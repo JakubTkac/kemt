@@ -3,6 +3,7 @@ import { link } from '@/fields/link'
 
 export const PageLinks: Block = {
   slug: 'pageLinks',
+  imageURL: '/blocks/page-links.svg',
   interfaceName: 'PageLinksBlock',
   labels: {
     singular: { en: 'Page Links', sk: 'Odkazy na stránky' },
@@ -12,6 +13,18 @@ export const PageLinks: Block = {
     group: { en: 'Interactive', sk: 'Interaktívne' },
   },
   fields: [
+    {
+      name: 'size',
+      type: 'select',
+      label: { en: 'Size', sk: 'Veľkosť' },
+      defaultValue: 'medium',
+      options: [
+        { label: { en: 'Extra Small', sk: 'Extra malý' }, value: 'xs' },
+        { label: { en: 'Small', sk: 'Malý' }, value: 'small' },
+        { label: { en: 'Medium (default)', sk: 'Stredný (predvolený)' }, value: 'medium' },
+        { label: { en: 'Large', sk: 'Veľký' }, value: 'large' },
+      ],
+    },
     {
       name: 'items',
       type: 'array',

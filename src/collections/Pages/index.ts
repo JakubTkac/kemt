@@ -24,6 +24,9 @@ import { Image } from '../../blocks/Image/config'
 import { ButtonLink } from '../../blocks/ButtonLink/config'
 import { Banner } from '../../blocks/Banner/config'
 import { PageLinks } from '../../blocks/PageLinks/config'
+import { Map } from '../../blocks/Map/config'
+import { DocumentPreview } from '../../blocks/DocumentPreview/config'
+import { ArticleReference } from '../../blocks/ArticleReference/config'
 import { slugField } from 'payload'
 import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
@@ -112,6 +115,9 @@ export const Pages: CollectionConfig<'pages'> = {
                 ButtonLink,
                 Banner,
                 PageLinks,
+                Map,
+                DocumentPreview,
+                ArticleReference,
               ],
               required: true,
               admin: {

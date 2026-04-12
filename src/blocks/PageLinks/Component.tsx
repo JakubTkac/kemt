@@ -83,12 +83,21 @@ const iconMap = {
   chevron: ChevronIcon,
 } as const
 
-export const PageLinksBlockComponent: React.FC<PageLinksBlockProps> = ({ items }) => {
+const sizeClasses = {
+  xs: { padding: 'px-3 py-2', text: 'text-sm font-medium', icon: 'size-4', gap: 'gap-1.5' },
+  small: { padding: 'px-4 py-3', text: 'text-base font-semibold', icon: 'size-4', gap: 'gap-2' },
+  medium: { padding: 'px-5 py-4', text: 'text-lg font-semibold', icon: 'size-5', gap: 'gap-3' },
+  large: { padding: 'px-6 py-6', text: 'text-xl font-semibold', icon: 'size-6', gap: 'gap-4' },
+} as const
+
+export const PageLinksBlockComponent: React.FC<PageLinksBlockProps> = ({ items, size }) => {
   if (!items || items.length === 0) return null
+
+  const s = sizeClasses[(size as keyof typeof sizeClasses) || 'medium'] || sizeClasses.medium
 
   return (
     <div className="container mx-auto px-4">
-      <div className="flex flex-col gap-3">
+      <div className={`flex flex-col ${s.gap}`}>
         {items.map((item) => {
           const { label, icon = 'arrow', link } = item
 
@@ -113,11 +122,11 @@ export const PageLinksBlockComponent: React.FC<PageLinksBlockProps> = ({ items }
             <Link
               key={item.id || label}
               href={href}
-              className="group flex items-center justify-between border-l-4 border-primary bg-[#F3F3F3] px-5 py-4 text-foreground no-underline transition-colors hover:bg-[#E8E8E8]"
+              className={`group flex items-center justify-between border-l-4 border-primary bg-[#F3F3F3] ${s.padding} text-foreground no-underline transition-colors hover:bg-[#E8E8E8]`}
               {...newTabProps}
             >
-              <h3 className="text-lg font-semibold">{label}</h3>
-              <Icon className="size-5 shrink-0 transition-transform duration-500 group-hover:translate-x-1.5" />
+              <h3 className={s.text}>{label}</h3>
+              <Icon className={`${s.icon} shrink-0 transition-transform duration-500 group-hover:translate-x-1.5`} />
             </Link>
           )
         })}

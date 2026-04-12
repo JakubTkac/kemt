@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 export const SubjectReference: Block = {
   slug: 'subjectReference',
+  imageURL: '/blocks/subject-ref.svg',
   interfaceName: 'SubjectReferenceBlock',
   labels: {
     singular: { en: 'Subject Reference', sk: 'Odkaz na predmet' },

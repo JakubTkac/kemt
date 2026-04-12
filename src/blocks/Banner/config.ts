@@ -8,6 +8,7 @@ import {
 
 export const Banner: Block = {
   slug: 'banner',
+  imageURL: '/blocks/banner.svg',
   interfaceName: 'BannerBlock',
   labels: {
     singular: { en: 'Banner', sk: 'Banner' },

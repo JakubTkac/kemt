@@ -19,15 +19,28 @@ export const UiTranslations: GlobalConfig = {
           label: { en: 'Error Pages', sk: 'Chybové stránky' },
           fields: [
             {
+              name: 'notFoundTitle',
+              type: 'text',
+              localized: true,
+              defaultValue: 'Niečo chýba.',
+              label: { en: '404 title', sk: 'Nadpis 404' },
+              admin: {
+                description: {
+                  en: 'Title shown on the 404 page below the number',
+                  sk: 'Nadpis zobrazený na stránke 404 pod číslom',
+                },
+              },
+            },
+            {
               name: 'notFoundMessage',
               type: 'text',
               localized: true,
-              defaultValue: 'Táto stránka sa nenašla.',
-              label: { en: '404 message', sk: 'Správa 404' },
+              defaultValue: 'Je nám ľúto, ale túto stránku nemôžeme nájsť. Na domovskej stránke nájdete veľa zaujímavých informácií.',
+              label: { en: '404 description', sk: 'Popis 404' },
               admin: {
                 description: {
-                  en: 'Message shown on the 404 page',
-                  sk: 'Správa zobrazená na stránke 404',
+                  en: 'Description text shown on the 404 page',
+                  sk: 'Popisný text zobrazený na stránke 404',
                 },
               },
             },
@@ -295,6 +308,99 @@ export const UiTranslations: GlobalConfig = {
             },
           ],
         },
+        {
+          label: { en: 'Cookies', sk: 'Cookies' },
+      fields: [
+        {
+          name: 'cookieTitle',
+          type: 'text',
+          localized: true,
+          defaultValue: 'Táto webová stránka používa cookies',
+          label: { en: 'Cookie banner title', sk: 'Nadpis cookie banneru' },
+        },
+        {
+          name: 'cookieDescription',
+          type: 'textarea',
+          localized: true,
+          defaultValue:
+            'Používame cookies, ktoré pomáhajú webovej stránke fungovať, a tiež na sledovanie, ako s ňou interagujete. Cookies použijeme iba v prípade, že s tým súhlasíte kliknutím na "Prijať všetky cookies". Môžete si tiež nastaviť individuálne preferencie cookies.',
+          label: { en: 'Cookie banner description', sk: 'Popis cookie banneru' },
+        },
+        {
+          name: 'cookiePreferences',
+          type: 'text',
+          localized: true,
+          defaultValue: 'Nastavenia cookies',
+          label: { en: 'Preferences link', sk: 'Odkaz na nastavenia' },
+        },
+        {
+          name: 'cookieDecline',
+          type: 'text',
+          localized: true,
+          defaultValue: 'Odmietnuť',
+          label: { en: 'Decline button', sk: 'Tlačidlo odmietnutia' },
+        },
+        {
+          name: 'cookieAcceptAll',
+          type: 'text',
+          localized: true,
+          defaultValue: 'Prijať všetky cookies',
+          label: { en: 'Accept all button', sk: 'Tlačidlo prijatia všetkých' },
+        },
+        {
+          name: 'cookieSave',
+          type: 'text',
+          localized: true,
+          defaultValue: 'Uložiť nastavenia cookies',
+          label: { en: 'Save preferences button', sk: 'Tlačidlo uloženia nastavení' },
+        },
+        {
+          name: 'cookieEssentialTitle',
+          type: 'text',
+          localized: true,
+          defaultValue: 'Nevyhnutné',
+          label: { en: 'Essential category title', sk: 'Nadpis nevyhnutných cookies' },
+        },
+        {
+          name: 'cookieEssentialDescription',
+          type: 'textarea',
+          localized: true,
+          defaultValue:
+            'Nevyhnutné cookies umožňujú základné funkcie a sú potrebné na správne fungovanie webovej stránky. Webová stránka bez týchto cookies nemôže správne fungovať.',
+          label: { en: 'Essential category description', sk: 'Popis nevyhnutných cookies' },
+        },
+        {
+          name: 'cookieAnalyticsTitle',
+          type: 'text',
+          localized: true,
+          defaultValue: 'Analytické',
+          label: { en: 'Analytics category title', sk: 'Nadpis analytických cookies' },
+        },
+        {
+          name: 'cookieAnalyticsDescription',
+          type: 'textarea',
+          localized: true,
+          defaultValue:
+            'Analytické cookies sa používajú na sledovanie návštevníkov na rôznych webových stránkach. Tieto cookies využívajú tretie strany alebo vydavatelia na zobrazovanie personalizovaných reklám.',
+          label: { en: 'Analytics category description', sk: 'Popis analytických cookies' },
+        },
+        {
+          name: 'cookieMarketingTitle',
+          type: 'text',
+          localized: true,
+          defaultValue: 'Marketingové',
+          label: { en: 'Marketing category title', sk: 'Nadpis marketingových cookies' },
+        },
+        {
+          name: 'cookieMarketingDescription',
+          type: 'textarea',
+          localized: true,
+          defaultValue:
+            'Marketingové cookies sa používajú a zdieľajú s tretími stranami na analytické a marketingové účely.',
+          label: { en: 'Marketing category description', sk: 'Popis marketingových cookies' },
+        },
+        ],
+      },
       ],
     },
   ],

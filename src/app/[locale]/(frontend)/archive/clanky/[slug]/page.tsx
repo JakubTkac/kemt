@@ -13,7 +13,7 @@ import { resolveTemplateMeta } from '@/utilities/resolveTemplateMeta'
 import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
 import type { Media, ArticleCategory, ArticleTranslation } from '@/payload-types'
-import Image from 'next/image'
+import { Media as MediaComponent } from '@/components/Media'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
 import { redirect } from 'next/navigation'
@@ -142,14 +142,12 @@ export default async function ArticleDetailPage({ params: paramsPromise }: Args)
 
         {/* Hero image */}
         {heroImage?.url && (
-          <div className="relative w-full aspect-[21/9] mb-10 overflow-hidden">
-            <Image
-              src={heroImage.url}
-              alt={heroImage.alt || article.title}
-              fill
-              className="object-cover"
-              sizes="100vw"
+          <div className="w-full mb-10 overflow-hidden">
+            <MediaComponent
+              resource={heroImage}
+              imgClassName="w-full h-auto"
               priority
+              size="100vw"
             />
           </div>
         )}
@@ -246,6 +244,7 @@ const queryArticleBySlug = cache(async ({ slug, locale }: { slug: string; locale
     limit: 1,
     depth: 3,
     locale: locale || defaultLocale,
+    fallbackLocale: defaultLocale,
     pagination: false,
     overrideAccess: draft,
     where: {

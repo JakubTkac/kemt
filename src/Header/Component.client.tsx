@@ -121,6 +121,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                 <Media
                   resource={desktopLogo}
                   imgClassName="h-14 w-auto"
+                  size="200px"
                   priority
                 />
               </div>
@@ -130,6 +131,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                 <Media
                   resource={mobileLogo}
                   imgClassName="h-10 w-auto"
+                  size="160px"
                   priority
                 />
               </div>

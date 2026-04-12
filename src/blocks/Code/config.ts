@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 export const Code: Block = {
   slug: 'code',
+  imageURL: '/blocks/code.svg',
   interfaceName: 'CodeBlock',
   fields: [
     {

@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 export const ArticleListing: Block = {
   slug: 'articleListing',
+  imageURL: '/blocks/article-listing.svg',
   interfaceName: 'ArticleListingBlock',
   labels: {
     singular: { en: 'Article Listing', sk: 'Zoznam článkov' },

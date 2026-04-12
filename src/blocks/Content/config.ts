@@ -75,6 +75,7 @@ const columnFields: Field[] = [
 
 export const Content: Block = {
   slug: 'content',
+  imageURL: '/blocks/content.svg',
   interfaceName: 'ContentBlock',
   labels: {
     singular: { en: 'Content', sk: 'Obsah' },

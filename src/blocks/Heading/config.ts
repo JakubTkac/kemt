@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 export const Heading: Block = {
   slug: 'heading',
+  imageURL: '/blocks/heading.svg',
   interfaceName: 'HeadingBlock',
   labels: {
     singular: { en: 'Heading', sk: 'Nadpis' },

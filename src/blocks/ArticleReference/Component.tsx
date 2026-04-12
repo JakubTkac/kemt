@@ -1,0 +1,115 @@
+import React from 'react'
+import Link from 'next/link'
+import Image from 'next/image'
+import type { Article, Media, ArticleCategory } from '@/payload-types'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { extractTextFromBlocks } from '@/utilities/extractTextFromBlocks'
+
+const articlesPath: Record<string, string> = {
+  sk: 'clanky',
+  en: 'articles',
+}
+
+function formatDate(dateString: string, locale: string): string {
+  return new Date(dateString).toLocaleDateString(locale === 'sk' ? 'sk-SK' : 'en-GB', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  })
+}
+
+function ArticleReferenceCard({ article, locale }: { article: Article; locale: string }) {
+  const pathSegment = articlesPath[locale] || 'clanky'
+  const href = `/archive/${pathSegment}/${article.slug}`
+  const image = article.heroImage as Media | undefined
+  const category = article.category as ArticleCategory | undefined
+  const excerpt =
+    article.meta?.description ||
+    extractTextFromBlocks(article.layout as Record<string, unknown>[])
+  const imgSrc = image
+    ? getMediaUrl(image.sizes?.medium?.url || image.url, image.updatedAt)
+    : null
+
+  return (
+    <Link
+      href={href}
+      className="group block w-full no-underline"
+    >
+      {/* Hero image */}
+      <div className="relative aspect-2/1 w-full bg-white overflow-hidden">
+        {imgSrc ? (
+          <Image
+            src={imgSrc}
+            alt={image?.alt || article.title}
+            fill
+            className="object-cover object-center"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center bg-primary">
+            <span className="text-primary-foreground/50 text-4xl font-bold">FEI</span>
+          </div>
+        )}
+      </div>
+
+      {/* Content */}
+      <div className="flex h-full flex-col justify-between gap-5 p-5">
+        <div className="flex flex-col items-start gap-2">
+          <span className="text-sm sm:text-[20px] font-semibold text-foreground leading-tight line-clamp-2">
+            {article.title}
+          </span>
+          {excerpt && (
+            <span className="text-[16px] sm:leading-[24px] text-foreground line-clamp-3 sm:line-clamp-4">
+              {excerpt}
+            </span>
+          )}
+        </div>
+
+        {/* Footer: categories + date */}
+        <div className="flex w-full items-center justify-between leading-4 text-xs">
+          <div className="flex items-center gap-2 align-middle w-full">
+            {category?.title && (
+              <span className="text-foreground text-[12.8px] font-medium">
+                {category.title}
+              </span>
+            )}
+          </div>
+          {article.publishedAt && (
+            <div className="flex items-center justify-end gap-2 align-middle w-full flex-wrap">
+              <span className="px-2">|</span>
+              <span className="text-[12.8px] font-medium">
+                {formatDate(article.publishedAt, locale)}
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Bottom gold bar */}
+      <div className="h-1 w-full bg-primary" />
+    </Link>
+  )
+}
+
+export const ArticleReferenceBlockComponent: React.FC<{
+  articles?: (Article | number)[]
+  locale?: string
+}> = ({ articles, locale = 'sk' }) => {
+  if (!articles || articles.length === 0) return null
+
+  const populated = articles.filter(
+    (a): a is Article => typeof a !== 'number',
+  )
+
+  if (populated.length === 0) return null
+
+  return (
+    <div className="container mx-auto px-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {populated.map((article) => (
+          <ArticleReferenceCard key={article.id} article={article} locale={locale} />
+        ))}
+      </div>
+    </div>
+  )
+}

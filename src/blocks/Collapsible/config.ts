@@ -38,6 +38,7 @@ const collapsibleEditor = lexicalEditor({
 
 export const Collapsible: Block = {
   slug: 'collapsible',
+  imageURL: '/blocks/collapsible.svg',
   interfaceName: 'CollapsibleBlock',
   labels: {
     singular: { en: 'Collapsible', sk: 'Rozbaľovací blok' },

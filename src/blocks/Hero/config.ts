@@ -13,6 +13,7 @@ import {
 
 export const Hero: Block = {
   slug: 'hero',
+  imageURL: '/blocks/hero.svg',
   admin: { group: { en: 'Layout', sk: 'Rozloženie' } },
   interfaceName: 'HeroBlock',
   labels: {

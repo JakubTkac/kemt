@@ -27,6 +27,7 @@ const cellEditor = lexicalEditor({
 
 export const Table: Block = {
   slug: 'table',
+  imageURL: '/blocks/table.svg',
   interfaceName: 'TableBlock',
   labels: {
     singular: { en: 'Table', sk: 'Tabuľka' },

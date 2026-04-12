@@ -1,9 +1,15 @@
 import type { Metadata } from 'next'
 
 import { cn } from '@/utilities/ui'
+import { Onest } from 'next/font/google'
 import { GeistMono } from 'geist/font/mono'
-import { GeistSans } from 'geist/font/sans'
 import React from 'react'
+
+const onest = Onest({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-onest',
+  display: 'swap',
+})
 
 // import { AdminBar } from '@/components/AdminBar'
 import { Footer } from '@/Footer/Component'
@@ -14,6 +20,9 @@ import { Providers } from '@/providers'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
 import { type Locale, defaultLocale } from '@/i18n/config'
+import { CookieConsent } from '@/components/CookieConsent'
+import { getCachedGlobal } from '@/utilities/getGlobals'
+import type { UiTranslation } from '@/payload-types'
 
 import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -26,11 +35,15 @@ interface LayoutProps {
 export default async function RootLayout({ children, params }: LayoutProps) {
   const { isEnabled: _isEnabled } = await draftMode()
   const { locale } = await params
+  const currentLocale = locale || defaultLocale
+
+  const uiT = (await getCachedGlobal('ui-translations', 0, currentLocale))() as Promise<UiTranslation>
+  const t = await uiT
 
   return (
     <html
-      className={cn(GeistSans.variable, GeistMono.variable)}
-      lang={locale || defaultLocale}
+      className={cn(onest.variable, GeistMono.variable)}
+      lang={currentLocale}
       // suppressHydrationWarning
     >
       <head>
@@ -39,11 +52,12 @@ export default async function RootLayout({ children, params }: LayoutProps) {
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
       </head>
       <body>
-        <Providers locale={locale || defaultLocale}>
+        <Providers locale={currentLocale}>
           {/*<AdminBar adminBarProps={{ preview: isEnabled }} />*/}
-          <Header locale={locale || defaultLocale} />
+          <Header locale={currentLocale} />
           {children}
-          <Footer locale={locale || defaultLocale} />
+          <Footer locale={currentLocale} />
+          <CookieConsent translations={t} />
           {/*<ThemeToggle />*/}
         </Providers>
       </body>

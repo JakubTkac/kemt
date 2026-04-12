@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 export const Gallery: Block = {
   slug: 'gallery',
+  imageURL: '/blocks/gallery.svg',
   interfaceName: 'GalleryBlock',
   labels: {
     singular: { en: 'Gallery', sk: 'Galéria' },

@@ -8,6 +8,7 @@ import { ArrowRight } from 'lucide-react'
 import * as Separator from '@radix-ui/react-separator'
 import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
 import { DotNav } from '@/components/DotNav'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 interface LatestArticlesClientProps {
   heading: string
@@ -46,10 +47,10 @@ function ArticleCard({ article, locale }: { article: Article; locale?: string })
       <div className="relative aspect-[2/1] bg-primary overflow-hidden">
         {image?.url ? (
           <Image
-            src={image.url}
+            src={getMediaUrl(image.sizes?.medium?.url || image.url, image.updatedAt)}
             alt={image.alt || article.title}
             fill
-            className="object-cover object-center group-hover:scale-105 transition-transform duration-300"
+            className="object-cover object-center"
             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
         ) : (

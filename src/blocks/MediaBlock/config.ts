@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 export const MediaBlock: Block = {
   slug: 'mediaBlock',
+  imageURL: '/blocks/media.svg',
   interfaceName: 'MediaBlock',
   labels: {
     singular: { en: 'Media', sk: 'Médiá' },

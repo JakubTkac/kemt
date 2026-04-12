@@ -14,6 +14,9 @@ import { Image } from '@/blocks/Image/config'
 import { ButtonLink } from '@/blocks/ButtonLink/config'
 import { Banner } from '@/blocks/Banner/config'
 import { PageLinks } from '@/blocks/PageLinks/config'
+import { Map } from '@/blocks/Map/config'
+import { DocumentPreview } from '@/blocks/DocumentPreview/config'
+import { ArticleReference } from '@/blocks/ArticleReference/config'
 
 export const articleBlocks: Block[] = [
   Content,
@@ -30,6 +33,9 @@ export const articleBlocks: Block[] = [
   ButtonLink,
   Banner,
   PageLinks,
+  Map,
+  DocumentPreview,
+  ArticleReference,
 ]
 
 export const contactBlocks: Block[] = [
@@ -44,6 +50,9 @@ export const contactBlocks: Block[] = [
   ButtonLink,
   Banner,
   PageLinks,
+  Map,
+  DocumentPreview,
+  ArticleReference,
 ]
 
 export const subjectBlocks: Block[] = [
@@ -59,4 +68,7 @@ export const subjectBlocks: Block[] = [
   ButtonLink,
   Banner,
   PageLinks,
+  Map,
+  DocumentPreview,
+  ArticleReference,
 ]

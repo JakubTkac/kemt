@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 export const ContactReference: Block = {
   slug: 'contactReference',
+  imageURL: '/blocks/contact-ref.svg',
   interfaceName: 'ContactReferenceBlock',
   labels: {
     singular: { en: 'Contact Reference', sk: 'Odkaz na kontakt' },

@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 export const FileLink: Block = {
   slug: 'fileLink',
+  imageURL: '/blocks/filelink.svg',
   interfaceName: 'FileLinkBlock',
   labels: {
     singular: { en: 'File Link', sk: 'Odkaz na súbor' },
@@ -37,7 +38,21 @@ export const FileLink: Block = {
           en: 'e.g. "pdf, 786kB" — shown in parentheses after the label.',
           sk: 'napr. "pdf, 786kB" — zobrazí sa v zátvorkách za popisom.',
         },
+        width: '50%',
       },
+    },
+    {
+      name: 'icon',
+      type: 'select',
+      label: { en: 'Icon', sk: 'Ikona' },
+      defaultValue: 'document',
+      options: [
+        { label: { en: 'Document', sk: 'Dokument' }, value: 'document' },
+        { label: { en: 'Arrow', sk: 'Šípka' }, value: 'arrow' },
+        { label: { en: 'Download', sk: 'Stiahnutie' }, value: 'download' },
+        { label: { en: 'External Link', sk: 'Externý odkaz' }, value: 'externalLink' },
+      ],
+      admin: { width: '50%' },
     },
   ],
 }

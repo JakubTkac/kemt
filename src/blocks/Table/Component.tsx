@@ -153,7 +153,10 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
               <tr
                 key={row.id || rowIndex}
                 role="row"
-                className={cn(stripedRows && rowIndex % 2 === 1 && 'bg-muted/50')}
+                className={cn(
+                  'transition-colors hover:bg-muted/40',
+                  stripedRows && rowIndex % 2 === 1 && 'bg-muted/50 hover:bg-muted/70',
+                )}
               >
                 {row.cells?.map((cell, cellIndex) => (
                   <td

@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 export const LatestArticles: Block = {
   slug: 'latestArticles',
+  imageURL: '/blocks/latest-articles.svg',
   interfaceName: 'LatestArticlesBlock',
   labels: {
     singular: { en: 'Latest Articles', sk: 'Najnovšie články' },

@@ -11,6 +11,7 @@ import { linkGroup } from '../../fields/linkGroup'
 
 export const CallToAction: Block = {
   slug: 'cta',
+  imageURL: '/blocks/cta.svg',
   interfaceName: 'CallToActionBlock',
   admin: { group: { en: 'Text', sk: 'Text' } },
   fields: [

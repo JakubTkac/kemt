@@ -4,6 +4,7 @@ import { link } from '@/fields/link'
 
 export const ButtonLink: Block = {
   slug: 'buttonLink',
+  imageURL: '/blocks/button-link.svg',
   interfaceName: 'ButtonLinkBlock',
   labels: {
     singular: { en: 'Button Link', sk: 'Odkazové tlačidlo' },

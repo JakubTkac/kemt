@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 export const StatsBlock: Block = {
   slug: 'statsBlock',
+  imageURL: '/blocks/stats.svg',
   interfaceName: 'StatsBlock',
   labels: {
     singular: { en: 'Stats Block', sk: 'Blok štatistík' },
