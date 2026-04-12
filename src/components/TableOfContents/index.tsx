@@ -13,11 +13,24 @@ interface TableOfContentsProps {
 
 export const TableOfContents: React.FC<TableOfContentsProps> = ({ blocks }) => {
   const entries: TocEntry[] = blocks
-    .filter((block) => block.blockType === 'section' && block.heading)
-    .map((block) => ({
-      heading: block.heading as string,
-      id: toSlug(block.heading as string),
-    }))
+    .flatMap((block) => {
+      // Section block — always has anchored h2
+      if (block.blockType === 'section' && block.heading) {
+        return [{ heading: block.heading as string, id: toSlug(block.heading as string) }]
+      }
+      // Heading block — only H1/H2 get anchors
+      if (block.blockType === 'heading' && block.text) {
+        const level = block.level as string || 'h2'
+        if (level === 'h1' || level === 'h2') {
+          return [{ heading: block.text as string, id: toSlug(block.text as string) }]
+        }
+      }
+      // CTA block — has anchored h2
+      if (block.blockType === 'cta' && block.heading) {
+        return [{ heading: block.heading as string, id: toSlug(block.heading as string) }]
+      }
+      return []
+    })
 
   if (entries.length === 0) return null
 
