@@ -22,8 +22,6 @@ import type {
   ImageBlock as ImageBlockProps,
   ButtonLinkBlock as ButtonLinkBlockProps,
   InlineIconBlock as InlineIconBlockProps,
-  ContactReferenceBlock as ContactRefBlockProps,
-  SubjectReferenceBlock as SubjectRefBlockProps,
 } from '@/payload-types'
 
 type BannerBlockProps = {
@@ -38,8 +36,8 @@ import { CollapsibleBlockComponent } from '@/blocks/Collapsible/Component'
 import { ImageBlockComponent } from '@/blocks/Image/Component'
 import { ButtonLinkBlockComponent } from '@/blocks/ButtonLink/Component'
 import { InlineIconComponent } from '@/blocks/InlineIcon/Component'
-import { ContactReferenceBlockComponent } from '@/blocks/ContactReference/Component'
-import { SubjectReferenceBlockComponent } from '@/blocks/SubjectReference/Component'
+import { ContactReferenceCard } from '@/blocks/ContactReference/Component'
+import { SubjectReferenceCard } from '@/blocks/SubjectReference/Card'
 import { cn } from '@/utilities/ui'
 import { getCollectionUrl } from '@/utilities/getCollectionUrl'
 
@@ -79,7 +77,7 @@ function getTextStateStyles(nodeState: Record<string, string>): React.CSSPropert
 
 type NodeTypes =
   | DefaultNodeTypes
-  | SerializedBlockNode<CTABlockProps | MediaBlockProps | BannerBlockProps | CodeBlockProps | FileLinkBlockProps | CollapsibleBlockProps | ImageBlockProps | ButtonLinkBlockProps | InlineIconBlockProps | ContactRefBlockProps | SubjectRefBlockProps>
+  | SerializedBlockNode<CTABlockProps | MediaBlockProps | BannerBlockProps | CodeBlockProps | FileLinkBlockProps | CollapsibleBlockProps | ImageBlockProps | ButtonLinkBlockProps | InlineIconBlockProps>
 
 const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   const { value, relationTo } = linkNode.fields.doc!
@@ -177,8 +175,26 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     image: ({ node }) => <ImageBlockComponent {...node.fields} />,
     buttonLink: ({ node }) => <ButtonLinkBlockComponent {...node.fields} />,
     inlineIcon: ({ node }) => <InlineIconComponent {...node.fields} />,
-    contactReference: ({ node }) => <ContactReferenceBlockComponent {...node.fields} />,
-    subjectReference: ({ node }) => <SubjectReferenceBlockComponent {...node.fields} />,
+    contactReference: ({ node }: { node: { fields: Record<string, unknown> } }) => {
+      const contacts = (node.fields.contacts || []) as { id: number; firstName?: string; lastName?: string; titlesBeforeName?: string; titlesAfterName?: string; fullName?: string; subtitle?: string; email?: string; phone?: string; photo?: unknown; slug?: string }[]
+      return (
+        <div className="grid gap-4 sm:grid-cols-2 my-4">
+          {contacts.map((c) => (
+            <ContactReferenceCard key={c.id} contact={c as any} locale="sk" />
+          ))}
+        </div>
+      )
+    },
+    subjectReference: ({ node }: { node: { fields: Record<string, unknown> } }) => {
+      const subjects = (node.fields.subjects || []) as { id: number; name?: string; code?: string; abbreviation?: string; slug?: string; credits?: number; semester?: string }[]
+      return (
+        <div className="grid gap-4 sm:grid-cols-2 my-4">
+          {subjects.map((s) => (
+            <SubjectReferenceCard key={s.id} subject={s as any} locale="sk" />
+          ))}
+        </div>
+      )
+    },
   },
 })
 

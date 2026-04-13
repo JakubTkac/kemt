@@ -63,6 +63,8 @@ const nextConfig = {
       { source: '/:locale/archive/articles/:slug', destination: '/:locale/archive/clanky/:slug' },
       { source: '/:locale/archive/contacts', destination: '/:locale/archive/kontakty' },
       { source: '/:locale/archive/contacts/:slug', destination: '/:locale/archive/kontakty/:slug' },
+      { source: '/:locale/archive/events', destination: '/:locale/archive/udalosti' },
+      { source: '/:locale/archive/events/:slug', destination: '/:locale/archive/udalosti/:slug' },
     ]
   },
 }

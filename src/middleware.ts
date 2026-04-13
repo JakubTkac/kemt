@@ -6,6 +6,7 @@ const archiveRewrites: Record<string, string> = {
   'subjects': 'predmety',
   'contacts': 'kontakty',
   'articles': 'clanky',
+  'events': 'udalosti',
 }
 
 export function middleware(request: NextRequest) {

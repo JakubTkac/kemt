@@ -21,6 +21,8 @@ import { SubjectTypes } from './collections/SubjectTypes'
 import { ObligationTypes } from './collections/ObligationTypes'
 import { StudyPrograms } from './collections/StudyPrograms'
 import { Subjects } from './collections/Subjects'
+import { Calendars } from './collections/Calendars'
+import { Events } from './collections/Events'
 import { MaisSettings } from './globals/MaisSettings/config'
 import { ArticleTranslations } from './globals/ArticleTranslations/config'
 import { ContactTranslations } from './globals/ContactTranslations/config'
@@ -28,6 +30,7 @@ import { SubjectTranslations } from './globals/SubjectTranslations/config'
 import { UiTranslations } from './globals/UiTranslations/config'
 import { FindMore } from './globals/FindMore/config'
 import { WebsiteSettings } from './globals/WebsiteSettings/config'
+import { EventTranslations } from './globals/EventTranslations/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
@@ -106,6 +109,8 @@ export default buildConfig({
     ObligationTypes,
     StudyPrograms,
     Subjects,
+    Calendars,
+    Events,
   ],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [
@@ -119,6 +124,7 @@ export default buildConfig({
     UiTranslations,
     FindMore,
     WebsiteSettings,
+    EventTranslations,
   ],
   plugins,
   secret: process.env.PAYLOAD_SECRET,

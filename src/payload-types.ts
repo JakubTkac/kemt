@@ -79,6 +79,8 @@ export interface Config {
     'obligation-types': ObligationType;
     'study-programs': StudyProgram;
     subjects: Subject;
+    calendars: Calendar;
+    events: Event;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -108,6 +110,8 @@ export interface Config {
     'obligation-types': ObligationTypesSelect<false> | ObligationTypesSelect<true>;
     'study-programs': StudyProgramsSelect<false> | StudyProgramsSelect<true>;
     subjects: SubjectsSelect<false> | SubjectsSelect<true>;
+    calendars: CalendarsSelect<false> | CalendarsSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -134,6 +138,7 @@ export interface Config {
     'ui-translations': UiTranslation;
     'find-more': FindMore;
     'website-settings': WebsiteSetting;
+    'event-translations': EventTranslation;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
@@ -146,6 +151,7 @@ export interface Config {
     'ui-translations': UiTranslationsSelect<false> | UiTranslationsSelect<true>;
     'find-more': FindMoreSelect<false> | FindMoreSelect<true>;
     'website-settings': WebsiteSettingsSelect<false> | WebsiteSettingsSelect<true>;
+    'event-translations': EventTranslationsSelect<false> | EventTranslationsSelect<true>;
   };
   locale: 'sk' | 'en';
   widgets: {
@@ -258,15 +264,14 @@ export interface Page {
       }
     | {
         image: number | Media;
-        size?: ('full' | 'large' | 'medium' | 'small') | null;
         /**
-         * Override horizontal focal point (0 = left, 50 = center, 100 = right). Leave empty to use the value from media library.
+         * Custom display width. Leave empty for original size.
          */
-        focalX?: number | null;
+        width?: number | null;
         /**
-         * Override vertical focal point (0 = top, 50 = center, 100 = bottom). Leave empty to use the value from media library.
+         * Custom display height. Leave empty for original size.
          */
-        focalY?: number | null;
+        height?: number | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'image';
@@ -293,8 +298,9 @@ export interface Page {
           image: number | Media;
           id?: string | null;
         }[];
+        columns?: ('2' | '3' | '4' | '5') | null;
         /**
-         * Number of rows (3 images each) to show before "Show More". Default: 1.
+         * Number of rows to show before "Show More".
          */
         visibleRows?: number | null;
         id?: string | null;
@@ -762,6 +768,7 @@ export interface Page {
         blockType: 'container';
       }
     | {
+        variant?: ('default' | 'inverted' | 'light' | 'outline') | null;
         cards?:
           | {
               /**
@@ -1056,6 +1063,31 @@ export interface Page {
         blockType: 'imageLink';
       }
     | CompactCardBlock
+    | {
+        items?:
+          | {
+              label: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'timeline';
+      }
+    | {
+        /**
+         * Select which calendars to include. Leave empty for all.
+         */
+        calendars?: (number | Calendar)[] | null;
+        /**
+         * Let visitors toggle which calendars are visible.
+         */
+        showSelector?: boolean | null;
+        showFullscreenButton?: boolean | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'calendarView';
+      }
   )[];
   meta?: {
     title?: string | null;
@@ -1078,6 +1110,8 @@ export interface Page {
         | 'contactDetail'
         | 'subjectIndex'
         | 'subjectDetail'
+        | 'eventIndex'
+        | 'eventDetail'
       )
     | null;
   /**
@@ -1309,15 +1343,14 @@ export interface Article {
           }
         | {
             image: number | Media;
-            size?: ('full' | 'large' | 'medium' | 'small') | null;
             /**
-             * Override horizontal focal point (0 = left, 50 = center, 100 = right). Leave empty to use the value from media library.
+             * Custom display width. Leave empty for original size.
              */
-            focalX?: number | null;
+            width?: number | null;
             /**
-             * Override vertical focal point (0 = top, 50 = center, 100 = bottom). Leave empty to use the value from media library.
+             * Custom display height. Leave empty for original size.
              */
-            focalY?: number | null;
+            height?: number | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'image';
@@ -1339,8 +1372,9 @@ export interface Article {
               image: number | Media;
               id?: string | null;
             }[];
+            columns?: ('2' | '3' | '4' | '5') | null;
             /**
-             * Number of rows (3 images each) to show before "Show More". Default: 1.
+             * Number of rows to show before "Show More".
              */
             visibleRows?: number | null;
             id?: string | null;
@@ -1689,6 +1723,8 @@ export interface Article {
         | IconCardBlock
         | EventListBlock
         | ImageLinkBlock
+        | TimelineBlock
+        | CalendarViewBlock
       )[]
     | null;
   meta?: {
@@ -1769,15 +1805,14 @@ export interface Contact {
           }
         | {
             image: number | Media;
-            size?: ('full' | 'large' | 'medium' | 'small') | null;
             /**
-             * Override horizontal focal point (0 = left, 50 = center, 100 = right). Leave empty to use the value from media library.
+             * Custom display width. Leave empty for original size.
              */
-            focalX?: number | null;
+            width?: number | null;
             /**
-             * Override vertical focal point (0 = top, 50 = center, 100 = bottom). Leave empty to use the value from media library.
+             * Custom display height. Leave empty for original size.
              */
-            focalY?: number | null;
+            height?: number | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'image';
@@ -2146,6 +2181,10 @@ export interface Contact {
    */
   displaySchedule?: boolean | null;
   /**
+   * Protects this contact from automated changes (scraping, auto-assignment)
+   */
+  locked?: boolean | null;
+  /**
    * Auto-generated from name. Leave empty to auto-generate.
    */
   slug?: string | null;
@@ -2208,15 +2247,14 @@ export interface Subject {
         | HeadingBlock
         | {
             image: number | Media;
-            size?: ('full' | 'large' | 'medium' | 'small') | null;
             /**
-             * Override horizontal focal point (0 = left, 50 = center, 100 = right). Leave empty to use the value from media library.
+             * Custom display width. Leave empty for original size.
              */
-            focalX?: number | null;
+            width?: number | null;
             /**
-             * Override vertical focal point (0 = top, 50 = center, 100 = bottom). Leave empty to use the value from media library.
+             * Custom display height. Leave empty for original size.
              */
-            focalY?: number | null;
+            height?: number | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'image';
@@ -2341,6 +2379,10 @@ export interface Subject {
   maisId?: string | null;
   lastScrapedAt?: string | null;
   lastModifiedMais?: string | null;
+  /**
+   * Protects this subject from automated changes (scraping, auto-assignment)
+   */
+  locked?: boolean | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -2532,8 +2574,9 @@ export interface GalleryBlock {
     image: number | Media;
     id?: string | null;
   }[];
+  columns?: ('2' | '3' | '4' | '5') | null;
   /**
-   * Number of rows (3 images each) to show before "Show More". Default: 1.
+   * Number of rows to show before "Show More".
    */
   visibleRows?: number | null;
   id?: string | null;
@@ -2943,6 +2986,7 @@ export interface ContainerBlock {
  * via the `definition` "NoticeCardBlock".
  */
 export interface NoticeCardBlock {
+  variant?: ('default' | 'inverted' | 'light' | 'outline') | null;
   cards?:
     | {
         /**
@@ -3251,6 +3295,49 @@ export interface ImageLinkBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'imageLink';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TimelineBlock".
+ */
+export interface TimelineBlock {
+  items?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'timeline';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CalendarViewBlock".
+ */
+export interface CalendarViewBlock {
+  /**
+   * Select which calendars to include. Leave empty for all.
+   */
+  calendars?: (number | Calendar)[] | null;
+  /**
+   * Let visitors toggle which calendars are visible.
+   */
+  showSelector?: boolean | null;
+  showFullscreenButton?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'calendarView';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "calendars".
+ */
+export interface Calendar {
+  id: number;
+  title: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3633,6 +3720,63 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  title: string;
+  calendar: number | Calendar;
+  color?: ('primary' | 'dark' | 'lightGray' | 'red' | 'blue' | 'green' | 'purple' | 'pink' | 'custom') | null;
+  customColor?: string | null;
+  startDate: string;
+  /**
+   * Leave empty for single-day events.
+   */
+  endDate?: string | null;
+  allDay?: boolean | null;
+  startTime?: string | null;
+  endTime?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Link this event to an article.
+   */
+  relatedArticle?: (number | null) | Article;
+  relatedContacts?: (number | Contact)[] | null;
+  relatedSubjects?: (number | Subject)[] | null;
+  publishedAt?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -3867,6 +4011,14 @@ export interface PayloadLockedDocument {
         value: number | Subject;
       } | null)
     | ({
+        relationTo: 'calendars';
+        value: number | Calendar;
+      } | null)
+    | ({
+        relationTo: 'events';
+        value: number | Event;
+      } | null)
+    | ({
         relationTo: 'redirects';
         value: number | Redirect;
       } | null)
@@ -3973,6 +4125,8 @@ export interface PagesSelect<T extends boolean = true> {
         eventList?: T | EventListBlockSelect<T>;
         imageLink?: T | ImageLinkBlockSelect<T>;
         compactCard?: T | CompactCardBlockSelect<T>;
+        timeline?: T | TimelineBlockSelect<T>;
+        calendarView?: T | CalendarViewBlockSelect<T>;
       };
   meta?:
     | T
@@ -4070,9 +4224,8 @@ export interface ContentBlockSelect<T extends boolean = true> {
  */
 export interface ImageBlockSelect<T extends boolean = true> {
   image?: T;
-  size?: T;
-  focalX?: T;
-  focalY?: T;
+  width?: T;
+  height?: T;
   id?: T;
   blockName?: T;
 }
@@ -4165,6 +4318,7 @@ export interface GalleryBlockSelect<T extends boolean = true> {
         image?: T;
         id?: T;
       };
+  columns?: T;
   visibleRows?: T;
   id?: T;
   blockName?: T;
@@ -4456,6 +4610,7 @@ export interface ContainerBlockSelect<T extends boolean = true> {
  * via the `definition` "NoticeCardBlock_select".
  */
 export interface NoticeCardBlockSelect<T extends boolean = true> {
+  variant?: T;
   cards?:
     | T
     | {
@@ -4568,6 +4723,31 @@ export interface CompactCardBlockSelect<T extends boolean = true> {
         url?: T;
         newTab?: T;
       };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TimelineBlock_select".
+ */
+export interface TimelineBlockSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CalendarViewBlock_select".
+ */
+export interface CalendarViewBlockSelect<T extends boolean = true> {
+  calendars?: T;
+  showSelector?: T;
+  showFullscreenButton?: T;
   id?: T;
   blockName?: T;
 }
@@ -4736,6 +4916,8 @@ export interface ArticlesSelect<T extends boolean = true> {
         iconCard?: T | IconCardBlockSelect<T>;
         eventList?: T | EventListBlockSelect<T>;
         imageLink?: T | ImageLinkBlockSelect<T>;
+        timeline?: T | TimelineBlockSelect<T>;
+        calendarView?: T | CalendarViewBlockSelect<T>;
       };
   meta?:
     | T
@@ -4812,6 +4994,7 @@ export interface ContactsSelect<T extends boolean = true> {
   maisId?: T;
   displaySubjects?: T;
   displaySchedule?: T;
+  locked?: T;
   slug?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -4928,10 +5111,52 @@ export interface SubjectsSelect<T extends boolean = true> {
   maisId?: T;
   lastScrapedAt?: T;
   lastModifiedMais?: T;
+  locked?: T;
   generateSlug?: T;
   slug?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "calendars_select".
+ */
+export interface CalendarsSelect<T extends boolean = true> {
+  title?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  title?: T;
+  calendar?: T;
+  color?: T;
+  customColor?: T;
+  startDate?: T;
+  endDate?: T;
+  allDay?: T;
+  startTime?: T;
+  endTime?: T;
+  description?: T;
+  relatedArticle?: T;
+  relatedContacts?: T;
+  relatedSubjects?: T;
+  publishedAt?: T;
+  generateSlug?: T;
+  slug?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5907,6 +6132,39 @@ export interface WebsiteSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-translations".
+ */
+export interface EventTranslation {
+  id: number;
+  breadcrumb?: string | null;
+  dateLabel?: string | null;
+  timeLabel?: string | null;
+  addToCalendar?: string | null;
+  relatedArticleHeading?: string | null;
+  relatedContactsHeading?: string | null;
+  relatedSubjectsHeading?: string | null;
+  notificationsHeading?: string | null;
+  notificationsDescription?: string | null;
+  emailPlaceholder?: string | null;
+  subscribeButton?: string | null;
+  todayButton?: string | null;
+  selectCalendars?: string | null;
+  fullscreenButton?: string | null;
+  eventSingular?: string | null;
+  eventPlural?: string | null;
+  /**
+   * Short day names starting from Sunday, comma-separated.
+   */
+  dayNames?: string | null;
+  monthNames?: string | null;
+  listingHeading?: string | null;
+  searchPlaceholder?: string | null;
+  noResults?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -6293,6 +6551,36 @@ export interface WebsiteSettingsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-translations_select".
+ */
+export interface EventTranslationsSelect<T extends boolean = true> {
+  breadcrumb?: T;
+  dateLabel?: T;
+  timeLabel?: T;
+  addToCalendar?: T;
+  relatedArticleHeading?: T;
+  relatedContactsHeading?: T;
+  relatedSubjectsHeading?: T;
+  notificationsHeading?: T;
+  notificationsDescription?: T;
+  emailPlaceholder?: T;
+  subscribeButton?: T;
+  todayButton?: T;
+  selectCalendars?: T;
+  fullscreenButton?: T;
+  eventSingular?: T;
+  eventPlural?: T;
+  dayNames?: T;
+  monthNames?: T;
+  listingHeading?: T;
+  searchPlaceholder?: T;
+  noResults?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
@@ -6317,6 +6605,10 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'articles';
           value: number | Article;
+        } | null)
+      | ({
+          relationTo: 'events';
+          value: number | Event;
         } | null);
     global?: string | null;
     user?: (number | null) | User;
@@ -6387,15 +6679,14 @@ export interface InlineIconBlock {
  */
 export interface ImageBlock {
   image: number | Media;
-  size?: ('full' | 'large' | 'medium' | 'small') | null;
   /**
-   * Override horizontal focal point (0 = left, 50 = center, 100 = right). Leave empty to use the value from media library.
+   * Custom display width. Leave empty for original size.
    */
-  focalX?: number | null;
+  width?: number | null;
   /**
-   * Override vertical focal point (0 = top, 50 = center, 100 = bottom). Leave empty to use the value from media library.
+   * Custom display height. Leave empty for original size.
    */
-  focalY?: number | null;
+  height?: number | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'image';

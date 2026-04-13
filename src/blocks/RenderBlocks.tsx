@@ -8,6 +8,7 @@ import { LatestArticles } from '@/blocks/LatestArticles/Component'
 import { ContactListingBlockComponent } from '@/blocks/ContactListing/Component'
 import { ArticleListingBlockComponent } from '@/blocks/ArticleListing/Component'
 import { SubjectReferenceBlockComponent } from '@/blocks/SubjectReference/Component'
+import { CalendarViewBlockComponent } from '@/blocks/CalendarView/Component'
 
 // All other blocks are dynamically imported for code splitting
 // Each block loads its own JS chunk only when used on the page
@@ -87,6 +88,7 @@ const blockComponents = {
   compactCard: dynamic(() =>
     import('@/blocks/CompactCard/Component').then((m) => m.CompactCardBlockComponent),
   ),
+  calendarView: CalendarViewBlockComponent,
 }
 
 // Blocks that should render full-bleed without vertical margin
@@ -118,15 +120,8 @@ export const RenderBlocks: React.FC<{
 
               return (
                 <div className={isFullBleed ? '' : 'my-16'} key={index}>
-                  {/* @ts-expect-error there may be some mismatch between the expected types here */}
-                  <Block
-                    {...block}
-                    disableInnerContainer
-                    article={article}
-                    contact={contact}
-                    locale={locale}
-                    searchParams={searchParams}
-                  />
+                  {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                  <Block {...(block as any)} disableInnerContainer article={article} contact={contact} locale={locale} searchParams={searchParams} />
                 </div>
               )
             }

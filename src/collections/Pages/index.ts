@@ -39,6 +39,7 @@ import { EventList } from '../../blocks/EventList/config'
 import { ImageLink } from '../../blocks/ImageLink/config'
 import { CompactCard } from '../../blocks/CompactCard/config'
 import { Timeline } from '../../blocks/Timeline/config'
+import { CalendarView } from '../../blocks/CalendarView/config'
 import { slugField } from 'payload'
 import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
@@ -142,6 +143,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 ImageLink,
                 CompactCard,
                 Timeline,
+                CalendarView,
               ],
               required: true,
               admin: {
@@ -189,6 +191,8 @@ export const Pages: CollectionConfig<'pages'> = {
         { label: { en: 'Contact Detail Page', sk: 'Stránka detailu kontaktu' }, value: 'contactDetail' },
         { label: { en: 'Subject Index Page', sk: 'Stránka zoznamu predmetov' }, value: 'subjectIndex' },
         { label: { en: 'Subject Detail Page', sk: 'Stránka detailu predmetu' }, value: 'subjectDetail' },
+        { label: { en: 'Event Index Page', sk: 'Stránka zoznamu udalostí' }, value: 'eventIndex' },
+        { label: { en: 'Event Detail Page', sk: 'Stránka detailu udalosti' }, value: 'eventDetail' },
       ],
       admin: {
         position: 'sidebar',

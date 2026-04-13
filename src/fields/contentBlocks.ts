@@ -28,6 +28,7 @@ import { IconCard } from '@/blocks/IconCard/config'
 import { EventList } from '@/blocks/EventList/config'
 import { ImageLink } from '@/blocks/ImageLink/config'
 import { Timeline } from '@/blocks/Timeline/config'
+import { CalendarView } from '@/blocks/CalendarView/config'
 
 export const articleBlocks: Block[] = [
   Content,
@@ -58,6 +59,7 @@ export const articleBlocks: Block[] = [
   EventList,
   ImageLink,
   Timeline,
+  CalendarView,
 ]
 
 export const contactBlocks: Block[] = [

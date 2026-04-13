@@ -1,0 +1,82 @@
+import type { Metadata } from 'next'
+import React from 'react'
+import configPromise from '@payload-config'
+import { getPayload } from 'payload'
+import { type Locale, locales, defaultLocale } from '@/i18n/config'
+import { getCachedGlobal } from '@/utilities/getGlobals'
+import type { EventTranslation } from '@/payload-types'
+import { getServerSideURL } from '@/utilities/getURL'
+import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { draftMode } from 'next/headers'
+
+export async function generateStaticParams() {
+  return locales.map((locale) => ({ locale }))
+}
+
+type Args = { params: Promise<{ locale?: Locale }> }
+
+export default async function EventListingPage({ params: paramsPromise }: Args) {
+  const { locale = defaultLocale } = await paramsPromise
+  const { isEnabled: draft } = await draftMode()
+
+  const payload = await getPayload({ config: configPromise })
+  const t = (await getCachedGlobal('event-translations', 0, locale as Locale)()) as EventTranslation
+
+  // Check if there's a custom page with pageType='eventIndex'
+  const customPage = await payload.find({
+    collection: 'pages',
+    where: { pageType: { equals: 'eventIndex' } },
+    limit: 1,
+    locale,
+    draft,
+    depth: 3,
+  })
+
+  const breadcrumbs = [{ label: t.breadcrumb || 'Udalosti', href: null }]
+
+  if (customPage.docs.length > 0) {
+    const page = customPage.docs[0]
+    return (
+      <div className="container mx-auto px-4">
+        <Breadcrumbs items={breadcrumbs} locale={locale} />
+        <div className="flex w-full flex-col border-b border-border pb-10 gap-7 mt-6">
+          <h1 className="border-l-4 border-primary pl-3 text-3xl leading-tight font-semibold md:text-[39px]">
+            {page.title}
+          </h1>
+        </div>
+        <RenderBlocks blocks={page.layout} locale={locale} />
+      </div>
+    )
+  }
+
+  // Default layout: just the heading
+  return (
+    <div className="container mx-auto px-4">
+      <Breadcrumbs items={breadcrumbs} locale={locale} />
+      <div className="flex w-full flex-col border-b border-border pb-10 gap-7 mt-6">
+        <h1 className="border-l-4 border-primary pl-3 text-3xl leading-tight font-semibold md:text-[39px]">
+          {t.listingHeading || 'Detailný kalendár udalostí'}
+        </h1>
+      </div>
+    </div>
+  )
+}
+
+export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
+  const { locale = defaultLocale } = await paramsPromise
+  const t = (await getCachedGlobal('event-translations', 0, locale as Locale)()) as EventTranslation
+  const serverUrl = getServerSideURL()
+  const segment = locale === 'en' ? 'events' : 'udalosti'
+
+  const languages: Record<string, string> = {}
+  for (const loc of locales) {
+    const seg = loc === 'en' ? 'events' : 'udalosti'
+    languages[loc] = `${serverUrl}/${loc}/archive/${seg}`
+  }
+
+  return {
+    title: t.listingHeading || 'Detailný kalendár udalostí',
+    alternates: { languages },
+  }
+}

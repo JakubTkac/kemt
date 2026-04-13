@@ -26,7 +26,7 @@ export const GalleryBlockComponent: React.FC<Props> = ({
   images,
   visibleRows = 1,
   displayMode = 'grid',
-  columns = '3',
+  columns: columnsProp,
   className,
 }) => {
   const t = useUiTranslations()
@@ -59,6 +59,7 @@ export const GalleryBlockComponent: React.FC<Props> = ({
   }
 
   // Grid mode
+  const columns = columnsProp || '3'
   const cols = Number(columns) || 3
   const rows = visibleRows ?? 1
   const visibleCount = expanded ? images.length : rows * cols
