@@ -1,7 +1,9 @@
 import React from 'react'
 import Link from 'next/link'
+import NextImage from 'next/image'
 import type { ImageLinkBlock, Media } from '@/payload-types'
 import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: string }> = ({
   image,
@@ -29,14 +31,30 @@ export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: strin
   const Wrapper = href ? Link : 'div'
   const wrapperProps = href ? { href, ...newTabProps } : {}
 
+  const imageSrc = media?.url
+    ? getMediaUrl(
+        media.sizes?.large?.url || media.sizes?.xlarge?.url || media.url,
+        media.updatedAt,
+      )
+    : undefined
+
   return (
     <Wrapper
       {...(wrapperProps as any)}
-      className="group relative flex min-h-[90px] w-full cursor-pointer items-center justify-center overflow-hidden bg-cover bg-center px-14 no-underline md:min-h-[250px] md:justify-between"
-      style={{
-        backgroundImage: media?.url ? `url(${media.url})` : undefined,
-      }}
+      className="group relative flex min-h-[90px] w-full cursor-pointer items-center justify-center overflow-hidden px-14 no-underline md:min-h-[250px] md:justify-between"
     >
+      {/* Background image via next/image for optimization + caching */}
+      {imageSrc && (
+        <NextImage
+          src={imageSrc}
+          alt=""
+          fill
+          className="object-cover"
+          sizes="100vw"
+          quality={75}
+        />
+      )}
+
       {/* Dark overlay — subtle darken on hover */}
       <div className="absolute inset-0 bg-black opacity-[0.47] transition-opacity duration-500 group-hover:opacity-[0.6]" />
 

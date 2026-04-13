@@ -28,9 +28,10 @@ export const GoogleAnalytics: React.FC<GoogleAnalyticsProps> = ({ gaId }) => {
     }
     check()
 
-    // Re-check when cookie consent changes
-    const interval = setInterval(check, 2000)
-    return () => clearInterval(interval)
+    // Listen for consent changes instead of polling
+    const handleConsentChange = () => check()
+    window.addEventListener('cookie-consent-change', handleConsentChange)
+    return () => window.removeEventListener('cookie-consent-change', handleConsentChange)
   }, [])
 
   if (!gaId || !allowed) return null
@@ -39,9 +40,9 @@ export const GoogleAnalytics: React.FC<GoogleAnalyticsProps> = ({ gaId }) => {
     <>
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-        strategy="afterInteractive"
+        strategy="lazyOnload"
       />
-      <Script id="google-analytics" strategy="afterInteractive">
+      <Script id="google-analytics" strategy="lazyOnload">
         {`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}

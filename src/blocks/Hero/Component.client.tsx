@@ -85,7 +85,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
           fill
           className="object-cover"
           priority
-          sizes="100vw"
+          sizes="(min-width: 1280px) 50vw, 100vw"
           fetchPriority="high"
         />
       )

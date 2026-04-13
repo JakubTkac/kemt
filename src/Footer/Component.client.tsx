@@ -63,10 +63,11 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData, l
               className="flex items-center gap-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {logoMedia?.url && (
-                <div className="flex-shrink-0 h-16">
+                <div className="flex-shrink-0 relative h-16 w-40">
                   <Media
                     resource={logoMedia}
-                    imgClassName="h-16 w-auto"
+                    imgClassName="object-contain object-left"
+                    fill
                     size="200px"
                   />
                 </div>

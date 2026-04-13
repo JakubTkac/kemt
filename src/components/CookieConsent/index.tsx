@@ -43,6 +43,7 @@ function getCookieConsent(): CookiePreferences | null {
 
 function setCookieConsent(prefs: CookiePreferences) {
   document.cookie = `${COOKIE_NAME}=${encodeURIComponent(JSON.stringify(prefs))};path=/;max-age=${COOKIE_MAX_AGE};SameSite=Lax`
+  window.dispatchEvent(new Event('cookie-consent-change'))
 }
 
 // Global event to reopen the cookie banner from anywhere (e.g. footer link)
