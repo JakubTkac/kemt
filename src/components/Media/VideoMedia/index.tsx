@@ -36,6 +36,7 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
           ref={videoRef}
         >
           <source src={src} />
+          <track kind="captions" default />
         </video>
       )
     }
@@ -52,6 +53,7 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
         ref={videoRef}
       >
         <source src={src} />
+        <track kind="captions" default />
       </video>
     )
   }

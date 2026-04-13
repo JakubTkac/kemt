@@ -136,7 +136,9 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                     loop
                     playsInline
                     aria-label={media.alt || 'Hero video'}
-                  />
+                  >
+                    <track kind="captions" default />
+                  </video>
                   <button
                     onClick={toggleVideo}
                     className="absolute bottom-4 right-4 z-10 w-10 h-10 bg-primary-foreground/60 text-surface rounded-full flex items-center justify-center hover:bg-primary-foreground/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface focus-visible:ring-offset-2"

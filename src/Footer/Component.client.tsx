@@ -60,6 +60,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData, l
           <div className="py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <Link
               href="/"
+              aria-label={data?.branding?.title || 'Home'}
               className="flex items-center gap-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {logoMedia?.url && (

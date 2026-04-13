@@ -89,6 +89,47 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
 const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => ({
   ...defaultConverters,
   ...LinkJSXConverter({ internalDocToHref }),
+  // Override list/listitem to fix ARIA: checklist uses div[role=group] instead of ul
+  list: ({ node, nodesToJSX }) => {
+    const children = nodesToJSX({ nodes: node.children })
+    if (node.listType === 'check') {
+      return <div role="group" className="list-check">{children}</div>
+    }
+    const NodeTag = node.tag as 'ul' | 'ol'
+    return <NodeTag className={`list-${node.listType}`}>{children}</NodeTag>
+  },
+  listitem: ({ node, nodesToJSX, parent }) => {
+    const hasSubLists = node.children.some((child: { type: string }) => child.type === 'list')
+    const children = nodesToJSX({ nodes: node.children })
+    if ('listType' in parent && parent.listType === 'check') {
+      const id = `check-${node.value}-${Math.random().toString(36).slice(2, 7)}`
+      return (
+        <div
+          role="checkbox"
+          aria-checked={node.checked ? 'true' : 'false'}
+          className={`list-item-checkbox${node.checked ? ' list-item-checkbox-checked' : ' list-item-checkbox-unchecked'}${hasSubLists ? ' nestedListItem' : ''}`}
+          tabIndex={-1}
+        >
+          {!hasSubLists && (
+            <>
+              <input checked={node.checked} id={id} readOnly type="checkbox" />
+              <label htmlFor={id}>{children}</label>
+            </>
+          )}
+          {hasSubLists && children}
+        </div>
+      )
+    }
+    return (
+      <li
+        className={hasSubLists ? 'nestedListItem' : undefined}
+        style={hasSubLists ? { listStyleType: 'none' } : undefined}
+        value={node.value}
+      >
+        {children}
+      </li>
+    )
+  },
   text: ({ node }) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const n = node as any
