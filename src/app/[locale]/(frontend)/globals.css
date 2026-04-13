@@ -169,19 +169,65 @@
   list-style-type: lower-roman;
 }
 
-/* Checklist styling */
-.payload-richtext [data-lexical-list-type="check"] {
+/* Checklist — hide arrow, style checkbox in primary */
+.payload-richtext li[role="checkbox"] {
+  padding-left: 0 !important;
   list-style: none;
-  padding-left: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
 }
 
-/* Blockquote styling */
+.payload-richtext li[role="checkbox"]::before {
+  display: none !important;
+}
+
+.payload-richtext li[role="checkbox"] input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  border: 2px solid var(--brand-primary);
+  border-radius: 3px;
+  background: transparent;
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.payload-richtext li[role="checkbox"] input[type="checkbox"]:checked {
+  background-color: var(--brand-primary);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E");
+  background-size: 14px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Blockquote styling — gold left border, secondary bg for contrast */
 .payload-richtext blockquote {
   border-left: 4px solid var(--brand-primary);
-  padding-left: 1rem;
-  margin-left: 0;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+  background-color: hsl(var(--secondary));
   font-style: italic;
-  color: hsl(var(--muted-foreground));
+  color: hsl(var(--foreground));
+}
+
+/* Inline code styling — dark bg matching our dark design tokens */
+.payload-richtext code {
+  background-color: hsl(var(--foreground));
+  color: hsl(var(--background));
+  border-radius: 0.25rem;
+  padding: 0.2em 0.5em;
+  font-size: 0.875em;
+  font-weight: 500;
+}
+
+/* Prevent text overflow on long unbroken strings */
+.payload-richtext {
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 /* Allow inline color styles to override prose defaults on bold/links */
