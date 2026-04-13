@@ -64,6 +64,20 @@ export const Container: Block = {
       ],
     },
     {
+      name: 'padding',
+      type: 'select',
+      label: { en: 'Padding', sk: 'Odsadenie' },
+      defaultValue: 'default',
+      options: [
+        { label: { en: 'Default', sk: 'Predvolené' }, value: 'default' },
+        { label: { en: 'Small', sk: 'Malé' }, value: 'small' },
+        { label: { en: 'Medium', sk: 'Stredné' }, value: 'medium' },
+        { label: { en: 'Large', sk: 'Veľké' }, value: 'large' },
+        { label: { en: 'Extra Large', sk: 'Extra veľké' }, value: 'xl' },
+        { label: { en: 'None', sk: 'Žiadne' }, value: 'none' },
+      ],
+    },
+    {
       name: 'content',
       type: 'richText',
       localized: true,

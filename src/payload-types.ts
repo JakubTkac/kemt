@@ -331,7 +331,56 @@ export interface Page {
          * e.g. "pdf, 786kB" — shown in parentheses after the label.
          */
         fileInfo?: string | null;
-        icon?: ('document' | 'arrow' | 'download' | 'externalLink') | null;
+        icon?:
+          | (
+              | 'users'
+              | 'user'
+              | 'handshake'
+              | 'heart'
+              | 'accessibility'
+              | 'graduationCap'
+              | 'bookOpen'
+              | 'flask'
+              | 'microscope'
+              | 'brain'
+              | 'atom'
+              | 'library'
+              | 'monitor'
+              | 'code'
+              | 'server'
+              | 'wifi'
+              | 'cpu'
+              | 'database'
+              | 'shield'
+              | 'mail'
+              | 'phone'
+              | 'messageCircle'
+              | 'megaphone'
+              | 'globe'
+              | 'trophy'
+              | 'award'
+              | 'star'
+              | 'target'
+              | 'trendingUp'
+              | 'chartBar'
+              | 'calendar'
+              | 'clock'
+              | 'mapPin'
+              | 'building'
+              | 'briefcase'
+              | 'lightbulb'
+              | 'palette'
+              | 'puzzle'
+              | 'settings'
+              | 'link'
+              | 'externalLink'
+              | 'download'
+              | 'file'
+              | 'image'
+              | 'camera'
+              | 'video'
+            )
+          | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'fileLink';
@@ -450,7 +499,56 @@ export interface Page {
         items?:
           | {
               label: string;
-              icon?: ('arrow' | 'externalLink' | 'download' | 'chevron') | null;
+              icon?:
+                | (
+                    | 'users'
+                    | 'user'
+                    | 'handshake'
+                    | 'heart'
+                    | 'accessibility'
+                    | 'graduationCap'
+                    | 'bookOpen'
+                    | 'flask'
+                    | 'microscope'
+                    | 'brain'
+                    | 'atom'
+                    | 'library'
+                    | 'monitor'
+                    | 'code'
+                    | 'server'
+                    | 'wifi'
+                    | 'cpu'
+                    | 'database'
+                    | 'shield'
+                    | 'mail'
+                    | 'phone'
+                    | 'messageCircle'
+                    | 'megaphone'
+                    | 'globe'
+                    | 'trophy'
+                    | 'award'
+                    | 'star'
+                    | 'target'
+                    | 'trendingUp'
+                    | 'chartBar'
+                    | 'calendar'
+                    | 'clock'
+                    | 'mapPin'
+                    | 'building'
+                    | 'briefcase'
+                    | 'lightbulb'
+                    | 'palette'
+                    | 'puzzle'
+                    | 'settings'
+                    | 'link'
+                    | 'externalLink'
+                    | 'download'
+                    | 'file'
+                    | 'image'
+                    | 'camera'
+                    | 'video'
+                  )
+                | null;
               link?: {
                 type?: ('reference' | 'custom') | null;
                 newTab?: boolean | null;
@@ -634,6 +732,7 @@ export interface Page {
           | ('none' | 'black' | 'darkGray' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom')
           | null;
         customBackgroundColor?: string | null;
+        padding?: ('default' | 'small' | 'medium' | 'large' | 'xl' | 'none') | null;
         content?: {
           root: {
             type: string;
@@ -656,7 +755,64 @@ export interface Page {
     | {
         cards?:
           | {
-              icon?: (number | null) | Media;
+              /**
+               * Circular image. If empty, icon will be used instead.
+               */
+              image?: (number | null) | Media;
+              /**
+               * Icon shown in gold circle when no image is set.
+               */
+              icon?:
+                | (
+                    | 'users'
+                    | 'user'
+                    | 'handshake'
+                    | 'heart'
+                    | 'accessibility'
+                    | 'graduationCap'
+                    | 'bookOpen'
+                    | 'flask'
+                    | 'microscope'
+                    | 'brain'
+                    | 'atom'
+                    | 'library'
+                    | 'monitor'
+                    | 'code'
+                    | 'server'
+                    | 'wifi'
+                    | 'cpu'
+                    | 'database'
+                    | 'shield'
+                    | 'mail'
+                    | 'phone'
+                    | 'messageCircle'
+                    | 'megaphone'
+                    | 'globe'
+                    | 'trophy'
+                    | 'award'
+                    | 'star'
+                    | 'target'
+                    | 'trendingUp'
+                    | 'chartBar'
+                    | 'calendar'
+                    | 'clock'
+                    | 'mapPin'
+                    | 'building'
+                    | 'briefcase'
+                    | 'lightbulb'
+                    | 'palette'
+                    | 'puzzle'
+                    | 'settings'
+                    | 'link'
+                    | 'externalLink'
+                    | 'download'
+                    | 'file'
+                    | 'image'
+                    | 'camera'
+                    | 'video'
+                  )
+                | null;
+              title: string;
               content?: {
                 root: {
                   type: string;
@@ -703,9 +859,58 @@ export interface Page {
          */
         image?: (number | null) | Media;
         /**
-         * Icon/SVG shown when no image is set. Displayed on dark background.
+         * Icon shown when no image is set. Displayed on dark background.
          */
-        icon?: (number | null) | Media;
+        icon?:
+          | (
+              | 'users'
+              | 'user'
+              | 'handshake'
+              | 'heart'
+              | 'accessibility'
+              | 'graduationCap'
+              | 'bookOpen'
+              | 'flask'
+              | 'microscope'
+              | 'brain'
+              | 'atom'
+              | 'library'
+              | 'monitor'
+              | 'code'
+              | 'server'
+              | 'wifi'
+              | 'cpu'
+              | 'database'
+              | 'shield'
+              | 'mail'
+              | 'phone'
+              | 'messageCircle'
+              | 'megaphone'
+              | 'globe'
+              | 'trophy'
+              | 'award'
+              | 'star'
+              | 'target'
+              | 'trendingUp'
+              | 'chartBar'
+              | 'calendar'
+              | 'clock'
+              | 'mapPin'
+              | 'building'
+              | 'briefcase'
+              | 'lightbulb'
+              | 'palette'
+              | 'puzzle'
+              | 'settings'
+              | 'link'
+              | 'externalLink'
+              | 'download'
+              | 'file'
+              | 'image'
+              | 'camera'
+              | 'video'
+            )
+          | null;
         link?: {
           type?: ('reference' | 'custom') | null;
           newTab?: boolean | null;
@@ -725,7 +930,53 @@ export interface Page {
         blockType: 'linkCard';
       }
     | {
-        icon: number | Media;
+        icon:
+          | 'users'
+          | 'user'
+          | 'handshake'
+          | 'heart'
+          | 'accessibility'
+          | 'graduationCap'
+          | 'bookOpen'
+          | 'flask'
+          | 'microscope'
+          | 'brain'
+          | 'atom'
+          | 'library'
+          | 'monitor'
+          | 'code'
+          | 'server'
+          | 'wifi'
+          | 'cpu'
+          | 'database'
+          | 'shield'
+          | 'mail'
+          | 'phone'
+          | 'messageCircle'
+          | 'megaphone'
+          | 'globe'
+          | 'trophy'
+          | 'award'
+          | 'star'
+          | 'target'
+          | 'trendingUp'
+          | 'chartBar'
+          | 'calendar'
+          | 'clock'
+          | 'mapPin'
+          | 'building'
+          | 'briefcase'
+          | 'lightbulb'
+          | 'palette'
+          | 'puzzle'
+          | 'settings'
+          | 'link'
+          | 'externalLink'
+          | 'download'
+          | 'file'
+          | 'image'
+          | 'camera'
+          | 'video';
         content?: {
           root: {
             type: string;
@@ -1167,7 +1418,56 @@ export interface Article {
              * e.g. "pdf, 786kB" — shown in parentheses after the label.
              */
             fileInfo?: string | null;
-            icon?: ('document' | 'arrow' | 'download' | 'externalLink') | null;
+            icon?:
+              | (
+                  | 'users'
+                  | 'user'
+                  | 'handshake'
+                  | 'heart'
+                  | 'accessibility'
+                  | 'graduationCap'
+                  | 'bookOpen'
+                  | 'flask'
+                  | 'microscope'
+                  | 'brain'
+                  | 'atom'
+                  | 'library'
+                  | 'monitor'
+                  | 'code'
+                  | 'server'
+                  | 'wifi'
+                  | 'cpu'
+                  | 'database'
+                  | 'shield'
+                  | 'mail'
+                  | 'phone'
+                  | 'messageCircle'
+                  | 'megaphone'
+                  | 'globe'
+                  | 'trophy'
+                  | 'award'
+                  | 'star'
+                  | 'target'
+                  | 'trendingUp'
+                  | 'chartBar'
+                  | 'calendar'
+                  | 'clock'
+                  | 'mapPin'
+                  | 'building'
+                  | 'briefcase'
+                  | 'lightbulb'
+                  | 'palette'
+                  | 'puzzle'
+                  | 'settings'
+                  | 'link'
+                  | 'externalLink'
+                  | 'download'
+                  | 'file'
+                  | 'image'
+                  | 'camera'
+                  | 'video'
+                )
+              | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'fileLink';
@@ -1234,7 +1534,56 @@ export interface Article {
             items?:
               | {
                   label: string;
-                  icon?: ('arrow' | 'externalLink' | 'download' | 'chevron') | null;
+                  icon?:
+                    | (
+                        | 'users'
+                        | 'user'
+                        | 'handshake'
+                        | 'heart'
+                        | 'accessibility'
+                        | 'graduationCap'
+                        | 'bookOpen'
+                        | 'flask'
+                        | 'microscope'
+                        | 'brain'
+                        | 'atom'
+                        | 'library'
+                        | 'monitor'
+                        | 'code'
+                        | 'server'
+                        | 'wifi'
+                        | 'cpu'
+                        | 'database'
+                        | 'shield'
+                        | 'mail'
+                        | 'phone'
+                        | 'messageCircle'
+                        | 'megaphone'
+                        | 'globe'
+                        | 'trophy'
+                        | 'award'
+                        | 'star'
+                        | 'target'
+                        | 'trendingUp'
+                        | 'chartBar'
+                        | 'calendar'
+                        | 'clock'
+                        | 'mapPin'
+                        | 'building'
+                        | 'briefcase'
+                        | 'lightbulb'
+                        | 'palette'
+                        | 'puzzle'
+                        | 'settings'
+                        | 'link'
+                        | 'externalLink'
+                        | 'download'
+                        | 'file'
+                        | 'image'
+                        | 'camera'
+                        | 'video'
+                      )
+                    | null;
                   link?: {
                     type?: ('reference' | 'custom') | null;
                     newTab?: boolean | null;
@@ -1506,7 +1855,56 @@ export interface Contact {
              * e.g. "pdf, 786kB" — shown in parentheses after the label.
              */
             fileInfo?: string | null;
-            icon?: ('document' | 'arrow' | 'download' | 'externalLink') | null;
+            icon?:
+              | (
+                  | 'users'
+                  | 'user'
+                  | 'handshake'
+                  | 'heart'
+                  | 'accessibility'
+                  | 'graduationCap'
+                  | 'bookOpen'
+                  | 'flask'
+                  | 'microscope'
+                  | 'brain'
+                  | 'atom'
+                  | 'library'
+                  | 'monitor'
+                  | 'code'
+                  | 'server'
+                  | 'wifi'
+                  | 'cpu'
+                  | 'database'
+                  | 'shield'
+                  | 'mail'
+                  | 'phone'
+                  | 'messageCircle'
+                  | 'megaphone'
+                  | 'globe'
+                  | 'trophy'
+                  | 'award'
+                  | 'star'
+                  | 'target'
+                  | 'trendingUp'
+                  | 'chartBar'
+                  | 'calendar'
+                  | 'clock'
+                  | 'mapPin'
+                  | 'building'
+                  | 'briefcase'
+                  | 'lightbulb'
+                  | 'palette'
+                  | 'puzzle'
+                  | 'settings'
+                  | 'link'
+                  | 'externalLink'
+                  | 'download'
+                  | 'file'
+                  | 'image'
+                  | 'camera'
+                  | 'video'
+                )
+              | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'fileLink';
@@ -1566,7 +1964,56 @@ export interface Contact {
             items?:
               | {
                   label: string;
-                  icon?: ('arrow' | 'externalLink' | 'download' | 'chevron') | null;
+                  icon?:
+                    | (
+                        | 'users'
+                        | 'user'
+                        | 'handshake'
+                        | 'heart'
+                        | 'accessibility'
+                        | 'graduationCap'
+                        | 'bookOpen'
+                        | 'flask'
+                        | 'microscope'
+                        | 'brain'
+                        | 'atom'
+                        | 'library'
+                        | 'monitor'
+                        | 'code'
+                        | 'server'
+                        | 'wifi'
+                        | 'cpu'
+                        | 'database'
+                        | 'shield'
+                        | 'mail'
+                        | 'phone'
+                        | 'messageCircle'
+                        | 'megaphone'
+                        | 'globe'
+                        | 'trophy'
+                        | 'award'
+                        | 'star'
+                        | 'target'
+                        | 'trendingUp'
+                        | 'chartBar'
+                        | 'calendar'
+                        | 'clock'
+                        | 'mapPin'
+                        | 'building'
+                        | 'briefcase'
+                        | 'lightbulb'
+                        | 'palette'
+                        | 'puzzle'
+                        | 'settings'
+                        | 'link'
+                        | 'externalLink'
+                        | 'download'
+                        | 'file'
+                        | 'image'
+                        | 'camera'
+                        | 'video'
+                      )
+                    | null;
                   link?: {
                     type?: ('reference' | 'custom') | null;
                     newTab?: boolean | null;
@@ -1783,7 +2230,56 @@ export interface Subject {
              * e.g. "pdf, 786kB" — shown in parentheses after the label.
              */
             fileInfo?: string | null;
-            icon?: ('document' | 'arrow' | 'download' | 'externalLink') | null;
+            icon?:
+              | (
+                  | 'users'
+                  | 'user'
+                  | 'handshake'
+                  | 'heart'
+                  | 'accessibility'
+                  | 'graduationCap'
+                  | 'bookOpen'
+                  | 'flask'
+                  | 'microscope'
+                  | 'brain'
+                  | 'atom'
+                  | 'library'
+                  | 'monitor'
+                  | 'code'
+                  | 'server'
+                  | 'wifi'
+                  | 'cpu'
+                  | 'database'
+                  | 'shield'
+                  | 'mail'
+                  | 'phone'
+                  | 'messageCircle'
+                  | 'megaphone'
+                  | 'globe'
+                  | 'trophy'
+                  | 'award'
+                  | 'star'
+                  | 'target'
+                  | 'trendingUp'
+                  | 'chartBar'
+                  | 'calendar'
+                  | 'clock'
+                  | 'mapPin'
+                  | 'building'
+                  | 'briefcase'
+                  | 'lightbulb'
+                  | 'palette'
+                  | 'puzzle'
+                  | 'settings'
+                  | 'link'
+                  | 'externalLink'
+                  | 'download'
+                  | 'file'
+                  | 'image'
+                  | 'camera'
+                  | 'video'
+                )
+              | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'fileLink';
@@ -2072,7 +2568,56 @@ export interface PageLinksBlock {
   items?:
     | {
         label: string;
-        icon?: ('arrow' | 'externalLink' | 'download' | 'chevron') | null;
+        icon?:
+          | (
+              | 'users'
+              | 'user'
+              | 'handshake'
+              | 'heart'
+              | 'accessibility'
+              | 'graduationCap'
+              | 'bookOpen'
+              | 'flask'
+              | 'microscope'
+              | 'brain'
+              | 'atom'
+              | 'library'
+              | 'monitor'
+              | 'code'
+              | 'server'
+              | 'wifi'
+              | 'cpu'
+              | 'database'
+              | 'shield'
+              | 'mail'
+              | 'phone'
+              | 'messageCircle'
+              | 'megaphone'
+              | 'globe'
+              | 'trophy'
+              | 'award'
+              | 'star'
+              | 'target'
+              | 'trendingUp'
+              | 'chartBar'
+              | 'calendar'
+              | 'clock'
+              | 'mapPin'
+              | 'building'
+              | 'briefcase'
+              | 'lightbulb'
+              | 'palette'
+              | 'puzzle'
+              | 'settings'
+              | 'link'
+              | 'externalLink'
+              | 'download'
+              | 'file'
+              | 'image'
+              | 'camera'
+              | 'video'
+            )
+          | null;
         link?: {
           type?: ('reference' | 'custom') | null;
           newTab?: boolean | null;
@@ -2336,6 +2881,7 @@ export interface TestimonialBlock {
 export interface ContainerBlock {
   backgroundColor?: ('none' | 'black' | 'darkGray' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
   customBackgroundColor?: string | null;
+  padding?: ('default' | 'small' | 'medium' | 'large' | 'xl' | 'none') | null;
   content?: {
     root: {
       type: string;
@@ -2362,7 +2908,64 @@ export interface ContainerBlock {
 export interface NoticeCardBlock {
   cards?:
     | {
-        icon?: (number | null) | Media;
+        /**
+         * Circular image. If empty, icon will be used instead.
+         */
+        image?: (number | null) | Media;
+        /**
+         * Icon shown in gold circle when no image is set.
+         */
+        icon?:
+          | (
+              | 'users'
+              | 'user'
+              | 'handshake'
+              | 'heart'
+              | 'accessibility'
+              | 'graduationCap'
+              | 'bookOpen'
+              | 'flask'
+              | 'microscope'
+              | 'brain'
+              | 'atom'
+              | 'library'
+              | 'monitor'
+              | 'code'
+              | 'server'
+              | 'wifi'
+              | 'cpu'
+              | 'database'
+              | 'shield'
+              | 'mail'
+              | 'phone'
+              | 'messageCircle'
+              | 'megaphone'
+              | 'globe'
+              | 'trophy'
+              | 'award'
+              | 'star'
+              | 'target'
+              | 'trendingUp'
+              | 'chartBar'
+              | 'calendar'
+              | 'clock'
+              | 'mapPin'
+              | 'building'
+              | 'briefcase'
+              | 'lightbulb'
+              | 'palette'
+              | 'puzzle'
+              | 'settings'
+              | 'link'
+              | 'externalLink'
+              | 'download'
+              | 'file'
+              | 'image'
+              | 'camera'
+              | 'video'
+            )
+          | null;
+        title: string;
         content?: {
           root: {
             type: string;
@@ -2413,9 +3016,58 @@ export interface LinkCardBlock {
    */
   image?: (number | null) | Media;
   /**
-   * Icon/SVG shown when no image is set. Displayed on dark background.
+   * Icon shown when no image is set. Displayed on dark background.
    */
-  icon?: (number | null) | Media;
+  icon?:
+    | (
+        | 'users'
+        | 'user'
+        | 'handshake'
+        | 'heart'
+        | 'accessibility'
+        | 'graduationCap'
+        | 'bookOpen'
+        | 'flask'
+        | 'microscope'
+        | 'brain'
+        | 'atom'
+        | 'library'
+        | 'monitor'
+        | 'code'
+        | 'server'
+        | 'wifi'
+        | 'cpu'
+        | 'database'
+        | 'shield'
+        | 'mail'
+        | 'phone'
+        | 'messageCircle'
+        | 'megaphone'
+        | 'globe'
+        | 'trophy'
+        | 'award'
+        | 'star'
+        | 'target'
+        | 'trendingUp'
+        | 'chartBar'
+        | 'calendar'
+        | 'clock'
+        | 'mapPin'
+        | 'building'
+        | 'briefcase'
+        | 'lightbulb'
+        | 'palette'
+        | 'puzzle'
+        | 'settings'
+        | 'link'
+        | 'externalLink'
+        | 'download'
+        | 'file'
+        | 'image'
+        | 'camera'
+        | 'video'
+      )
+    | null;
   link?: {
     type?: ('reference' | 'custom') | null;
     newTab?: boolean | null;
@@ -2439,7 +3091,53 @@ export interface LinkCardBlock {
  * via the `definition` "IconCardBlock".
  */
 export interface IconCardBlock {
-  icon: number | Media;
+  icon:
+    | 'users'
+    | 'user'
+    | 'handshake'
+    | 'heart'
+    | 'accessibility'
+    | 'graduationCap'
+    | 'bookOpen'
+    | 'flask'
+    | 'microscope'
+    | 'brain'
+    | 'atom'
+    | 'library'
+    | 'monitor'
+    | 'code'
+    | 'server'
+    | 'wifi'
+    | 'cpu'
+    | 'database'
+    | 'shield'
+    | 'mail'
+    | 'phone'
+    | 'messageCircle'
+    | 'megaphone'
+    | 'globe'
+    | 'trophy'
+    | 'award'
+    | 'star'
+    | 'target'
+    | 'trendingUp'
+    | 'chartBar'
+    | 'calendar'
+    | 'clock'
+    | 'mapPin'
+    | 'building'
+    | 'briefcase'
+    | 'lightbulb'
+    | 'palette'
+    | 'puzzle'
+    | 'settings'
+    | 'link'
+    | 'externalLink'
+    | 'download'
+    | 'file'
+    | 'image'
+    | 'camera'
+    | 'video';
   content?: {
     root: {
       type: string;
@@ -3681,6 +4379,7 @@ export interface TestimonialBlockSelect<T extends boolean = true> {
 export interface ContainerBlockSelect<T extends boolean = true> {
   backgroundColor?: T;
   customBackgroundColor?: T;
+  padding?: T;
   content?: T;
   id?: T;
   blockName?: T;
@@ -3693,7 +4392,9 @@ export interface NoticeCardBlockSelect<T extends boolean = true> {
   cards?:
     | T
     | {
+        image?: T;
         icon?: T;
+        title?: T;
         content?: T;
         enableLink?: T;
         link?:
@@ -5569,7 +6270,56 @@ export interface FileLinkBlock {
    * e.g. "pdf, 786kB" — shown in parentheses after the label.
    */
   fileInfo?: string | null;
-  icon?: ('document' | 'arrow' | 'download' | 'externalLink') | null;
+  icon?:
+    | (
+        | 'users'
+        | 'user'
+        | 'handshake'
+        | 'heart'
+        | 'accessibility'
+        | 'graduationCap'
+        | 'bookOpen'
+        | 'flask'
+        | 'microscope'
+        | 'brain'
+        | 'atom'
+        | 'library'
+        | 'monitor'
+        | 'code'
+        | 'server'
+        | 'wifi'
+        | 'cpu'
+        | 'database'
+        | 'shield'
+        | 'mail'
+        | 'phone'
+        | 'messageCircle'
+        | 'megaphone'
+        | 'globe'
+        | 'trophy'
+        | 'award'
+        | 'star'
+        | 'target'
+        | 'trendingUp'
+        | 'chartBar'
+        | 'calendar'
+        | 'clock'
+        | 'mapPin'
+        | 'building'
+        | 'briefcase'
+        | 'lightbulb'
+        | 'palette'
+        | 'puzzle'
+        | 'settings'
+        | 'link'
+        | 'externalLink'
+        | 'download'
+        | 'file'
+        | 'image'
+        | 'camera'
+        | 'video'
+      )
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'fileLink';

@@ -29,23 +29,23 @@ export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: strin
   return (
     <Link
       href={href}
-      className="group relative flex min-h-[200px] w-full cursor-pointer items-center justify-between overflow-hidden bg-cover bg-center px-14 no-underline transition-all md:min-h-[250px]"
+      className="group relative flex min-h-[90px] w-full cursor-pointer items-center justify-center overflow-hidden bg-cover bg-center px-14 no-underline md:min-h-[250px] md:justify-between"
       style={{
         backgroundImage: media?.url ? `url(${media.url})` : undefined,
       }}
       {...newTabProps}
     >
-      {/* Dark overlay */}
-      <div className="absolute inset-0 bg-[#111] opacity-[0.47] transition-all group-hover:opacity-[0.6]" />
+      {/* Dark overlay — subtle darken on hover */}
+      <div className="absolute inset-0 bg-[#111111] opacity-[0.47] transition-opacity duration-500 group-hover:opacity-[0.6]" />
 
-      {/* Title — centered by default, shifts left on hover */}
-      <h2 className="relative z-10 h-max w-full text-center text-sm font-semibold text-white transition-all md:text-4xl md:group-hover:text-left">
+      {/* Title — centered, nudges left slightly on hover via transform */}
+      <h2 className="relative z-10 h-max w-full text-center text-sm font-semibold text-white transition-transform duration-500 md:text-4xl md:group-hover:-translate-x-4">
         {title}
       </h2>
 
-      {/* Arrow — hidden, appears on hover */}
+      {/* Arrow — hidden on mobile, fades in on desktop hover */}
       <svg
-        className="relative z-10 hidden opacity-0 transition-all md:flex md:group-hover:opacity-100"
+        className="relative z-10 hidden shrink-0 text-white opacity-0 transition-opacity duration-500 md:block md:group-hover:opacity-100"
         width="40"
         height="40"
         viewBox="0 0 24 24"
@@ -53,7 +53,7 @@ export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: strin
       >
         <path
           d="M5 12H19M19 12L13 6M19 12L13 18"
-          stroke="white"
+          stroke="currentColor"
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"

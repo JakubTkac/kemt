@@ -1,45 +1,8 @@
 import type { Block } from 'payload'
 
 import { link } from '@/fields/link'
-import { linkableCollections } from '@/fields/linkCollections'
-import {
-  BoldFeature,
-  FixedToolbarFeature,
-  HeadingFeature,
-  InlineToolbarFeature,
-  ItalicFeature,
-  LinkFeature,
-  OrderedListFeature,
-  ParagraphFeature,
-  UnderlineFeature,
-  UnorderedListFeature,
-  TextStateFeature,
-  defaultColors,
-  lexicalEditor,
-} from '@payloadcms/richtext-lexical'
-
-const noticeCardEditor = lexicalEditor({
-  features: [
-    ParagraphFeature(),
-    HeadingFeature({ enabledHeadingSizes: ['h3', 'h4'] }),
-    BoldFeature(),
-    ItalicFeature(),
-    UnderlineFeature(),
-    TextStateFeature({
-      state: {
-        color: defaultColors.text,
-        background: defaultColors.background,
-      },
-    }),
-    UnorderedListFeature(),
-    OrderedListFeature(),
-    FixedToolbarFeature(),
-    InlineToolbarFeature(),
-    LinkFeature({
-      enabledCollections: linkableCollections,
-    }),
-  ],
-})
+import { iconField } from '@/fields/iconField'
+import { blockLexical } from '@/fields/blockLexical'
 
 export const NoticeCard: Block = {
   slug: 'noticeCard',
@@ -63,17 +26,38 @@ export const NoticeCard: Block = {
       },
       fields: [
         {
-          name: 'icon',
+          name: 'image',
           type: 'upload',
           relationTo: 'media',
-          label: { en: 'Icon', sk: 'Ikona' },
+          label: { en: 'Image', sk: 'Obrázok' },
+          admin: {
+            description: {
+              en: 'Circular image. If empty, icon will be used instead.',
+              sk: 'Kruhový obrázok. Ak je prázdny, použije sa ikona.',
+            },
+          },
+        },
+        iconField({
+          admin: {
+            description: {
+              en: 'Icon shown in gold circle when no image is set.',
+              sk: 'Ikona zobrazená v zlatom kruhu keď nie je nastavený obrázok.',
+            },
+          },
+        }),
+        {
+          name: 'title',
+          type: 'text',
+          label: { en: 'Title', sk: 'Nadpis' },
+          required: true,
+          localized: true,
         },
         {
           name: 'content',
           type: 'richText',
           label: { en: 'Content', sk: 'Obsah' },
           localized: true,
-          editor: noticeCardEditor,
+          editor: blockLexical,
         },
         {
           name: 'enableLink',

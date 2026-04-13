@@ -80,19 +80,19 @@ export const EventListBlockComponent: React.FC<EventListBlock & { locale?: strin
                 : {}
 
               const content = (
-                <div className="flex gap-8 bg-secondary px-5 py-4 sm:px-10 sm:py-[18px]">
+                <div className="flex gap-8 bg-secondary px-5 py-4 sm:py-[18px] sm:pr-10 sm:pl-8">
                   {/* Date */}
-                  <div className="flex w-[120px] shrink-0 items-center justify-center border-r border-black/20 py-2 pr-5">
-                    <h3 className="text-2xl font-semibold md:text-3xl">
+                  <div className="flex w-[100px] shrink-0 items-center justify-center border-r border-black/20 py-2 pr-5">
+                    <span className="text-lg font-semibold sm:text-xl">
                       {formatDay(event.date)}
-                    </h3>
+                    </span>
                   </div>
 
                   {/* Title + description */}
                   <div className="flex w-full flex-col gap-1">
-                    <h3 className="text-base font-semibold md:text-2xl">{event.title}</h3>
+                    <span className="text-base font-semibold md:text-xl">{event.title}</span>
                     {event.description && (
-                      <p className="text-sm text-foreground md:text-base">{event.description}</p>
+                      <p className="text-sm text-foreground">{event.description}</p>
                     )}
                   </div>
                 </div>

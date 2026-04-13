@@ -1,6 +1,7 @@
 import type { Block } from 'payload'
 
 import { link } from '@/fields/link'
+import { iconField } from '@/fields/iconField'
 
 export const LinkCard: Block = {
   slug: 'linkCard',
@@ -37,18 +38,14 @@ export const LinkCard: Block = {
         },
       },
     },
-    {
-      name: 'icon',
-      type: 'upload',
-      relationTo: 'media',
-      label: { en: 'Icon', sk: 'Ikona' },
+    iconField({
       admin: {
         description: {
-          en: 'Icon/SVG shown when no image is set. Displayed on dark background.',
-          sk: 'Ikona/SVG zobrazená keď nie je nastavený obrázok. Zobrazená na tmavom pozadí.',
+          en: 'Icon shown when no image is set. Displayed on dark background.',
+          sk: 'Ikona zobrazená keď nie je nastavený obrázok. Zobrazená na tmavom pozadí.',
         },
       },
-    },
+    }),
     link({
       disableLabel: true,
       appearances: false,

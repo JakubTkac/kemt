@@ -1,31 +1,25 @@
 import React from 'react'
-import NextImage from 'next/image'
-import type { IconCardBlock, Media } from '@/payload-types'
+import type { IconCardBlock } from '@/payload-types'
+import { Icon } from '@/components/Icon'
 import RichText from '@/components/RichText'
 
 export const IconCardBlockComponent: React.FC<IconCardBlock & { locale?: string }> = ({
   icon,
   content,
 }) => {
-  const iconMedia = icon as Media | undefined
-
   return (
-    <div className="flex h-full w-full items-center gap-0">
-      {/* Icon square */}
-      {iconMedia?.url && (
-        <div className="relative flex min-h-20 min-w-20 shrink-0 items-center justify-center overflow-hidden bg-foreground after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-primary sm:min-h-24 sm:min-w-24">
-          <NextImage
-            src={iconMedia.url}
-            alt={iconMedia.alt || ''}
-            width={24}
-            height={24}
-            className="h-auto w-5 sm:w-6 object-contain brightness-0 invert"
-          />
+    <div className="flex h-full w-full items-stretch">
+      {/* Icon square — dark bg, gold bottom border */}
+      {icon && (
+        <div className="relative flex w-20 shrink-0 items-center justify-center bg-foreground sm:w-24">
+          <Icon name={icon} className="h-6 w-6 text-background sm:h-7 sm:w-7" />
+          {/* Gold bottom border */}
+          <div className="absolute bottom-0 left-0 h-0.5 w-full bg-primary" />
         </div>
       )}
 
-      {/* Text area */}
-      <div className="flex w-full flex-wrap bg-secondary p-3">
+      {/* Text area — light bg, fills remaining space */}
+      <div className="flex w-full items-center bg-secondary p-3">
         {content && (
           <RichText data={content} enableGutter={false} enableProse={false} />
         )}

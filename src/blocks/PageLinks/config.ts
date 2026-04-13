@@ -1,5 +1,6 @@
 import type { Block } from 'payload'
 import { link } from '@/fields/link'
+import { iconField } from '@/fields/iconField'
 
 export const PageLinks: Block = {
   slug: 'pageLinks',
@@ -38,18 +39,7 @@ export const PageLinks: Block = {
           localized: true,
           label: { en: 'Label', sk: 'Nadpis' },
         },
-        {
-          name: 'icon',
-          type: 'select',
-          defaultValue: 'arrow',
-          label: { en: 'Icon', sk: 'Ikona' },
-          options: [
-            { label: { en: 'Arrow', sk: 'Šípka' }, value: 'arrow' },
-            { label: { en: 'External Link', sk: 'Externý odkaz' }, value: 'externalLink' },
-            { label: { en: 'Download', sk: 'Stiahnutie' }, value: 'download' },
-            { label: { en: 'Chevron', sk: 'Šípka doprava' }, value: 'chevron' },
-          ],
-        },
+        iconField({ defaultValue: 'link' }),
         link({ disableLabel: true, appearances: false }),
       ],
     },

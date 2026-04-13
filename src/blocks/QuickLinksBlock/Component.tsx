@@ -51,7 +51,7 @@ export const QuickLinksBlock: React.FC<QuickLinksBlockType & { locale?: string }
   return (
     <Link
       href={url}
-      className="group relative block aspect-[4/3] overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      className="group relative block h-[130px] overflow-hidden sm:h-[160px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
     >
       {media?.url ? (
         <Image

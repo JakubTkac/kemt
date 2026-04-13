@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { iconField } from '@/fields/iconField'
 
 export const FileLink: Block = {
   slug: 'fileLink',
@@ -41,18 +42,6 @@ export const FileLink: Block = {
         width: '50%',
       },
     },
-    {
-      name: 'icon',
-      type: 'select',
-      label: { en: 'Icon', sk: 'Ikona' },
-      defaultValue: 'document',
-      options: [
-        { label: { en: 'Document', sk: 'Dokument' }, value: 'document' },
-        { label: { en: 'Arrow', sk: 'Šípka' }, value: 'arrow' },
-        { label: { en: 'Download', sk: 'Stiahnutie' }, value: 'download' },
-        { label: { en: 'External Link', sk: 'Externý odkaz' }, value: 'externalLink' },
-      ],
-      admin: { width: '50%' },
-    },
+    iconField({ defaultValue: 'file', admin: { width: '50%' } }),
   ],
 }

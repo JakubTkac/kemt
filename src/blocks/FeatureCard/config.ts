@@ -1,43 +1,7 @@
 import type { Block } from 'payload'
 
 import { link } from '@/fields/link'
-import { linkableCollections } from '@/fields/linkCollections'
-import {
-  BoldFeature,
-  FixedToolbarFeature,
-  InlineToolbarFeature,
-  ItalicFeature,
-  LinkFeature,
-  OrderedListFeature,
-  ParagraphFeature,
-  UnderlineFeature,
-  UnorderedListFeature,
-  TextStateFeature,
-  defaultColors,
-  lexicalEditor,
-} from '@payloadcms/richtext-lexical'
-
-const featureCardEditor = lexicalEditor({
-  features: [
-    ParagraphFeature(),
-    BoldFeature(),
-    ItalicFeature(),
-    UnderlineFeature(),
-    TextStateFeature({
-      state: {
-        color: defaultColors.text,
-        background: defaultColors.background,
-      },
-    }),
-    UnorderedListFeature(),
-    OrderedListFeature(),
-    FixedToolbarFeature(),
-    InlineToolbarFeature(),
-    LinkFeature({
-      enabledCollections: linkableCollections,
-    }),
-  ],
-})
+import { blockLexical } from '@/fields/blockLexical'
 
 export const FeatureCard: Block = {
   slug: 'featureCard',
@@ -61,7 +25,7 @@ export const FeatureCard: Block = {
       type: 'richText',
       label: { en: 'Content', sk: 'Obsah' },
       localized: true,
-      editor: featureCardEditor,
+      editor: blockLexical,
     },
     {
       name: 'enableLink',
