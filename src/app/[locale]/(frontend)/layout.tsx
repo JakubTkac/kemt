@@ -58,6 +58,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
         ) : (
           <link href="/favicon.ico" rel="icon" sizes="32x32" />
         )}
+        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
       </head>
       <body>
         <Providers locale={currentLocale}>

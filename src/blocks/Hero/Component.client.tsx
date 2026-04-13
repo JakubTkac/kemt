@@ -48,52 +48,6 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
   const isVideo = slide.mediaType === 'video'
   const media = (isVideo ? slide.video : slide.image) as Media | undefined
 
-  const renderMedia = () => {
-    if (isVideo && media?.url) {
-      return (
-        <>
-          <video
-            ref={videoRef}
-            src={media.url}
-            className="h-full w-full object-cover"
-            autoPlay={slide.videoAutoplay ?? true}
-            muted
-            loop
-            playsInline
-            aria-label={media.alt || 'Hero video'}
-          />
-          <button
-            onClick={toggleVideo}
-            className="absolute bottom-4 right-4 z-10 w-10 h-10 bg-primary-foreground/60 text-surface rounded-full flex items-center justify-center hover:bg-primary-foreground/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface focus-visible:ring-offset-2"
-            aria-label={videoPaused ? 'Play video' : 'Pause video'}
-          >
-            {videoPaused ? (
-              <Play className="w-5 h-5" aria-hidden="true" />
-            ) : (
-              <Pause className="w-5 h-5" aria-hidden="true" />
-            )}
-          </button>
-        </>
-      )
-    }
-
-    if (media?.url) {
-      return (
-        <NextImage
-          src={media.url}
-          alt={media.alt || ''}
-          fill
-          className="object-cover"
-          priority
-          sizes="(min-width: 1280px) 50vw, 100vw"
-          fetchPriority="high"
-        />
-      )
-    }
-
-    return null
-  }
-
   const renderArrows = () => {
     if (total <= 1) return null
     return (
@@ -134,73 +88,80 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
         Slide {current + 1} of {total}
       </VisuallyHidden.Root>
 
-      {/* ─── Desktop (xl+): two columns inside container ─── */}
-      <div className="hidden xl:block" {...slideProps}>
-        <div className="container mx-auto px-4 flex h-[32rem]">
-          {/* Left — text */}
-          <div className="w-1/2 flex flex-col justify-between py-16 pr-12">
-            <div className="flex-1">
-              {slide.content && (
-                <RichText
-                  data={slide.content}
-                  enableGutter={false}
-                  enableProse={false}
-                  className="text-primary-foreground [&_h1]:text-4xl [&_h1]:font-bold [&_h1]:mb-4 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:mb-3 [&_p]:text-base [&_p]:text-primary-foreground/80 [&_a]:text-primary-foreground [&_a]:underline"
-                />
-              )}
-            </div>
-            <div className="pt-8">{renderArrows()}</div>
-          </div>
-
-          {/* Right — media, contained in column */}
-          <div className="relative w-1/2 overflow-hidden">{renderMedia()}</div>
-        </div>
-      </div>
-
-      {/* ─── Tablet (md to xl): stacked inside container ─── */}
-      <div className="hidden md:block xl:hidden" {...slideProps}>
+      <div {...slideProps}>
+        {/* ─── Desktop (xl+): two columns ─── */}
         <div className="container mx-auto px-4">
-          {/* Media — contained width, fixed aspect */}
-          <div className="relative aspect-[2/1] overflow-hidden">{renderMedia()}</div>
+          <div className="xl:flex xl:h-[32rem]">
+            {/* Text — full width on mobile/tablet, half on desktop */}
+            <div className="xl:w-1/2 xl:flex xl:flex-col xl:justify-between xl:py-16 xl:pr-12">
+              {/* Mobile dot nav */}
+              <div className="md:hidden pt-4">
+                <DotNav
+                  total={total}
+                  active={current}
+                  onSelect={goTo}
+                  variant="inverted"
+                  ariaLabel="Slide navigation"
+                  className="pb-4"
+                />
+              </div>
 
-          {/* Content */}
-          <div className="py-10">
-            {slide.content && (
-              <RichText
-                data={slide.content}
-                enableGutter={false}
-                enableProse={false}
-                className="text-primary-foreground [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:mb-4 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:mb-3 [&_p]:text-base [&_p]:text-primary-foreground/80 [&_a]:text-primary-foreground [&_a]:underline"
-              />
-            )}
-            <div className="mt-8">{renderArrows()}</div>
+              <div className="xl:flex-1">
+                {slide.content && (
+                  <RichText
+                    data={slide.content}
+                    enableGutter={false}
+                    enableProse={false}
+                    className="text-primary-foreground [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mb-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mb-3 [&_p]:text-sm [&_p]:text-primary-foreground/80 [&_a]:text-primary-foreground [&_a]:underline md:[&_h1]:text-3xl md:[&_h2]:text-2xl md:[&_p]:text-base xl:[&_h1]:text-4xl"
+                  />
+                )}
+              </div>
+
+              {/* Arrow nav — tablet and desktop only */}
+              <div className="hidden md:block pt-8 pb-6 xl:pb-0">
+                {renderArrows()}
+              </div>
+            </div>
+
+            {/* Media — rendered ONCE, responsive sizing via CSS */}
+            <div className="relative w-full aspect-[16/9] md:aspect-[2/1] xl:aspect-auto xl:w-1/2 overflow-hidden order-first xl:order-last">
+              {isVideo && media?.url ? (
+                <>
+                  <video
+                    ref={videoRef}
+                    src={media.url}
+                    className="h-full w-full object-cover"
+                    autoPlay={slide.videoAutoplay ?? true}
+                    muted
+                    loop
+                    playsInline
+                    aria-label={media.alt || 'Hero video'}
+                  />
+                  <button
+                    onClick={toggleVideo}
+                    className="absolute bottom-4 right-4 z-10 w-10 h-10 bg-primary-foreground/60 text-surface rounded-full flex items-center justify-center hover:bg-primary-foreground/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface focus-visible:ring-offset-2"
+                    aria-label={videoPaused ? 'Play video' : 'Pause video'}
+                  >
+                    {videoPaused ? (
+                      <Play className="w-5 h-5" aria-hidden="true" />
+                    ) : (
+                      <Pause className="w-5 h-5" aria-hidden="true" />
+                    )}
+                  </button>
+                </>
+              ) : media?.url ? (
+                <NextImage
+                  src={media.url}
+                  alt={media.alt || ''}
+                  fill
+                  className="object-cover"
+                  priority
+                  fetchPriority="high"
+                  sizes="(min-width: 1280px) 50vw, 100vw"
+                />
+              ) : null}
+            </div>
           </div>
-        </div>
-      </div>
-
-      {/* ─── Mobile (below md): stacked, dot nav ─── */}
-      <div className="md:hidden" {...slideProps}>
-        {/* Media — full width on mobile */}
-        <div className="relative aspect-[16/9] overflow-hidden">{renderMedia()}</div>
-
-        <div className="px-4 py-6">
-          <DotNav
-            total={total}
-            active={current}
-            onSelect={goTo}
-            variant="inverted"
-            ariaLabel="Slide navigation"
-            className="pb-4"
-          />
-
-          {slide.content && (
-            <RichText
-              data={slide.content}
-              enableGutter={false}
-              enableProse={false}
-              className="text-primary-foreground [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mb-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mb-3 [&_p]:text-sm [&_p]:text-primary-foreground/80 [&_a]:text-primary-foreground [&_a]:underline"
-            />
-          )}
         </div>
       </div>
     </section>
