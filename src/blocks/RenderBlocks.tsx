@@ -37,6 +37,7 @@ import { LinkCardBlockComponent } from '@/blocks/LinkCard/Component'
 import { IconCardBlockComponent } from '@/blocks/IconCard/Component'
 import { EventListBlockComponent } from '@/blocks/EventList/Component'
 import { ImageLinkBlockComponent } from '@/blocks/ImageLink/Component'
+import { CompactCardBlockComponent } from '@/blocks/CompactCard/Component'
 
 const blockComponents = {
   content: ContentBlock,
@@ -74,6 +75,7 @@ const blockComponents = {
   iconCard: IconCardBlockComponent,
   eventList: EventListBlockComponent,
   imageLink: ImageLinkBlockComponent,
+  compactCard: CompactCardBlockComponent,
 }
 
 // Blocks that should render full-bleed without vertical margin

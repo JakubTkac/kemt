@@ -1,0 +1,57 @@
+import React from 'react'
+import NextImage from 'next/image'
+import Link from 'next/link'
+import type { CompactCardBlock, Media } from '@/payload-types'
+import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
+
+export const CompactCardBlockComponent: React.FC<CompactCardBlock & { locale?: string }> = ({
+  image,
+  title,
+  description,
+  link,
+}) => {
+  if (!title) return null
+
+  const media = image as Media | undefined
+
+  const href =
+    link?.type === 'reference' &&
+    typeof link.reference?.value === 'object' &&
+    link.reference.value.slug
+      ? getCollectionUrl(link.reference.relationTo as LinkableCollection, link.reference.value.slug)
+      : link?.url || undefined
+
+  const newTabProps = link?.newTab ? { target: '_blank' as const, rel: 'noopener noreferrer' } : {}
+
+  const content = (
+    <div className="flex items-center gap-3 py-4 md:gap-6 border-b border-border">
+      {media?.url && (
+        <div className="relative h-[70px] w-[70px] shrink-0 overflow-hidden md:h-[100px] md:w-[100px]">
+          <NextImage
+            src={media.url}
+            alt={media.alt || title}
+            fill
+            className="object-cover"
+            sizes="100px"
+          />
+        </div>
+      )}
+      <div className="flex flex-col justify-center gap-1 md:gap-3">
+        <p className="text-base font-semibold text-foreground md:text-2xl">{title}</p>
+        {description && (
+          <p className="text-sm font-normal text-foreground md:text-base">{description}</p>
+        )}
+      </div>
+    </div>
+  )
+
+  if (href) {
+    return (
+      <Link href={href} className="flex no-underline" {...newTabProps}>
+        {content}
+      </Link>
+    )
+  }
+
+  return content
+}

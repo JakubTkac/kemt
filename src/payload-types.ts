@@ -1055,6 +1055,7 @@ export interface Page {
         blockName?: string | null;
         blockType: 'imageLink';
       }
+    | CompactCardBlock
   )[];
   meta?: {
     title?: string | null;
@@ -3580,6 +3581,32 @@ export interface ArticleListingBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompactCardBlock".
+ */
+export interface CompactCardBlock {
+  image?: (number | null) | Media;
+  title: string;
+  description?: string | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'articles';
+          value: number | Article;
+        } | null);
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'compactCard';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
@@ -3945,6 +3972,7 @@ export interface PagesSelect<T extends boolean = true> {
         iconCard?: T | IconCardBlockSelect<T>;
         eventList?: T | EventListBlockSelect<T>;
         imageLink?: T | ImageLinkBlockSelect<T>;
+        compactCard?: T | CompactCardBlockSelect<T>;
       };
   meta?:
     | T
@@ -4520,6 +4548,25 @@ export interface ImageLinkBlockSelect<T extends boolean = true> {
         newTab?: T;
         reference?: T;
         url?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompactCardBlock_select".
+ */
+export interface CompactCardBlockSelect<T extends boolean = true> {
+  image?: T;
+  title?: T;
+  description?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        reference?: T;
+        url?: T;
+        newTab?: T;
       };
   id?: T;
   blockName?: T;
