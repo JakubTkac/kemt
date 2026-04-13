@@ -15,6 +15,18 @@ export const NoticeCard: Block = {
   admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
   fields: [
     {
+      name: 'variant',
+      type: 'select',
+      label: { en: 'Style', sk: 'Štýl' },
+      defaultValue: 'default',
+      options: [
+        { label: { en: 'Dark', sk: 'Tmavý' }, value: 'default' },
+        { label: { en: 'Inverted', sk: 'Invertovaný' }, value: 'inverted' },
+        { label: { en: 'Light', sk: 'Svetlý' }, value: 'light' },
+        { label: { en: 'Outline', sk: 'Obrys' }, value: 'outline' },
+      ],
+    },
+    {
       name: 'cards',
       type: 'array',
       label: { en: 'Cards', sk: 'Karty' },

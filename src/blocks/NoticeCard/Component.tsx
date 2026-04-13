@@ -6,10 +6,44 @@ import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollec
 import RichText from '@/components/RichText'
 import { Icon } from '@/components/Icon'
 
+const variants = {
+  default: {
+    card: 'bg-dark text-white',
+    iconCircle: 'bg-primary',
+    iconColor: 'text-white',
+    title: 'text-white',
+    footer: 'bg-primary text-foreground',
+  },
+  inverted: {
+    card: 'bg-primary text-primary-foreground',
+    iconCircle: 'bg-primary-foreground',
+    iconColor: 'text-primary',
+    title: 'text-primary-foreground',
+    footer: 'bg-dark text-white',
+  },
+  light: {
+    card: 'bg-secondary text-foreground',
+    iconCircle: 'bg-primary',
+    iconColor: 'text-white',
+    title: 'text-foreground',
+    footer: 'bg-primary text-foreground',
+  },
+  outline: {
+    card: 'bg-surface text-foreground border-2 border-secondary',
+    iconCircle: 'bg-primary',
+    iconColor: 'text-white',
+    title: 'text-foreground',
+    footer: 'bg-primary text-foreground',
+  },
+}
+
 export const NoticeCardBlockComponent: React.FC<NoticeCardBlock & { locale?: string }> = ({
   cards,
+  variant = 'default',
 }) => {
   if (!cards || cards.length === 0) return null
+
+  const v = variants[variant as keyof typeof variants] || variants.default
 
   return (
     <div className="container mx-auto px-4">
@@ -44,7 +78,7 @@ export const NoticeCardBlockComponent: React.FC<NoticeCardBlock & { locale?: str
           return (
             <div
               key={index}
-              className="flex h-full flex-col justify-between overflow-hidden bg-dark text-white"
+              className={`flex h-full flex-col justify-between overflow-hidden ${v.card}`}
             >
               {/* Content area */}
               <div className="flex flex-col gap-3 px-4 pt-8 md:gap-6 md:px-8">
@@ -61,12 +95,12 @@ export const NoticeCardBlockComponent: React.FC<NoticeCardBlock & { locale?: str
                       />
                     </div>
                   ) : card.icon ? (
-                    <div className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full bg-primary">
-                      <Icon name={card.icon} className="h-4 w-4 text-white" />
+                    <div className={`flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full ${v.iconCircle}`}>
+                      <Icon name={card.icon} className={`h-4 w-4 ${v.iconColor}`} />
                     </div>
                   ) : null}
                   {card.title && (
-                    <p className="text-base font-semibold text-white md:text-xl">
+                    <p className={`text-base font-semibold md:text-xl ${v.title}`}>
                       {card.title}
                     </p>
                   )}
@@ -80,19 +114,14 @@ export const NoticeCardBlockComponent: React.FC<NoticeCardBlock & { locale?: str
                 )}
               </div>
 
-              {/* Gold footer link */}
+              {/* Footer link */}
               {href && (
                 <Link
                   href={href}
-                  className="mt-auto flex items-center gap-2.5 bg-primary p-3 text-foreground no-underline md:p-5"
+                  className={`mt-auto flex items-center gap-2.5 p-3 no-underline md:p-5 ${v.footer}`}
                   {...newTabProps}
                 >
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                  >
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                     <path
                       d="M14 6L20 12L14 18L12.6 16.55L16.15 13L4 13L4 11L16.15 11L12.6 7.45L14 6Z"
                       fill="currentColor"

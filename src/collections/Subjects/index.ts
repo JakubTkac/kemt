@@ -388,6 +388,19 @@ export const Subjects: CollectionConfig = {
       label: { en: 'Last Modified in MAIS', sk: 'Posledná zmena v MAISe' },
       admin: { position: 'sidebar', readOnly: true },
     },
+    {
+      name: 'locked',
+      type: 'checkbox',
+      label: { en: 'Locked', sk: 'Zamknuté' },
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description: {
+          en: 'Protects this subject from automated changes (scraping, auto-assignment)',
+          sk: 'Chráni tento predmet pred automatizovanými zmenami (scraping, auto-priradenie)',
+        },
+      },
+    },
     slugField({ localized: true, useAsSlug: 'name' }),
   ],
   hooks: {

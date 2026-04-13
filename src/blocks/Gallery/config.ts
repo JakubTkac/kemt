@@ -36,6 +36,21 @@ export const Gallery: Block = {
       ],
     },
     {
+      name: 'columns',
+      type: 'select',
+      label: { en: 'Columns per row', sk: 'Stĺpcov na riadok' },
+      defaultValue: '3',
+      options: [
+        { label: '2', value: '2' },
+        { label: '3', value: '3' },
+        { label: '4', value: '4' },
+        { label: '5', value: '5' },
+      ],
+      admin: {
+        condition: (_data, siblingData) => siblingData?.displayMode !== 'carousel',
+      },
+    },
+    {
       name: 'visibleRows',
       type: 'number',
       label: { en: 'Visible Rows', sk: 'Viditeľné riadky' },
@@ -44,8 +59,8 @@ export const Gallery: Block = {
       admin: {
         condition: (_data, siblingData) => siblingData?.displayMode !== 'carousel',
         description: {
-          en: 'Number of rows (3 images each) to show before "Show More". Default: 1.',
-          sk: 'Počet riadkov (3 obrázky každý) zobrazených pred tlačidlom "Zobraziť viac". Predvolene: 1.',
+          en: 'Number of rows to show before "Show More".',
+          sk: 'Počet riadkov zobrazených pred tlačidlom "Zobraziť viac".',
         },
       },
     },

@@ -38,6 +38,7 @@ import { IconCard } from '../../blocks/IconCard/config'
 import { EventList } from '../../blocks/EventList/config'
 import { ImageLink } from '../../blocks/ImageLink/config'
 import { CompactCard } from '../../blocks/CompactCard/config'
+import { Timeline } from '../../blocks/Timeline/config'
 import { slugField } from 'payload'
 import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
@@ -140,6 +141,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 EventList,
                 ImageLink,
                 CompactCard,
+                Timeline,
               ],
               required: true,
               admin: {

@@ -27,17 +27,21 @@ export const CollapsibleBlockComponent: React.FC<Props> = ({
         className="flex w-full items-center justify-between bg-primary/15 px-5 py-4 text-base font-medium text-foreground cursor-pointer transition-colors hover:bg-primary/25"
         aria-expanded={open}
       >
-        <span className="flex items-center gap-3">
+        <span className="flex items-center gap-3 text-left min-w-0">
           {media?.url && (
-            <NextImage
-              src={media.url}
-              alt={media.alt || title}
-              width={48}
-              height={32}
-              className="h-full w-full object-cover"
-            />
+            <span className="shrink-0 w-8 h-8 relative">
+              <NextImage
+                src={media.url}
+                alt={media.alt || title}
+                width={32}
+                height={32}
+                className="object-contain"
+                sizes="32px"
+                style={{ width: 32, height: 32 }}
+              />
+            </span>
           )}
-          {title}
+          <span>{title}</span>
         </span>
         {open ? (
           <ChevronUp className="w-5 h-5 shrink-0" />

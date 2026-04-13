@@ -36,15 +36,20 @@ export async function POST(request: NextRequest) {
       pagination: false,
     })
 
-    // Build lookup: lastName → contact
+    // Build lookup: lastName → contact (skip locked contacts)
     const contactsByLastName = new Map<string, (typeof allContacts.docs)[number][]>()
+    let lockedCount = 0
     for (const c of allContacts.docs) {
+      if (c.locked) {
+        lockedCount++
+        continue
+      }
       const ln = (c.lastName || '').trim().toLowerCase()
       if (!ln) continue
       if (!contactsByLastName.has(ln)) contactsByLastName.set(ln, [])
       contactsByLastName.get(ln)!.push(c)
     }
-    log.push(`Loaded ${allContacts.docs.length} contacts`)
+    log.push(`Loaded ${allContacts.docs.length} contacts (${lockedCount} locked, skipped)`)
 
     // Fetch all subjects that have teacherNames
     const allSubjects = await payload.find({
@@ -107,7 +112,7 @@ export async function POST(request: NextRequest) {
     let subjectUpdates = 0
     for (const [subjectId, contactIds] of subjectTeachersMap) {
       const subject = allSubjects.docs.find((s) => s.id === subjectId)
-      if (!subject) continue
+      if (!subject || subject.locked) continue
 
       const existingTeacherIds = Array.isArray(subject.teachers)
         ? (subject.teachers as { id: number }[]).map((t) =>

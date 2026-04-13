@@ -22,6 +22,8 @@ import type {
   ImageBlock as ImageBlockProps,
   ButtonLinkBlock as ButtonLinkBlockProps,
   InlineIconBlock as InlineIconBlockProps,
+  ContactReferenceBlock as ContactRefBlockProps,
+  SubjectReferenceBlock as SubjectRefBlockProps,
 } from '@/payload-types'
 
 type BannerBlockProps = {
@@ -36,6 +38,8 @@ import { CollapsibleBlockComponent } from '@/blocks/Collapsible/Component'
 import { ImageBlockComponent } from '@/blocks/Image/Component'
 import { ButtonLinkBlockComponent } from '@/blocks/ButtonLink/Component'
 import { InlineIconComponent } from '@/blocks/InlineIcon/Component'
+import { ContactReferenceBlockComponent } from '@/blocks/ContactReference/Component'
+import { SubjectReferenceBlockComponent } from '@/blocks/SubjectReference/Component'
 import { cn } from '@/utilities/ui'
 import { getCollectionUrl } from '@/utilities/getCollectionUrl'
 
@@ -75,7 +79,7 @@ function getTextStateStyles(nodeState: Record<string, string>): React.CSSPropert
 
 type NodeTypes =
   | DefaultNodeTypes
-  | SerializedBlockNode<CTABlockProps | MediaBlockProps | BannerBlockProps | CodeBlockProps | FileLinkBlockProps | CollapsibleBlockProps | ImageBlockProps | ButtonLinkBlockProps | InlineIconBlockProps>
+  | SerializedBlockNode<CTABlockProps | MediaBlockProps | BannerBlockProps | CodeBlockProps | FileLinkBlockProps | CollapsibleBlockProps | ImageBlockProps | ButtonLinkBlockProps | InlineIconBlockProps | ContactRefBlockProps | SubjectRefBlockProps>
 
 const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   const { value, relationTo } = linkNode.fields.doc!
@@ -173,6 +177,8 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     image: ({ node }) => <ImageBlockComponent {...node.fields} />,
     buttonLink: ({ node }) => <ButtonLinkBlockComponent {...node.fields} />,
     inlineIcon: ({ node }) => <InlineIconComponent {...node.fields} />,
+    contactReference: ({ node }) => <ContactReferenceBlockComponent {...node.fields} />,
+    subjectReference: ({ node }) => <SubjectReferenceBlockComponent {...node.fields} />,
   },
 })
 

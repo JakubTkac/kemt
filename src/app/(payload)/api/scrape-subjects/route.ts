@@ -577,6 +577,13 @@ export async function POST(request: NextRequest) {
           locale: 'sk',
         })
 
+        // Skip locked subjects
+        if (existing.docs.length > 0 && existing.docs[0].locked) {
+          log.push(`[LOCKED] ${skItem.code} - ${skItem.name} (skipped)`)
+          processed++
+          continue
+        }
+
         const completionTypeId = completionTypeCache.get(skItem.completionType)
         const subjectTypeId = subjectTypeCache.get(skItem.subjectType)
 
@@ -861,6 +868,9 @@ export async function POST(request: NextRequest) {
             })
 
             if (existing.docs.length > 0) {
+              // Skip locked subjects
+              if (existing.docs[0].locked) continue
+
               // Subject exists — update recommendedYear, obligationType, profileSubjectType
               const doc = existing.docs[0] as unknown as Record<string, unknown>
               const updateData: Record<string, unknown> = {}
@@ -1132,6 +1142,9 @@ export async function POST(request: NextRequest) {
             collection: 'contacts',
             id: contactId,
           })
+
+          // Skip locked contacts
+          if (contact.locked) continue
 
           // Merge with existing subjects
           const existingSubjectIds = Array.isArray(contact.subjects)

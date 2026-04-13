@@ -118,9 +118,13 @@ export const Contacts: CollectionConfig = {
     beforeChange: [populateMeta, ensureUniqueSlug('contacts')],
     afterChange: [
       (args) => {
-        // Skip if this update was triggered by autoAssignSubjects itself
-        if (args.req.context?.skipAutoAssign) return args.doc
-        return autoAssignSubjects(args)
+        // Only auto-assign on create, not on every update
+        if (args.operation !== 'create') return args.doc
+        // Skip if locked or triggered by autoAssignSubjects itself
+        if (args.doc.locked || args.req.context?.skipAutoAssign) return args.doc
+        // Run in background — don't block the save response
+        autoAssignSubjects(args).catch(() => {})
+        return args.doc
       },
     ],
   },
@@ -364,6 +368,19 @@ export const Contacts: CollectionConfig = {
         description: {
           en: 'Show MAIS schedule on contact page',
           sk: 'Zobraziť rozvrh z MAISu na stránke kontaktu',
+        },
+      },
+    },
+    {
+      name: 'locked',
+      type: 'checkbox',
+      label: { en: 'Locked', sk: 'Zamknuté' },
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description: {
+          en: 'Protects this contact from automated changes (scraping, auto-assignment)',
+          sk: 'Chráni tento kontakt pred automatizovanými zmenami (scraping, auto-priradenie)',
         },
       },
     },
