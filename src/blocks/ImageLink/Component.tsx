@@ -20,20 +20,22 @@ export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: strin
           link.reference.relationTo as LinkableCollection,
           link.reference.value.slug,
         )
-      : link?.url || '#'
+      : link?.url || undefined
 
   const newTabProps = link?.newTab
     ? { target: '_blank' as const, rel: 'noopener noreferrer' }
     : {}
 
+  const Wrapper = href ? Link : 'div'
+  const wrapperProps = href ? { href, ...newTabProps } : {}
+
   return (
-    <Link
-      href={href}
+    <Wrapper
+      {...(wrapperProps as any)}
       className="group relative flex min-h-[90px] w-full cursor-pointer items-center justify-center overflow-hidden bg-cover bg-center px-14 no-underline md:min-h-[250px] md:justify-between"
       style={{
         backgroundImage: media?.url ? `url(${media.url})` : undefined,
       }}
-      {...newTabProps}
     >
       {/* Dark overlay — subtle darken on hover */}
       <div className="absolute inset-0 bg-black opacity-[0.47] transition-opacity duration-500 group-hover:opacity-[0.6]" />
@@ -59,6 +61,6 @@ export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: strin
           strokeLinejoin="round"
         />
       </svg>
-    </Link>
+    </Wrapper>
   )
 }

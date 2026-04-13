@@ -66,9 +66,9 @@ export const NoticeCardBlockComponent: React.FC<NoticeCardBlock & { locale?: str
                     </div>
                   ) : null}
                   {card.title && (
-                    <h4 className="text-base font-semibold text-white md:text-xl">
+                    <p className="text-base font-semibold text-white md:text-xl">
                       {card.title}
-                    </h4>
+                    </p>
                   )}
                 </div>
 

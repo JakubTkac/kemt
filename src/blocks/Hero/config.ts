@@ -1,15 +1,5 @@
 import type { Block } from 'payload'
-import {
-  lexicalEditor,
-  HeadingFeature,
-  LinkFeature,
-  BoldFeature,
-  ItalicFeature,
-  UnderlineFeature,
-  OrderedListFeature,
-  UnorderedListFeature,
-  FixedToolbarFeature,
-} from '@payloadcms/richtext-lexical'
+import { createBlockEditor } from '@/fields/blockLexical'
 
 export const Hero: Block = {
   slug: 'hero',
@@ -34,18 +24,7 @@ export const Hero: Block = {
           label: { en: 'Content', sk: 'Obsah' },
           localized: true,
           required: true,
-          editor: lexicalEditor({
-            features: [
-              HeadingFeature({ enabledHeadingSizes: ['h1', 'h2', 'h3'] }),
-              BoldFeature(),
-              ItalicFeature(),
-              UnderlineFeature(),
-              LinkFeature(),
-              OrderedListFeature(),
-              UnorderedListFeature(),
-              FixedToolbarFeature(),
-            ],
-          }),
+          editor: createBlockEditor({ headings: ['h1', 'h2', 'h3'] }),
         },
         {
           name: 'mediaType',

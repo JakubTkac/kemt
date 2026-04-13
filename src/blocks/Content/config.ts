@@ -1,13 +1,6 @@
 import type { Block, Field } from 'payload'
 
-import {
-  BlocksFeature,
-  FixedToolbarFeature,
-  HeadingFeature,
-  InlineToolbarFeature,
-  lexicalEditor,
-} from '@payloadcms/richtext-lexical'
-
+import { createBlockEditor } from '@/fields/blockLexical'
 import { FileLink } from '@/blocks/FileLink/config'
 import { Collapsible } from '@/blocks/Collapsible/config'
 import { ContactReference } from '@/blocks/ContactReference/config'
@@ -42,18 +35,8 @@ const columnFields: Field[] = [
     name: 'richText',
     type: 'richText',
     localized: true,
-    editor: lexicalEditor({
-      features: ({ rootFeatures }) => {
-        return [
-          ...rootFeatures,
-          HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),
-          FixedToolbarFeature(),
-          InlineToolbarFeature(),
-          BlocksFeature({
-            blocks: [Image, FileLink, Collapsible, ContactReference, SubjectReference],
-          }),
-        ]
-      },
+    editor: createBlockEditor({
+      inlineBlocks: [Image, FileLink, Collapsible, ContactReference, SubjectReference],
     }),
     label: false,
   },

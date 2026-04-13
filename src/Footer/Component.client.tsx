@@ -83,12 +83,13 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData, l
               <ul role="list" aria-label="Social media links" className="flex items-center gap-2">
                 {data.socialLinks.map((social, index) => {
                   const label = PLATFORM_LABELS[social.platform || ''] || 'Social link'
+                  if (!social.url) return null
                   return (
                     <li key={index}>
                       <Tooltip.Root>
                         <Tooltip.Trigger asChild>
                           <a
-                            href={social.url || '#'}
+                            href={social.url}
                             className="w-10 h-10 bg-gray-900 text-gray-100 rounded flex items-center justify-center hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                             target="_blank"
                             rel="noopener noreferrer"
@@ -135,18 +136,20 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData, l
 
                       {column.type === 'links' && column.links && (
                         <NavigationMenu.List className="list-none space-y-2">
-                          {column.links.map((link, linkIndex) => (
-                            <NavigationMenu.Item key={linkIndex}>
-                              <NavigationMenu.Link asChild>
-                                <Link
-                                  href={link.url || '#'}
-                                  className="text-sm hover:underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
-                                >
-                                  {link.label}
-                                </Link>
-                              </NavigationMenu.Link>
-                            </NavigationMenu.Item>
-                          ))}
+                          {column.links.map((link, linkIndex) =>
+                            link.url ? (
+                              <NavigationMenu.Item key={linkIndex}>
+                                <NavigationMenu.Link asChild>
+                                  <Link
+                                    href={link.url}
+                                    className="text-sm hover:underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
+                                  >
+                                    {link.label}
+                                  </Link>
+                                </NavigationMenu.Link>
+                              </NavigationMenu.Item>
+                            ) : null,
+                          )}
                         </NavigationMenu.List>
                       )}
 
@@ -167,15 +170,17 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData, l
             <p className="text-sm text-muted-foreground">{data?.bottom?.copyright}</p>
 
             <nav aria-label="Legal links" className="flex flex-wrap gap-4 md:gap-6">
-              {data?.bottom?.links?.map((link, index) => (
-                <Link
-                  key={index}
-                  href={link.url || '#'}
-                  className="text-sm underline hover:no-underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
-                >
-                  {link.label}
-                </Link>
-              ))}
+              {data?.bottom?.links?.map((link, index) =>
+                link.url ? (
+                  <Link
+                    key={index}
+                    href={link.url}
+                    className="text-sm underline hover:no-underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
+                  >
+                    {link.label}
+                  </Link>
+                ) : null,
+              )}
               <button
                 type="button"
                 onClick={reopenCookieConsent}

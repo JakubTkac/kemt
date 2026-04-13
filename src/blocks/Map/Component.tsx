@@ -8,19 +8,25 @@ export const MapBlockComponent: React.FC<MapBlockProps> = ({
   height,
   mapType,
   markerLabel,
+  placeQuery,
 }) => {
   const lat = latitude || 48.7313
   const lng = longitude || 21.2453
   const z = zoom || 16
   const h = height || 450
-  const t = mapType === 'satellite' ? 'k' : ''
+  const t = mapType === 'satellite' ? 'k' : 'm'
 
-  const embedSrc = `https://www.google.com/maps?q=${lat},${lng}&z=${z}&t=${t || 'm'}&output=embed`
+  // When placeQuery is set, search by place name — shows place card with name, address, rating
+  const query = placeQuery
+    ? encodeURIComponent(placeQuery)
+    : `${lat},${lng}`
+
+  const embedSrc = `https://maps.google.com/maps?q=${query}&z=${z}&t=${t}&hl=sk&ie=UTF8&iwloc=B&output=embed`
 
   return (
     <div className="container mx-auto">
       <div
-        className="w-full border border-border rounded-lg overflow-hidden"
+        className="w-full overflow-hidden"
         style={{ height: `${h}px` }}
       >
         <iframe
@@ -31,7 +37,7 @@ export const MapBlockComponent: React.FC<MapBlockProps> = ({
           allowFullScreen
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
-          title={markerLabel || 'Google Map'}
+          title={markerLabel || placeQuery || 'Google Map'}
         />
       </div>
     </div>

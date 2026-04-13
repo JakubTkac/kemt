@@ -1,10 +1,6 @@
 import type { Block } from 'payload'
 
-import {
-  FixedToolbarFeature,
-  InlineToolbarFeature,
-  lexicalEditor,
-} from '@payloadcms/richtext-lexical'
+import { createBlockEditor } from '@/fields/blockLexical'
 
 export const Banner: Block = {
   slug: 'banner',
@@ -32,11 +28,7 @@ export const Banner: Block = {
       name: 'content',
       type: 'richText',
       localized: true,
-      editor: lexicalEditor({
-        features: ({ rootFeatures }) => {
-          return [...rootFeatures, FixedToolbarFeature(), InlineToolbarFeature()]
-        },
-      }),
+      editor: createBlockEditor(),
       label: false,
       required: true,
     },

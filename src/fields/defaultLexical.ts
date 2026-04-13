@@ -1,14 +1,25 @@
 import type { TextFieldSingleValidation } from 'payload'
 import {
+  AlignFeature,
+  BlockquoteFeature,
   BlocksFeature,
   BoldFeature,
+  ChecklistFeature,
+  EXPERIMENTAL_TableFeature,
   FixedToolbarFeature,
   HeadingFeature,
+  HorizontalRuleFeature,
+  IndentFeature,
+  InlineCodeFeature,
   InlineToolbarFeature,
   ItalicFeature,
   LinkFeature,
   OrderedListFeature,
   ParagraphFeature,
+  RelationshipFeature,
+  StrikethroughFeature,
+  SubscriptFeature,
+  SuperscriptFeature,
   lexicalEditor,
   UnderlineFeature,
   UnorderedListFeature,
@@ -22,6 +33,7 @@ import { Collapsible } from '@/blocks/Collapsible/config'
 import { ContactReference } from '@/blocks/ContactReference/config'
 import { SubjectReference } from '@/blocks/SubjectReference/config'
 import { Image } from '@/blocks/Image/config'
+import { InlineIcon } from '@/blocks/InlineIcon/config'
 
 // Rich Text Editor
 export const defaultLexical = lexicalEditor({
@@ -39,10 +51,21 @@ export const defaultLexical = lexicalEditor({
     }),
     UnorderedListFeature(),
     OrderedListFeature(),
+    ChecklistFeature(),
+    AlignFeature(),
+    IndentFeature(),
+    HorizontalRuleFeature(),
+    BlockquoteFeature(),
+    InlineCodeFeature(),
+    StrikethroughFeature(),
+    SuperscriptFeature(),
+    SubscriptFeature(),
+    RelationshipFeature(),
+    // EXPERIMENTAL_TableFeature(), // disabled — breaks other features silently
     FixedToolbarFeature(),
     InlineToolbarFeature(),
     BlocksFeature({
-      blocks: [Image, FileLink, Collapsible, ContactReference, SubjectReference],
+      blocks: [InlineIcon, Image, FileLink, Collapsible, ContactReference, SubjectReference],
     }),
     LinkFeature({
       enabledCollections: linkableCollections,

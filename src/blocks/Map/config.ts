@@ -53,9 +53,9 @@ export const Map: Block = {
       name: 'height',
       type: 'number',
       label: { en: 'Height (px)', sk: 'Výška (px)' },
-      defaultValue: 450,
-      min: 200,
-      max: 800,
+      defaultValue: 600,
+      min: 300,
+      max: 1000,
       admin: {
         description: {
           en: 'Map height in pixels (200-800)',
@@ -82,8 +82,19 @@ export const Map: Block = {
       localized: true,
       admin: {
         description: {
-          en: 'Text shown on the map marker (optional)',
-          sk: 'Text zobrazený na značke mapy (voliteľné)',
+          en: 'Text shown on the map marker and used as iframe title (optional)',
+          sk: 'Text zobrazený na značke mapy a použitý ako titulok iframe (voliteľné)',
+        },
+      },
+    },
+    {
+      name: 'placeQuery',
+      type: 'text',
+      label: { en: 'Place Search Query', sk: 'Vyhľadávanie miesta' },
+      admin: {
+        description: {
+          en: 'Google Maps place search (e.g. "FEI TUKE Košice"). When set, shows place card with name, address, and rating. Overrides coordinates.',
+          sk: 'Vyhľadávanie miesta v Google Maps (napr. "FEI TUKE Košice"). Keď je nastavené, zobrazí kartu miesta s názvom, adresou a hodnotením. Prepíše súradnice.',
         },
       },
     },

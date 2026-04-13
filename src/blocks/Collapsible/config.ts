@@ -1,27 +1,10 @@
 import type { Block } from 'payload'
 
-import {
-  BlocksFeature,
-  BoldFeature,
-  FixedToolbarFeature,
-  HeadingFeature,
-  InlineToolbarFeature,
-  ItalicFeature,
-  LinkFeature,
-  OrderedListFeature,
-  ParagraphFeature,
-  UnderlineFeature,
-  UnorderedListFeature,
-  TextStateFeature,
-  defaultColors,
-  lexicalEditor,
-} from '@payloadcms/richtext-lexical'
-
+import { createBlockEditor } from '@/fields/blockLexical'
 import { FileLink } from '@/blocks/FileLink/config'
 import { Image } from '@/blocks/Image/config'
 import { ContactReference } from '@/blocks/ContactReference/config'
 import { SubjectReference } from '@/blocks/SubjectReference/config'
-import { linkableCollections } from '@/fields/linkCollections'
 
 export const Collapsible: Block = {
   slug: 'collapsible',
@@ -57,32 +40,10 @@ export const Collapsible: Block = {
       type: 'richText',
       localized: true,
       label: { en: 'Content', sk: 'Obsah' },
-      // Full editor matching Section — all formatting + inline blocks
       // Does NOT include Collapsible itself (prevents recursion)
-      editor: lexicalEditor({
-        features: [
-          ParagraphFeature(),
-          HeadingFeature({ enabledHeadingSizes: ['h3', 'h4'] }),
-          UnderlineFeature(),
-          BoldFeature(),
-          ItalicFeature(),
-          TextStateFeature({
-            state: {
-              color: defaultColors.text,
-              background: defaultColors.background,
-            },
-          }),
-          UnorderedListFeature(),
-          OrderedListFeature(),
-          FixedToolbarFeature(),
-          InlineToolbarFeature(),
-          BlocksFeature({
-            blocks: [Image, FileLink, ContactReference, SubjectReference],
-          }),
-          LinkFeature({
-            enabledCollections: linkableCollections,
-          }),
-        ],
+      editor: createBlockEditor({
+        headings: ['h3', 'h4'],
+        inlineBlocks: [Image, FileLink, ContactReference, SubjectReference],
       }),
     },
   ],

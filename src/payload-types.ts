@@ -272,7 +272,12 @@ export interface Page {
         blockType: 'image';
       }
     | {
-        media: number | Media;
+        mediaType?: ('upload' | 'embed') | null;
+        media?: (number | null) | Media;
+        /**
+         * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
+         */
+        embedUrl?: string | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'mediaBlock';
@@ -589,9 +594,13 @@ export interface Page {
         height?: number | null;
         mapType?: ('roadmap' | 'satellite') | null;
         /**
-         * Text shown on the map marker (optional)
+         * Text shown on the map marker and used as iframe title (optional)
          */
         markerLabel?: string | null;
+        /**
+         * Google Maps place search (e.g. "FEI TUKE Košice"). When set, shows place card with name, address, and rating. Overrides coordinates.
+         */
+        placeQuery?: string | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'map';
@@ -1313,7 +1322,12 @@ export interface Article {
             blockType: 'image';
           }
         | {
-            media: number | Media;
+            mediaType?: ('upload' | 'embed') | null;
+            media?: (number | null) | Media;
+            /**
+             * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
+             */
+            embedUrl?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'mediaBlock';
@@ -1624,9 +1638,13 @@ export interface Article {
             height?: number | null;
             mapType?: ('roadmap' | 'satellite') | null;
             /**
-             * Text shown on the map marker (optional)
+             * Text shown on the map marker and used as iframe title (optional)
              */
             markerLabel?: string | null;
+            /**
+             * Google Maps place search (e.g. "FEI TUKE Košice"). When set, shows place card with name, address, and rating. Overrides coordinates.
+             */
+            placeQuery?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'map';
@@ -1764,7 +1782,12 @@ export interface Contact {
             blockType: 'image';
           }
         | {
-            media: number | Media;
+            mediaType?: ('upload' | 'embed') | null;
+            media?: (number | null) | Media;
+            /**
+             * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
+             */
+            embedUrl?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'mediaBlock';
@@ -2054,9 +2077,13 @@ export interface Contact {
             height?: number | null;
             mapType?: ('roadmap' | 'satellite') | null;
             /**
-             * Text shown on the map marker (optional)
+             * Text shown on the map marker and used as iframe title (optional)
              */
             markerLabel?: string | null;
+            /**
+             * Google Maps place search (e.g. "FEI TUKE Košice"). When set, shows place card with name, address, and rating. Overrides coordinates.
+             */
+            placeQuery?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'map';
@@ -2429,7 +2456,12 @@ export interface HeadingBlock {
  * via the `definition` "MediaBlock".
  */
 export interface MediaBlock {
-  media: number | Media;
+  mediaType?: ('upload' | 'embed') | null;
+  media?: (number | null) | Media;
+  /**
+   * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
+   */
+  embedUrl?: string | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'mediaBlock';
@@ -2662,9 +2694,13 @@ export interface MapBlock {
   height?: number | null;
   mapType?: ('roadmap' | 'satellite') | null;
   /**
-   * Text shown on the map marker (optional)
+   * Text shown on the map marker and used as iframe title (optional)
    */
   markerLabel?: string | null;
+  /**
+   * Google Maps place search (e.g. "FEI TUKE Košice"). When set, shows place card with name, address, and rating. Overrides coordinates.
+   */
+  placeQuery?: string | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'map';
@@ -4017,7 +4053,9 @@ export interface ImageBlockSelect<T extends boolean = true> {
  * via the `definition` "MediaBlock_select".
  */
 export interface MediaBlockSelect<T extends boolean = true> {
+  mediaType?: T;
   media?: T;
+  embedUrl?: T;
   id?: T;
   blockName?: T;
 }
@@ -4264,6 +4302,7 @@ export interface MapBlockSelect<T extends boolean = true> {
   height?: T;
   mapType?: T;
   markerLabel?: T;
+  placeQuery?: T;
   id?: T;
   blockName?: T;
 }
@@ -6236,6 +6275,64 @@ export interface TaskSchedulePublish {
     user?: (number | null) | User;
   };
   output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "InlineIconBlock".
+ */
+export interface InlineIconBlock {
+  icon:
+    | 'users'
+    | 'user'
+    | 'handshake'
+    | 'heart'
+    | 'accessibility'
+    | 'graduationCap'
+    | 'bookOpen'
+    | 'flask'
+    | 'microscope'
+    | 'brain'
+    | 'atom'
+    | 'library'
+    | 'monitor'
+    | 'code'
+    | 'server'
+    | 'wifi'
+    | 'cpu'
+    | 'database'
+    | 'shield'
+    | 'mail'
+    | 'phone'
+    | 'messageCircle'
+    | 'megaphone'
+    | 'globe'
+    | 'trophy'
+    | 'award'
+    | 'star'
+    | 'target'
+    | 'trendingUp'
+    | 'chartBar'
+    | 'calendar'
+    | 'clock'
+    | 'mapPin'
+    | 'building'
+    | 'briefcase'
+    | 'lightbulb'
+    | 'palette'
+    | 'puzzle'
+    | 'settings'
+    | 'link'
+    | 'externalLink'
+    | 'download'
+    | 'file'
+    | 'image'
+    | 'camera'
+    | 'video';
+  size?: ('sm' | 'md' | 'lg' | 'xl') | null;
+  color?: ('primary' | 'dark' | 'muted' | 'inherit') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'inlineIcon';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

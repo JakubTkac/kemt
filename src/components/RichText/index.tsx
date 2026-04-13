@@ -21,6 +21,7 @@ import type {
   CollapsibleBlock as CollapsibleBlockProps,
   ImageBlock as ImageBlockProps,
   ButtonLinkBlock as ButtonLinkBlockProps,
+  InlineIconBlock as InlineIconBlockProps,
 } from '@/payload-types'
 
 type BannerBlockProps = {
@@ -34,6 +35,7 @@ import { FileLinkBlockComponent } from '@/blocks/FileLink/Component'
 import { CollapsibleBlockComponent } from '@/blocks/Collapsible/Component'
 import { ImageBlockComponent } from '@/blocks/Image/Component'
 import { ButtonLinkBlockComponent } from '@/blocks/ButtonLink/Component'
+import { InlineIconComponent } from '@/blocks/InlineIcon/Component'
 import { cn } from '@/utilities/ui'
 import { getCollectionUrl } from '@/utilities/getCollectionUrl'
 
@@ -73,7 +75,7 @@ function getTextStateStyles(nodeState: Record<string, string>): React.CSSPropert
 
 type NodeTypes =
   | DefaultNodeTypes
-  | SerializedBlockNode<CTABlockProps | MediaBlockProps | BannerBlockProps | CodeBlockProps | FileLinkBlockProps | CollapsibleBlockProps | ImageBlockProps | ButtonLinkBlockProps>
+  | SerializedBlockNode<CTABlockProps | MediaBlockProps | BannerBlockProps | CodeBlockProps | FileLinkBlockProps | CollapsibleBlockProps | ImageBlockProps | ButtonLinkBlockProps | InlineIconBlockProps>
 
 const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   const { value, relationTo } = linkNode.fields.doc!
@@ -129,6 +131,7 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     collapsible: ({ node }) => <CollapsibleBlockComponent {...node.fields} />,
     image: ({ node }) => <ImageBlockComponent {...node.fields} />,
     buttonLink: ({ node }) => <ButtonLinkBlockComponent {...node.fields} />,
+    inlineIcon: ({ node }) => <InlineIconComponent {...node.fields} />,
   },
 })
 

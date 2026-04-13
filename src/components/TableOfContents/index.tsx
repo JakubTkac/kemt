@@ -40,12 +40,14 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ blocks }) => {
         <a
           key={entry.id}
           href={`#${entry.id}`}
-          className="flex items-center gap-3 bg-secondary px-5 py-3 text-foreground no-underline transition-colors hover:bg-border"
+          className="flex w-full items-stretch text-foreground no-underline transition-colors group"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-primary text-sm font-bold text-primary-foreground">
+          <span className="flex w-12 shrink-0 items-center justify-center bg-primary text-sm font-bold text-primary-foreground">
             {index + 1}
           </span>
-          <span>{entry.heading}</span>
+          <span className="flex flex-1 items-center px-5 py-3 bg-secondary group-hover:bg-border transition-colors">
+            {entry.heading}
+          </span>
         </a>
       ))}
     </nav>

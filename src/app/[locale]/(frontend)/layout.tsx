@@ -49,7 +49,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
     <html
       className={cn(onest.variable, GeistMono.variable)}
       lang={currentLocale}
-      // suppressHydrationWarning
+      suppressHydrationWarning
     >
       <head>
         {/*<InitTheme />*/}

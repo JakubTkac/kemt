@@ -1,28 +1,9 @@
 import type { Block } from 'payload'
-import {
-  lexicalEditor,
-  BoldFeature,
-  ItalicFeature,
-  LinkFeature,
-  ParagraphFeature,
-  InlineToolbarFeature,
-  TextStateFeature,
-  defaultColors,
-} from '@payloadcms/richtext-lexical'
+import { createBlockEditor } from '@/fields/blockLexical'
 
-const cellEditor = lexicalEditor({
-  features: [
-    ParagraphFeature(),
-    BoldFeature(),
-    ItalicFeature(),
-    LinkFeature(),
-    TextStateFeature({
-      state: {
-        color: defaultColors.text,
-      },
-    }),
-    InlineToolbarFeature(),
-  ],
+const cellEditor = createBlockEditor({
+  headings: [],
+  exclude: ['blockquote', 'horizontalRule', 'checklist', 'relationship'],
 })
 
 export const Table: Block = {

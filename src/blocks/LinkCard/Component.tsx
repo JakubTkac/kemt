@@ -21,19 +21,20 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
     typeof link.reference?.value === 'object' &&
     link.reference.value.slug
       ? getCollectionUrl(link.reference.relationTo as LinkableCollection, link.reference.value.slug)
-      : link?.url || '#'
+      : link?.url || undefined
 
   const newTabProps = link?.newTab ? { target: '_blank' as const, rel: 'noopener noreferrer' } : {}
 
   const hasImage = imageMedia?.url
+  const Wrapper = href ? Link : 'div'
+  const wrapperProps = href ? { href, ...newTabProps } : {}
 
   // Image variant: light bg left, image right with hover arrow
   if (hasImage) {
     return (
-      <Link
-        href={href}
+      <Wrapper
+        {...(wrapperProps as any)}
         className="group flex h-40 items-center overflow-hidden no-underline"
-        {...newTabProps}
       >
         <div className="flex h-full w-4/5 flex-col justify-between p-4 sm:p-5 bg-secondary">
           <div className="flex flex-col gap-1">
@@ -70,16 +71,15 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
             </svg>
           </div>
         </div>
-      </Link>
+      </Wrapper>
     )
   }
 
   // Icon variant: dark bg, white text, icon on right, NO hover animation
   return (
-    <Link
-      href={href}
+    <Wrapper
+      {...(wrapperProps as any)}
       className="group flex h-40 items-center overflow-hidden no-underline"
-      {...newTabProps}
     >
       <div className="flex h-full w-4/5 flex-col justify-between p-4 sm:p-5 bg-dark">
         <div className="flex flex-col gap-1">
@@ -107,6 +107,6 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
           </svg>
         )}
       </div>
-    </Link>
+    </Wrapper>
   )
 }
