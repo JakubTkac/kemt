@@ -14,8 +14,13 @@ export const ensureUniqueSlug = (
   slugFieldName: string = 'slug',
 ): CollectionBeforeChangeHook => {
   return async ({ data, originalDoc, req }) => {
-    const slug = data?.[slugFieldName]
+    let slug = data?.[slugFieldName]
     if (!slug) return data
+
+    // Clean up trailing/leading dashes from slug generation
+    slug = slug.replace(/^-+|-+$/g, '')
+    if (!slug) return data
+    data = { ...data, [slugFieldName]: slug }
 
     const currentId = originalDoc?.id || data?.id
     const locale = req.locale || undefined

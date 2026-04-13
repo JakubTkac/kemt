@@ -3,6 +3,7 @@ import NextImage from 'next/image'
 import Link from 'next/link'
 import type { NoticeCardBlock, Media } from '@/payload-types'
 import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
+import { getMediaAlt } from '@/utilities/getMediaUrl'
 import RichText from '@/components/RichText'
 import { Icon } from '@/components/Icon'
 
@@ -88,7 +89,7 @@ export const NoticeCardBlockComponent: React.FC<NoticeCardBlock & { locale?: str
                     <div className="relative h-[60px] w-[60px] shrink-0 overflow-hidden rounded-full">
                       <NextImage
                         src={imageMedia.url}
-                        alt={imageMedia.alt || ''}
+                        alt={getMediaAlt(imageMedia)}
                         fill
                         className="object-cover"
                         sizes="60px"

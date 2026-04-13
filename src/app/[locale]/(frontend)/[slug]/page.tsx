@@ -175,7 +175,8 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     locale,
   })
 
-  const meta = await generateMeta({ doc: page })
+  const pagePath = decodedSlug === 'home' ? `/${locale}` : `/${locale}/${decodedSlug}`
+  const meta = await generateMeta({ doc: page, pathname: pagePath })
 
   if (page?.id) {
     const alternateSlugs = await getAlternateSlugs(page.id)
@@ -190,7 +191,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     }
 
     if (Object.keys(languages).length > 0) {
-      meta.alternates = { languages }
+      meta.alternates = { ...meta.alternates, languages }
     }
   }
 

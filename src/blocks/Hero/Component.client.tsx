@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Play, Pause } from 'lucide-react'
 import RichText from '@/components/RichText'
 import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
 import { DotNav } from '@/components/DotNav'
+import { getMediaAlt } from '@/utilities/getMediaUrl'
 
 interface HeroClientProps {
   block: HeroBlock
@@ -154,7 +155,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
               ) : media?.url ? (
                 <NextImage
                   src={media.url}
-                  alt={media.alt || ''}
+                  alt={getMediaAlt(media)}
                   fill
                   className="object-cover"
                   priority

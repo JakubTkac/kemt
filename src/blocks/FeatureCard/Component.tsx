@@ -3,6 +3,7 @@ import NextImage from 'next/image'
 import Link from 'next/link'
 import type { FeatureCardBlock, Media } from '@/payload-types'
 import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
+import { getMediaAlt } from '@/utilities/getMediaUrl'
 import RichText from '@/components/RichText'
 
 export const FeatureCardBlockComponent: React.FC<FeatureCardBlock & { locale?: string }> = ({
@@ -29,7 +30,7 @@ export const FeatureCardBlockComponent: React.FC<FeatureCardBlock & { locale?: s
         <div className="relative h-auto min-h-[250px] w-full overflow-hidden md:w-2/5">
           <NextImage
             src={media.url}
-            alt={media.alt || ''}
+            alt={getMediaAlt(media)}
             fill
             className="object-cover object-center"
             sizes="(max-width: 768px) 100vw, 40vw"

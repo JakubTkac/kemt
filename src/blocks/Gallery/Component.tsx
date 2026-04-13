@@ -4,7 +4,7 @@ import React, { useState, useCallback, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import type { GalleryBlock, Media } from '@/payload-types'
 import { useUiTranslations } from '@/providers/UiTranslationContext'
-import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { getMediaUrl, getMediaAlt } from '@/utilities/getMediaUrl'
 
 type Props = GalleryBlock & { className?: string }
 
@@ -86,7 +86,7 @@ export const GalleryBlockComponent: React.FC<Props> = ({
               >
                 <Image
                   src={getMediaUrl(media.sizes?.medium?.url || media.url, media.updatedAt)}
-                  alt={media.alt || ''}
+                  alt={getMediaAlt(media)}
                   fill
                   className="object-cover transition-opacity group-hover:opacity-90"
                   sizes={columnSizes[columns] || columnSizes['3']}
@@ -285,7 +285,7 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
           >
             <Image
               src={getMediaUrl(media.sizes?.medium?.url || media.url, media.updatedAt)}
-              alt={media.alt || ''}
+              alt={getMediaAlt(media)}
               fill
               className="object-cover"
               sizes="(max-width: 640px) 80vw, (max-width: 768px) 50vw, 33vw"
@@ -400,7 +400,7 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, onClose, onNavigate 
       >
         <Image
           src={src}
-          alt={current.alt || ''}
+          alt={getMediaAlt(current)}
           width={current.sizes?.xlarge?.width || current.width || 1200}
           height={current.sizes?.xlarge?.height || current.height || 800}
           className="max-w-full max-h-[85vh] w-auto h-auto object-contain"

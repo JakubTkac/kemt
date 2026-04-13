@@ -78,6 +78,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
       }
 
   meta.alternates = {
+    ...meta.alternates,
     languages: {
       sk: `${serverUrl}/sk/archive/clanky`,
       en: `${serverUrl}/en/archive/articles`,

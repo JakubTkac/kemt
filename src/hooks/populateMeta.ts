@@ -53,9 +53,14 @@ export const populateMeta: CollectionBeforeChangeHook = ({ data, operation }) =>
     if (data.learningOutcomes && typeof data.learningOutcomes === 'string') {
       description = data.learningOutcomes.slice(0, MAX_DESCRIPTION_LENGTH)
     }
-    // Contact: subtitle
-    else if (data.subtitle && typeof data.subtitle === 'string') {
-      description = data.subtitle.slice(0, MAX_DESCRIPTION_LENGTH)
+    // Contact: build from subtitle + category + contact info
+    else if (data.firstName || data.lastName || data.fullName) {
+      const parts: string[] = []
+      if (data.subtitle && typeof data.subtitle === 'string') parts.push(data.subtitle)
+      if (data.office && typeof data.office === 'string') parts.push(data.office)
+      if (data.email && typeof data.email === 'string') parts.push(data.email)
+      if (data.phone && typeof data.phone === 'string') parts.push(data.phone)
+      if (parts.length > 0) description = parts.join(' | ').slice(0, MAX_DESCRIPTION_LENGTH)
     }
 
     // Events: extract from richText description field

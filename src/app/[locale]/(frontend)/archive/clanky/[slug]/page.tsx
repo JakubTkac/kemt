@@ -209,10 +209,13 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     }
   }
 
+  const articlesSegment = locale === 'en' ? 'articles' : 'clanky'
+  const articlePathname = `/${locale}/archive/${articlesSegment}/${decodedSlug}`
+
   // If article has its own SEO, use it directly
   if (article.meta?.title || article.meta?.description) {
-    const meta = await generateMeta({ doc: article })
-    meta.alternates = { languages }
+    const meta = await generateMeta({ doc: article, pathname: articlePathname })
+    meta.alternates = { ...meta.alternates, languages }
     return meta
   }
 
@@ -223,14 +226,15 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
         ...article,
         meta: resolveTemplateMeta(templatePage.meta, article),
       },
+      pathname: articlePathname,
     })
-    meta.alternates = { languages }
+    meta.alternates = { ...meta.alternates, languages }
     return meta
   }
 
   // Fallback: use article title as meta
-  const meta = await generateMeta({ doc: article })
-  meta.alternates = { languages }
+  const meta = await generateMeta({ doc: article, pathname: articlePathname })
+  meta.alternates = { ...meta.alternates, languages }
   return meta
 }
 

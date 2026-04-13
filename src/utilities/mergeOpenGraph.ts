@@ -10,7 +10,6 @@ const defaultOpenGraph: Metadata['openGraph'] = {
     },
   ],
   siteName: 'KPS',
-  title: 'KPS',
 }
 
 export const mergeOpenGraph = (og?: Metadata['openGraph']): Metadata['openGraph'] => {

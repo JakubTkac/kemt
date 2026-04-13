@@ -291,6 +291,9 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     return generateMeta({ doc: null })
   }
 
+  const contactsSegment = locale === 'en' ? 'contacts' : 'kontakty'
+  const meta = await generateMeta({ doc: contact, pathname: `/${locale}/archive/${contactsSegment}/${decodedSlug}` })
+
   const serverUrl = getServerSideURL()
   const languages: Record<string, string> = {}
   for (const loc of locales) {
@@ -298,9 +301,8 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   }
 
   return {
-    title: contact.meta?.title || contact.fullName || `${contact.firstName} ${contact.lastName}`,
-    description: contact.meta?.description || contact.subtitle || undefined,
-    alternates: { languages },
+    ...meta,
+    alternates: { ...meta.alternates, languages },
   }
 }
 

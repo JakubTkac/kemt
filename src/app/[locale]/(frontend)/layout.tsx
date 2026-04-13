@@ -59,6 +59,42 @@ export default async function RootLayout({ children, params }: LayoutProps) {
           <link href="/favicon.ico" rel="icon" sizes="32x32" />
         )}
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'EducationalOrganization',
+              name: websiteSettings?.departmentName || 'Katedra počítačových sietí',
+              alternateName: 'KPS',
+              url: getServerSideURL(),
+              logo: `${getServerSideURL()}/kemt_logo.webp`,
+              parentOrganization: {
+                '@type': 'CollegeOrUniversity',
+                name: 'Technická univerzita v Košiciach',
+                alternateName: 'TUKE',
+                department: {
+                  '@type': 'EducationalOrganization',
+                  name: 'Fakulta elektrotechniky a informatiky',
+                  alternateName: 'FEI',
+                },
+              },
+              address: {
+                '@type': 'PostalAddress',
+                streetAddress: 'Letná 1/9',
+                addressLocality: 'Košice-Sever',
+                postalCode: '042 00',
+                addressCountry: 'SK',
+              },
+              sameAs: [
+                'https://facebook.com/kemt.sk',
+                'https://instagram.com/kps.fei.tuke',
+                'https://linkedin.com/company/katedra-elektroniky-a-multimedi',
+                'https://youtube.com/channel/UCO__BIFavYdeYu6AfxlGChw',
+              ],
+            }),
+          }}
+        />
       </head>
       <body>
         <Providers locale={currentLocale}>

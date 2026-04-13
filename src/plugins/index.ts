@@ -12,6 +12,7 @@ import { beforeSyncWithSearch } from '@/search/beforeSync'
 import { Page, Article, Subject, Contact } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
 import { extractTextFromBlocks } from '@/utilities/extractTextFromBlocks'
+import { extractTextFromLexical } from '@/utilities/extractTextFromLexical'
 
 const generateTitle: GenerateTitle<Article | Page | Subject | Contact> = ({ doc }) => {
   if (!doc) return 'KPS'
@@ -44,10 +45,26 @@ const generateDescription: (args: { doc: Record<string, unknown> }) => string = 
     return text.length > 150 ? text.slice(0, 147) + '...' : text
   }
 
-  // Contact: use subtitle, then fall through to layout
-  if (doc.subtitle && typeof doc.subtitle === 'string') {
-    const text = doc.subtitle as string
-    return text.length > 150 ? text.slice(0, 147) + '...' : text
+  // Contact: build from subtitle + category + contact info
+  if (doc.firstName || doc.lastName || doc.fullName) {
+    const parts: string[] = []
+    if (doc.subtitle && typeof doc.subtitle === 'string') parts.push(doc.subtitle)
+    if (doc.category && typeof doc.category === 'object' && (doc.category as Record<string, unknown>).title) {
+      parts.push(String((doc.category as Record<string, unknown>).title))
+    }
+    if (doc.office && typeof doc.office === 'string') parts.push(doc.office)
+    if (doc.email && typeof doc.email === 'string') parts.push(doc.email)
+    if (doc.phone && typeof doc.phone === 'string') parts.push(doc.phone)
+    if (parts.length > 0) {
+      const text = parts.join(' | ')
+      return text.length > 150 ? text.slice(0, 147) + '...' : text
+    }
+  }
+
+  // Events: extract from richText description field
+  if (doc.description && typeof doc.description === 'object' && 'root' in (doc.description as object)) {
+    const text = extractTextFromLexical(doc.description, 150)
+    if (text) return text
   }
 
   // Pages, Articles, Contacts, Subjects (extra content): extract from layout blocks

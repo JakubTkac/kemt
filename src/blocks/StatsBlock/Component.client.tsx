@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import Image from 'next/image'
 import type { StatsBlock as StatsBlockType, Media } from '@/payload-types'
+import { getMediaAlt } from '@/utilities/getMediaUrl'
 import * as Separator from '@radix-ui/react-separator'
 import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
 import { DotNav } from '@/components/DotNav'
@@ -21,7 +22,7 @@ function StatItem({ item }: { item: StatsBlockType['items'][number] }) {
         {icon?.url && (
           <Image
             src={icon.url}
-            alt={icon.alt || ''}
+            alt={getMediaAlt(icon)}
             width={28}
             height={28}
             className="object-contain"

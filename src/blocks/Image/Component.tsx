@@ -2,7 +2,7 @@ import React from 'react'
 import NextImage from 'next/image'
 import type { ImageBlock as ImageBlockProps } from '@/payload-types'
 import type { Media as MediaType } from '@/payload-types'
-import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { getMediaUrl, getMediaAlt } from '@/utilities/getMediaUrl'
 
 export const ImageBlockComponent: React.FC<ImageBlockProps> = ({ image, width, height }) => {
   if (!image || typeof image !== 'object') return null
@@ -26,7 +26,7 @@ export const ImageBlockComponent: React.FC<ImageBlockProps> = ({ image, width, h
     <div className="mx-auto" style={width ? { maxWidth: `${width}px` } : undefined}>
       <NextImage
         src={src}
-        alt={media.alt || ''}
+        alt={getMediaAlt(media)}
         width={w}
         height={h}
         className="h-auto w-full"

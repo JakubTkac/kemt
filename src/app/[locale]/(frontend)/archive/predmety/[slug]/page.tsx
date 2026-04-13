@@ -463,17 +463,12 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     }
   }
 
-  // Use SEO meta fields if filled, otherwise fall back to subject data
-  const meta = subject.meta as { title?: string; description?: string; image?: unknown } | undefined
-  const seoMeta = meta ? await generateMeta({ doc: { ...subject, meta } as any }) : {}
+  const subjectsSegment = locale === 'en' ? 'subjects' : 'predmety'
+  const seoMeta = await generateMeta({ doc: subject as any, pathname: `/${locale}/archive/${subjectsSegment}/${decodedSlug}` })
 
   return {
     ...seoMeta,
-    title: seoMeta.title || `${subject.code} - ${subject.name}`,
-    description: seoMeta.description || (subject.learningOutcomes
-      ? subject.learningOutcomes.slice(0, 160)
-      : undefined),
-    alternates: { languages },
+    alternates: { ...seoMeta.alternates, languages },
   }
 }
 

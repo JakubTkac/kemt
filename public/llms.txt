@@ -1,0 +1,32 @@
+# Katedra pocitacovych sieti (KPS)
+# Department of Computer Networks
+# Faculty of Electrical Engineering and Informatics (FEI)
+# Technical University of Kosice (TUKE)
+
+> This is the official website of the Department of Computer Networks (KPS) at the Faculty of Electrical Engineering and Informatics, Technical University of Kosice, Slovakia.
+
+## About
+The department focuses on education and research in computer networks, communication technologies, digital signal processing, and related fields. We offer bachelor's, master's, and doctoral study programs.
+
+## Content
+- Pages: General department pages (about, announcements)
+- Articles: News, announcements, and blog posts
+- Contacts: Staff directory with profiles, publications, and contact information
+- Subjects: Course catalog with descriptions, prerequisites, and learning outcomes
+- Events: Academic calendar, seminars, deadlines, and department events
+
+## Languages
+- Slovak (primary): /sk/
+- English: /en/
+
+## API
+- REST API: /api/
+- GraphQL: /api/graphql
+
+## Sitemaps
+- /sitemap.xml
+- /sk/pages-sitemap.xml
+- /sk/posts-sitemap.xml
+- /sk/contacts-sitemap.xml
+- /sk/subjects-sitemap.xml
+- /sk/events-sitemap.xml

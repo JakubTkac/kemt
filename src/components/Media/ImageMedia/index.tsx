@@ -6,7 +6,7 @@ import React from 'react'
 
 import type { Props as MediaProps } from '../types'
 
-import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { getMediaUrl, getMediaAlt } from '@/utilities/getMediaUrl'
 
 // Payload image sizes ordered by width — used to pick the best cropped source
 const payloadSizeKeys = ['xlarge', 'large', 'medium', 'small'] as const
@@ -34,7 +34,7 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
     const { alt: altFromResource, sizes: mediaSizes, url, width: fullWidth, height: fullHeight } =
       resource
 
-    alt = altFromResource || ''
+    alt = getMediaAlt(resource)
 
     const cacheTag = resource.updatedAt
 

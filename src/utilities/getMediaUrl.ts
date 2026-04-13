@@ -1,4 +1,15 @@
 /**
+ * Returns alt text for a media resource, falling back to a cleaned-up filename.
+ */
+export const getMediaAlt = (media: { alt?: string | null; filename?: string | null }): string => {
+  if (media.alt) return media.alt
+  if (media.filename) {
+    return media.filename.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim()
+  }
+  return ''
+}
+
+/**
  * Processes media resource URL to ensure proper formatting
  * @param url The original URL from the resource
  * @param cacheTag Optional cache tag to append to the URL

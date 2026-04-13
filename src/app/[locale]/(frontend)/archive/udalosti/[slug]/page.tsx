@@ -228,7 +228,8 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { slug, locale = defaultLocale } = await paramsPromise
   const event = await queryEventBySlug({ slug, locale })
-  const meta = await generateMeta({ doc: event })
+  const eventsSegment = locale === 'en' ? 'events' : 'udalosti'
+  const meta = await generateMeta({ doc: event, pathname: `/${locale}/archive/${eventsSegment}/${slug}` })
 
   if (event?.id) {
     const serverUrl = getServerSideURL()
@@ -242,7 +243,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
         languages[loc] = `${serverUrl}/${loc}/archive/${segment}/${doc.slug}`
       }
     }
-    if (Object.keys(languages).length > 0) meta.alternates = { languages }
+    if (Object.keys(languages).length > 0) meta.alternates = { ...meta.alternates, languages }
   }
 
   return meta
