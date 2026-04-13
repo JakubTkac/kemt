@@ -32,6 +32,11 @@ import { LogoGridBlockComponent } from '@/blocks/LogoGrid/Component'
 import { BarListBlockComponent } from '@/blocks/BarList/Component'
 import { TestimonialBlockComponent } from '@/blocks/Testimonial/Component'
 import { ContainerBlockComponent } from '@/blocks/Container/Component'
+import { NoticeCardBlockComponent } from '@/blocks/NoticeCard/Component'
+import { LinkCardBlockComponent } from '@/blocks/LinkCard/Component'
+import { IconCardBlockComponent } from '@/blocks/IconCard/Component'
+import { EventListBlockComponent } from '@/blocks/EventList/Component'
+import { ImageLinkBlockComponent } from '@/blocks/ImageLink/Component'
 
 const blockComponents = {
   content: ContentBlock,
@@ -64,6 +69,11 @@ const blockComponents = {
   barList: BarListBlockComponent,
   testimonial: TestimonialBlockComponent,
   container: ContainerBlockComponent,
+  noticeCard: NoticeCardBlockComponent,
+  linkCard: LinkCardBlockComponent,
+  iconCard: IconCardBlockComponent,
+  eventList: EventListBlockComponent,
+  imageLink: ImageLinkBlockComponent,
 }
 
 // Blocks that should render full-bleed without vertical margin

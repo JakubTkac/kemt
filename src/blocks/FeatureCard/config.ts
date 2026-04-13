@@ -1,6 +1,43 @@
 import type { Block } from 'payload'
 
 import { link } from '@/fields/link'
+import { linkableCollections } from '@/fields/linkCollections'
+import {
+  BoldFeature,
+  FixedToolbarFeature,
+  InlineToolbarFeature,
+  ItalicFeature,
+  LinkFeature,
+  OrderedListFeature,
+  ParagraphFeature,
+  UnderlineFeature,
+  UnorderedListFeature,
+  TextStateFeature,
+  defaultColors,
+  lexicalEditor,
+} from '@payloadcms/richtext-lexical'
+
+const featureCardEditor = lexicalEditor({
+  features: [
+    ParagraphFeature(),
+    BoldFeature(),
+    ItalicFeature(),
+    UnderlineFeature(),
+    TextStateFeature({
+      state: {
+        color: defaultColors.text,
+        background: defaultColors.background,
+      },
+    }),
+    UnorderedListFeature(),
+    OrderedListFeature(),
+    FixedToolbarFeature(),
+    InlineToolbarFeature(),
+    LinkFeature({
+      enabledCollections: linkableCollections,
+    }),
+  ],
+})
 
 export const FeatureCard: Block = {
   slug: 'featureCard',
@@ -20,40 +57,11 @@ export const FeatureCard: Block = {
       required: true,
     },
     {
-      name: 'title',
-      type: 'text',
-      label: { en: 'Title', sk: 'Nadpis' },
-      required: true,
+      name: 'content',
+      type: 'richText',
+      label: { en: 'Content', sk: 'Obsah' },
       localized: true,
-    },
-    {
-      name: 'description',
-      type: 'textarea',
-      label: { en: 'Description', sk: 'Popis' },
-      localized: true,
-    },
-    {
-      name: 'tag',
-      type: 'select',
-      label: { en: 'Tag', sk: 'Štítok' },
-      defaultValue: 'none',
-      options: [
-        { label: { en: 'None', sk: 'Žiadny' }, value: 'none' },
-        { label: { en: 'New', sk: 'Nové' }, value: 'new' },
-        { label: { en: 'Recommended', sk: 'Odporúčané' }, value: 'recommended' },
-        { label: { en: 'Popular', sk: 'Populárne' }, value: 'popular' },
-        { label: { en: 'Updated', sk: 'Aktualizované' }, value: 'updated' },
-        { label: { en: 'Custom', sk: 'Vlastný' }, value: 'custom' },
-      ],
-    },
-    {
-      name: 'customTag',
-      type: 'text',
-      label: { en: 'Custom Tag', sk: 'Vlastný štítok' },
-      localized: true,
-      admin: {
-        condition: (_, siblingData) => siblingData?.tag === 'custom',
-      },
+      editor: featureCardEditor,
     },
     {
       name: 'enableLink',

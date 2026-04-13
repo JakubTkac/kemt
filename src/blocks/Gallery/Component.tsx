@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useCallback, useEffect } from 'react'
+import React, { useState, useCallback, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import type { GalleryBlock, Media } from '@/payload-types'
 import { useUiTranslations } from '@/providers/UiTranslationContext'
@@ -8,23 +8,47 @@ import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 type Props = GalleryBlock & { className?: string }
 
-export const GalleryBlockComponent: React.FC<Props> = ({ images, visibleRows = 1, className }) => {
+export const GalleryBlockComponent: React.FC<Props> = ({
+  images,
+  visibleRows = 1,
+  displayMode = 'grid',
+  className,
+}) => {
   const t = useUiTranslations()
   const [expanded, setExpanded] = useState(false)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
 
   if (!images || images.length === 0) return null
 
+  const allMedia = images
+    .map((item) => item.image as Media | undefined)
+    .filter((m): m is Media => !!m?.url)
+
+  if (displayMode === 'carousel') {
+    return (
+      <div className={`container mx-auto px-4 ${className || ''}`}>
+        <GalleryCarousel
+          images={allMedia}
+          onImageClick={(index) => setLightboxIndex(index)}
+        />
+        {lightboxIndex !== null && (
+          <Lightbox
+            images={allMedia}
+            index={lightboxIndex}
+            onClose={() => setLightboxIndex(null)}
+            onNavigate={setLightboxIndex}
+          />
+        )}
+      </div>
+    )
+  }
+
+  // Grid mode (existing behavior)
   const imagesPerRow = 3
   const rows = visibleRows ?? 1
   const visibleCount = expanded ? images.length : rows * imagesPerRow
   const visibleImages = images.slice(0, visibleCount)
   const hasMore = images.length > rows * imagesPerRow
-
-  // All valid media items for lightbox navigation
-  const allMedia = images
-    .map((item) => item.image as Media | undefined)
-    .filter((m): m is Media => !!m?.url)
 
   return (
     <div className={`container mx-auto px-4 ${className || ''}`}>
@@ -34,7 +58,6 @@ export const GalleryBlockComponent: React.FC<Props> = ({ images, visibleRows = 1
             const media = item.image as Media | undefined
             if (!media?.url) return null
 
-            // Find this media's index in allMedia for lightbox
             const mediaIndex = allMedia.findIndex((m) => m.id === media.id)
 
             return (
@@ -70,7 +93,6 @@ export const GalleryBlockComponent: React.FC<Props> = ({ images, visibleRows = 1
         )}
       </div>
 
-      {/* Lightbox */}
       {lightboxIndex !== null && (
         <Lightbox
           images={allMedia}
@@ -78,6 +100,117 @@ export const GalleryBlockComponent: React.FC<Props> = ({ images, visibleRows = 1
           onClose={() => setLightboxIndex(null)}
           onNavigate={setLightboxIndex}
         />
+      )}
+    </div>
+  )
+}
+
+// ─── Carousel ───
+
+interface CarouselProps {
+  images: Media[]
+  onImageClick: (index: number) => void
+}
+
+const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [canScrollLeft, setCanScrollLeft] = useState(false)
+  const [canScrollRight, setCanScrollRight] = useState(true)
+
+  const updateScrollState = useCallback(() => {
+    const el = scrollRef.current
+    if (!el) return
+    setCanScrollLeft(el.scrollLeft > 1)
+    setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 1)
+  }, [])
+
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    updateScrollState()
+    el.addEventListener('scroll', updateScrollState, { passive: true })
+    window.addEventListener('resize', updateScrollState)
+    return () => {
+      el.removeEventListener('scroll', updateScrollState)
+      window.removeEventListener('resize', updateScrollState)
+    }
+  }, [updateScrollState])
+
+  const scroll = useCallback((direction: 'left' | 'right') => {
+    const el = scrollRef.current
+    if (!el) return
+    const scrollAmount = el.clientWidth * 0.8
+    el.scrollBy({
+      left: direction === 'left' ? -scrollAmount : scrollAmount,
+      behavior: 'smooth',
+    })
+  }, [])
+
+  return (
+    <div className="relative">
+      <div
+        ref={scrollRef}
+        className="flex gap-0 overflow-x-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+        style={{ scrollSnapType: 'x mandatory' }}
+      >
+        {images.map((media, index) => (
+          <button
+            key={media.id || index}
+            type="button"
+            aria-label={media.alt || `Image ${index + 1}`}
+            className="relative aspect-square h-[200px] w-[200px] shrink-0 cursor-pointer sm:h-[250px] sm:w-[250px] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+            style={{ scrollSnapAlign: 'start' }}
+            onClick={() => onImageClick(index)}
+          >
+            <Image
+              src={getMediaUrl(media.sizes?.medium?.url || media.url, media.updatedAt)}
+              alt={media.alt || ''}
+              fill
+              className="object-cover"
+              sizes="250px"
+            />
+          </button>
+        ))}
+      </div>
+
+      {/* Left arrow */}
+      {canScrollLeft && (
+        <button
+          type="button"
+          onClick={() => scroll('left')}
+          className="absolute left-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-black/50 text-white transition-colors hover:bg-black/70"
+          aria-label="Go to previous slide"
+        >
+          <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6">
+            <path
+              d="M15 6L9 12L15 18"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+      )}
+
+      {/* Right arrow */}
+      {canScrollRight && (
+        <button
+          type="button"
+          onClick={() => scroll('right')}
+          className="absolute right-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-black/50 text-white transition-colors hover:bg-black/70"
+          aria-label="Go to next slide"
+        >
+          <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6">
+            <path
+              d="M9 6L15 12L9 18"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
       )}
     </div>
   )
@@ -120,7 +253,6 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, onClose, onNavigate 
 
   if (!current?.url) return null
 
-  // Use the largest available size for lightbox
   const src = getMediaUrl(
     current.sizes?.xlarge?.url || current.sizes?.large?.url || current.url,
     current.updatedAt,
@@ -155,7 +287,7 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, onClose, onNavigate 
         </button>
       )}
 
-      {/* Image — object-contain so nothing is cropped */}
+      {/* Image */}
       <div
         className="relative max-w-[90vw] max-h-[85vh]"
         onClick={(e) => e.stopPropagation()}

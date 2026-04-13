@@ -32,6 +32,11 @@ import { LogoGrid } from '../../blocks/LogoGrid/config'
 import { BarList } from '../../blocks/BarList/config'
 import { Testimonial } from '../../blocks/Testimonial/config'
 import { Container } from '../../blocks/Container/config'
+import { NoticeCard } from '../../blocks/NoticeCard/config'
+import { LinkCard } from '../../blocks/LinkCard/config'
+import { IconCard } from '../../blocks/IconCard/config'
+import { EventList } from '../../blocks/EventList/config'
+import { ImageLink } from '../../blocks/ImageLink/config'
 import { slugField } from 'payload'
 import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
@@ -128,6 +133,11 @@ export const Pages: CollectionConfig<'pages'> = {
                 BarList,
                 Testimonial,
                 Container,
+                NoticeCard,
+                LinkCard,
+                IconCard,
+                EventList,
+                ImageLink,
               ],
               required: true,
               admin: {

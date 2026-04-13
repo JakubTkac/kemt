@@ -22,6 +22,11 @@ import { LogoGrid } from '@/blocks/LogoGrid/config'
 import { BarList } from '@/blocks/BarList/config'
 import { Testimonial } from '@/blocks/Testimonial/config'
 import { Container } from '@/blocks/Container/config'
+import { NoticeCard } from '@/blocks/NoticeCard/config'
+import { LinkCard } from '@/blocks/LinkCard/config'
+import { IconCard } from '@/blocks/IconCard/config'
+import { EventList } from '@/blocks/EventList/config'
+import { ImageLink } from '@/blocks/ImageLink/config'
 
 export const articleBlocks: Block[] = [
   Content,
@@ -46,6 +51,11 @@ export const articleBlocks: Block[] = [
   BarList,
   Testimonial,
   Container,
+  NoticeCard,
+  LinkCard,
+  IconCard,
+  EventList,
+  ImageLink,
 ]
 
 export const contactBlocks: Block[] = [

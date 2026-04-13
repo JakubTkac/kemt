@@ -283,6 +283,7 @@ export interface Page {
     | QuickLinksBlock
     | SectionBlock
     | {
+        displayMode?: ('grid' | 'carousel') | null;
         images: {
           image: number | Media;
           id?: string | null;
@@ -528,10 +529,21 @@ export interface Page {
       }
     | {
         image: number | Media;
-        title: string;
-        description?: string | null;
-        tag?: ('none' | 'new' | 'recommended' | 'popular' | 'updated' | 'custom') | null;
-        customTag?: string | null;
+        content?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
         enableLink?: boolean | null;
         link?: {
           type?: ('reference' | 'custom') | null;
@@ -640,6 +652,148 @@ export interface Page {
         id?: string | null;
         blockName?: string | null;
         blockType: 'container';
+      }
+    | {
+        cards?:
+          | {
+              icon?: (number | null) | Media;
+              content?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              enableLink?: boolean | null;
+              link?: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'articles';
+                      value: number | Article;
+                    } | null);
+                url?: string | null;
+                label: string;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'noticeCard';
+      }
+    | {
+        title: string;
+        description?: string | null;
+        /**
+         * Photo for the card. If empty, the card uses a dark background with the icon.
+         */
+        image?: (number | null) | Media;
+        /**
+         * Icon/SVG shown when no image is set. Displayed on dark background.
+         */
+        icon?: (number | null) | Media;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+        };
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'linkCard';
+      }
+    | {
+        icon: number | Media;
+        content?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'iconCard';
+      }
+    | {
+        showMonthHeadings?: boolean | null;
+        events?:
+          | {
+              date: string;
+              title: string;
+              description?: string | null;
+              enableLink?: boolean | null;
+              link?: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'articles';
+                      value: number | Article;
+                    } | null);
+                url?: string | null;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'eventList';
+      }
+    | {
+        image: number | Media;
+        title: string;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+        };
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'imageLink';
       }
   )[];
   meta?: {
@@ -914,6 +1068,7 @@ export interface Article {
             blockType: 'mediaBlock';
           }
         | {
+            displayMode?: ('grid' | 'carousel') | null;
             images: {
               image: number | Media;
               id?: string | null;
@@ -1161,6 +1316,11 @@ export interface Article {
         | BarListBlock
         | TestimonialBlock
         | ContainerBlock
+        | NoticeCardBlock
+        | LinkCardBlock
+        | IconCardBlock
+        | EventListBlock
+        | ImageLinkBlock
       )[]
     | null;
   meta?: {
@@ -1838,6 +1998,7 @@ export interface TableBlock {
  * via the `definition` "GalleryBlock".
  */
 export interface GalleryBlock {
+  displayMode?: ('grid' | 'carousel') | null;
   images: {
     image: number | Media;
     id?: string | null;
@@ -2056,10 +2217,21 @@ export interface CallToActionBlock {
  */
 export interface FeatureCardBlock {
   image: number | Media;
-  title: string;
-  description?: string | null;
-  tag?: ('none' | 'new' | 'recommended' | 'popular' | 'updated' | 'custom') | null;
-  customTag?: string | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   enableLink?: boolean | null;
   link?: {
     type?: ('reference' | 'custom') | null;
@@ -2182,6 +2354,168 @@ export interface ContainerBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'container';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "NoticeCardBlock".
+ */
+export interface NoticeCardBlock {
+  cards?:
+    | {
+        icon?: (number | null) | Media;
+        content?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        enableLink?: boolean | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+          label: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'noticeCard';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LinkCardBlock".
+ */
+export interface LinkCardBlock {
+  title: string;
+  description?: string | null;
+  /**
+   * Photo for the card. If empty, the card uses a dark background with the icon.
+   */
+  image?: (number | null) | Media;
+  /**
+   * Icon/SVG shown when no image is set. Displayed on dark background.
+   */
+  icon?: (number | null) | Media;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'articles';
+          value: number | Article;
+        } | null);
+    url?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'linkCard';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IconCardBlock".
+ */
+export interface IconCardBlock {
+  icon: number | Media;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'iconCard';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EventListBlock".
+ */
+export interface EventListBlock {
+  showMonthHeadings?: boolean | null;
+  events?:
+    | {
+        date: string;
+        title: string;
+        description?: string | null;
+        enableLink?: boolean | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'eventList';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageLinkBlock".
+ */
+export interface ImageLinkBlock {
+  image: number | Media;
+  title: string;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'articles';
+          value: number | Article;
+        } | null);
+    url?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageLink';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2445,20 +2779,11 @@ export interface StatsBlock {
  * via the `definition` "QuickLinksBlock".
  */
 export interface QuickLinksBlock {
-  items: {
-    title: string;
-    url: string;
-    variant: 'image' | 'text';
-    /**
-     * Background image for image cards.
-     */
-    image?: (number | null) | Media;
-    /**
-     * Description text shown on text cards.
-     */
-    description?: string | null;
-    id?: string | null;
-  }[];
+  title: string;
+  url: string;
+  variant: 'image' | 'text';
+  image?: (number | null) | Media;
+  description?: string | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'quickLinks';
@@ -2881,6 +3206,11 @@ export interface PagesSelect<T extends boolean = true> {
         barList?: T | BarListBlockSelect<T>;
         testimonial?: T | TestimonialBlockSelect<T>;
         container?: T | ContainerBlockSelect<T>;
+        noticeCard?: T | NoticeCardBlockSelect<T>;
+        linkCard?: T | LinkCardBlockSelect<T>;
+        iconCard?: T | IconCardBlockSelect<T>;
+        eventList?: T | EventListBlockSelect<T>;
+        imageLink?: T | ImageLinkBlockSelect<T>;
       };
   meta?:
     | T
@@ -3039,16 +3369,11 @@ export interface StatsBlockSelect<T extends boolean = true> {
  * via the `definition` "QuickLinksBlock_select".
  */
 export interface QuickLinksBlockSelect<T extends boolean = true> {
-  items?:
-    | T
-    | {
-        title?: T;
-        url?: T;
-        variant?: T;
-        image?: T;
-        description?: T;
-        id?: T;
-      };
+  title?: T;
+  url?: T;
+  variant?: T;
+  image?: T;
+  description?: T;
   id?: T;
   blockName?: T;
 }
@@ -3069,6 +3394,7 @@ export interface SectionBlockSelect<T extends boolean = true> {
  * via the `definition` "GalleryBlock_select".
  */
 export interface GalleryBlockSelect<T extends boolean = true> {
+  displayMode?: T;
   images?:
     | T
     | {
@@ -3275,10 +3601,7 @@ export interface ArticleReferenceBlockSelect<T extends boolean = true> {
  */
 export interface FeatureCardBlockSelect<T extends boolean = true> {
   image?: T;
-  title?: T;
-  description?: T;
-  tag?: T;
-  customTag?: T;
+  content?: T;
   enableLink?: T;
   link?:
     | T
@@ -3359,6 +3682,105 @@ export interface ContainerBlockSelect<T extends boolean = true> {
   backgroundColor?: T;
   customBackgroundColor?: T;
   content?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "NoticeCardBlock_select".
+ */
+export interface NoticeCardBlockSelect<T extends boolean = true> {
+  cards?:
+    | T
+    | {
+        icon?: T;
+        content?: T;
+        enableLink?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LinkCardBlock_select".
+ */
+export interface LinkCardBlockSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  image?: T;
+  icon?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IconCardBlock_select".
+ */
+export interface IconCardBlockSelect<T extends boolean = true> {
+  icon?: T;
+  content?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EventListBlock_select".
+ */
+export interface EventListBlockSelect<T extends boolean = true> {
+  showMonthHeadings?: T;
+  events?:
+    | T
+    | {
+        date?: T;
+        title?: T;
+        description?: T;
+        enableLink?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageLinkBlock_select".
+ */
+export interface ImageLinkBlockSelect<T extends boolean = true> {
+  image?: T;
+  title?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -3522,6 +3944,11 @@ export interface ArticlesSelect<T extends boolean = true> {
         barList?: T | BarListBlockSelect<T>;
         testimonial?: T | TestimonialBlockSelect<T>;
         container?: T | ContainerBlockSelect<T>;
+        noticeCard?: T | NoticeCardBlockSelect<T>;
+        linkCard?: T | LinkCardBlockSelect<T>;
+        iconCard?: T | IconCardBlockSelect<T>;
+        eventList?: T | EventListBlockSelect<T>;
+        imageLink?: T | ImageLinkBlockSelect<T>;
       };
   meta?:
     | T

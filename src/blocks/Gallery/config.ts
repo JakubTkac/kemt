@@ -11,6 +11,16 @@ export const Gallery: Block = {
   admin: { group: { en: 'Layout', sk: 'Rozloženie' } },
   fields: [
     {
+      name: 'displayMode',
+      type: 'select',
+      label: { en: 'Display Mode', sk: 'Režim zobrazenia' },
+      defaultValue: 'grid',
+      options: [
+        { label: { en: 'Grid with Show More', sk: 'Mriežka so Zobraziť viac' }, value: 'grid' },
+        { label: { en: 'Carousel', sk: 'Carousel' }, value: 'carousel' },
+      ],
+    },
+    {
       name: 'images',
       type: 'array',
       label: { en: 'Images', sk: 'Obrázky' },
@@ -32,6 +42,7 @@ export const Gallery: Block = {
       defaultValue: 1,
       min: 1,
       admin: {
+        condition: (_data, siblingData) => siblingData?.displayMode !== 'carousel',
         description: {
           en: 'Number of rows (3 images each) to show before "Show More". Default: 1.',
           sk: 'Počet riadkov (3 obrázky každý) zobrazených pred tlačidlom "Zobraziť viac". Predvolene: 1.',
