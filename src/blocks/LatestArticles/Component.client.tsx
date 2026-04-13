@@ -19,13 +19,12 @@ interface LatestArticlesClientProps {
   locale?: string
 }
 
-function formatDate(dateString: string, locale?: string): string {
+function formatDate(dateString: string): string {
   const date = new Date(dateString)
-  return date.toLocaleDateString(locale === 'en' ? 'en-GB' : 'sk-SK', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  })
+  const d = String(date.getDate()).padStart(2, '0')
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const y = date.getFullYear()
+  return `${d}. ${m}. ${y}`
 }
 
 const articlesPath: Record<string, string> = {
@@ -78,7 +77,7 @@ function ArticleCard({ article, locale }: { article: Article; locale?: string })
                   orientation="vertical"
                   className="w-0.5 h-4 bg-primary"
                 />
-                <time dateTime={article.publishedAt}>{formatDate(article.publishedAt, locale)}</time>
+                <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
               </div>
             )}
           </div>
