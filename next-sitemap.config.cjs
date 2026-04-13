@@ -7,7 +7,15 @@ const SITE_URL =
 module.exports = {
   siteUrl: SITE_URL,
   generateRobotsTxt: true,
-  exclude: ['/pages-sitemap.xml', '/posts-sitemap.xml', '/contacts-sitemap.xml', '/*', '/*/archive/*'],
+  exclude: [
+    '/pages-sitemap.xml',
+    '/posts-sitemap.xml',
+    '/contacts-sitemap.xml',
+    '/subjects-sitemap.xml',
+    '/events-sitemap.xml',
+    '/*',
+    '/*/archive/*',
+  ],
   robotsTxtOptions: {
     policies: [
       {
@@ -16,9 +24,11 @@ module.exports = {
       },
     ],
     additionalSitemaps: [
-      `${SITE_URL}/pages-sitemap.xml`,
-      `${SITE_URL}/posts-sitemap.xml`,
-      `${SITE_URL}/contacts-sitemap.xml`,
+      `${SITE_URL}/sk/pages-sitemap.xml`,
+      `${SITE_URL}/sk/posts-sitemap.xml`,
+      `${SITE_URL}/sk/contacts-sitemap.xml`,
+      `${SITE_URL}/sk/subjects-sitemap.xml`,
+      `${SITE_URL}/sk/events-sitemap.xml`,
     ],
   },
 }

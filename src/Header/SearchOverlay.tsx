@@ -58,7 +58,7 @@ function highlightMatches(text: string, query: string): React.ReactNode[] {
       parts.push(text.substring(lastIndex, index))
     }
     parts.push(
-      <mark key={index} style={{ background: '#FFFF00', color: '#000' }}>
+      <mark key={index} className="bg-yellow text-dark">
         {text.substring(index, index + query.length)}
       </mark>,
     )
@@ -228,7 +228,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
               fontWeight: 700,
               background: 'transparent',
               outline: 'none',
-              color: '#fff',
+              color: 'white',
               border: 'none',
             }}
             aria-label={searchLabel}
@@ -324,7 +324,7 @@ function ResultGroup({
 }) {
   return (
     <section>
-      <h2 style={{ fontSize: 16, fontWeight: 700, color: '#fff', marginBottom: 10 }}>
+      <h2 style={{ fontSize: 16, fontWeight: 700, color: 'white', marginBottom: 10 }}>
         {heading}
       </h2>
       <ol style={{ paddingLeft: 20, listStyle: 'none', margin: 0 }}>
@@ -362,7 +362,7 @@ function ResultGroup({
                   {index + 1}.
                 </span>
                 <div style={{ minWidth: 0 }}>
-                  <span style={{ fontWeight: 700, fontSize: 16, color: '#fff', display: 'block' }}>
+                  <span style={{ fontWeight: 700, fontSize: 16, color: 'white', display: 'block' }}>
                     {query ? highlightMatches(result.title, query) : result.title}
                   </span>
 

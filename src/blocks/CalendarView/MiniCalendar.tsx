@@ -1,28 +1,14 @@
 'use client'
 
-import React, { useState, useMemo, useCallback } from 'react'
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import type { Event } from '@/payload-types'
-
-const COLOR_MAP: Record<string, string> = {
-  primary: '#E4A800',
-  dark: '#333333',
-  lightGray: '#D1D5DB',
-  red: '#EF4444',
-  blue: '#3B82F6',
-  green: '#22C55E',
-  purple: '#8B5CF6',
-  pink: '#F9A8D4',
-}
-
-function getEventColor(event: Event): string {
-  if (event.color === 'custom' && event.customColor) return event.customColor
-  return COLOR_MAP[event.color || 'primary'] || COLOR_MAP.primary
-}
+import { getEventColor } from './colors'
 
 function parseDate(d: string) {
-  return new Date(d + 'T00:00:00')
+  const dateStr = d.includes('T') ? d.split('T')[0] : d
+  return new Date(dateStr + 'T00:00:00')
 }
 
 function isSameDay(a: Date, b: Date) {
@@ -50,6 +36,8 @@ export const MiniCalendar: React.FC<Props> = ({
 }) => {
   const [currentDate, setCurrentDate] = useState(() => new Date())
   const [popup, setPopup] = useState<{ date: Date; events: Event[] } | null>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const popupRef = useRef<HTMLDivElement>(null)
 
   const year = currentDate.getFullYear()
   const month = currentDate.getMonth()
@@ -59,6 +47,16 @@ export const MiniCalendar: React.FC<Props> = ({
   const goToday = useCallback(() => setCurrentDate(new Date()), [])
   const goPrev = useCallback(() => setCurrentDate((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1)), [])
   const goNext = useCallback(() => setCurrentDate((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1)), [])
+
+  // Close popup on outside click
+  useEffect(() => {
+    if (!popup) return
+    const handler = (e: MouseEvent) => {
+      if (popupRef.current && !popupRef.current.contains(e.target as Node)) setPopup(null)
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [popup])
 
   const weeks = useMemo(() => {
     const firstDay = new Date(year, month, 1)
@@ -88,7 +86,7 @@ export const MiniCalendar: React.FC<Props> = ({
   )
 
   return (
-    <div>
+    <div className="relative" ref={containerRef}>
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-lg font-bold">
@@ -141,7 +139,7 @@ export const MiniCalendar: React.FC<Props> = ({
                         onClick={() => setPopup({ date, events: dayEvents })}
                         className="text-[9px] text-muted-foreground hover:text-foreground cursor-pointer"
                       >
-                        {dayEvents.length} {dayEvents.length === 1 ? eventSingular : eventPlural.slice(0, 4)}.
+                        {dayEvents.length} {dayEvents.length === 1 ? eventSingular : eventPlural.slice(0, 5)}
                       </button>
                     )}
                   </td>
@@ -152,28 +150,55 @@ export const MiniCalendar: React.FC<Props> = ({
         </tbody>
       </table>
 
-      {/* Popup */}
+      {/* Inline popup */}
       {popup && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={() => setPopup(null)}>
-          <div className="bg-surface border border-border rounded-lg shadow-lg p-4 max-w-sm w-[90%]" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-3">
-              <h4 className="text-sm font-semibold">
-                {popup.date.getDate()}. {monthNames[popup.date.getMonth()]} {popup.date.getFullYear()}
-              </h4>
-              <button type="button" onClick={() => setPopup(null)}><X className="w-4 h-4" /></button>
-            </div>
-            <div className="space-y-1.5">
-              {popup.events.map((event, i) => {
-                const color = getEventColor(event)
-                const slug = typeof event.slug === 'string' ? event.slug : ''
+        <div
+          ref={popupRef}
+          className="absolute z-50 bg-surface border border-border rounded-lg shadow-xl p-3 w-64 left-0 right-0 mx-auto"
+          style={{ top: '100%', marginTop: '4px' }}
+        >
+          <div className="flex items-center justify-between mb-2">
+            <h4 className="text-sm font-semibold">
+              {popup.date.getDate()}. {monthNames[popup.date.getMonth()]} {popup.date.getFullYear()}
+            </h4>
+            <button type="button" onClick={() => setPopup(null)} className="text-muted-foreground hover:text-foreground">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="space-y-1">
+            {popup.events.map((event, i) => {
+              const color = getEventColor(event)
+              const slug = typeof event.slug === 'string' ? event.slug : ''
+              const start = parseDate(event.startDate)
+              const end = event.endDate ? parseDate(event.endDate) : start
+              const isMulti = end.getTime() > start.getTime()
+
+              if (isMulti) {
                 return (
-                  <Link key={i} href={`/archive/${eventsPath}/${slug}`} className="flex items-center gap-2 rounded px-2 py-1.5 text-sm no-underline hover:bg-secondary" onClick={() => setPopup(null)}>
-                    <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
-                    <span className="truncate">{event.title}</span>
+                  <Link
+                    key={i}
+                    href={`/archive/${eventsPath}/${slug}`}
+                    className="block truncate rounded-sm px-2 py-1 text-xs font-medium text-white no-underline hover:opacity-80"
+                    style={{ backgroundColor: color }}
+                    onClick={() => setPopup(null)}
+                  >
+                    {event.title}
                   </Link>
                 )
-              })}
-            </div>
+              }
+
+              return (
+                <Link
+                  key={i}
+                  href={`/archive/${eventsPath}/${slug}`}
+                  className="flex items-center gap-2 rounded px-2 py-1 text-xs no-underline hover:bg-secondary transition-colors"
+                  onClick={() => setPopup(null)}
+                >
+                  <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+                  <span className="truncate">{event.title}</span>
+                </Link>
+              )
+            })}
           </div>
         </div>
       )}

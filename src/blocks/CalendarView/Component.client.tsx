@@ -1,33 +1,20 @@
 'use client'
 
-import React, { useState, useMemo, useCallback } from 'react'
+import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import type { Calendar, Event } from '@/payload-types'
-
-const COLOR_MAP: Record<string, string> = {
-  primary: '#E4A800',
-  dark: '#333333',
-  lightGray: '#D1D5DB',
-  red: '#EF4444',
-  blue: '#3B82F6',
-  green: '#22C55E',
-  purple: '#8B5CF6',
-  pink: '#F9A8D4',
-}
-
-function getEventColor(event: Event): string {
-  if (event.color === 'custom' && event.customColor) return event.customColor
-  return COLOR_MAP[event.color || 'primary'] || COLOR_MAP.primary
-}
+import { getEventColor } from './colors'
 
 function isSameDay(a: Date, b: Date) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
 }
 
 function parseDate(d: string) {
-  return new Date(d + 'T00:00:00')
+  const dateStr = d.includes('T') ? d.split('T')[0] : d
+  return new Date(dateStr + 'T00:00:00')
 }
+
 
 interface CalendarTranslations {
   today: string
@@ -49,6 +36,14 @@ interface Props {
   locale?: string
 }
 
+interface WeekEvent {
+  event: Event
+  startCol: number // 0-6
+  span: number // how many columns it spans this week
+  isMultiDay: boolean
+  showTitle: boolean // show title (true if this is the start or continuation at week start)
+}
+
 export const CalendarViewClient: React.FC<Props> = ({
   calendars,
   events,
@@ -62,7 +57,9 @@ export const CalendarViewClient: React.FC<Props> = ({
   const [activeCalendarIds, setActiveCalendarIds] = useState<Set<number>>(
     () => new Set(selectedCalendarIds.length > 0 ? selectedCalendarIds : calendars.map((c) => c.id)),
   )
-  const [popup, setPopup] = useState<{ date: Date; events: Event[] } | null>(null)
+  const [popup, setPopup] = useState<{ date: Date; events: Event[]; cellRef: DOMRect } | null>(null)
+  const popupRef = useRef<HTMLDivElement>(null)
+  const calendarRef = useRef<HTMLDivElement>(null)
 
   const year = currentDate.getFullYear()
   const month = currentDate.getMonth()
@@ -80,7 +77,16 @@ export const CalendarViewClient: React.FC<Props> = ({
     })
   }, [])
 
-  // Filter events by active calendars
+  // Close popup on outside click
+  useEffect(() => {
+    if (!popup) return
+    const handler = (e: MouseEvent) => {
+      if (popupRef.current && !popupRef.current.contains(e.target as Node)) setPopup(null)
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [popup])
+
   const filteredEvents = useMemo(
     () =>
       events.filter((e) => {
@@ -93,9 +99,8 @@ export const CalendarViewClient: React.FC<Props> = ({
   // Build calendar grid (6 weeks × 7 days)
   const weeks = useMemo(() => {
     const firstDay = new Date(year, month, 1)
-    const startDay = firstDay.getDay() // 0 = Sunday
+    const startDay = firstDay.getDay()
     const startDate = new Date(year, month, 1 - startDay)
-
     const result: Date[][] = []
     for (let w = 0; w < 6; w++) {
       const week: Date[] = []
@@ -109,7 +114,49 @@ export const CalendarViewClient: React.FC<Props> = ({
     return result
   }, [year, month])
 
-  // Get events for a specific date
+  // Compute spanning events per week row
+  const weekEventRows = useMemo(() => {
+    return weeks.map((week) => {
+      const weekStart = week[0]
+      const weekEnd = week[6]
+
+      // Multi-day events that intersect this week
+      const multiDay: WeekEvent[] = []
+      // Single-day events per day index
+      const singleDay: Map<number, Event[]> = new Map()
+
+      for (const event of filteredEvents) {
+        const start = parseDate(event.startDate)
+        const end = event.endDate ? parseDate(event.endDate) : start
+        const isMulti = end.getTime() > start.getTime()
+
+        if (start > weekEnd || end < weekStart) continue
+
+        if (isMulti) {
+          const clampedStart = start < weekStart ? weekStart : start
+          const clampedEnd = end > weekEnd ? weekEnd : end
+          const startCol = clampedStart.getDay()
+          const endCol = clampedEnd.getDay()
+          const span = endCol - startCol + 1
+
+          multiDay.push({
+            event,
+            startCol,
+            span,
+            isMultiDay: true,
+            showTitle: true,
+          })
+        } else {
+          const dayIdx = start.getDay()
+          if (!singleDay.has(dayIdx)) singleDay.set(dayIdx, [])
+          singleDay.get(dayIdx)!.push(event)
+        }
+      }
+
+      return { multiDay, singleDay }
+    })
+  }, [weeks, filteredEvents])
+
   const getEventsForDate = useCallback(
     (date: Date) => {
       return filteredEvents.filter((event) => {
@@ -123,10 +170,21 @@ export const CalendarViewClient: React.FC<Props> = ({
 
   const today = new Date()
   const eventsPath = locale === 'en' ? 'events' : 'udalosti'
-  const MAX_VISIBLE = 2
+  const MAX_VISIBLE_MULTI = 2
+  const MAX_VISIBLE_SINGLE = 2
+
+  const handleDayClick = useCallback(
+    (date: Date, cellElement: HTMLElement) => {
+      const dayEvents = getEventsForDate(date)
+      if (dayEvents.length === 0) return
+      const rect = cellElement.getBoundingClientRect()
+      setPopup({ date, events: dayEvents, cellRef: rect })
+    },
+    [getEventsForDate],
+  )
 
   return (
-    <div className="container mx-auto px-4">
+    <div className="relative" ref={calendarRef}>
       {/* Calendar selector */}
       {showSelector && calendars.length > 0 && (
         <div className="mb-4">
@@ -163,28 +221,14 @@ export const CalendarViewClient: React.FC<Props> = ({
           {t.monthNames[month]} {year}
         </h2>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={goToday}
-            className="rounded bg-dark px-4 py-2 text-sm font-medium text-white hover:bg-dark-deep transition-colors"
-          >
+          <button type="button" onClick={goToday} className="rounded bg-dark px-4 py-2 text-sm font-medium text-white hover:bg-dark-deep transition-colors">
             {t.today}
           </button>
           <div className="flex rounded bg-dark">
-            <button
-              type="button"
-              onClick={goPrev}
-              className="flex h-9 w-9 items-center justify-center text-white hover:bg-dark-deep transition-colors rounded-l"
-              aria-label="Previous month"
-            >
+            <button type="button" onClick={goPrev} className="flex h-9 w-9 items-center justify-center text-white hover:bg-dark-deep transition-colors rounded-l" aria-label="Previous month">
               <ChevronLeft className="w-5 h-5" />
             </button>
-            <button
-              type="button"
-              onClick={goNext}
-              className="flex h-9 w-9 items-center justify-center text-white hover:bg-dark-deep transition-colors rounded-r"
-              aria-label="Next month"
-            >
+            <button type="button" onClick={goNext} className="flex h-9 w-9 items-center justify-center text-white hover:bg-dark-deep transition-colors rounded-r" aria-label="Next month">
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>
@@ -203,128 +247,175 @@ export const CalendarViewClient: React.FC<Props> = ({
         </div>
 
         {/* Weeks */}
-        {weeks.map((week, wi) => (
-          <div key={wi} className="grid grid-cols-7 border-b border-border last:border-b-0">
-            {week.map((date, di) => {
-              const isCurrentMonth = date.getMonth() === month
-              const isToday = isSameDay(date, today)
-              const dayEvents = getEventsForDate(date)
-              const visibleEvents = dayEvents.slice(0, MAX_VISIBLE)
-              const hiddenCount = dayEvents.length - MAX_VISIBLE
+        {weeks.map((week, wi) => {
+          const { multiDay, singleDay } = weekEventRows[wi]
+          const visibleMulti = multiDay.slice(0, MAX_VISIBLE_MULTI)
 
-              return (
-                <div
-                  key={di}
-                  className={`relative min-h-[60px] border-r border-border last:border-r-0 p-1 md:min-h-[90px] md:p-2 ${
-                    isCurrentMonth ? '' : 'bg-secondary/30'
-                  } ${isToday ? 'bg-primary/5' : ''}`}
-                >
-                  {/* Day number */}
-                  <div
-                    className={`text-right text-xs md:text-sm ${
-                      isCurrentMonth ? 'text-foreground' : 'text-muted-foreground'
-                    } ${isToday ? 'font-bold text-primary' : ''}`}
-                  >
-                    {date.getDate()}.
-                  </div>
+          return (
+            <div key={wi} className="border-b border-border last:border-b-0">
+              {/* Day numbers row */}
+              <div className="grid grid-cols-7">
+                {week.map((date, di) => {
+                  const isCurrentMonth = date.getMonth() === month
+                  const isToday = isSameDay(date, today)
+                  return (
+                    <div
+                      key={di}
+                      className={`border-r border-border last:border-r-0 px-1 pt-1 md:px-2 md:pt-1.5 text-right text-xs md:text-sm ${
+                        isCurrentMonth ? 'text-foreground' : 'text-muted-foreground bg-secondary/30'
+                      } ${isToday ? 'font-bold text-primary' : ''}`}
+                    >
+                      {date.getDate()}.
+                    </div>
+                  )
+                })}
+              </div>
 
-                  {/* Events — desktop: bars/dots, mobile: count */}
-                  <div className="hidden md:block mt-1 space-y-0.5">
-                    {visibleEvents.map((event, ei) => {
-                      const color = getEventColor(event)
-                      const start = parseDate(event.startDate)
-                      const end = event.endDate ? parseDate(event.endDate) : start
-                      const isMultiDay = end.getTime() > start.getTime()
-                      const slug = typeof event.slug === 'string' ? event.slug : ''
+              {/* Multi-day spanning bars — desktop */}
+              <div className="hidden md:block relative" style={{ minHeight: visibleMulti.length > 0 ? `${visibleMulti.length * 26 + 2}px` : '0' }}>
+                {visibleMulti.map((we, row) => {
+                  const color = getEventColor(we.event)
+                  const slug = typeof we.event.slug === 'string' ? we.event.slug : ''
+                  const leftPct = (we.startCol / 7) * 100
+                  const widthPct = (we.span / 7) * 100
+                  return (
+                    <Link
+                      key={`${we.event.id}-${wi}-${row}`}
+                      href={`/archive/${eventsPath}/${slug}`}
+                      className="absolute block truncate rounded-sm px-2 py-0.5 text-xs lg:text-sm font-medium text-white no-underline hover:opacity-80 leading-tight"
+                      style={{
+                        backgroundColor: color,
+                        left: `${leftPct}%`,
+                        width: `${widthPct}%`,
+                        top: `${row * 26}px`,
+                        height: '24px',
+                      }}
+                    >
+                      {we.showTitle ? we.event.title : ''}
+                    </Link>
+                  )
+                })}
+              </div>
 
-                      if (isMultiDay) {
+              {/* Single-day events + overflow — desktop */}
+              <div className="hidden md:grid grid-cols-7">
+                {week.map((date, di) => {
+                  const dayKey = di
+                  const singles = singleDay.get(dayKey) || []
+                  const allDayEvents = getEventsForDate(date)
+                  const totalCount = allDayEvents.length
+                  const shownMulti = Math.min(multiDay.filter((m) => di >= m.startCol && di < m.startCol + m.span).length, MAX_VISIBLE_MULTI)
+                  const remainingSlots = MAX_VISIBLE_SINGLE
+                  const visibleSingles = singles.slice(0, remainingSlots)
+                  const hiddenCount = totalCount - shownMulti - visibleSingles.length
+
+                  return (
+                    <div key={di} className="border-r border-border last:border-r-0 px-1 pb-1 md:px-2 md:pb-2 min-h-[30px]">
+                      {visibleSingles.map((event, ei) => {
+                        const color = getEventColor(event)
+                        const slug = typeof event.slug === 'string' ? event.slug : ''
                         return (
                           <Link
                             key={ei}
                             href={`/archive/${eventsPath}/${slug}`}
-                            className="block truncate rounded-sm px-1 py-0.5 text-[10px] font-medium text-white no-underline hover:opacity-80"
-                            style={{ backgroundColor: color }}
+                            className="flex items-center gap-1 truncate text-[11px] lg:text-xs text-foreground no-underline hover:underline"
                           >
-                            {event.title}
+                            <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+                            {!event.allDay && event.startTime && <span className="font-semibold">{event.startTime}</span>}
+                            <span className="truncate">{event.title}</span>
                           </Link>
                         )
-                      }
-
-                      // Single-day event
-                      return (
-                        <Link
-                          key={ei}
-                          href={`/archive/${eventsPath}/${slug}`}
-                          className="flex items-center gap-1 truncate text-[10px] text-foreground no-underline hover:underline"
+                      })}
+                      {hiddenCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={(e) => handleDayClick(date, e.currentTarget.parentElement!)}
+                          className="text-[11px] lg:text-xs text-muted-foreground hover:text-foreground cursor-pointer"
                         >
-                          <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
-                          {!event.allDay && event.startTime && (
-                            <span className="font-medium">{event.startTime}</span>
-                          )}
-                          <span className="truncate">{event.title}</span>
-                        </Link>
-                      )
-                    })}
-                    {hiddenCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setPopup({ date, events: dayEvents })}
-                        className="text-[10px] text-muted-foreground hover:text-foreground cursor-pointer"
-                      >
-                        {hiddenCount} {hiddenCount === 1 ? t.eventSingular : t.eventPlural}
-                      </button>
-                    )}
-                  </div>
+                          {hiddenCount} {hiddenCount === 1 ? t.eventSingular : t.eventPlural}
+                        </button>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
 
-                  {/* Mobile: just show count */}
-                  {dayEvents.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setPopup({ date, events: dayEvents })}
-                      className="md:hidden mt-0.5 text-[9px] text-muted-foreground leading-tight"
-                    >
-                      {dayEvents.length} {dayEvents.length === 1 ? t.eventSingular : t.eventPlural.slice(0, 4)}.
-                    </button>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        ))}
+              {/* Mobile: just show count */}
+              <div className="md:hidden grid grid-cols-7">
+                {week.map((date, di) => {
+                  const dayEvents = getEventsForDate(date)
+                  return (
+                    <div key={di} className="border-r border-border last:border-r-0 px-1 pb-1 min-h-[20px]">
+                      {dayEvents.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={(e) => handleDayClick(date, e.currentTarget.parentElement!)}
+                          className="text-[9px] text-muted-foreground leading-tight"
+                        >
+                          {dayEvents.length} {dayEvents.length === 1 ? t.eventSingular : t.eventPlural.slice(0, 5)}
+                        </button>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )
+        })}
       </div>
 
-      {/* Popup for day events */}
+      {/* Inline popup for day events */}
       {popup && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={() => setPopup(null)}>
-          <div
-            className="bg-surface border border-border rounded-lg shadow-lg p-4 max-w-sm w-[90%]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-semibold">
-                {popup.date.getDate()}. {t.monthNames[popup.date.getMonth()]} {popup.date.getFullYear()}
-              </h3>
-              <button type="button" onClick={() => setPopup(null)} className="text-muted-foreground hover:text-foreground">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="space-y-1.5">
-              {popup.events.map((event, i) => {
-                const color = getEventColor(event)
-                const slug = typeof event.slug === 'string' ? event.slug : ''
+        <div
+          ref={popupRef}
+          className="absolute z-50 bg-surface border border-border rounded-lg shadow-xl p-3 w-72"
+          style={{
+            left: Math.min(popup.cellRef.left - (calendarRef.current?.getBoundingClientRect().left || 0), (calendarRef.current?.offsetWidth || 400) - 288),
+            top: popup.cellRef.bottom - (calendarRef.current?.getBoundingClientRect().top || 0) + 4,
+          }}
+        >
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-sm font-semibold">
+              {popup.date.getDate()}. {t.monthNames[popup.date.getMonth()]} {popup.date.getFullYear()}
+            </h3>
+            <button type="button" onClick={() => setPopup(null)} className="text-muted-foreground hover:text-foreground">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="space-y-1">
+            {popup.events.map((event, i) => {
+              const color = getEventColor(event)
+              const slug = typeof event.slug === 'string' ? event.slug : ''
+              const start = parseDate(event.startDate)
+              const end = event.endDate ? parseDate(event.endDate) : start
+              const isMulti = end.getTime() > start.getTime()
+
+              if (isMulti) {
                 return (
                   <Link
                     key={i}
                     href={`/archive/${eventsPath}/${slug}`}
-                    className="flex items-center gap-2 rounded px-2 py-1.5 text-sm no-underline hover:bg-secondary transition-colors"
+                    className="block truncate rounded-sm px-2 py-1 text-xs font-medium text-white no-underline hover:opacity-80"
+                    style={{ backgroundColor: color }}
                     onClick={() => setPopup(null)}
                   >
-                    <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
-                    <span className="truncate">{event.title}</span>
+                    {event.title}
                   </Link>
                 )
-              })}
-            </div>
+              }
+
+              return (
+                <Link
+                  key={i}
+                  href={`/archive/${eventsPath}/${slug}`}
+                  className="flex items-center gap-2 rounded px-2 py-1 text-xs no-underline hover:bg-secondary transition-colors"
+                  onClick={() => setPopup(null)}
+                >
+                  <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+                  <span className="truncate">{event.title}</span>
+                </Link>
+              )
+            })}
           </div>
         </div>
       )}

@@ -8,6 +8,7 @@ import type { EventTranslation } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { CalendarViewBlockComponent } from '@/blocks/CalendarView/Component'
 import { draftMode } from 'next/headers'
 
 export async function generateStaticParams() {
@@ -50,7 +51,7 @@ export default async function EventListingPage({ params: paramsPromise }: Args) 
     )
   }
 
-  // Default layout: just the heading
+  // Default layout: heading + calendar view
   return (
     <div className="container mx-auto px-4">
       <Breadcrumbs items={breadcrumbs} locale={locale} />
@@ -58,6 +59,15 @@ export default async function EventListingPage({ params: paramsPromise }: Args) 
         <h1 className="border-l-4 border-primary pl-3 text-3xl leading-tight font-semibold md:text-[39px]">
           {t.listingHeading || 'Detailný kalendár udalostí'}
         </h1>
+      </div>
+      <div className="py-10">
+        <CalendarViewBlockComponent
+          calendars={[]}
+          showSelector={true}
+          showFullscreenButton={false}
+          locale={locale}
+          blockType="calendarView"
+        />
       </div>
     </div>
   )
@@ -67,7 +77,6 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   const { locale = defaultLocale } = await paramsPromise
   const t = (await getCachedGlobal('event-translations', 0, locale as Locale)()) as EventTranslation
   const serverUrl = getServerSideURL()
-  const segment = locale === 'en' ? 'events' : 'udalosti'
 
   const languages: Record<string, string> = {}
   for (const loc of locales) {

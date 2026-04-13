@@ -61,7 +61,6 @@ export const Events: CollectionConfig = {
   },
   versions: {
     drafts: {
-      autosave: { interval: 100 },
       schedulePublish: true,
     },
     maxPerDoc: 50,
@@ -78,151 +77,180 @@ export const Events: CollectionConfig = {
       localized: true,
     },
     {
-      name: 'calendar',
-      type: 'relationship',
-      relationTo: 'calendars',
-      required: true,
-      label: { en: 'Calendar', sk: 'Kalendár' },
-    },
-    // ─── Color ───
-    {
-      type: 'row',
-      fields: [
+      type: 'tabs',
+      tabs: [
         {
-          name: 'color',
-          type: 'select',
-          label: { en: 'Color', sk: 'Farba' },
-          defaultValue: 'primary',
-          options: [
-            { label: { en: 'Gold (primary)', sk: 'Zlatá (primárna)' }, value: 'primary' },
-            { label: { en: 'Dark', sk: 'Tmavá' }, value: 'dark' },
-            { label: { en: 'Light Gray', sk: 'Svetlá sivá' }, value: 'lightGray' },
-            { label: { en: 'Red', sk: 'Červená' }, value: 'red' },
-            { label: { en: 'Blue', sk: 'Modrá' }, value: 'blue' },
-            { label: { en: 'Green', sk: 'Zelená' }, value: 'green' },
-            { label: { en: 'Purple', sk: 'Fialová' }, value: 'purple' },
-            { label: { en: 'Pink', sk: 'Ružová' }, value: 'pink' },
-            { label: { en: 'Custom', sk: 'Vlastná' }, value: 'custom' },
+          label: { en: 'Content', sk: 'Obsah' },
+          fields: [
+            {
+              name: 'calendar',
+              type: 'relationship',
+              relationTo: 'calendars',
+              required: true,
+              label: { en: 'Calendar', sk: 'Kalendár' },
+            },
+            // ─── Color ───
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'color',
+                  type: 'select',
+                  label: { en: 'Color', sk: 'Farba' },
+                  defaultValue: 'primary',
+                  options: [
+                    { label: { en: 'Gold (primary)', sk: 'Zlatá (primárna)' }, value: 'primary' },
+                    { label: { en: 'Dark', sk: 'Tmavá' }, value: 'dark' },
+                    { label: { en: 'Light Gray', sk: 'Svetlá sivá' }, value: 'lightGray' },
+                    { label: { en: 'Red', sk: 'Červená' }, value: 'red' },
+                    { label: { en: 'Blue', sk: 'Modrá' }, value: 'blue' },
+                    { label: { en: 'Green', sk: 'Zelená' }, value: 'green' },
+                    { label: { en: 'Purple', sk: 'Fialová' }, value: 'purple' },
+                    { label: { en: 'Pink', sk: 'Ružová' }, value: 'pink' },
+                    { label: { en: 'Custom', sk: 'Vlastná' }, value: 'custom' },
+                  ],
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'customColor',
+                  type: 'text',
+                  label: { en: 'Custom Color (hex)', sk: 'Vlastná farba (hex)' },
+                  admin: {
+                    placeholder: '#E4A800',
+                    width: '50%',
+                    condition: (_, siblingData) => siblingData?.color === 'custom',
+                  },
+                  validate: (value: string | null | undefined, { siblingData }: { siblingData: Record<string, unknown> }) => {
+                    if (siblingData?.color !== 'custom') return true
+                    if (!value) return 'Hex color is required when using custom color'
+                    if (!/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(value)) {
+                      return 'Please enter a valid hex color (e.g. #E4A800 or #F53)'
+                    }
+                    return true
+                  },
+                },
+              ],
+            },
+            // ─── Date & Time ───
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'startDate',
+                  type: 'date',
+                  required: true,
+                  label: { en: 'Start Date', sk: 'Dátum začiatku' },
+                  admin: {
+                    width: '50%',
+                    date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' },
+                  },
+                },
+                {
+                  name: 'endDate',
+                  type: 'date',
+                  label: { en: 'End Date', sk: 'Dátum konca' },
+                  admin: {
+                    width: '50%',
+                    date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' },
+                    description: {
+                      en: 'Leave empty for single-day events.',
+                      sk: 'Nechajte prázdne pre jednodňové udalosti.',
+                    },
+                  },
+                },
+              ],
+            },
+            {
+              name: 'allDay',
+              type: 'checkbox',
+              label: { en: 'All Day', sk: 'Celý deň' },
+              defaultValue: true,
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'startTime',
+                  type: 'text',
+                  label: { en: 'Start Time', sk: 'Čas začiatku' },
+                  admin: {
+                    width: '50%',
+                    placeholder: '10:30',
+                    condition: (_, siblingData) => !siblingData?.allDay,
+                  },
+                },
+                {
+                  name: 'endTime',
+                  type: 'text',
+                  label: { en: 'End Time', sk: 'Čas konca' },
+                  admin: {
+                    width: '50%',
+                    placeholder: '11:30',
+                    condition: (_, siblingData) => !siblingData?.allDay,
+                  },
+                },
+              ],
+            },
+            // ─── Content ───
+            {
+              name: 'description',
+              type: 'richText',
+              label: { en: 'Description', sk: 'Popis' },
+              localized: true,
+            },
+            // ─── Links ───
+            {
+              type: 'collapsible',
+              label: { en: 'Related Content', sk: 'Súvisiaci obsah' },
+              fields: [
+                {
+                  name: 'relatedArticle',
+                  type: 'relationship',
+                  relationTo: 'articles',
+                  label: { en: 'Related Article', sk: 'Súvisiaci článok' },
+                  admin: {
+                    description: {
+                      en: 'Link this event to an article.',
+                      sk: 'Prepojte túto udalosť s článkom.',
+                    },
+                  },
+                },
+                {
+                  name: 'relatedContacts',
+                  type: 'relationship',
+                  relationTo: 'contacts',
+                  hasMany: true,
+                  label: { en: 'Related Contacts', sk: 'Súvisiace kontakty' },
+                },
+                {
+                  name: 'relatedSubjects',
+                  type: 'relationship',
+                  relationTo: 'subjects',
+                  hasMany: true,
+                  label: { en: 'Related Subjects', sk: 'Súvisiace predmety' },
+                },
+              ],
+            },
           ],
-          admin: { width: '50%' },
         },
         {
-          name: 'customColor',
-          type: 'text',
-          label: { en: 'Custom Color (hex)', sk: 'Vlastná farba (hex)' },
-          admin: {
-            placeholder: '#E4A800',
-            width: '50%',
-            condition: (_, siblingData) => siblingData?.color === 'custom',
-          },
-          validate: (value: string | null | undefined, { siblingData }: { siblingData: Record<string, unknown> }) => {
-            if (siblingData?.color !== 'custom') return true
-            if (!value) return 'Hex color is required when using custom color'
-            if (!/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(value)) {
-              return 'Please enter a valid hex color (e.g. #E4A800 or #F53)'
-            }
-            return true
-          },
-        },
-      ],
-    },
-    // ─── Date & Time ───
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'startDate',
-          type: 'date',
-          required: true,
-          label: { en: 'Start Date', sk: 'Dátum začiatku' },
-          admin: {
-            width: '50%',
-            date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' },
-          },
-        },
-        {
-          name: 'endDate',
-          type: 'date',
-          label: { en: 'End Date', sk: 'Dátum konca' },
-          admin: {
-            width: '50%',
-            date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' },
-            description: {
-              en: 'Leave empty for single-day events.',
-              sk: 'Nechajte prázdne pre jednodňové udalosti.',
-            },
-          },
-        },
-      ],
-    },
-    {
-      name: 'allDay',
-      type: 'checkbox',
-      label: { en: 'All Day', sk: 'Celý deň' },
-      defaultValue: true,
-    },
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'startTime',
-          type: 'text',
-          label: { en: 'Start Time', sk: 'Čas začiatku' },
-          admin: {
-            width: '50%',
-            placeholder: '10:30',
-            condition: (_, siblingData) => !siblingData?.allDay,
-          },
-        },
-        {
-          name: 'endTime',
-          type: 'text',
-          label: { en: 'End Time', sk: 'Čas konca' },
-          admin: {
-            width: '50%',
-            placeholder: '11:30',
-            condition: (_, siblingData) => !siblingData?.allDay,
-          },
-        },
-      ],
-    },
-    // ─── Content ───
-    {
-      name: 'description',
-      type: 'richText',
-      label: { en: 'Description', sk: 'Popis' },
-      localized: true,
-    },
-    // ─── Links ───
-    {
-      type: 'collapsible',
-      label: { en: 'Related Content', sk: 'Súvisiaci obsah' },
-      fields: [
-        {
-          name: 'relatedArticle',
-          type: 'relationship',
-          relationTo: 'articles',
-          label: { en: 'Related Article', sk: 'Súvisiaci článok' },
-          admin: {
-            description: {
-              en: 'Link this event to an article.',
-              sk: 'Prepojte túto udalosť s článkom.',
-            },
-          },
-        },
-        {
-          name: 'relatedContacts',
-          type: 'relationship',
-          relationTo: 'contacts',
-          hasMany: true,
-          label: { en: 'Related Contacts', sk: 'Súvisiace kontakty' },
-        },
-        {
-          name: 'relatedSubjects',
-          type: 'relationship',
-          relationTo: 'subjects',
-          hasMany: true,
-          label: { en: 'Related Subjects', sk: 'Súvisiace predmety' },
+          name: 'meta',
+          label: { en: 'SEO', sk: 'SEO' },
+          fields: [
+            OverviewField({
+              titlePath: 'meta.title',
+              descriptionPath: 'meta.description',
+              imagePath: 'meta.image',
+            }),
+            MetaTitleField({ hasGenerateFn: true }),
+            MetaDescriptionField({}),
+            MetaImageField({ relationTo: 'media' }),
+            PreviewField({
+              hasGenerateFn: true,
+              titlePath: 'meta.title',
+              descriptionPath: 'meta.description',
+            }),
+          ],
         },
       ],
     },
@@ -237,26 +265,5 @@ export const Events: CollectionConfig = {
       },
     },
     slugField({ localized: true, useAsSlug: 'title' }),
-    // ─── SEO ───
-    {
-      name: 'meta',
-      type: 'group',
-      label: 'SEO',
-      fields: [
-        OverviewField({
-          titlePath: 'meta.title',
-          descriptionPath: 'meta.description',
-          imagePath: 'meta.image',
-        }),
-        MetaTitleField({ hasGenerateFn: true }),
-        MetaDescriptionField({}),
-        MetaImageField({ relationTo: 'media' }),
-        PreviewField({
-          hasGenerateFn: true,
-          titlePath: 'meta.title',
-          descriptionPath: 'meta.description',
-        }),
-      ],
-    },
   ],
 }

@@ -129,7 +129,7 @@ interface CarouselProps {
 }
 
 const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
-  const [current, setCurrent] = useState(0)
+  const [, setCurrent] = useState(0)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   // Drag state
@@ -244,10 +244,18 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
     el.style.cursor = ''
   }, [])
 
-  const handleImageClick = useCallback(
-    (loopedIndex: number) => {
-      if (hasDragged.current) return
-      onImageClick(loopedIndex % total)
+  const clickTarget = useRef<number | null>(null)
+
+  const handleImagePointerDown = useCallback((index: number) => {
+    clickTarget.current = index
+  }, [])
+
+  const handleImagePointerUp = useCallback(
+    (index: number) => {
+      if (!hasDragged.current && clickTarget.current === index) {
+        onImageClick(index % total)
+      }
+      clickTarget.current = null
     },
     [onImageClick, total],
   )
@@ -265,13 +273,15 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
         onPointerLeave={handlePointerUp}
       >
         {looped.map((media, index) => (
-          <button
+          <div
             key={`${media.id}-${index}`}
-            type="button"
+            role="button"
+            tabIndex={0}
             aria-label={media.alt || `Image ${(index % total) + 1}`}
             aria-hidden={index < total || index >= total * 2 ? 'true' : undefined}
             className="relative aspect-[4/3] h-[220px] shrink-0 cursor-pointer sm:h-[280px] md:h-[320px] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
-            onClick={() => handleImageClick(index)}
+            onPointerDown={() => handleImagePointerDown(index)}
+            onPointerUp={() => handleImagePointerUp(index)}
           >
             <Image
               src={getMediaUrl(media.sizes?.medium?.url || media.url, media.updatedAt)}
@@ -281,7 +291,7 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
               sizes="(max-width: 640px) 80vw, (max-width: 768px) 50vw, 33vw"
               draggable={false}
             />
-          </button>
+          </div>
         ))}
       </div>
 

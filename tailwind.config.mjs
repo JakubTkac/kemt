@@ -75,6 +75,21 @@ const config = {
           deep: '#222222',
         },
 
+        link: {
+          DEFAULT: '#104B98',
+          hover: '#0a3268',
+        },
+
+        /* ── Base palette (used by calendar event colors, etc.) ── */
+        red: '#EF4444',
+        blue: '#3B82F6',
+        green: '#22C55E',
+        purple: '#8B5CF6',
+        pink: '#F9A8D4',
+        yellow: '#FACC15',
+        cyan: '#06B6D4',
+        orange: '#F97316',
+
         /* ── Payload / shadcn variable-based tokens ── */
         accent: {
           DEFAULT: 'hsl(var(--accent))',

@@ -3,6 +3,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
 import React, { cache } from 'react'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { generateMeta } from '@/utilities/generateMeta'
@@ -14,6 +15,7 @@ import RichText from '@/components/RichText'
 import { MiniCalendar } from '@/blocks/CalendarView/MiniCalendar'
 import { ContactReferenceCard } from '@/blocks/ContactReference/Component'
 import { EventIcsButton } from './IcsButton'
+import { CalendarDays } from 'lucide-react'
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
@@ -60,12 +62,16 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
     calendarEvents = result.docs
   }
 
-  const startDate = event.startDate
-  const endDate = event.endDate
   const formatDate = (d: string) => {
-    const date = new Date(d + 'T00:00:00')
+    const dateStr = d.includes('T') ? d.split('T')[0] : d
+    const date = new Date(dateStr + 'T00:00:00')
     return `${String(date.getDate()).padStart(2, '0')}.${String(date.getMonth() + 1).padStart(2, '0')}.${date.getFullYear()}`
   }
+
+  const startDateStr = event.startDate?.includes('T') ? event.startDate.split('T')[0] : event.startDate
+  const endDateStr = event.endDate ? (event.endDate.includes('T') ? event.endDate.split('T')[0] : event.endDate) : null
+  const isMultiDay = endDateStr && endDateStr !== startDateStr
+  const hasTime = !event.allDay && event.startTime
 
   const breadcrumbs = [
     { label: t.breadcrumb || 'Udalosti', href: `/archive/${locale === 'en' ? 'events' : 'udalosti'}` },
@@ -115,15 +121,16 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
         <div className="py-6">
           <Breadcrumbs items={breadcrumbs} locale={locale} />
 
-          <h1 className="text-3xl font-bold mt-4 mb-6 md:text-4xl">{event.title}</h1>
+          <h1 className="text-2xl font-bold mt-4 mb-6 md:text-4xl lg:text-5xl">{event.title}</h1>
 
           <hr className="border-border mb-6" />
 
           {/* Published date */}
           {event.publishedAt && (
             <div className="flex justify-end mb-4">
-              <span className="text-sm text-primary font-medium">
-                📅 {formatDate(event.publishedAt.split('T')[0])}
+              <span className="flex items-center gap-1.5 text-sm md:text-base font-medium">
+                <CalendarDays className="w-4 h-4 md:w-5 md:h-5 text-primary" />
+                {formatDate(event.publishedAt)}
               </span>
             </div>
           )}
@@ -131,20 +138,31 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
           {/* Date & Time + ICS */}
           <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
             <div className="flex gap-8">
-              <div>
-                <div className="text-sm text-muted-foreground">{t.dateLabel || 'Dátum'}</div>
-                <div className="font-bold">
-                  {formatDate(startDate)}
-                  {endDate && ` - ${formatDate(endDate)}`}
-                </div>
-              </div>
-              {!event.allDay && event.startTime && (
+              {isMultiDay ? (
                 <div>
-                  <div className="text-sm text-muted-foreground">{t.timeLabel || 'Čas'}</div>
+                  <div className="text-sm text-muted-foreground">{t.dateLabel || 'Dátum'}</div>
                   <div className="font-bold">
-                    {event.startTime}
-                    {event.endTime && ` - ${event.endTime}`}
+                    {formatDate(startDateStr)} - {formatDate(endDateStr)}
                   </div>
+                </div>
+              ) : hasTime ? (
+                <>
+                  <div>
+                    <div className="text-sm text-muted-foreground">{t.dateLabel || 'Dátum'}</div>
+                    <div className="font-bold">{formatDate(startDateStr)}</div>
+                  </div>
+                  <div>
+                    <div className="text-sm text-muted-foreground">{t.timeLabel || 'Čas'}</div>
+                    <div className="font-bold">
+                      {event.startTime}
+                      {event.endTime && ` - ${event.endTime}`}
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div>
+                  <div className="text-sm text-muted-foreground">{t.dateLabel || 'Dátum'}</div>
+                  <div className="font-bold">{formatDate(startDateStr)}</div>
                 </div>
               )}
             </div>
@@ -158,6 +176,19 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
             </div>
           )}
 
+          {/* Related article */}
+          {event.relatedArticle && typeof event.relatedArticle === 'object' && (
+            <div className="mb-8">
+              <h3 className="text-lg font-bold mb-4">{t.relatedArticleHeading || 'Súvisiaci článok'}</h3>
+              <Link
+                href={`/archive/${locale === 'en' ? 'articles' : 'clanky'}/${(event.relatedArticle as { slug?: string }).slug}`}
+                className="inline-flex items-center gap-2 text-link hover:text-link-hover underline font-medium"
+              >
+                {(event.relatedArticle as { title?: string }).title}
+              </Link>
+            </div>
+          )}
+
           {/* Related contacts */}
           {relatedContacts && relatedContacts.length > 0 && (
             <div className="mb-8">
@@ -167,6 +198,25 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
                   <ContactReferenceCard key={contact.id} contact={contact as any} locale={locale} />
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* Related subjects */}
+          {event.relatedSubjects && Array.isArray(event.relatedSubjects) && event.relatedSubjects.length > 0 && (
+            <div className="mb-8">
+              <h3 className="text-lg font-bold mb-4">{t.relatedSubjectsHeading || 'Súvisiace predmety'}</h3>
+              <ul className="space-y-2">
+                {(event.relatedSubjects as { id: number; name?: string; slug?: string }[]).map((subject) => (
+                  <li key={subject.id}>
+                    <Link
+                      href={`/archive/${locale === 'en' ? 'subjects' : 'predmety'}/${subject.slug}`}
+                      className="text-link hover:text-link-hover underline"
+                    >
+                      {subject.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>

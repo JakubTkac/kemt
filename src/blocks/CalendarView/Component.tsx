@@ -1,7 +1,7 @@
 import React from 'react'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import type { CalendarViewBlock, Calendar, Event } from '@/payload-types'
+import type { CalendarViewBlock, Calendar } from '@/payload-types'
 import { CalendarViewClient } from './Component.client'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import type { EventTranslation } from '@/payload-types'
@@ -45,9 +45,14 @@ export const CalendarViewBlockComponent: React.FC<CalendarViewBlock & { locale?:
   // Get translations
   const t = (await getCachedGlobal('event-translations', 0, currentLocale)()) as EventTranslation
 
+  // If specific calendars selected in block, only show those in filter
+  const visibleCalendars = calendarIds.length > 0
+    ? allCalendars.docs.filter((c) => calendarIds.includes(c.id))
+    : allCalendars.docs
+
   return (
     <CalendarViewClient
-      calendars={allCalendars.docs}
+      calendars={visibleCalendars}
       events={events.docs}
       selectedCalendarIds={calendarIds}
       showSelector={showSelector ?? true}

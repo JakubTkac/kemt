@@ -10,7 +10,9 @@ interface Props {
 
 export const EventIcsButton: React.FC<Props> = ({ event, label }) => {
   const download = useCallback(() => {
-    const start = event.startDate.replace(/-/g, '')
+    const startDateStr = event.startDate.includes('T') ? event.startDate.split('T')[0] : event.startDate
+    const endDateStr = event.endDate ? (event.endDate.includes('T') ? event.endDate.split('T')[0] : event.endDate) : null
+    const start = startDateStr.replace(/-/g, '')
     let dtStart = start
     let dtEnd = start
 
@@ -23,14 +25,14 @@ export const EventIcsButton: React.FC<Props> = ({ event, label }) => {
       } else {
         dtEnd = dtStart
       }
-    } else if (event.endDate) {
+    } else if (endDateStr) {
       // All-day multi-day: end date is exclusive in ICS
-      const end = new Date(event.endDate + 'T00:00:00')
+      const end = new Date(endDateStr + 'T00:00:00')
       end.setDate(end.getDate() + 1)
       dtEnd = end.toISOString().slice(0, 10).replace(/-/g, '')
     } else {
       // Single all-day: end = start + 1
-      const end = new Date(event.startDate + 'T00:00:00')
+      const end = new Date(startDateStr + 'T00:00:00')
       end.setDate(end.getDate() + 1)
       dtEnd = end.toISOString().slice(0, 10).replace(/-/g, '')
     }

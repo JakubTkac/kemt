@@ -1,5 +1,6 @@
 import type { CollectionBeforeChangeHook } from 'payload'
 import { extractTextFromBlocks } from '@/utilities/extractTextFromBlocks'
+import { extractTextFromLexical } from '@/utilities/extractTextFromLexical'
 
 const MAX_DESCRIPTION_LENGTH = 150
 
@@ -55,6 +56,11 @@ export const populateMeta: CollectionBeforeChangeHook = ({ data, operation }) =>
     // Contact: subtitle
     else if (data.subtitle && typeof data.subtitle === 'string') {
       description = data.subtitle.slice(0, MAX_DESCRIPTION_LENGTH)
+    }
+
+    // Events: extract from richText description field
+    if (!description && data.description && typeof data.description === 'object' && 'root' in data.description) {
+      description = extractTextFromLexical(data.description, MAX_DESCRIPTION_LENGTH)
     }
 
     // Fall through to layout blocks if no description yet
