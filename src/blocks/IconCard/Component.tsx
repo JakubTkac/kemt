@@ -9,16 +9,15 @@ export const IconCardBlockComponent: React.FC<IconCardBlock & { locale?: string 
 }) => {
   return (
     <div className="flex h-full w-full items-stretch">
-      {/* Icon square — dark bg, gold bottom border */}
+      {/* Icon area */}
       {icon && (
-        <div className="relative flex w-20 shrink-0 items-center justify-center bg-foreground sm:w-24">
-          <Icon name={icon} className="h-6 w-6 text-background sm:h-7 sm:w-7" />
-          {/* Gold bottom border */}
-          <div className="absolute bottom-0 left-0 h-0.5 w-full bg-primary" />
+        <div className="relative flex min-h-24 w-20 shrink-0 items-center justify-center bg-dark sm:w-24">
+          <Icon name={icon} className="h-7 w-7 text-white" />
+          <div className="absolute bottom-0 left-0 h-1 w-full bg-primary" />
         </div>
       )}
 
-      {/* Text area — light bg, fills remaining space */}
+      {/* Text area */}
       <div className="flex w-full items-center bg-secondary p-3">
         {content && (
           <RichText data={content} enableGutter={false} enableProse={false} />

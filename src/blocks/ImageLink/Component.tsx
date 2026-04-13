@@ -36,7 +36,7 @@ export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: strin
       {...newTabProps}
     >
       {/* Dark overlay — subtle darken on hover */}
-      <div className="absolute inset-0 bg-[#111111] opacity-[0.47] transition-opacity duration-500 group-hover:opacity-[0.6]" />
+      <div className="absolute inset-0 bg-black opacity-[0.47] transition-opacity duration-500 group-hover:opacity-[0.6]" />
 
       {/* Title — centered, nudges left slightly on hover via transform */}
       <h2 className="relative z-10 h-max w-full text-center text-sm font-semibold text-white transition-transform duration-500 md:text-4xl md:group-hover:-translate-x-4">

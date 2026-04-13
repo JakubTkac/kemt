@@ -44,7 +44,7 @@ export const NoticeCardBlockComponent: React.FC<NoticeCardBlock & { locale?: str
           return (
             <div
               key={index}
-              className="flex h-full flex-col justify-between overflow-hidden bg-foreground text-background"
+              className="flex h-full flex-col justify-between overflow-hidden bg-dark text-white"
             >
               {/* Content area */}
               <div className="flex flex-col gap-3 px-4 pt-8 md:gap-6 md:px-8">
@@ -61,12 +61,12 @@ export const NoticeCardBlockComponent: React.FC<NoticeCardBlock & { locale?: str
                       />
                     </div>
                   ) : card.icon ? (
-                    <div className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full bg-primary/30">
-                      <Icon name={card.icon} className="h-4 w-4 text-background" />
+                    <div className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full bg-primary">
+                      <Icon name={card.icon} className="h-4 w-4 text-white" />
                     </div>
                   ) : null}
                   {card.title && (
-                    <h4 className="text-base font-semibold text-background md:text-xl">
+                    <h4 className="text-base font-semibold text-white md:text-xl">
                       {card.title}
                     </h4>
                   )}

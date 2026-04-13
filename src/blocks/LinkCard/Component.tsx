@@ -81,17 +81,17 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
       className="group flex h-40 items-center overflow-hidden no-underline"
       {...newTabProps}
     >
-      <div className="flex h-full w-4/5 flex-col justify-between p-4 sm:p-5 bg-foreground">
+      <div className="flex h-full w-4/5 flex-col justify-between p-4 sm:p-5 bg-dark">
         <div className="flex flex-col gap-1">
-          <span className="text-sm font-semibold text-background sm:text-xl">{title}</span>
+          <span className="text-sm font-semibold text-white sm:text-xl">{title}</span>
           {description && (
-            <span className="line-clamp-2 text-xs text-background/60 sm:text-sm">
+            <span className="line-clamp-2 text-xs text-white/60 sm:text-sm">
               {description}
             </span>
           )}
         </div>
       </div>
-      <div className="flex h-full min-w-[160px] shrink-0 items-center justify-center bg-black">
+      <div className="flex h-full min-w-[160px] shrink-0 items-center justify-center bg-dark-deep">
         {icon ? (
           <Icon name={icon} className="h-9 w-9 text-white" />
         ) : (

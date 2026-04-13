@@ -70,6 +70,10 @@ const config = {
           foreground: '#000000',
         },
         overlay: 'rgba(0, 0, 0, 0.4)',
+        dark: {
+          DEFAULT: '#333333',
+          deep: '#222222',
+        },
 
         /* ── Payload / shadcn variable-based tokens ── */
         accent: {
