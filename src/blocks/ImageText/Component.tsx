@@ -43,7 +43,7 @@ export const ImageTextBlockComponent: React.FC<ImageTextBlock & { locale?: strin
   )
 
   return (
-    <div className={`flex flex-col gap-6 md:flex-row md:items-start md:gap-8 ${imagePosition === 'right' ? 'md:flex-row-reverse' : ''}`}>
+    <div className={`flex flex-col gap-sp-md md:flex-row md:items-start md:gap-8 ${imagePosition === 'right' ? 'md:flex-row-reverse' : ''}`}>
       {imageEl}
       {textEl}
     </div>

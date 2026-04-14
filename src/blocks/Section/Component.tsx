@@ -29,15 +29,15 @@ export const SectionBlockComponent: React.FC<SectionBlock> = ({
 
   return (
     <div
-      className={cn(hasBg && 'py-10', preset?.className)}
+      className={cn(hasBg && 'py-section', preset?.className)}
       style={isCustom ? { backgroundColor: customBackgroundColor } : undefined}
     >
-      <div className="container mx-auto px-4">
-        <div className={cn('flex flex-col gap-7 border-b border-border pb-10', hasBg && 'border-b-0 pb-0', textClass)}>
+      <div className="container mx-auto px-px-sm">
+        <div className={cn('flex flex-col gap-sp-md border-b border-border pb-section', hasBg && 'border-b-0 pb-0', textClass)}>
           <h2
             id={id}
             className={cn(
-              'border-l-4 border-primary pl-3 text-[30px] font-bold scroll-mt-28',
+              'border-l-[length:var(--bar)] border-primary pl-accent-indent text-block-lg md:text-block-xl font-bold scroll-mt-28',
               textClass || 'text-foreground',
               hasBg && 'border-white/40',
             )}

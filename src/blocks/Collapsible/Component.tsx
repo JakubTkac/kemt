@@ -24,10 +24,10 @@ export const CollapsibleBlockComponent: React.FC<Props> = ({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between bg-primary/15 px-5 py-4 text-base font-medium text-foreground cursor-pointer transition-colors hover:bg-primary/25"
+        className="flex w-full items-center justify-between bg-primary/15 px-px py-py text-block-base font-medium text-foreground cursor-pointer transition-colors hover:bg-primary/25"
         aria-expanded={open}
       >
-        <span className="flex items-center gap-3 text-left min-w-0">
+        <span className="flex items-center gap-sp-xs text-left min-w-0">
           {media?.url && (
             <span className="shrink-0 w-8 h-8 relative">
               <NextImage
@@ -50,7 +50,7 @@ export const CollapsibleBlockComponent: React.FC<Props> = ({
         )}
       </button>
       {open && content && (
-        <div className="bg-secondary px-8 py-6">
+        <div className="bg-secondary px-px-lg py-py-lg">
           <RichText data={content} enableGutter={false} enableProse={false} />
         </div>
       )}

@@ -7,18 +7,18 @@ export const TestimonialBlockComponent: React.FC<TestimonialBlock> = ({ items })
   if (!items || items.length === 0) return null
 
   return (
-    <div className="container mx-auto px-4">
-      <div className="flex flex-col gap-8">
+    <div className="container mx-auto px-px-sm">
+      <div className="flex flex-col gap-sp-lg">
         {items.map((item, i) => {
           const avatar = item.avatar as Media | undefined
 
           return (
             <div
               key={item.id || i}
-              className="relative bg-secondary px-6 py-5 border-b-[6px] border-primary sm:px-8 lg:px-14 xl:px-20"
+              className="relative bg-secondary px-px py-py border-b-[length:var(--bar-lg)] border-primary sm:px-px-lg"
             >
-              <div className="flex items-center gap-5 mb-4">
-                <div className="relative flex h-[60px] w-[60px] min-w-[60px] items-center justify-center overflow-hidden rounded-full bg-muted-foreground md:h-[100px] md:w-[100px] md:min-w-[100px]">
+              <div className="flex items-center gap-sp mb-sp-sm">
+                <div className="relative flex h-element w-element min-w-element items-center justify-center overflow-hidden rounded-full bg-muted-foreground md:h-element-lg md:w-element-lg md:min-w-element-lg">
                   {avatar?.url ? (
                     <NextImage
                       src={avatar.url}
@@ -32,9 +32,9 @@ export const TestimonialBlockComponent: React.FC<TestimonialBlock> = ({ items })
                   )}
                 </div>
                 <div className="flex min-w-0 flex-col gap-1">
-                  <h3 className="text-base font-bold text-foreground md:text-xl">{item.name}</h3>
+                  <h3 className="text-block-base font-bold text-foreground md:text-block-xl">{item.name}</h3>
                   {item.subtitle && (
-                    <p className="text-xs text-foreground md:text-sm">{item.subtitle}</p>
+                    <p className="text-block-xs text-foreground md:text-block-sm">{item.subtitle}</p>
                   )}
                 </div>
               </div>

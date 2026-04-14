@@ -47,29 +47,29 @@ function ArticleReferenceCard({ article, locale }: { article: Article; locale: s
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center bg-primary">
-            <span className="text-primary-foreground/50 text-4xl font-bold">FEI</span>
+            <span className="text-primary-foreground/50 text-block-xl font-bold">FEI</span>
           </div>
         )}
       </div>
 
       {/* Content */}
-      <div className="flex h-full flex-col justify-between gap-5 p-5">
+      <div className="flex h-full flex-col justify-between gap-sp px-px py-py">
         <div className="flex flex-col items-start gap-2">
-          <span className="text-sm sm:text-[20px] font-semibold text-foreground leading-tight line-clamp-2">
+          <span className="text-block-sm sm:text-block-lg font-semibold text-foreground leading-tight line-clamp-2">
             {article.title}
           </span>
           {excerpt && (
-            <span className="text-[16px] sm:leading-[24px] text-foreground line-clamp-3 sm:line-clamp-4">
+            <span className="text-block-base text-foreground line-clamp-3 sm:line-clamp-4">
               {excerpt}
             </span>
           )}
         </div>
 
         {/* Footer: categories + date */}
-        <div className="flex w-full items-center justify-between leading-4 text-xs">
+        <div className="flex w-full items-center justify-between leading-4 text-block-xs">
           <div className="flex items-center gap-2 align-middle w-full">
             {category?.title && (
-              <span className="text-foreground text-[12.8px] font-medium">
+              <span className="text-foreground text-block-xs font-medium">
                 {category.title}
               </span>
             )}
@@ -77,7 +77,7 @@ function ArticleReferenceCard({ article, locale }: { article: Article; locale: s
           {article.publishedAt && (
             <div className="flex items-center justify-end gap-2 align-middle w-full flex-wrap">
               <span className="px-2">|</span>
-              <span className="text-[12.8px] font-medium">
+              <span className="text-block-xs font-medium">
                 {formatDate(article.publishedAt, locale)}
               </span>
             </div>
@@ -104,8 +104,8 @@ export const ArticleReferenceBlockComponent: React.FC<{
   if (populated.length === 0) return null
 
   return (
-    <div className="container mx-auto px-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="container mx-auto px-px-sm">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-sp-md">
         {populated.map((article) => (
           <ArticleReferenceCard key={article.id} article={article} locale={locale} />
         ))}

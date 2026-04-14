@@ -52,7 +52,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
   const renderArrows = () => {
     if (total <= 1) return null
     return (
-      <nav aria-label="Slide navigation" className="flex items-center gap-3">
+      <nav aria-label="Slide navigation" className="flex items-center gap-sp-xs">
         <button
           onClick={prev}
           className="w-10 h-10 border border-primary-foreground rounded flex items-center justify-center text-primary-foreground hover:bg-primary-foreground/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
@@ -91,7 +91,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
 
       <div {...slideProps}>
         {/* ─── Desktop (xl+): two columns ─── */}
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto px-px-sm">
           <div className="xl:flex xl:h-[32rem]">
             {/* Text — full width on mobile/tablet, half on desktop */}
             <div className="xl:w-1/2 xl:flex xl:flex-col xl:justify-between xl:py-16 xl:pr-12">

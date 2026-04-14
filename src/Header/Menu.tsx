@@ -91,7 +91,7 @@ function NavLevel({
                   {item.label}
                 </span>
               )}
-              <Separator.Root decorative className="h-px bg-primary-foreground/20" />
+              <Separator.Root decorative className="h-[1px] bg-primary-foreground/20" />
             </div>
           )
         }
@@ -133,7 +133,7 @@ function NavLevel({
               </div>
             </Accordion.Content>
 
-            <Separator.Root decorative className="h-px bg-primary-foreground/20" />
+            <Separator.Root decorative className="h-[1px] bg-primary-foreground/20" />
           </Accordion.Item>
         )
       })}

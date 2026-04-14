@@ -41,7 +41,7 @@ export const GalleryBlockComponent: React.FC<Props> = ({
 
   if (displayMode === 'carousel') {
     return (
-      <div className={`container mx-auto px-4 ${className || ''}`}>
+      <div className={`container mx-auto px-px-sm ${className || ''}`}>
         <GalleryCarousel
           images={allMedia}
           onImageClick={(index) => setLightboxIndex(index)}
@@ -67,8 +67,8 @@ export const GalleryBlockComponent: React.FC<Props> = ({
   const hasMore = images.length > rows * cols
 
   return (
-    <div className={`container mx-auto px-4 ${className || ''}`}>
-      <div className="flex flex-col gap-7">
+    <div className={`container mx-auto px-px-sm ${className || ''}`}>
+      <div className="flex flex-col gap-sp-md">
         <div className={`grid w-full gap-0 ${columnGridClass[columns] || columnGridClass['3']}`}>
           {visibleImages.map((item, index) => {
             const media = item.image as Media | undefined
@@ -101,7 +101,7 @@ export const GalleryBlockComponent: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setExpanded(!expanded)}
-              className="border border-foreground bg-transparent px-5 py-3 text-base text-foreground cursor-pointer transition-colors hover:bg-secondary"
+              className="border border-foreground bg-transparent px-px py-py-sm text-block-base text-foreground cursor-pointer transition-colors hover:bg-secondary"
             >
               {expanded ? (t.galleryShowLess || 'Zobraziť menej') : (t.galleryShowMore || 'Zobraziť viac')}
             </button>
@@ -367,7 +367,7 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, onClose, onNavigate 
       <button
         type="button"
         onClick={onClose}
-        className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center text-white/80 hover:text-white text-3xl transition-colors"
+        className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center text-white/80 hover:text-white text-block-xl transition-colors"
         aria-label="Close"
       >
         &times;
@@ -378,7 +378,7 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, onClose, onNavigate 
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); handlePrev() }}
-          className="absolute left-4 z-10 w-12 h-12 flex items-center justify-center text-white/70 hover:text-white text-4xl transition-colors"
+          className="absolute left-4 z-10 w-12 h-12 flex items-center justify-center text-white/70 hover:text-white text-block-xl transition-colors"
           aria-label="Previous image"
         >
           &#8249;
@@ -401,7 +401,7 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, onClose, onNavigate 
           priority
         />
         {/* Counter */}
-        <div className="absolute bottom-0 left-0 right-0 text-center py-3 text-white/60 text-sm">
+        <div className="absolute bottom-0 left-0 right-0 text-center py-py-sm text-white/60 text-block-sm">
           {index + 1} / {images.length}
         </div>
       </div>
@@ -411,7 +411,7 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, onClose, onNavigate 
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); handleNext() }}
-          className="absolute right-4 z-10 w-12 h-12 flex items-center justify-center text-white/70 hover:text-white text-4xl transition-colors"
+          className="absolute right-4 z-10 w-12 h-12 flex items-center justify-center text-white/70 hover:text-white text-block-xl transition-colors"
           aria-label="Next image"
         >
           &#8250;

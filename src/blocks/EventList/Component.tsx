@@ -52,13 +52,13 @@ export const EventListBlockComponent: React.FC<EventListBlock & { locale?: strin
   }
 
   return (
-    <div className="container mx-auto px-4">
-      <div className="flex w-full flex-col gap-7">
+    <div className="container mx-auto px-px-sm">
+      <div className="flex w-full flex-col gap-sp-md">
         {groups.map((group) => (
           <div key={group.label} className="flex w-full flex-col gap-0">
             {/* Month heading with primary left border */}
             {showMonthHeadings && (
-              <h3 className="mb-4 border-l-4 border-primary pl-4 text-xl font-bold md:text-2xl">
+              <h3 className="mb-4 border-l-[length:var(--bar)] border-primary pl-accent-indent text-block-lg font-bold md:text-block-xl">
                 {group.label}
               </h3>
             )}
@@ -80,19 +80,19 @@ export const EventListBlockComponent: React.FC<EventListBlock & { locale?: strin
                 : {}
 
               const content = (
-                <div className="flex gap-8 bg-secondary px-5 py-4 sm:py-[18px] sm:pr-10 sm:pl-8">
+                <div className="flex gap-sp-lg bg-secondary px-px py-py sm:pr-px-xl sm:pl-px-lg">
                   {/* Date */}
-                  <div className="flex w-[100px] shrink-0 items-center justify-center border-r border-black/20 py-2 pr-5">
-                    <span className="text-lg font-semibold sm:text-xl">
+                  <div className="flex w-element-lg shrink-0 items-center justify-center border-r border-black/20 py-2 pr-px">
+                    <span className="text-block-md font-semibold sm:text-block-lg">
                       {formatDay(event.date)}
                     </span>
                   </div>
 
                   {/* Title + description */}
                   <div className="flex w-full flex-col gap-1">
-                    <span className="text-base font-semibold md:text-xl">{event.title}</span>
+                    <span className="text-block-base font-semibold md:text-block-xl">{event.title}</span>
                     {event.description && (
-                      <p className="text-sm text-foreground">{event.description}</p>
+                      <p className="text-block-sm text-foreground">{event.description}</p>
                     )}
                   </div>
                 </div>

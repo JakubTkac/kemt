@@ -21,12 +21,12 @@ export const QuickLinksBlock: React.FC<QuickLinksBlockType & { locale?: string }
         href={url}
         className="group relative flex flex-col bg-secondary overflow-hidden h-full min-h-[200px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
-        <div className="p-6">
-          <h3 className="text-xl lg:text-2xl font-bold text-secondary-foreground leading-tight mb-3">
+        <div className="px-px-md py-py-md">
+          <h3 className="text-block-lg lg:text-block-xl font-bold text-secondary-foreground leading-tight mb-sp-xs">
             {title}
           </h3>
           {description && (
-            <p className="text-sm text-secondary-foreground/60 leading-relaxed">{description}</p>
+            <p className="text-block-sm text-secondary-foreground/60 leading-relaxed">{description}</p>
           )}
         </div>
 
@@ -37,8 +37,8 @@ export const QuickLinksBlock: React.FC<QuickLinksBlockType & { locale?: string }
           <ArrowRight className="w-5 h-5 text-primary-foreground" />
         </span>
 
-        <div className="absolute bottom-0 left-0 right-0 bg-primary flex items-center justify-between px-6 py-3 -translate-x-full transition-transform duration-300 ease-out group-hover:translate-x-0">
-          <span className="text-sm font-bold text-primary-foreground">{title}</span>
+        <div className="absolute bottom-0 left-0 right-0 bg-primary flex items-center justify-between px-px-md py-py-xs -translate-x-full transition-transform duration-300 ease-out group-hover:translate-x-0">
+          <span className="text-block-sm font-bold text-primary-foreground">{title}</span>
           <ArrowRight className="w-5 h-5 text-primary-foreground flex-shrink-0" aria-hidden="true" />
         </div>
       </Link>
@@ -66,7 +66,7 @@ export const QuickLinksBlock: React.FC<QuickLinksBlockType & { locale?: string }
       )}
 
       <div className="absolute top-0 left-0 flex items-stretch">
-        <span className="bg-primary-foreground/90 text-surface px-4 py-2 text-sm font-bold leading-snug">
+        <span className="bg-primary-foreground/90 text-surface px-px-sm py-py-xs text-block-sm font-bold leading-snug">
           {title}
         </span>
         <span

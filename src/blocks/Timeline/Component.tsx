@@ -5,7 +5,7 @@ export const TimelineBlockComponent: React.FC<TimelineBlock> = ({ items }) => {
   if (!items || items.length < 2) return null
 
   return (
-    <div className="container mx-auto px-4">
+    <div className="container mx-auto px-px-sm">
       <div className="overflow-x-auto">
         <div className="relative w-full min-h-[40px] flex items-center">
           {/* Horizontal line */}

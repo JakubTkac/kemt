@@ -16,9 +16,9 @@ function StatItem({ item }: { item: StatsBlockType['items'][number] }) {
   const icon = item.icon as Media | undefined
 
   return (
-    <div className="flex flex-col items-start gap-4">
+    <div className="flex flex-col items-start gap-sp-sm">
       {/* Gold circle icon */}
-      <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
+      <div className="w-element-sm h-element-sm rounded-full bg-primary flex items-center justify-center flex-shrink-0">
         {icon?.url && (
           <Image
             src={icon.url}
@@ -49,9 +49,9 @@ export const StatsBlockClient: React.FC<StatsBlockClientProps> = ({ block }) => 
 
   return (
     <section className="relative bg-secondary" aria-labelledby="stats-heading">
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto px-px-sm">
         {/* ─── Desktop (md+): title left, stats right ─── */}
-        <div className="hidden md:flex py-16 items-start gap-12">
+        <div className="hidden md:flex py-section-lg items-start gap-sp-xl">
           <h2
             id="stats-heading"
             className="text-2xl lg:text-3xl font-bold text-secondary-foreground shrink-0 max-w-[280px]"
@@ -59,7 +59,7 @@ export const StatsBlockClient: React.FC<StatsBlockClientProps> = ({ block }) => 
             {heading}
           </h2>
 
-          <div className="flex flex-1 items-start justify-between gap-8">
+          <div className="flex flex-1 items-start justify-between gap-sp-lg">
             {items.map((item, i) => (
               <StatItem key={i} item={item} />
             ))}
@@ -67,7 +67,7 @@ export const StatsBlockClient: React.FC<StatsBlockClientProps> = ({ block }) => 
         </div>
 
         {/* ─── Mobile (below md): stacked with carousel ─── */}
-        <div className="md:hidden py-10">
+        <div className="md:hidden py-section">
           <h2
             id="stats-heading-mobile"
             className="text-2xl font-bold text-secondary-foreground mb-8"

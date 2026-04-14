@@ -46,22 +46,22 @@ export const HeadingBlockComponent: React.FC<HeadingBlock> = ({
   )
 
   return (
-    <div className={cn('container mx-auto px-4', alignmentStyles[alignment ?? 'left'])}>
-      <Tag
-        id={id}
-        className={cn(
-          levelStyles[headingLevel],
-          'text-foreground scroll-mt-28',
-          isLeftBorder && 'border-l-4 border-primary pl-3',
+    <div className={cn('container mx-auto px-px-sm', alignmentStyles[alignment ?? 'left'])}>
+      <div className="inline-block">
+        <Tag
+          id={id}
+          className={cn(
+            levelStyles[headingLevel],
+            'text-foreground scroll-mt-28',
+            isLeftBorder && 'border-l-[length:var(--bar)] border-primary pl-accent-indent',
+          )}
+        >
+          {headingContent}
+        </Tag>
+        {effectiveStyle === 'underline' && (
+          <div className="h-1 bg-primary mt-sp-sm" />
         )}
-      >
-        {headingContent}
-      </Tag>
-      {effectiveStyle === 'underline' && (
-        <div
-          className={cn('w-16 h-1 bg-primary mt-4', accentAlignmentStyles[alignment ?? 'left'])}
-        />
-      )}
+      </div>
     </div>
   )
 }

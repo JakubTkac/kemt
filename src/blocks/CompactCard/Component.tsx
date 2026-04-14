@@ -24,9 +24,9 @@ export const CompactCardBlockComponent: React.FC<CompactCardBlock & { locale?: s
   const newTabProps = link?.newTab ? { target: '_blank' as const, rel: 'noopener noreferrer' } : {}
 
   const content = (
-    <div className="flex items-center gap-3 py-4 md:gap-6 border-b border-border">
+    <div className="flex items-center gap-sp-xs py-py md:gap-sp-md border-b border-border">
       {media?.url && (
-        <div className="relative h-[70px] w-[70px] shrink-0 overflow-hidden md:h-[100px] md:w-[100px]">
+        <div className="relative h-element-md w-element-md shrink-0 overflow-hidden md:h-element-lg md:w-element-lg">
           <NextImage
             src={media.url}
             alt={media.alt || title}
@@ -37,9 +37,9 @@ export const CompactCardBlockComponent: React.FC<CompactCardBlock & { locale?: s
         </div>
       )}
       <div className="flex flex-col justify-center gap-1 md:gap-3">
-        <p className="text-base font-semibold text-foreground md:text-2xl">{title}</p>
+        <p className="text-block-lg font-semibold text-foreground md:text-block-xl">{title}</p>
         {description && (
-          <p className="text-sm font-normal text-foreground md:text-base">{description}</p>
+          <p className="text-block-sm font-normal text-foreground md:text-block-base">{description}</p>
         )}
       </div>
     </div>

@@ -37,7 +37,7 @@ export const FeatureCardBlockComponent: React.FC<FeatureCardBlock & { locale?: s
           />
         </div>
       )}
-      <div className="flex h-auto grow flex-col justify-between gap-5 bg-secondary p-4 lg:p-8 w-full">
+      <div className="flex h-auto grow flex-col justify-between gap-sp bg-secondary px-px py-py lg:px-px-lg lg:py-py-lg w-full">
         {content && (
           <RichText data={content} enableGutter={false} enableProse={false} />
         )}
@@ -46,7 +46,7 @@ export const FeatureCardBlockComponent: React.FC<FeatureCardBlock & { locale?: s
   )
 
   return (
-    <div className="container mx-auto px-4">
+    <div className="container mx-auto px-px-sm">
       {href ? (
         <Link href={href} className="flex flex-col overflow-hidden md:flex-row md:min-h-[250px] no-underline" {...newTabProps}>
           {cardContent}

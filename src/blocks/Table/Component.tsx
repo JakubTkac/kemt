@@ -102,9 +102,9 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
   }
 
   return (
-    <div className="container mx-auto px-4">
+    <div className="container mx-auto px-px-sm">
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse border border-border text-sm" role="table">
+        <table className="w-full border-collapse border border-border text-block-sm" role="table">
           {headerData && (
             <thead role="rowgroup">
               <tr role="row" className="bg-primary text-primary-foreground">
@@ -131,7 +131,7 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
                       onKeyDown={canSort ? (e) => handleSortKeyDown(e, cellIndex) : undefined}
                       style={getCellBgStyle(cell.backgroundColor, cell.customBackgroundColor)}
                       className={cn(
-                        'border border-border px-4 py-3 text-left font-semibold',
+                        'border border-border px-px-sm py-py-sm text-left font-semibold',
                         getCellBgClass(cell.backgroundColor),
                         canSort && 'cursor-pointer select-none',
                       )}
@@ -166,7 +166,7 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
                     rowSpan={cell.rowSpan && cell.rowSpan > 1 ? cell.rowSpan : undefined}
                     style={getCellBgStyle(cell.backgroundColor, cell.customBackgroundColor)}
                     className={cn(
-                      'border border-border px-4 py-3',
+                      'border border-border px-px-sm py-py-sm',
                       getCellBgClass(cell.backgroundColor),
                     )}
                   >

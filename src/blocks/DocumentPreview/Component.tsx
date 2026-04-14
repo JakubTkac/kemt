@@ -30,8 +30,8 @@ export const DocumentPreviewBlockComponent: React.FC<DocumentPreviewBlockProps> 
   const cols = columns || '3'
 
   return (
-    <div className="container mx-auto px-4">
-      <div className={cn('grid gap-8', colClasses[cols])}>
+    <div className="container mx-auto px-px-sm">
+      <div className={cn('grid gap-sp-lg', colClasses[cols])}>
         {documents.map((doc, index) => {
           const file = doc.file as Media | undefined
           const preview = doc.preview as Media | undefined
@@ -53,7 +53,7 @@ export const DocumentPreviewBlockComponent: React.FC<DocumentPreviewBlockProps> 
               href={file.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex flex-col items-center gap-3"
+              className="group flex flex-col items-center gap-sp-xs"
             >
               <div className="w-full flex justify-center bg-transparent">
                 {previewSrc ? (
@@ -69,7 +69,7 @@ export const DocumentPreviewBlockComponent: React.FC<DocumentPreviewBlockProps> 
                 )}
               </div>
               {doc.label && (
-                <span className="text-sm text-center text-foreground/70 group-hover:text-foreground transition-colors">
+                <span className="text-block-sm text-center text-foreground/70 group-hover:text-foreground transition-colors">
                   {label}
                 </span>
               )}

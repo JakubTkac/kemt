@@ -25,8 +25,8 @@ export function ContactReferenceCard({
   const href = contact.slug ? `/archive/${pathSegment}/${contact.slug}` : null
 
   const card = (
-    <div className="group flex w-full min-w-0 items-center gap-5 align-middle">
-      <div className="relative w-[100px] h-[100px] flex-shrink-0 rounded-full overflow-hidden bg-muted">
+    <div className="group flex w-full min-w-0 items-center gap-sp align-middle">
+      <div className="relative w-element-lg h-element-lg flex-shrink-0 rounded-full overflow-hidden bg-muted">
         {photo?.url ? (
           <Image
             src={photo.url}
@@ -36,7 +36,7 @@ export function ContactReferenceCard({
             sizes="100px"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-muted-foreground text-2xl font-semibold">
+          <div className="w-full h-full flex items-center justify-center text-muted-foreground text-block-lg font-semibold">
             {contact.firstName?.[0] || ''}
             {contact.lastName?.[0] || ''}
           </div>
@@ -56,9 +56,9 @@ export function ContactReferenceCard({
         )}
       </div>
       <div className="flex min-w-0 flex-col gap-1">
-        <span className="text-lg font-bold text-foreground leading-tight">{fullName}</span>
+        <span className="text-block-lg font-bold text-foreground leading-tight">{fullName}</span>
         {contact.subtitle && (
-          <span className="text-sm text-muted-foreground">{contact.subtitle}</span>
+          <span className="text-block-sm text-muted-foreground">{contact.subtitle}</span>
         )}
       </div>
     </div>
@@ -88,8 +88,8 @@ export const ContactReferenceBlockComponent: React.FC<{
   if (populated.length === 0) return null
 
   return (
-    <div className="container">
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+    <div className="container mx-auto px-px-sm">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-sp-md">
         {populated.map((contact) => (
           <ContactReferenceCard key={contact.id} contact={contact} locale={locale} />
         ))}

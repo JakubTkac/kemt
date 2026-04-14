@@ -34,19 +34,19 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
     return (
       <Wrapper
         {...(wrapperProps as any)}
-        className="group flex h-40 items-center overflow-hidden no-underline"
+        className="group flex h-element-xl items-center overflow-hidden no-underline"
       >
-        <div className="flex h-full w-4/5 flex-col justify-between p-4 sm:p-5 bg-secondary">
+        <div className="flex h-full w-4/5 flex-col justify-between px-px py-py sm:px-px sm:py-py bg-secondary">
           <div className="flex flex-col gap-1">
-            <span className="text-sm font-semibold text-foreground sm:text-xl">{title}</span>
+            <span className="text-block-sm font-semibold text-foreground sm:text-block-lg">{title}</span>
             {description && (
-              <span className="line-clamp-2 text-xs text-muted-foreground sm:text-sm">
+              <span className="line-clamp-2 text-block-xs text-muted-foreground sm:text-block-sm">
                 {description}
               </span>
             )}
           </div>
         </div>
-        <div className="relative h-full min-w-[160px] shrink-0">
+        <div className="relative h-full min-w-element-xl shrink-0">
           <NextImage
             src={imageMedia.url!}
             alt={imageMedia.alt || title || ''}
@@ -79,19 +79,19 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
   return (
     <Wrapper
       {...(wrapperProps as any)}
-      className="group flex h-40 items-center overflow-hidden no-underline"
+      className="group flex h-element-xl items-center overflow-hidden no-underline"
     >
-      <div className="flex h-full w-4/5 flex-col justify-between p-4 sm:p-5 bg-dark">
+      <div className="flex h-full w-4/5 flex-col justify-between px-px py-py sm:px-px sm:py-py bg-dark">
         <div className="flex flex-col gap-1">
-          <span className="text-sm font-semibold text-white sm:text-xl">{title}</span>
+          <span className="text-block-sm font-semibold text-white sm:text-block-lg">{title}</span>
           {description && (
-            <span className="line-clamp-2 text-xs text-white/60 sm:text-sm">
+            <span className="line-clamp-2 text-block-xs text-white/60 sm:text-block-sm">
               {description}
             </span>
           )}
         </div>
       </div>
-      <div className="flex h-full min-w-[160px] shrink-0 items-center justify-center bg-dark-deep">
+      <div className="flex h-full min-w-element-xl shrink-0 items-center justify-center bg-dark-deep">
         {icon ? (
           <Icon name={icon} className="h-9 w-9 text-white" />
         ) : (

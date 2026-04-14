@@ -41,7 +41,7 @@ export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: strin
   return (
     <Wrapper
       {...(wrapperProps as any)}
-      className="group relative flex min-h-[90px] w-full cursor-pointer items-center justify-center overflow-hidden px-14 no-underline md:min-h-[250px] md:justify-between"
+      className="group relative flex min-h-[90px] w-full cursor-pointer items-center justify-center overflow-hidden px-px-xl no-underline md:min-h-[250px] md:justify-between"
     >
       {/* Background image via next/image for optimization + caching */}
       {imageSrc && (
@@ -59,7 +59,7 @@ export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: strin
       <div className="absolute inset-0 bg-black opacity-[0.47] transition-opacity duration-500 group-hover:opacity-[0.6]" />
 
       {/* Title — centered, nudges left slightly on hover via transform */}
-      <h2 className="relative z-10 h-max w-full text-center text-sm font-semibold text-white transition-transform duration-500 md:text-4xl md:group-hover:-translate-x-4">
+      <h2 className="relative z-10 h-max w-full text-center text-block-sm font-semibold text-white transition-transform duration-500 md:text-4xl md:group-hover:-translate-x-4">
         {title}
       </h2>
 

@@ -50,6 +50,11 @@
     --warning: 34 89% 85%;
     --error: 10 100% 86%;
 
+    /* Accent bar border widths */
+    --bar: 4px;
+    --bar-lg: 6px;
+    --bar-xl: 8px;
+
     /* Sizing */
     --header-height: 6rem;
     --z-overlay: 50;

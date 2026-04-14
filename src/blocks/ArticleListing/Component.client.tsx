@@ -179,9 +179,9 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
     categorySlug && rssUrl ? `${rssUrl}_${categorySlug}` : rssUrl || null
 
   return (
-    <section className="container mx-auto px-4">
+    <section className="container mx-auto px-px-sm">
       {/* Heading with RSS */}
-      <div className="flex items-center gap-4 mb-6">
+      <div className="flex items-center gap-sp-sm mb-sp-md">
         <h1 className="text-3xl lg:text-4xl font-bold text-foreground">{heading}</h1>
         {rssUrl && (
           <a href={rssUrl} target="_blank" rel="noopener noreferrer" aria-label="RSS Feed">
@@ -191,8 +191,8 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
       </div>
 
       {/* Filter bar */}
-      <div className="flex w-full flex-col border-b pb-10 gap-7">
-        <div className="flex flex-wrap items-end justify-between gap-10">
+      <div className="flex w-full flex-col border-b pb-section gap-sp-md">
+        <div className="flex flex-wrap items-end justify-between gap-sp-xl">
           {/* Search */}
           <form onSubmit={handleSearchSubmit} className="flex flex-1 min-w-[200px] max-w-md">
             <input
@@ -200,7 +200,7 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
               placeholder={searchPlaceholder}
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              className="flex-1 h-14 bg-secondary px-4 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex-1 h-14 bg-secondary px-px-sm text-block-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <button
               type="submit"
@@ -215,12 +215,12 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
           <div className="flex flex-wrap items-center gap-2 md:flex-nowrap lg:w-auto">
             <div className="flex w-full items-center justify-center gap-2 lg:w-auto">
               <CalendarDays className="w-5 h-5 text-foreground flex-shrink-0" />
-              <span className="text-base text-foreground whitespace-nowrap">
+              <span className="text-block-base text-foreground whitespace-nowrap">
                 {datePublishedLabel}
               </span>
             </div>
 
-            <div className="flex items-center bg-secondary px-4 py-3 gap-2">
+            <div className="flex items-center bg-secondary px-px-sm py-py-sm gap-2">
               <span className="text-base font-bold">{dateFromLabel}</span>
               <input
                 type="date"
@@ -229,11 +229,11 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
                   setDateFromValue(e.target.value)
                   setTimeout(() => handleDateChange(e.target.value, dateToValue), 0)
                 }}
-                className="date-dmy bg-transparent text-base focus:outline-none"
+                className="date-dmy bg-transparent text-block-base focus:outline-none"
               />
             </div>
 
-            <div className="flex items-center bg-secondary px-4 py-3 gap-2">
+            <div className="flex items-center bg-secondary px-px-sm py-py-sm gap-2">
               <span className="text-base font-bold">{dateToLabel}</span>
               <input
                 type="date"
@@ -242,7 +242,7 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
                   setDateToValue(e.target.value)
                   setTimeout(() => handleDateChange(dateFromValue, e.target.value), 0)
                 }}
-                className="date-dmy bg-transparent text-base focus:outline-none"
+                className="date-dmy bg-transparent text-block-base focus:outline-none"
               />
             </div>
           </div>
@@ -250,7 +250,7 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
       </div>
 
       {/* Category pills */}
-      <div className="flex flex-wrap items-center gap-2 mt-10 mb-6">
+      <div className="flex flex-wrap items-center gap-2 mt-sp-xl mb-sp-md">
         {categories.map((cat) => {
           const isActive = categorySlug === cat.slug
           return (
@@ -258,7 +258,7 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
               <button
                 type="button"
                 onClick={() => toggleCategory(cat.slug || '')}
-                className={`flex items-center gap-2 px-4 py-2 text-base transition-all border ${
+                className={`flex items-center gap-2 px-px-sm py-py-xs text-block-base transition-all border ${
                   isActive
                     ? 'bg-foreground text-background border-foreground'
                     : 'bg-white text-foreground border-foreground hover:bg-gray-50'
@@ -283,20 +283,20 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
       </div>
 
       {/* Articles list */}
-      <div className={`bg-secondary flex h-fit w-full flex-col gap-6 py-5 transition-opacity ${loading ? 'opacity-50' : ''}`}>
+      <div className={`bg-secondary flex h-fit w-full flex-col gap-sp-md py-py-md transition-opacity ${loading ? 'opacity-50' : ''}`}>
         {loading && (
-          <div className="flex justify-center py-4">
+          <div className="flex justify-center py-py">
             <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
           </div>
         )}
         {articles.length > 0 ? (
-          <div className="flex flex-col gap-5 py-6 px-6">
+          <div className="flex flex-col gap-sp py-py-lg px-px-lg">
             {articles.map((article) => (
               <ArticleCard key={article.id} article={article} />
             ))}
           </div>
         ) : (
-          !loading && <p className="text-muted-foreground py-8 text-center">{noResultsLabel}</p>
+          !loading && <p className="text-muted-foreground py-section text-center">{noResultsLabel}</p>
         )}
       </div>
 

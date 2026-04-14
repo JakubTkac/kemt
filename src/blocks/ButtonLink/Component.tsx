@@ -35,7 +35,7 @@ export const ButtonLinkBlockComponent: React.FC<ButtonLinkBlockProps> = ({
   const newTabProps = link?.newTab ? { rel: 'noopener noreferrer', target: '_blank' as const } : {}
   const isFullWidth = size === 'full'
   const btnClass = cn(
-    'items-center px-5 py-3 no-underline transition-colors font-medium',
+    'items-center px-px py-py-sm no-underline transition-colors font-medium',
     styleClasses[style || 'outline'],
     isFullWidth ? 'flex w-full' : 'inline-flex',
   )
@@ -49,7 +49,7 @@ export const ButtonLinkBlockComponent: React.FC<ButtonLinkBlockProps> = ({
   )
 
   return (
-    <div className={cn('container', !isFullWidth && 'flex', !isFullWidth && alignClasses[align || 'left'])}>
+    <div className={cn('container mx-auto px-px-sm', !isFullWidth && 'flex', !isFullWidth && alignClasses[align || 'left'])}>
       {content}
     </div>
   )

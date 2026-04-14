@@ -121,7 +121,7 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
       <button
         type="button"
         onClick={() => selectCategory(isSelected ? null : id)}
-        className={`cursor-pointer px-5 py-4 text-left text-base transition-colors border-b border-border flex items-center justify-between gap-2 ${
+        className={`cursor-pointer px-px py-py text-left text-block-base transition-colors border-b border-border flex items-center justify-between gap-2 ${
           isSelected
             ? 'bg-primary text-primary-foreground font-semibold'
             : 'text-foreground hover:bg-card'
@@ -143,7 +143,7 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
         <button
           type="button"
           onClick={() => selectCategory(isSelected ? null : id)}
-          className={`cursor-pointer px-5 py-4 text-sm whitespace-nowrap transition-colors flex items-center gap-2 ${
+          className={`cursor-pointer px-px py-py text-block-sm whitespace-nowrap transition-colors flex items-center gap-2 ${
             isSelected
               ? 'bg-primary text-primary-foreground font-semibold'
               : 'text-foreground hover:bg-card'
@@ -157,9 +157,9 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
   }
 
   return (
-    <section className="container mx-auto px-4">
+    <section className="container mx-auto px-px-sm">
       {/* Heading + search */}
-      <div className="flex flex-col gap-10 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-sp-xl sm:flex-row sm:items-end sm:justify-between">
         <h2 className="text-2xl lg:text-3xl font-bold text-foreground sr-only sm:not-sr-only">
           {heading}
         </h2>
@@ -170,7 +170,7 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
             placeholder={searchPlaceholder}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-14 rounded border-0 bg-card px-4 pr-14 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="w-full h-14 rounded border-0 bg-card px-px-sm pr-14 text-block-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <button
             type="button"
@@ -183,8 +183,8 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
       </div>
 
       {/* Mobile: horizontal scrollable categories */}
-      <nav aria-label="Contact categories" className="sm:hidden mt-6">
-        <ul className="flex flex-row gap-5 overflow-auto pb-2">
+      <nav aria-label="Contact categories" className="sm:hidden mt-sp-md">
+        <ul className="flex flex-row gap-sp overflow-auto pb-2">
           {categories.map((cat) => (
             <MobileCategoryButton key={cat.id} id={cat.id} label={cat.title} />
           ))}
@@ -192,7 +192,7 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
         </ul>
       </nav>
 
-      <div className="grid grid-cols-1 sm:grid-cols-[280px_1fr] gap-8 lg:gap-12 mt-6 sm:mt-10">
+      <div className="grid grid-cols-1 sm:grid-cols-[280px_1fr] gap-sp-lg lg:gap-sp-xl mt-sp-md sm:mt-sp-xl">
         {/* Desktop sidebar */}
         <aside className="hidden sm:block">
           <nav aria-label="Contact categories">
@@ -207,17 +207,17 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
 
         {/* Contact cards */}
         <div className="min-w-0">
-          <div className="rounded-lg bg-card p-5">
-            <h3 className="text-xl font-bold text-foreground mb-6">{heading}</h3>
+          <div className="rounded-lg bg-card px-px py-py-md">
+            <h3 className="text-block-lg font-bold text-foreground mb-sp-md">{heading}</h3>
 
             {filteredContacts.length > 0 ? (
-              <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-sp-md">
                 {filteredContacts.map((contact) => (
                   <ContactCard key={contact.id} contact={contact} phoneLabel={phoneLabel} emailLabel={emailLabel} />
                 ))}
               </div>
             ) : (
-              <p className="text-muted-foreground py-8 text-center">{noResultsLabel || 'Žiadne kontakty.'}</p>
+              <p className="text-muted-foreground py-section text-center">{noResultsLabel || 'Žiadne kontakty.'}</p>
             )}
           </div>
         </div>

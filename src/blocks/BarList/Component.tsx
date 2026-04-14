@@ -5,8 +5,8 @@ export const BarListBlockComponent: React.FC<BarListBlock> = ({ items }) => {
   if (!items || items.length === 0) return null
 
   return (
-    <div className="container mx-auto px-4">
-      <div className="flex flex-col gap-5">
+    <div className="container mx-auto px-px-sm">
+      <div className="flex flex-col gap-sp">
         {items.map((item, i) => {
           const lightness = item.lightness ?? 50
           // 0% = darkest shade (80% black + 20% primary), 50% = pure primary, 100% = lightest shade (80% white + 20% primary)
@@ -18,7 +18,7 @@ export const BarListBlockComponent: React.FC<BarListBlock> = ({ items }) => {
           return (
             <div
               key={item.id || i}
-              className={`flex items-center px-5 py-4 font-medium text-base ${lightness > 35 ? 'text-foreground' : 'text-background'}`}
+              className={`flex items-center px-px py-py font-medium text-block-base ${lightness > 35 ? 'text-foreground' : 'text-background'}`}
               style={{
                 backgroundColor: bgColor,
                 width: `${item.width || 100}%`,

@@ -40,7 +40,7 @@ function ArticleCard({ article, locale }: { article: Article; locale?: string })
   return (
     <Link
       href={`/archive/${pathSegment}/${article.slug}`}
-      className="flex h-full flex-col overflow-hidden border-b-8 border-primary bg-card text-card-foreground hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      className="flex h-full flex-col overflow-hidden border-b-[length:var(--bar-xl)] border-primary bg-card text-card-foreground hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
     >
       {/* Image — 2:1 aspect ratio */}
       <div className="relative aspect-[2/1] bg-primary overflow-hidden">
@@ -61,14 +61,14 @@ function ArticleCard({ article, locale }: { article: Article; locale?: string })
         )}
       </div>
 
-      {/* Content — flex-col justify-between, p-5, gap-5 */}
-      <div className="flex flex-1 flex-col justify-between gap-5 p-5">
-        <h3 className="text-base font-semibold leading-snug line-clamp-3">{article.title}</h3>
+      {/* Content — flex-col justify-between, px-px py-py-md */}
+      <div className="flex flex-1 flex-col justify-between gap-sp px-px py-py-md">
+        <h3 className="text-block-base font-semibold leading-snug line-clamp-3">{article.title}</h3>
 
         <div>
-          <Separator.Root decorative className="w-full h-px bg-border mb-3" />
+          <Separator.Root decorative className="w-full h-[1px] bg-border mb-3" />
 
-          <div className="flex items-center justify-between text-sm text-muted-foreground">
+          <div className="flex items-center justify-between text-block-sm text-muted-foreground">
             {categoryTitle && <span>{categoryTitle}</span>}
             {article.publishedAt && (
               <div className="flex items-center gap-2 ml-auto">
@@ -97,16 +97,16 @@ export const LatestArticlesClient: React.FC<LatestArticlesClientProps> = ({
   const [activeMobile, setActiveMobile] = useState(0)
 
   return (
-    <section className="container mx-auto px-4" aria-labelledby="latest-articles-heading">
+    <section className="container mx-auto px-px-sm" aria-labelledby="latest-articles-heading">
       {/* Header row — desktop: inline, mobile: stacked */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-sp-sm mb-sp-lg">
         <h2 id="latest-articles-heading" className="text-2xl lg:text-3xl font-bold text-foreground">
           {heading}
         </h2>
         {viewAllUrl && viewAllLabel && (
           <Link
             href={viewAllUrl}
-            className="hidden sm:inline-flex items-center gap-2 px-4 py-2 border border-foreground rounded text-sm font-medium text-foreground hover:bg-foreground/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 shrink-0"
+            className="hidden sm:inline-flex items-center gap-2 px-px-sm py-py-xs border border-foreground rounded text-block-sm font-medium text-foreground hover:bg-foreground/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 shrink-0"
           >
             {viewAllLabel}
           </Link>
@@ -115,7 +115,7 @@ export const LatestArticlesClient: React.FC<LatestArticlesClientProps> = ({
         {viewAllUrl && viewAllLabel && (
           <Link
             href={viewAllUrl}
-            className="sm:hidden inline-flex self-start items-center gap-2 px-4 py-2 border border-foreground rounded text-sm font-medium text-foreground hover:bg-foreground/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="sm:hidden inline-flex self-start items-center gap-2 px-px-sm py-py-xs border border-foreground rounded text-block-sm font-medium text-foreground hover:bg-foreground/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {viewAllLabel}
           </Link>
@@ -123,7 +123,7 @@ export const LatestArticlesClient: React.FC<LatestArticlesClientProps> = ({
       </div>
 
       {/* Desktop + Tablet grid: md:2cols, lg:3cols */}
-      <div className="hidden h-auto w-full gap-5 md:grid md:grid-cols-2 lg:grid-cols-3">
+      <div className="hidden h-auto w-full gap-sp md:grid md:grid-cols-2 lg:grid-cols-3">
         {articles.map((article) => (
           <ArticleCard key={article.id} article={article} locale={locale} />
         ))}
@@ -156,7 +156,7 @@ export const LatestArticlesClient: React.FC<LatestArticlesClientProps> = ({
         {viewAllUrl && viewAllLabel && (
           <Link
             href={viewAllUrl}
-            className="flex items-center justify-center gap-2 mt-6 px-4 py-3 border border-foreground rounded text-sm font-medium text-foreground hover:bg-foreground/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="flex items-center justify-center gap-2 mt-sp-md px-px-sm py-py-xs border border-foreground rounded text-block-sm font-medium text-foreground hover:bg-foreground/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {viewAllLabel}
             <ArrowRight className="w-4 h-4" aria-hidden="true" />

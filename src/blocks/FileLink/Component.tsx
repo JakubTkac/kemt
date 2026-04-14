@@ -25,7 +25,7 @@ export const FileLinkBlockComponent: React.FC<Props> = ({
         href={media.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 text-base text-foreground hover:underline"
+        className="inline-flex items-center gap-2 text-block-base text-foreground hover:underline"
       >
         <Icon name={icon || 'file'} className="w-5 h-5 shrink-0 text-primary" />
         <span>

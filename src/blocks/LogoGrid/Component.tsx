@@ -39,8 +39,8 @@ export const LogoGridBlockComponent: React.FC<LogoGridBlock> = ({
   const gridClass = columnClasses[columns || '8'] || columnClasses['8']
 
   return (
-    <div className="container mx-auto px-4">
-      <div className={cn('grid gap-5', gridClass)}>
+    <div className="container mx-auto px-px-sm">
+      <div className={cn('grid gap-sp', gridClass)}>
         {items.map((item, i) => {
           const media = item.image as Media | undefined
           if (!media?.url) return null
@@ -51,7 +51,7 @@ export const LogoGridBlockComponent: React.FC<LogoGridBlock> = ({
             : {}
 
           const imageContent = (
-            <div className="flex flex-col items-center gap-4">
+            <div className="flex flex-col items-center gap-sp-sm">
               <div className="flex items-center justify-center w-full">
                 <NextImage
                   src={media.url}
@@ -66,7 +66,7 @@ export const LogoGridBlockComponent: React.FC<LogoGridBlock> = ({
                 />
               </div>
               {showDescriptions && item.description && (
-                <p className="text-center text-sm text-muted-foreground">{item.description}</p>
+                <p className="text-center text-block-sm text-muted-foreground">{item.description}</p>
               )}
             </div>
           )

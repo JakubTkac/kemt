@@ -18,7 +18,7 @@ export const IconCardBlockComponent: React.FC<IconCardBlock & { locale?: string 
       )}
 
       {/* Text area */}
-      <div className="flex w-full items-center bg-secondary p-3">
+      <div className="flex w-full items-center bg-secondary px-px-xs py-py-sm">
         {content && (
           <RichText data={content} enableGutter={false} enableProse={false} />
         )}

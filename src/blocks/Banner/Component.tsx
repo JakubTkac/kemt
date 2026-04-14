@@ -22,7 +22,7 @@ export const BannerBlock: React.FC<Props> = ({ className, content, style = 'info
   return (
     <div
       className={cn(
-        'block border-l-8 px-5 py-4',
+        'block border-l-[length:var(--bar-xl)] px-px py-py',
         colors.border,
         colors.bg,
         className,

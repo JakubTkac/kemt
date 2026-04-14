@@ -46,6 +46,77 @@ const config = {
       },
     },
     extend: {
+      /* ── Unified design token scale ──
+       * All blocks use these tokens for consistent sizing.
+       * Works with ALL Tailwind utilities: p-, m-, gap-, w-, h-, min-h-, max-w-, etc.
+       *
+       * Spacing scale (padding, margin, gap):
+       *   p-block-xs, gap-block-sm, py-block-xl, etc.
+       *
+       * Fixed sizes (width, height, min/max):
+       *   w-element-xs, h-element-md, min-h-element-lg, etc.
+       */
+      spacing: {
+        /* ── Horizontal padding scale ──
+         * Usage: px-px-xs, px-px, px-px-lg, etc.
+         */
+        'px-xs': '0.75rem' /* 12px */,
+        'px-sm': '1rem' /* 16px — matches container px-4 */,
+        'px': '1.25rem' /* 20px — default card/block padding */,
+        'px-md': '1.5rem' /* 24px */,
+        'px-lg': '2rem' /* 32px — large cards, collapsible body */,
+        'px-xl': '2.5rem' /* 40px */,
+
+        /* ── Vertical padding scale ──
+         * Usage: py-py-xs, py-py, py-py-lg, etc.
+         */
+        'py-xs': '0.5rem' /*  8px */,
+        'py-sm': '0.75rem' /* 12px */,
+        'py': '1rem' /* 16px — default card vertical padding */,
+        'py-md': '1.25rem' /* 20px */,
+        'py-lg': '1.5rem' /* 24px */,
+        'py-xl': '2.5rem' /* 40px — section vertical rhythm */,
+
+        /* ── Gap / margin scale ──
+         * Usage: gap-sp-xs, gap-sp, mb-sp-lg, etc.
+         * For gaps between elements, margins.
+         */
+        'sp-xs': '0.75rem' /* 12px */,
+        'sp-sm': '1rem' /* 16px */,
+        sp: '1.25rem' /* 20px */,
+        'sp-md': '1.5rem' /* 24px */,
+        'sp-lg': '2rem' /* 32px */,
+        'sp-xl': '2.5rem' /* 40px */,
+
+        /* ── Section vertical rhythm ── */
+        section: '2.5rem' /* 40px */,
+        'section-lg': '4rem' /* 64px */,
+
+        /* ── Element size scale (w-, h-, min-w-, min-h-) ── */
+        'element-xs': '2.5rem' /* 40px */,
+        'element-sm': '3.5rem' /* 56px */,
+        element: '3.75rem' /* 60px */,
+        'element-md': '5rem' /* 80px */,
+        'element-lg': '6.25rem' /* 100px */,
+        'element-xl': '10rem' /* 160px */,
+
+        /* ── Accent border indent ── */
+        'accent-indent': '0.75rem' /* 12px */,
+
+        /* ── Semantic aliases ── */
+        'avatar-sm': '3.75rem' /* = element */,
+        avatar: '5rem' /* = element-md */,
+        'avatar-lg': '6.25rem' /* = element-lg */,
+        'icon-circle': '3.5rem' /* = element-sm */,
+      },
+      /* ── Accent border widths — use via border-l-[--bar] etc. ── */
+      /* ── Icon sizes (used in PageLinks, arrows, etc.) ── */
+      size: {
+        'icon-xs': '1rem' /* 16px */,
+        'icon-sm': '1.25rem' /* 20px */,
+        icon: '1.5rem' /* 24px */,
+        'icon-lg': '1.75rem' /* 28px */,
+      },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
@@ -123,6 +194,18 @@ const config = {
       fontFamily: {
         mono: ['var(--font-geist-mono)'],
         sans: ['var(--font-onest)', 'sans-serif'],
+      },
+      /* ── Block font size tokens ──
+       * Consistent text sizing across all blocks.
+       * Usage: text-block-xs, text-block-title, text-block-heading, etc.
+       */
+      fontSize: {
+        'block-xs': ['0.75rem', { lineHeight: '1rem' }] /* 12px — meta, labels */,
+        'block-sm': ['0.875rem', { lineHeight: '1.25rem' }] /* 14px — descriptions */,
+        'block-base': ['1rem', { lineHeight: '1.5rem' }] /* 16px — body text */,
+        'block-md': ['1.125rem', { lineHeight: '1.75rem' }] /* 18px — emphasized body */,
+        'block-lg': ['1.25rem', { lineHeight: '1.75rem' }] /* 20px — card titles */,
+        'block-xl': ['1.875rem', { lineHeight: '2.25rem' }] /* 30px — section headings */,
       },
       keyframes: {
         'accordion-down': {

@@ -5,10 +5,25 @@ import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollec
 import { Icon } from '@/components/Icon'
 
 const sizeClasses = {
-  xs: { padding: 'px-3 py-2', text: 'text-sm font-medium', icon: 'size-4', gap: 'gap-1.5' },
-  small: { padding: 'px-4 py-3', text: 'text-base font-semibold', icon: 'size-4', gap: 'gap-2' },
-  medium: { padding: 'px-5 py-4', text: 'text-lg font-semibold', icon: 'size-5', gap: 'gap-3' },
-  large: { padding: 'px-6 py-6', text: 'text-xl font-semibold', icon: 'size-6', gap: 'gap-4' },
+  xs: { padding: 'px-3 py-2', text: 'text-block-sm font-medium', icon: 'size-icon-xs', gap: 'gap-sp-xs' },
+  small: {
+    padding: 'px-px py-py-xs',
+    text: 'text-block-base font-semibold',
+    icon: 'size-icon-xs',
+    gap: 'gap-sp-xs',
+  },
+  medium: {
+    padding: 'px-px py-py',
+    text: 'text-block-md font-semibold',
+    icon: 'size-icon-sm',
+    gap: 'gap-sp-sm',
+  },
+  large: {
+    padding: 'px-px-md py-py-md',
+    text: 'text-block-lg font-semibold',
+    icon: 'size-icon',
+    gap: 'gap-sp',
+  },
 } as const
 
 export const PageLinksBlockComponent: React.FC<PageLinksBlockProps> = ({ items, size }) => {
@@ -17,7 +32,7 @@ export const PageLinksBlockComponent: React.FC<PageLinksBlockProps> = ({ items, 
   const s = sizeClasses[(size as keyof typeof sizeClasses) || 'medium'] || sizeClasses.medium
 
   return (
-    <div className="container mx-auto px-4">
+    <div className="container mx-auto px-px-sm">
       <div className={`flex flex-col ${s.gap}`}>
         {items.map((item) => {
           const { label, icon = 'link', link } = item
@@ -42,11 +57,14 @@ export const PageLinksBlockComponent: React.FC<PageLinksBlockProps> = ({ items, 
             <Link
               key={item.id || label}
               href={href}
-              className={`group flex items-center justify-between border-l-4 border-primary bg-secondary ${s.padding} text-foreground no-underline transition-colors hover:bg-border`}
+              className={`group flex items-center justify-between border-l-[length:var(--bar)] border-primary bg-secondary ${s.padding} text-foreground no-underline transition-colors hover:bg-border`}
               {...newTabProps}
             >
               <h3 className={s.text}>{label}</h3>
-              <Icon name={icon || 'link'} className={`${s.icon} shrink-0 transition-transform duration-500 group-hover:translate-x-1.5`} />
+              <Icon
+                name={icon || 'link'}
+                className={`${s.icon} shrink-0 transition-transform duration-500 group-hover:translate-x-1.5`}
+              />
             </Link>
           )
         })}
