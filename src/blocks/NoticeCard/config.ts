@@ -3,6 +3,7 @@ import type { Block } from 'payload'
 import { link } from '@/fields/link'
 import { iconField } from '@/fields/iconField'
 import { blockLexical } from '@/fields/blockLexical'
+import { styleOptions } from '@/utilities/blockStyles'
 
 export const NoticeCard: Block = {
   slug: 'noticeCard',
@@ -18,13 +19,8 @@ export const NoticeCard: Block = {
       name: 'variant',
       type: 'select',
       label: { en: 'Style', sk: 'Štýl' },
-      defaultValue: 'default',
-      options: [
-        { label: { en: 'Dark', sk: 'Tmavý' }, value: 'default' },
-        { label: { en: 'Inverted', sk: 'Invertovaný' }, value: 'inverted' },
-        { label: { en: 'Light', sk: 'Svetlý' }, value: 'light' },
-        { label: { en: 'Outline', sk: 'Obrys' }, value: 'outline' },
-      ],
+      defaultValue: 'dark',
+      options: [...styleOptions],
     },
     {
       name: 'cards',

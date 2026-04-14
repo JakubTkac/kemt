@@ -6,37 +6,7 @@ import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollec
 import { getMediaAlt } from '@/utilities/getMediaUrl'
 import RichText from '@/components/RichText'
 import { Icon } from '@/components/Icon'
-
-const variants = {
-  default: {
-    card: 'bg-dark text-white',
-    iconCircle: 'bg-primary',
-    iconColor: 'text-white',
-    title: 'text-white',
-    footer: 'bg-primary text-foreground',
-  },
-  inverted: {
-    card: 'bg-primary text-primary-foreground',
-    iconCircle: 'bg-primary-foreground',
-    iconColor: 'text-primary',
-    title: 'text-primary-foreground',
-    footer: 'bg-dark text-white',
-  },
-  light: {
-    card: 'bg-secondary text-foreground',
-    iconCircle: 'bg-primary',
-    iconColor: 'text-white',
-    title: 'text-foreground',
-    footer: 'bg-primary text-foreground',
-  },
-  outline: {
-    card: 'bg-surface text-foreground border-2 border-secondary',
-    iconCircle: 'bg-primary',
-    iconColor: 'text-white',
-    title: 'text-foreground',
-    footer: 'bg-primary text-foreground',
-  },
-}
+import { getBlockVariant } from '@/utilities/blockStyles'
 
 export const NoticeCardBlockComponent: React.FC<NoticeCardBlock & { locale?: string }> = ({
   cards,
@@ -44,7 +14,7 @@ export const NoticeCardBlockComponent: React.FC<NoticeCardBlock & { locale?: str
 }) => {
   if (!cards || cards.length === 0) return null
 
-  const v = variants[variant as keyof typeof variants] || variants.default
+  const v = getBlockVariant(variant)
 
   return (
     <div className="container mx-auto px-px-sm">

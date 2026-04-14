@@ -779,7 +779,7 @@ export interface Page {
         blockType: 'container';
       }
     | {
-        variant?: ('default' | 'inverted' | 'light' | 'outline') | null;
+        variant?: ('dark' | 'primary' | 'secondary' | 'outline') | null;
         cards?:
           | {
               /**
@@ -1122,6 +1122,7 @@ export interface Page {
         blockName?: string | null;
         blockType: 'calendarView';
       }
+    | IconBlockBlock
   )[];
   meta?: {
     title?: string | null;
@@ -3054,7 +3055,7 @@ export interface ContainerBlock {
  * via the `definition` "NoticeCardBlock".
  */
 export interface NoticeCardBlock {
-  variant?: ('default' | 'inverted' | 'light' | 'outline') | null;
+  variant?: ('dark' | 'primary' | 'secondary' | 'outline') | null;
   cards?:
     | {
         /**
@@ -3789,6 +3790,65 @@ export interface CompactCardBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IconBlockBlock".
+ */
+export interface IconBlockBlock {
+  icon:
+    | 'users'
+    | 'user'
+    | 'handshake'
+    | 'heart'
+    | 'accessibility'
+    | 'graduationCap'
+    | 'bookOpen'
+    | 'flask'
+    | 'microscope'
+    | 'brain'
+    | 'atom'
+    | 'library'
+    | 'monitor'
+    | 'code'
+    | 'server'
+    | 'wifi'
+    | 'cpu'
+    | 'database'
+    | 'shield'
+    | 'mail'
+    | 'phone'
+    | 'messageCircle'
+    | 'megaphone'
+    | 'globe'
+    | 'trophy'
+    | 'award'
+    | 'star'
+    | 'target'
+    | 'trendingUp'
+    | 'chartBar'
+    | 'calendar'
+    | 'clock'
+    | 'mapPin'
+    | 'building'
+    | 'briefcase'
+    | 'lightbulb'
+    | 'palette'
+    | 'puzzle'
+    | 'settings'
+    | 'link'
+    | 'externalLink'
+    | 'download'
+    | 'file'
+    | 'image'
+    | 'camera'
+    | 'video';
+  style?: ('dark' | 'primary' | 'secondary' | 'outline') | null;
+  shape?: ('none' | 'circle' | 'square' | 'rounded' | 'diamond' | 'hexagon') | null;
+  size?: ('xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'iconBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
@@ -4223,6 +4283,7 @@ export interface PagesSelect<T extends boolean = true> {
         imageText?: T | ImageTextBlockSelect<T>;
         timeline?: T | TimelineBlockSelect<T>;
         calendarView?: T | CalendarViewBlockSelect<T>;
+        iconBlock?: T | IconBlockBlockSelect<T>;
       };
   meta?:
     | T
@@ -4861,6 +4922,18 @@ export interface CalendarViewBlockSelect<T extends boolean = true> {
   calendars?: T;
   showSelector?: T;
   showFullscreenButton?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IconBlockBlock_select".
+ */
+export interface IconBlockBlockSelect<T extends boolean = true> {
+  icon?: T;
+  style?: T;
+  shape?: T;
+  size?: T;
   id?: T;
   blockName?: T;
 }

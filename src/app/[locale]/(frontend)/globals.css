@@ -274,3 +274,8 @@ input.date-dmy::-webkit-datetime-edit-year-field {
 input.date-dmy::-webkit-datetime-edit-text {
   order: initial;
 }
+
+/* Icon block shapes */
+.clip-path-hexagon {
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+}

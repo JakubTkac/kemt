@@ -41,6 +41,7 @@ import { CompactCard } from '../../blocks/CompactCard/config'
 import { ImageText } from '../../blocks/ImageText/config'
 import { Timeline } from '../../blocks/Timeline/config'
 import { CalendarView } from '../../blocks/CalendarView/config'
+import { IconBlock } from '../../blocks/IconBlock/config'
 import { slugField } from 'payload'
 import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
@@ -146,6 +147,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 ImageText,
                 Timeline,
                 CalendarView,
+                IconBlock,
               ],
               required: true,
               admin: {

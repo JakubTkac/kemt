@@ -91,6 +91,9 @@ const blockComponents = {
   imageText: dynamic(() =>
     import('@/blocks/ImageText/Component').then((m) => m.ImageTextBlockComponent),
   ),
+  iconBlock: dynamic(() =>
+    import('@/blocks/IconBlock/Component').then((m) => m.IconBlockComponent),
+  ),
   calendarView: CalendarViewBlockComponent,
 }
 
