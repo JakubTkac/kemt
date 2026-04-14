@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { styleOptionsNoNone } from '@/utilities/blockStyles'
 
 export const Gallery: Block = {
   slug: 'gallery',
@@ -46,6 +47,16 @@ export const Gallery: Block = {
         { label: '4', value: '4' },
         { label: '5', value: '5' },
       ],
+      admin: {
+        condition: (_data, siblingData) => siblingData?.displayMode !== 'carousel',
+      },
+    },
+    {
+      name: 'buttonStyle',
+      type: 'select',
+      label: { en: 'Button Style', sk: 'Štýl tlačidla' },
+      defaultValue: 'outline',
+      options: [...styleOptionsNoNone],
       admin: {
         condition: (_data, siblingData) => siblingData?.displayMode !== 'carousel',
       },

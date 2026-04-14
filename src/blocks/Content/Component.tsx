@@ -33,7 +33,7 @@ export const ContentBlock: React.FC<ContentBlockProps> = (props) => {
   const gap = gaps[columnGap as keyof typeof gaps] || gaps.default
 
   return (
-    <div className={cn(v.bg && v.bg, v.text, pad)}>
+    <div className={cn(v.bg && v.bg, v.text, pad)} style={v.linkStyle}>
       <div className="container mx-auto px-px-sm">
         <div className={cn('grid grid-cols-4 lg:grid-cols-12', gap)}>
           {columns &&
@@ -48,7 +48,7 @@ export const ContentBlock: React.FC<ContentBlockProps> = (props) => {
                   })}
                   key={index}
                 >
-                  {richText && <RichText data={richText} enableGutter={false} />}
+                  {richText && <RichText data={richText} enableGutter={false} enableProse={style === 'none'} />}
                 </div>
               )
             })}

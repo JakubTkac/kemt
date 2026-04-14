@@ -5,6 +5,7 @@ import Image from 'next/image'
 import type { GalleryBlock, Media } from '@/payload-types'
 import { useUiTranslations } from '@/providers/UiTranslationContext'
 import { getMediaUrl, getMediaAlt } from '@/utilities/getMediaUrl'
+import { getButtonVariant } from '@/utilities/blockStyles'
 
 type Props = GalleryBlock & { className?: string }
 
@@ -27,6 +28,7 @@ export const GalleryBlockComponent: React.FC<Props> = ({
   visibleRows = 1,
   displayMode = 'grid',
   columns: columnsProp,
+  buttonStyle,
   className,
 }) => {
   const t = useUiTranslations()
@@ -101,7 +103,7 @@ export const GalleryBlockComponent: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setExpanded(!expanded)}
-              className="border border-foreground bg-transparent px-px py-py-sm text-block-base text-foreground cursor-pointer transition-colors hover:bg-secondary"
+              className={`px-px py-py-sm text-block-base cursor-pointer transition-colors ${getButtonVariant(buttonStyle)}`}
             >
               {expanded ? (t.galleryShowLess || 'Zobraziť menej') : (t.galleryShowMore || 'Zobraziť viac')}
             </button>

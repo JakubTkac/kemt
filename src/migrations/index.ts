@@ -13,6 +13,7 @@ import * as migration_20260413_195252 from './20260413_195252';
 import * as migration_20260414_010838 from './20260414_010838';
 import * as migration_20260414_101508 from './20260414_101508';
 import * as migration_20260414_131354 from './20260414_131354';
+import * as migration_20260414_145755 from './20260414_145755';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20260414_131354.up,
     down: migration_20260414_131354.down,
-    name: '20260414_131354'
+    name: '20260414_131354',
+  },
+  {
+    up: migration_20260414_145755.up,
+    down: migration_20260414_145755.down,
+    name: '20260414_145755'
   },
 ];

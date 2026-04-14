@@ -6,6 +6,7 @@ import { Collapsible } from '@/blocks/Collapsible/config'
 import { ContactReference } from '@/blocks/ContactReference/config'
 import { SubjectReference } from '@/blocks/SubjectReference/config'
 import { Image } from '@/blocks/Image/config'
+import { styleOptions } from '@/utilities/blockStyles'
 
 export const Section: Block = {
   slug: 'section',
@@ -25,45 +26,22 @@ export const Section: Block = {
       localized: true,
     },
     {
-      type: 'row',
-      fields: [
-        {
-          name: 'backgroundColor',
-          type: 'select',
-          label: { en: 'Background Color', sk: 'Farba pozadia' },
-          defaultValue: 'none',
-          options: [
-            { label: { en: 'None', sk: 'Žiadna' }, value: 'none' },
-            { label: { en: 'Black', sk: 'Čierna' }, value: 'black' },
-            { label: { en: 'Dark Gray', sk: 'Tmavá sivá' }, value: 'darkGray' },
-            { label: { en: 'Gold', sk: 'Zlatá' }, value: 'gold' },
-            { label: { en: 'Light Gold', sk: 'Svetlá zlatá' }, value: 'lightGold' },
-            { label: { en: 'Light Gray', sk: 'Svetlá sivá' }, value: 'lightGray' },
-            { label: { en: 'White', sk: 'Biela' }, value: 'white' },
-            { label: { en: 'Custom', sk: 'Vlastná' }, value: 'custom' },
-          ],
-          admin: {
-            width: '50%',
-          },
-        },
-        {
-          name: 'customBackgroundColor',
-          type: 'text',
-          label: { en: 'Custom Color (hex)', sk: 'Vlastná farba (hex)' },
-          admin: {
-            placeholder: '#333333',
-            width: '50%',
-            condition: (_, siblingData) => siblingData?.backgroundColor === 'custom',
-          },
-          validate: (value: string | null | undefined, { siblingData }: { siblingData: Record<string, unknown> }) => {
-            if (siblingData?.backgroundColor !== 'custom') return true
-            if (!value) return 'Hex color is required when using custom background'
-            if (!/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(value)) {
-              return 'Please enter a valid hex color (e.g. #333333 or #F53)'
-            }
-            return true
-          },
-        },
+      name: 'style',
+      type: 'select',
+      label: { en: 'Style', sk: 'Štýl' },
+      defaultValue: 'none',
+      options: [...styleOptions],
+    },
+    {
+      name: 'padding',
+      type: 'select',
+      label: { en: 'Padding', sk: 'Odsadenie' },
+      defaultValue: 'none',
+      options: [
+        { label: { en: 'None', sk: 'Žiadne' }, value: 'none' },
+        { label: { en: 'Small', sk: 'Malé' }, value: 'sm' },
+        { label: { en: 'Default', sk: 'Predvolené' }, value: 'default' },
+        { label: { en: 'Large', sk: 'Veľké' }, value: 'lg' },
       ],
     },
     {

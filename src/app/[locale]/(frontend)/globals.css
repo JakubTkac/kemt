@@ -15,6 +15,12 @@
 
   :root {
     --brand-primary: theme('colors.primary.DEFAULT');
+    --link-color: theme('colors.link.DEFAULT');
+    --link-hover: theme('colors.link.hover');
+    --link-light: color-mix(in srgb, var(--link-color) 40%, white);
+    --link-light-hover: color-mix(in srgb, var(--link-color) 25%, white);
+    --link-on-primary: color-mix(in srgb, var(--link-color) 75%, black);
+    --link-on-primary-hover: color-mix(in srgb, var(--link-color) 60%, black);
 
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
@@ -241,12 +247,12 @@
 }
 
 .payload-richtext a {
-  color: theme('colors.link.DEFAULT');
+  color: var(--richtext-link, theme('colors.link.DEFAULT'));
   text-decoration: underline;
 }
 
 .payload-richtext a:hover {
-  color: theme('colors.link.hover');
+  color: var(--richtext-link-hover, theme('colors.link.hover'));
 }
 
 /* Date inputs: hide native icon, clickable area opens picker */

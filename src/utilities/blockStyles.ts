@@ -1,3 +1,5 @@
+import type React from 'react'
+
 /**
  * Shared style variants for blocks.
  * Every block that supports dark/primary/secondary/outline uses these.
@@ -8,8 +10,10 @@ export const blockVariants = {
     bg: '',
     text: 'text-foreground',
     card: 'text-foreground',
+    linkStyle: undefined as React.CSSProperties | undefined,
+    accent: 'border-primary',
     iconCircle: 'bg-primary',
-    iconColor: 'text-white',
+    iconColor: 'text-foreground',
     title: 'text-foreground',
     footer: 'bg-primary text-foreground',
   },
@@ -17,8 +21,13 @@ export const blockVariants = {
     bg: 'bg-dark',
     text: 'text-white',
     card: 'bg-dark text-white',
+    linkStyle: {
+      '--richtext-link': 'var(--link-light)',
+      '--richtext-link-hover': 'var(--link-light-hover)',
+    } as React.CSSProperties,
+    accent: 'border-primary',
     iconCircle: 'bg-primary',
-    iconColor: 'text-white',
+    iconColor: 'text-primary',
     title: 'text-white',
     footer: 'bg-primary text-foreground',
   },
@@ -26,8 +35,13 @@ export const blockVariants = {
     bg: 'bg-primary',
     text: 'text-primary-foreground',
     card: 'bg-primary text-primary-foreground',
+    linkStyle: {
+      '--richtext-link': 'var(--link-on-primary)',
+      '--richtext-link-hover': 'var(--link-on-primary-hover)',
+    } as React.CSSProperties,
+    accent: 'border-primary-foreground',
     iconCircle: 'bg-primary-foreground',
-    iconColor: 'text-primary',
+    iconColor: 'text-primary-foreground',
     title: 'text-primary-foreground',
     footer: 'bg-dark text-white',
   },
@@ -35,8 +49,10 @@ export const blockVariants = {
     bg: 'bg-secondary',
     text: 'text-foreground',
     card: 'bg-secondary text-foreground',
+    linkStyle: undefined as React.CSSProperties | undefined,
+    accent: 'border-primary',
     iconCircle: 'bg-primary',
-    iconColor: 'text-white',
+    iconColor: 'text-foreground',
     title: 'text-foreground',
     footer: 'bg-primary text-foreground',
   },
@@ -44,12 +60,14 @@ export const blockVariants = {
     bg: 'bg-surface border-2 border-secondary',
     text: 'text-foreground',
     card: 'bg-surface text-foreground border-2 border-secondary',
+    linkStyle: undefined as React.CSSProperties | undefined,
+    accent: 'border-primary',
     iconCircle: 'bg-primary',
-    iconColor: 'text-white',
+    iconColor: 'text-foreground',
     title: 'text-foreground',
     footer: 'bg-primary text-foreground',
   },
-} as const
+}
 
 export type BlockVariant = keyof typeof blockVariants
 
@@ -67,3 +85,23 @@ export const styleOptions = [
   { label: { en: 'Secondary', sk: 'Sekundárny' }, value: 'secondary' },
   { label: { en: 'Outline', sk: 'Obrys' }, value: 'outline' },
 ] as const
+
+/** Style options without 'none' — for buttons, badges, etc. */
+export const styleOptionsNoNone = styleOptions.filter((o) => o.value !== 'none')
+
+/**
+ * Button variant styles — bg + text + border for interactive elements.
+ * Use for Gallery "show more", CTA buttons on colored backgrounds, etc.
+ */
+export const buttonVariants = {
+  dark: 'bg-dark text-white border border-dark hover:bg-dark-deep',
+  primary: 'bg-primary text-primary-foreground border border-primary hover:bg-primary/90',
+  secondary: 'bg-secondary text-foreground border border-secondary hover:bg-secondary/80',
+  outline: 'bg-transparent text-foreground border border-foreground hover:bg-secondary',
+} as const
+
+export type ButtonVariant = keyof typeof buttonVariants
+
+export function getButtonVariant(variant?: string | null) {
+  return buttonVariants[(variant as ButtonVariant) || 'outline'] || buttonVariants.outline
+}

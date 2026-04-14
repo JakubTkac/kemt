@@ -308,6 +308,7 @@ export interface Page {
           id?: string | null;
         }[];
         columns?: ('2' | '3' | '4' | '5') | null;
+        buttonStyle?: ('dark' | 'primary' | 'secondary' | 'outline') | null;
         /**
          * Number of rows to show before "Show More".
          */
@@ -1423,6 +1424,7 @@ export interface Article {
               id?: string | null;
             }[];
             columns?: ('2' | '3' | '4' | '5') | null;
+            buttonStyle?: ('dark' | 'primary' | 'secondary' | 'outline') | null;
             /**
              * Number of rows to show before "Show More".
              */
@@ -2654,6 +2656,7 @@ export interface GalleryBlock {
     id?: string | null;
   }[];
   columns?: ('2' | '3' | '4' | '5') | null;
+  buttonStyle?: ('dark' | 'primary' | 'secondary' | 'outline') | null;
   /**
    * Number of rows to show before "Show More".
    */
@@ -3727,8 +3730,8 @@ export interface QuickLinksBlock {
  */
 export interface SectionBlock {
   heading: string;
-  backgroundColor?: ('none' | 'black' | 'darkGray' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
-  customBackgroundColor?: string | null;
+  style?: ('none' | 'dark' | 'primary' | 'secondary' | 'outline') | null;
+  padding?: ('none' | 'sm' | 'default' | 'lg') | null;
   content?: {
     root: {
       type: string;
@@ -4481,8 +4484,8 @@ export interface QuickLinksBlockSelect<T extends boolean = true> {
  */
 export interface SectionBlockSelect<T extends boolean = true> {
   heading?: T;
-  backgroundColor?: T;
-  customBackgroundColor?: T;
+  style?: T;
+  padding?: T;
   content?: T;
   id?: T;
   blockName?: T;
@@ -4500,6 +4503,7 @@ export interface GalleryBlockSelect<T extends boolean = true> {
         id?: T;
       };
   columns?: T;
+  buttonStyle?: T;
   visibleRows?: T;
   id?: T;
   blockName?: T;
