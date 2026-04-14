@@ -88,6 +88,9 @@ const blockComponents = {
   compactCard: dynamic(() =>
     import('@/blocks/CompactCard/Component').then((m) => m.CompactCardBlockComponent),
   ),
+  imageText: dynamic(() =>
+    import('@/blocks/ImageText/Component').then((m) => m.ImageTextBlockComponent),
+  ),
   calendarView: CalendarViewBlockComponent,
 }
 

@@ -1,7 +1,6 @@
 'use client'
 
-import React, { useCallback, useEffect, useState, useTransition } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import React, { useCallback, useState } from 'react'
 import type { Article, ArticleCategory } from '@/payload-types'
 import { ArticleCard } from '@/components/ArticleCard'
 import { ArticlesPagination } from '@/components/ArticlesPagination'
@@ -87,9 +86,6 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
   perPage,
   locale,
 }) => {
-  const router = useRouter()
-  const searchParams = useSearchParams()
-
   const [articles, setArticles] = useState(initialArticles)
   const [totalPages, setTotalPages] = useState(initialTotalPages)
   const [page, setPage] = useState(initialPage)

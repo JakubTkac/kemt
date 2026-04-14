@@ -600,10 +600,6 @@ export interface Page {
          * 1 = world view, 16 = street level, 21 = max zoom
          */
         zoom?: number | null;
-        /**
-         * Map height in pixels (200-800)
-         */
-        height?: number | null;
         mapType?: ('roadmap' | 'satellite') | null;
         /**
          * Text shown on the map marker and used as iframe title (optional)
@@ -617,6 +613,10 @@ export interface Page {
          * Custom display width. Leave empty for full width.
          */
         width?: number | null;
+        /**
+         * Map height in pixels (300-1000)
+         */
+        height?: number | null;
         alignment?: ('left' | 'center' | 'right') | null;
         id?: string | null;
         blockName?: string | null;
@@ -1074,6 +1074,29 @@ export interface Page {
         blockType: 'imageLink';
       }
     | CompactCardBlock
+    | {
+        image: number | Media;
+        imagePosition?: ('left' | 'right') | null;
+        imageWidth?: ('25' | '33' | '40' | '50') | null;
+        content?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'imageText';
+      }
     | {
         items?:
           | {
@@ -1684,10 +1707,6 @@ export interface Article {
              * 1 = world view, 16 = street level, 21 = max zoom
              */
             zoom?: number | null;
-            /**
-             * Map height in pixels (200-800)
-             */
-            height?: number | null;
             mapType?: ('roadmap' | 'satellite') | null;
             /**
              * Text shown on the map marker and used as iframe title (optional)
@@ -1701,6 +1720,10 @@ export interface Article {
              * Custom display width. Leave empty for full width.
              */
             width?: number | null;
+            /**
+             * Map height in pixels (300-1000)
+             */
+            height?: number | null;
             alignment?: ('left' | 'center' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
@@ -1745,6 +1768,7 @@ export interface Article {
         | IconCardBlock
         | EventListBlock
         | ImageLinkBlock
+        | ImageTextBlock
         | TimelineBlock
         | CalendarViewBlock
       )[]
@@ -2135,10 +2159,6 @@ export interface Contact {
              * 1 = world view, 16 = street level, 21 = max zoom
              */
             zoom?: number | null;
-            /**
-             * Map height in pixels (200-800)
-             */
-            height?: number | null;
             mapType?: ('roadmap' | 'satellite') | null;
             /**
              * Text shown on the map marker and used as iframe title (optional)
@@ -2152,6 +2172,10 @@ export interface Contact {
              * Custom display width. Leave empty for full width.
              */
             width?: number | null;
+            /**
+             * Map height in pixels (300-1000)
+             */
+            height?: number | null;
             alignment?: ('left' | 'center' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
@@ -2771,10 +2795,6 @@ export interface MapBlock {
    * 1 = world view, 16 = street level, 21 = max zoom
    */
   zoom?: number | null;
-  /**
-   * Map height in pixels (200-800)
-   */
-  height?: number | null;
   mapType?: ('roadmap' | 'satellite') | null;
   /**
    * Text shown on the map marker and used as iframe title (optional)
@@ -2788,6 +2808,10 @@ export interface MapBlock {
    * Custom display width. Leave empty for full width.
    */
   width?: number | null;
+  /**
+   * Map height in pixels (300-1000)
+   */
+  height?: number | null;
   alignment?: ('left' | 'center' | 'right') | null;
   id?: string | null;
   blockName?: string | null;
@@ -3339,6 +3363,33 @@ export interface ImageLinkBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'imageLink';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageTextBlock".
+ */
+export interface ImageTextBlock {
+  image: number | Media;
+  imagePosition?: ('left' | 'right') | null;
+  imageWidth?: ('25' | '33' | '40' | '50') | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageText';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4169,6 +4220,7 @@ export interface PagesSelect<T extends boolean = true> {
         eventList?: T | EventListBlockSelect<T>;
         imageLink?: T | ImageLinkBlockSelect<T>;
         compactCard?: T | CompactCardBlockSelect<T>;
+        imageText?: T | ImageTextBlockSelect<T>;
         timeline?: T | TimelineBlockSelect<T>;
         calendarView?: T | CalendarViewBlockSelect<T>;
       };
@@ -4528,11 +4580,11 @@ export interface MapBlockSelect<T extends boolean = true> {
   latitude?: T;
   longitude?: T;
   zoom?: T;
-  height?: T;
   mapType?: T;
   markerLabel?: T;
   placeQuery?: T;
   width?: T;
+  height?: T;
   alignment?: T;
   id?: T;
   blockName?: T;
@@ -4777,6 +4829,18 @@ export interface CompactCardBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageTextBlock_select".
+ */
+export interface ImageTextBlockSelect<T extends boolean = true> {
+  image?: T;
+  imagePosition?: T;
+  imageWidth?: T;
+  content?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TimelineBlock_select".
  */
 export interface TimelineBlockSelect<T extends boolean = true> {
@@ -4965,6 +5029,7 @@ export interface ArticlesSelect<T extends boolean = true> {
         iconCard?: T | IconCardBlockSelect<T>;
         eventList?: T | EventListBlockSelect<T>;
         imageLink?: T | ImageLinkBlockSelect<T>;
+        imageText?: T | ImageTextBlockSelect<T>;
         timeline?: T | TimelineBlockSelect<T>;
         calendarView?: T | CalendarViewBlockSelect<T>;
       };

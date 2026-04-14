@@ -223,7 +223,6 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
     hasDragged.current = false
     dragStartX.current = e.clientX
     dragScrollLeft.current = el.scrollLeft
-    el.setPointerCapture(e.pointerId)
     el.style.cursor = 'grabbing'
   }, [])
 
@@ -236,29 +235,23 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
     el.scrollLeft = dragScrollLeft.current - dx
   }, [])
 
-  const handlePointerUp = useCallback((e: React.PointerEvent) => {
+  const handlePointerUp = useCallback(() => {
     const el = scrollRef.current
     if (!el) return
     isDragging.current = false
-    el.releasePointerCapture(e.pointerId)
     el.style.cursor = ''
-  }, [])
+    // Handle click (no drag) — open lightbox
+    if (!hasDragged.current && clickTarget.current !== null) {
+      onImageClick(clickTarget.current % total)
+    }
+    clickTarget.current = null
+  }, [onImageClick, total])
 
   const clickTarget = useRef<number | null>(null)
 
   const handleImagePointerDown = useCallback((index: number) => {
     clickTarget.current = index
   }, [])
-
-  const handleImagePointerUp = useCallback(
-    (index: number) => {
-      if (!hasDragged.current && clickTarget.current === index) {
-        onImageClick(index % total)
-      }
-      clickTarget.current = null
-    },
-    [onImageClick, total],
-  )
 
   if (total === 0) return null
 
@@ -281,7 +274,6 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
             aria-hidden={index < total || index >= total * 2 ? 'true' : undefined}
             className="relative aspect-[4/3] h-[220px] shrink-0 cursor-pointer sm:h-[280px] md:h-[320px] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
             onPointerDown={() => handleImagePointerDown(index)}
-            onPointerUp={() => handleImagePointerUp(index)}
           >
             <Image
               src={getMediaUrl(media.sizes?.medium?.url || media.url, media.updatedAt)}

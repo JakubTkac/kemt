@@ -38,6 +38,7 @@ import { IconCard } from '../../blocks/IconCard/config'
 import { EventList } from '../../blocks/EventList/config'
 import { ImageLink } from '../../blocks/ImageLink/config'
 import { CompactCard } from '../../blocks/CompactCard/config'
+import { ImageText } from '../../blocks/ImageText/config'
 import { Timeline } from '../../blocks/Timeline/config'
 import { CalendarView } from '../../blocks/CalendarView/config'
 import { slugField } from 'payload'
@@ -142,6 +143,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 EventList,
                 ImageLink,
                 CompactCard,
+                ImageText,
                 Timeline,
                 CalendarView,
               ],
