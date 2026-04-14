@@ -9,7 +9,7 @@ module.exports = {
   generateRobotsTxt: true,
   exclude: [
     '/pages-sitemap.xml',
-    '/posts-sitemap.xml',
+    '/articles-sitemap.xml',
     '/contacts-sitemap.xml',
     '/subjects-sitemap.xml',
     '/events-sitemap.xml',
@@ -25,7 +25,7 @@ module.exports = {
     ],
     additionalSitemaps: [
       `${SITE_URL}/sk/pages-sitemap.xml`,
-      `${SITE_URL}/sk/posts-sitemap.xml`,
+      `${SITE_URL}/sk/articles-sitemap.xml`,
       `${SITE_URL}/sk/contacts-sitemap.xml`,
       `${SITE_URL}/sk/subjects-sitemap.xml`,
       `${SITE_URL}/sk/events-sitemap.xml`,

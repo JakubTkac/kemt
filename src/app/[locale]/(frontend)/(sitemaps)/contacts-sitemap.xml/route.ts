@@ -23,7 +23,7 @@ const getContactsSitemap = unstable_cache(
     for (const locale of locales) {
       const results = await payload.find({
         collection: 'contacts',
-        overrideAccess: false,
+        overrideAccess: true,
         depth: 0,
         limit: 1000,
         pagination: false,

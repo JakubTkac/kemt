@@ -23,7 +23,7 @@ const getArticlesSitemap = unstable_cache(
     for (const locale of locales) {
       const results = await payload.find({
         collection: 'articles',
-        overrideAccess: false,
+        overrideAccess: true,
         draft: false,
         depth: 0,
         limit: 1000,
