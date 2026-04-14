@@ -5,29 +5,20 @@ import { toSlug } from '@/utilities/toSlug'
 import { cn } from '@/utilities/ui'
 import { getBlockVariant } from '@/utilities/blockStyles'
 
-const paddings = {
-  none: '',
-  sm: 'py-py-sm',
-  default: 'py-py-md',
-  lg: 'py-py-xl',
-}
-
 export const SectionBlockComponent: React.FC<SectionBlock> = ({
   heading,
   content,
   style = 'none',
-  padding = 'none',
 }) => {
   if (!heading) return null
 
   const id = toSlug(heading)
   const v = getBlockVariant(style)
   const hasBg = style !== 'none'
-  const pad = paddings[padding as keyof typeof paddings] ?? paddings.none
 
   return (
     <div
-      className={cn(hasBg ? v.bg : '', hasBg ? 'py-section' : '', pad)}
+      className={cn(hasBg ? v.bg : '', hasBg ? 'py-section' : '')}
       style={v.linkStyle}
     >
       <div className="container mx-auto px-px-sm">
@@ -43,7 +34,7 @@ export const SectionBlockComponent: React.FC<SectionBlock> = ({
             <a href={`#${id}`}>{heading}</a>
           </h2>
           {content && (
-            <RichText data={content} enableGutter={false} enableProse={!hasBg} />
+            <RichText data={content} enableGutter={false} enableProse={false} />
           )}
         </div>
       </div>

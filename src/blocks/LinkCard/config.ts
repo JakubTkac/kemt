@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 import { link } from '@/fields/link'
 import { iconField } from '@/fields/iconField'
+import { styleOptionsNoNone } from '@/utilities/blockStyles'
 
 export const LinkCard: Block = {
   slug: 'linkCard',
@@ -13,6 +14,19 @@ export const LinkCard: Block = {
   },
   admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
   fields: [
+    {
+      name: 'style',
+      type: 'select',
+      label: { en: 'Style', sk: 'Štýl' },
+      defaultValue: 'secondary',
+      options: [...styleOptionsNoNone],
+      admin: {
+        description: {
+          en: 'With image: styles the text panel. Without image: styles the whole card.',
+          sk: 'S obrázkom: štýluje textový panel. Bez obrázka: štýluje celú kartu.',
+        },
+      },
+    },
     {
       name: 'title',
       type: 'text',

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import type { QuickLinksBlock as QuickLinksBlockType, Media } from '@/payload-types'
 import { ArrowRight } from 'lucide-react'
+import { getBlockVariant } from '@/utilities/blockStyles'
 
 export const QuickLinksBlock: React.FC<QuickLinksBlockType & { locale?: string }> = ({
   title,
@@ -12,34 +13,38 @@ export const QuickLinksBlock: React.FC<QuickLinksBlockType & { locale?: string }
   variant,
   image,
   description,
+  style = 'secondary',
 }) => {
   if (!title || !url) return null
 
   if (variant === 'text') {
+    const v = getBlockVariant(style)
+    const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
+
     return (
       <Link
         href={url}
-        className="group relative flex flex-col bg-secondary overflow-hidden h-full min-h-[200px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className={`group relative flex flex-col overflow-hidden h-full min-h-[200px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${bgOnly || 'bg-card'} ${v.text}`}
       >
         <div className="px-px-md py-py-md">
-          <h3 className="text-block-lg lg:text-block-xl font-bold text-secondary-foreground leading-tight mb-sp-xs">
+          <h3 className={`text-block-lg lg:text-block-xl font-bold leading-tight mb-sp-xs ${v.title}`}>
             {title}
           </h3>
           {description && (
-            <p className="text-block-sm text-secondary-foreground/60 leading-relaxed">{description}</p>
+            <p className="text-block-sm opacity-60 leading-relaxed">{description}</p>
           )}
         </div>
 
         <span
-          className="absolute bottom-0 left-0 inline-flex items-center justify-center w-10 h-10 bg-primary transition-opacity duration-200 group-hover:opacity-0"
+          className={`absolute bottom-0 left-0 inline-flex items-center justify-center w-10 h-10 transition-opacity duration-200 group-hover:opacity-0 ${v.footer.split(' ').slice(0, 1).join('')}`}
           aria-hidden="true"
         >
-          <ArrowRight className="w-5 h-5 text-primary-foreground" />
+          <ArrowRight className={`w-5 h-5 ${v.footer.split(' ').slice(1).join(' ')}`} />
         </span>
 
-        <div className="absolute bottom-0 left-0 right-0 bg-primary flex items-center justify-between px-px-md py-py-xs -translate-x-full transition-transform duration-300 ease-out group-hover:translate-x-0">
-          <span className="text-block-sm font-bold text-primary-foreground">{title}</span>
-          <ArrowRight className="w-5 h-5 text-primary-foreground flex-shrink-0" aria-hidden="true" />
+        <div className={`absolute bottom-0 left-0 right-0 flex items-center justify-between px-px-md py-py-xs -translate-x-full transition-transform duration-300 ease-out group-hover:translate-x-0 ${v.footer}`}>
+          <span className="text-block-sm font-bold">{title}</span>
+          <ArrowRight className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
         </div>
       </Link>
     )

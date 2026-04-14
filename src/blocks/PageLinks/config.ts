@@ -1,6 +1,7 @@
 import type { Block } from 'payload'
 import { link } from '@/fields/link'
 import { iconField } from '@/fields/iconField'
+import { styleOptionsNoNone } from '@/utilities/blockStyles'
 
 export const PageLinks: Block = {
   slug: 'pageLinks',
@@ -14,6 +15,13 @@ export const PageLinks: Block = {
     group: { en: 'Interactive', sk: 'Interaktívne' },
   },
   fields: [
+    {
+      name: 'style',
+      type: 'select',
+      label: { en: 'Style', sk: 'Štýl' },
+      defaultValue: 'secondary',
+      options: [...styleOptionsNoNone],
+    },
     {
       name: 'size',
       type: 'select',

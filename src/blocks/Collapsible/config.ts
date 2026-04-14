@@ -5,6 +5,7 @@ import { FileLink } from '@/blocks/FileLink/config'
 import { Image } from '@/blocks/Image/config'
 import { ContactReference } from '@/blocks/ContactReference/config'
 import { SubjectReference } from '@/blocks/SubjectReference/config'
+import { styleOptionsNoNone } from '@/utilities/blockStyles'
 
 export const Collapsible: Block = {
   slug: 'collapsible',
@@ -16,6 +17,13 @@ export const Collapsible: Block = {
   },
   admin: { group: { en: 'Text', sk: 'Text' } },
   fields: [
+    {
+      name: 'style',
+      type: 'select',
+      label: { en: 'Style', sk: 'Štýl' },
+      defaultValue: 'primaryLight',
+      options: [...styleOptionsNoNone],
+    },
     {
       name: 'title',
       type: 'text',

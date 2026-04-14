@@ -14,6 +14,9 @@ import * as migration_20260414_010838 from './20260414_010838';
 import * as migration_20260414_101508 from './20260414_101508';
 import * as migration_20260414_131354 from './20260414_131354';
 import * as migration_20260414_145755 from './20260414_145755';
+import * as migration_20260414_161651 from './20260414_161651';
+import * as migration_20260414_164940 from './20260414_164940';
+import * as migration_20260414_175133 from './20260414_175133';
 
 export const migrations = [
   {
@@ -94,6 +97,21 @@ export const migrations = [
   {
     up: migration_20260414_145755.up,
     down: migration_20260414_145755.down,
-    name: '20260414_145755'
+    name: '20260414_145755',
+  },
+  {
+    up: migration_20260414_161651.up,
+    down: migration_20260414_161651.down,
+    name: '20260414_161651',
+  },
+  {
+    up: migration_20260414_164940.up,
+    down: migration_20260414_164940.down,
+    name: '20260414_164940',
+  },
+  {
+    up: migration_20260414_175133.up,
+    down: migration_20260414_175133.down,
+    name: '20260414_175133'
   },
 ];

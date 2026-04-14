@@ -45,6 +45,17 @@ export const blockVariants = {
     title: 'text-primary-foreground',
     footer: 'bg-dark text-white',
   },
+  primaryLight: {
+    bg: 'bg-primary/20',
+    text: 'text-foreground',
+    card: 'bg-primary/20 text-foreground',
+    linkStyle: undefined as React.CSSProperties | undefined,
+    accent: 'border-primary',
+    iconCircle: 'bg-primary',
+    iconColor: 'text-foreground',
+    title: 'text-foreground',
+    footer: 'bg-primary text-foreground',
+  },
   secondary: {
     bg: 'bg-secondary',
     text: 'text-foreground',
@@ -82,6 +93,7 @@ export const styleOptions = [
   { label: { en: 'None', sk: 'Žiadny' }, value: 'none' },
   { label: { en: 'Dark', sk: 'Tmavý' }, value: 'dark' },
   { label: { en: 'Primary', sk: 'Primárny' }, value: 'primary' },
+  { label: { en: 'Primary Light', sk: 'Svetlý primárny' }, value: 'primaryLight' },
   { label: { en: 'Secondary', sk: 'Sekundárny' }, value: 'secondary' },
   { label: { en: 'Outline', sk: 'Obrys' }, value: 'outline' },
 ] as const
@@ -96,6 +108,7 @@ export const styleOptionsNoNone = styleOptions.filter((o) => o.value !== 'none')
 export const buttonVariants = {
   dark: 'bg-dark text-white border border-dark hover:bg-dark-deep',
   primary: 'bg-primary text-primary-foreground border border-primary hover:bg-primary/90',
+  primaryLight: 'bg-primary/20 text-foreground border border-primary/40 hover:bg-primary/30',
   secondary: 'bg-secondary text-foreground border border-secondary hover:bg-secondary/80',
   outline: 'bg-transparent text-foreground border border-foreground hover:bg-secondary',
 } as const

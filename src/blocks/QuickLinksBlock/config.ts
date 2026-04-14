@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { styleOptionsNoNone } from '@/utilities/blockStyles'
 
 export const QuickLinksBlock: Block = {
   slug: 'quickLinks',
@@ -41,6 +42,16 @@ export const QuickLinksBlock: Block = {
       label: { en: 'Background Image', sk: 'Obrázok na pozadí' },
       admin: {
         condition: (_, siblingData) => siblingData?.variant === 'image',
+      },
+    },
+    {
+      name: 'style',
+      type: 'select',
+      label: { en: 'Style', sk: 'Štýl' },
+      defaultValue: 'secondary',
+      options: [...styleOptionsNoNone],
+      admin: {
+        condition: (_, siblingData) => siblingData?.variant === 'text',
       },
     },
     {

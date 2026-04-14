@@ -2,6 +2,7 @@ import React from 'react'
 import Link from 'next/link'
 import type { EventListBlock } from '@/payload-types'
 import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
+import { toSlug } from '@/utilities/toSlug'
 
 const monthNames: Record<string, string[]> = {
   sk: [
@@ -28,6 +29,7 @@ function getMonthYear(dateStr: string, locale: string): string {
 }
 
 export const EventListBlockComponent: React.FC<EventListBlock & { locale?: string }> = ({
+  heading,
   events,
   showMonthHeadings = true,
   locale = 'sk',
@@ -53,6 +55,14 @@ export const EventListBlockComponent: React.FC<EventListBlock & { locale?: strin
 
   return (
     <div className="container mx-auto px-px-sm">
+      {heading && (
+        <h2
+          id={toSlug(heading)}
+          className="mb-sp-lg border-l-[length:var(--bar)] border-primary pl-accent-indent text-block-lg md:text-block-xl font-bold text-foreground scroll-mt-28"
+        >
+          <a href={`#${toSlug(heading)}`}>{heading}</a>
+        </h2>
+      )}
       <div className="flex w-full flex-col gap-sp-md">
         {groups.map((group) => (
           <div key={group.label} className="flex w-full flex-col gap-0">

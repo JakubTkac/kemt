@@ -5,7 +5,7 @@ import type { LatestArticlesBlock } from '@/payload-types'
 import { LatestArticlesClient } from './Component.client'
 
 export const LatestArticles: React.FC<LatestArticlesBlock & { locale?: string }> = async (props) => {
-  const { heading, viewAllLabel, viewAllUrl, category, limit, locale } = props
+  const { heading, viewAllLabel, viewAllUrl, category, limit, locale, buttonStyle, cardStyle } = props
 
   const categoryId = typeof category === 'object' ? category.id : category
   if (!categoryId) return null
@@ -35,6 +35,8 @@ export const LatestArticles: React.FC<LatestArticlesBlock & { locale?: string }>
       articles={result.docs}
       categoryTitle={categoryTitle ?? undefined}
       locale={locale}
+      buttonStyle={buttonStyle ?? undefined}
+      cardStyle={cardStyle ?? undefined}
     />
   )
 }

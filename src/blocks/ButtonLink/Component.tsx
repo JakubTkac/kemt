@@ -3,12 +3,7 @@ import Link from 'next/link'
 import type { ButtonLinkBlock as ButtonLinkBlockProps } from '@/payload-types'
 import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
 import { cn } from '@/utilities/ui'
-
-const styleClasses: Record<string, string> = {
-  outline: 'border border-border bg-transparent text-foreground hover:bg-muted',
-  primary: 'bg-primary text-primary-foreground hover:bg-primary/80 border-none',
-  dark: 'bg-foreground text-background hover:bg-muted-foreground border-none',
-}
+import { getButtonVariant } from '@/utilities/blockStyles'
 
 const alignClasses: Record<string, string> = {
   left: 'justify-start',
@@ -36,7 +31,7 @@ export const ButtonLinkBlockComponent: React.FC<ButtonLinkBlockProps> = ({
   const isFullWidth = size === 'full'
   const btnClass = cn(
     'items-center px-px py-py-sm no-underline transition-colors font-medium',
-    styleClasses[style || 'outline'],
+    getButtonVariant(style),
     isFullWidth ? 'flex w-full' : 'inline-flex',
   )
 

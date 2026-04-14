@@ -9,6 +9,7 @@ import * as Separator from '@radix-ui/react-separator'
 import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
 import { DotNav } from '@/components/DotNav'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { getButtonVariant, getBlockVariant } from '@/utilities/blockStyles'
 
 interface LatestArticlesClientProps {
   heading: string
@@ -17,6 +18,8 @@ interface LatestArticlesClientProps {
   articles: Article[]
   categoryTitle?: string
   locale?: string
+  buttonStyle?: string
+  cardStyle?: string
 }
 
 function formatDate(dateString: string): string {
@@ -32,18 +35,20 @@ const articlesPath: Record<string, string> = {
   en: 'articles',
 }
 
-function ArticleCard({ article, locale }: { article: Article; locale?: string }) {
+function ArticleCard({ article, locale, cardStyle }: { article: Article; locale?: string; cardStyle?: string }) {
   const image = article.heroImage as Media | undefined
   const categoryTitle = typeof article.category === 'object' ? article.category.title : null
   const pathSegment = articlesPath[locale || 'sk'] || 'clanky'
+  const v = getBlockVariant(cardStyle || 'secondary')
+  const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
 
   return (
     <Link
       href={`/archive/${pathSegment}/${article.slug}`}
-      className="flex h-full flex-col overflow-hidden border-b-[length:var(--bar-xl)] border-primary bg-card text-card-foreground hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      className={`flex h-full flex-col overflow-hidden border-b-[length:var(--bar-xl)] ${v.accent} ${bgOnly || 'bg-card'} ${v.text} hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
     >
       {/* Image — 2:1 aspect ratio */}
-      <div className="relative aspect-[2/1] bg-primary overflow-hidden">
+      <div className={`relative aspect-[2/1] overflow-hidden ${bgOnly || 'bg-secondary'}`}>
         {image?.url ? (
           <Image
             src={getMediaUrl(image.sizes?.medium?.url || image.url, image.updatedAt)}
@@ -54,14 +59,14 @@ function ArticleCard({ article, locale }: { article: Article; locale?: string })
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-primary-foreground/50 text-6xl font-bold" aria-hidden="true">
+            <span className="text-6xl font-bold opacity-30" aria-hidden="true">
               FEI
             </span>
           </div>
         )}
       </div>
 
-      {/* Content — flex-col justify-between, px-px py-py-md */}
+      {/* Content */}
       <div className="flex flex-1 flex-col justify-between gap-sp px-px py-py-md">
         <h3 className="text-block-base font-semibold leading-snug line-clamp-3">{article.title}</h3>
 
@@ -75,7 +80,7 @@ function ArticleCard({ article, locale }: { article: Article; locale?: string })
                 <Separator.Root
                   decorative
                   orientation="vertical"
-                  className="w-0.5 h-4 bg-primary"
+                  className={`w-0.5 h-4 ${v.accent.replace('border-', 'bg-')}`}
                 />
                 <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
               </div>
@@ -93,8 +98,11 @@ export const LatestArticlesClient: React.FC<LatestArticlesClientProps> = ({
   viewAllUrl,
   articles,
   locale,
+  buttonStyle,
+  cardStyle,
 }) => {
   const [activeMobile, setActiveMobile] = useState(0)
+  const btnClass = `items-center gap-2 px-px-sm py-py-xs rounded text-block-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${getButtonVariant(buttonStyle)}`
 
   return (
     <section className="container mx-auto px-px-sm" aria-labelledby="latest-articles-heading">
@@ -106,7 +114,7 @@ export const LatestArticlesClient: React.FC<LatestArticlesClientProps> = ({
         {viewAllUrl && viewAllLabel && (
           <Link
             href={viewAllUrl}
-            className="hidden sm:inline-flex items-center gap-2 px-px-sm py-py-xs border border-foreground rounded text-block-sm font-medium text-foreground hover:bg-foreground/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 shrink-0"
+            className={`hidden sm:inline-flex shrink-0 ${btnClass}`}
           >
             {viewAllLabel}
           </Link>
@@ -115,7 +123,7 @@ export const LatestArticlesClient: React.FC<LatestArticlesClientProps> = ({
         {viewAllUrl && viewAllLabel && (
           <Link
             href={viewAllUrl}
-            className="sm:hidden inline-flex self-start items-center gap-2 px-px-sm py-py-xs border border-foreground rounded text-block-sm font-medium text-foreground hover:bg-foreground/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className={`sm:hidden inline-flex self-start ${btnClass}`}
           >
             {viewAllLabel}
           </Link>
@@ -125,7 +133,7 @@ export const LatestArticlesClient: React.FC<LatestArticlesClientProps> = ({
       {/* Desktop + Tablet grid: md:2cols, lg:3cols */}
       <div className="hidden h-auto w-full gap-sp md:grid md:grid-cols-2 lg:grid-cols-3">
         {articles.map((article) => (
-          <ArticleCard key={article.id} article={article} locale={locale} />
+          <ArticleCard key={article.id} article={article} locale={locale} cardStyle={cardStyle} />
         ))}
       </div>
 
@@ -140,7 +148,7 @@ export const LatestArticlesClient: React.FC<LatestArticlesClientProps> = ({
           aria-roledescription="slide"
           aria-label={`Article ${activeMobile + 1} of ${articles.length}`}
         >
-          <ArticleCard article={articles[activeMobile]} locale={locale} />
+          <ArticleCard article={articles[activeMobile]} locale={locale} cardStyle={cardStyle} />
         </div>
 
         {/* Dot navigation — left-aligned */}
@@ -156,7 +164,7 @@ export const LatestArticlesClient: React.FC<LatestArticlesClientProps> = ({
         {viewAllUrl && viewAllLabel && (
           <Link
             href={viewAllUrl}
-            className="flex items-center justify-center gap-2 mt-sp-md px-px-sm py-py-xs border border-foreground rounded text-block-sm font-medium text-foreground hover:bg-foreground/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className={`flex justify-center mt-sp-md ${btnClass}`}
           >
             {viewAllLabel}
             <ArrowRight className="w-4 h-4" aria-hidden="true" />

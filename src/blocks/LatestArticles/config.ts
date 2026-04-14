@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { styleOptionsNoNone } from '@/utilities/blockStyles'
 
 export const LatestArticles: Block = {
   slug: 'latestArticles',
@@ -10,6 +11,20 @@ export const LatestArticles: Block = {
   },
   admin: { group: { en: 'References', sk: 'Referencie' } },
   fields: [
+    {
+      name: 'cardStyle',
+      type: 'select',
+      label: { en: 'Card Style', sk: 'Štýl karty' },
+      defaultValue: 'secondary',
+      options: [...styleOptionsNoNone],
+    },
+    {
+      name: 'buttonStyle',
+      type: 'select',
+      label: { en: 'Button Style', sk: 'Štýl tlačidla' },
+      defaultValue: 'outline',
+      options: [...styleOptionsNoNone],
+    },
     {
       name: 'heading',
       type: 'text',

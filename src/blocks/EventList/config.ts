@@ -13,6 +13,18 @@ export const EventList: Block = {
   admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
   fields: [
     {
+      name: 'heading',
+      type: 'text',
+      label: { en: 'Heading', sk: 'Nadpis' },
+      localized: true,
+      admin: {
+        description: {
+          en: 'Optional heading shown above the event list. Creates an anchor for side navigation.',
+          sk: 'Voliteľný nadpis zobrazený nad zoznamom udalostí. Vytvorí kotvu pre bočnú navigáciu.',
+        },
+      },
+    },
+    {
       name: 'showMonthHeadings',
       type: 'checkbox',
       label: { en: 'Show month headings', sk: 'Zobraziť nadpisy mesiacov' },

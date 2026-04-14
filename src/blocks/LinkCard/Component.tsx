@@ -4,6 +4,16 @@ import Link from 'next/link'
 import type { LinkCardBlock, Media } from '@/payload-types'
 import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
 import { Icon } from '@/components/Icon'
+import { getBlockVariant } from '@/utilities/blockStyles'
+
+// Icon variant: main panel + icon panel (slightly darker/contrasting)
+const iconPanelStyles: Record<string, { bg: string; icon: string }> = {
+  dark: { bg: 'bg-dark-deep', icon: 'text-white' },
+  primary: { bg: 'bg-primary/80', icon: 'text-primary-foreground' },
+  primaryLight: { bg: 'bg-primary/40', icon: 'text-foreground' },
+  secondary: { bg: 'bg-border', icon: 'text-foreground' },
+  outline: { bg: 'bg-secondary', icon: 'text-foreground' },
+}
 
 export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string }> = ({
   title,
@@ -11,6 +21,7 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
   image,
   icon,
   link,
+  style = 'secondary',
 }) => {
   if (!title) return null
 
@@ -28,19 +39,21 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
   const hasImage = imageMedia?.url
   const Wrapper = href ? Link : 'div'
   const wrapperProps = href ? { href, ...newTabProps } : {}
+  const v = getBlockVariant(style)
+  const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
 
-  // Image variant: light bg left, image right with hover arrow
+  // Image variant: styled bg left, image right with hover arrow
   if (hasImage) {
     return (
       <Wrapper
         {...(wrapperProps as any)}
         className="group flex h-element-xl items-center overflow-hidden no-underline"
       >
-        <div className="flex h-full w-4/5 flex-col justify-between px-px py-py sm:px-px sm:py-py bg-secondary">
+        <div className={`flex h-full w-4/5 flex-col justify-between px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}>
           <div className="flex flex-col gap-1">
-            <span className="text-block-sm font-semibold text-foreground sm:text-block-lg">{title}</span>
+            <span className={`text-block-sm font-semibold sm:text-block-lg ${v.title}`}>{title}</span>
             {description && (
-              <span className="line-clamp-2 text-block-xs text-muted-foreground sm:text-block-sm">
+              <span className={`line-clamp-2 text-block-xs sm:text-block-sm ${v.text} opacity-60`}>
                 {description}
               </span>
             )}
@@ -75,27 +88,29 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
     )
   }
 
-  // Icon variant: dark bg, white text, icon on right, NO hover animation
+  // Icon variant: styled bg, icon panel on right
+  const ip = iconPanelStyles[style as keyof typeof iconPanelStyles] || iconPanelStyles.secondary
+
   return (
     <Wrapper
       {...(wrapperProps as any)}
       className="group flex h-element-xl items-center overflow-hidden no-underline"
     >
-      <div className="flex h-full w-4/5 flex-col justify-between px-px py-py sm:px-px sm:py-py bg-dark">
+      <div className={`flex h-full w-4/5 flex-col justify-between px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}>
         <div className="flex flex-col gap-1">
-          <span className="text-block-sm font-semibold text-white sm:text-block-lg">{title}</span>
+          <span className={`text-block-sm font-semibold sm:text-block-lg ${v.title}`}>{title}</span>
           {description && (
-            <span className="line-clamp-2 text-block-xs text-white/60 sm:text-block-sm">
+            <span className={`line-clamp-2 text-block-xs sm:text-block-sm ${v.text} opacity-60`}>
               {description}
             </span>
           )}
         </div>
       </div>
-      <div className="flex h-full min-w-element-xl shrink-0 items-center justify-center bg-dark-deep">
+      <div className={`flex h-full min-w-element-xl shrink-0 items-center justify-center ${ip.bg}`}>
         {icon ? (
-          <Icon name={icon} className="h-9 w-9 text-white" />
+          <Icon name={icon} className={`h-9 w-9 ${ip.icon}`} />
         ) : (
-          <svg className="h-9 w-9 text-white" viewBox="0 0 24 24" fill="none">
+          <svg className={`h-9 w-9 ${ip.icon}`} viewBox="0 0 24 24" fill="none">
             <path
               d="M14 6L20 12L14 18"
               stroke="currentColor"

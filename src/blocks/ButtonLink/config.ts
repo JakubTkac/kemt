@@ -1,6 +1,7 @@
 import type { Block } from 'payload'
 
 import { link } from '@/fields/link'
+import { styleOptionsNoNone } from '@/utilities/blockStyles'
 
 export const ButtonLink: Block = {
   slug: 'buttonLink',
@@ -27,11 +28,7 @@ export const ButtonLink: Block = {
           type: 'select',
           defaultValue: 'outline',
           label: { en: 'Style', sk: 'Štýl' },
-          options: [
-            { label: { en: 'Outline', sk: 'Obrys' }, value: 'outline' },
-            { label: { en: 'Filled (primary)', sk: 'Vyplnený (primárna)' }, value: 'primary' },
-            { label: { en: 'Filled (dark)', sk: 'Vyplnený (tmavá)' }, value: 'dark' },
-          ],
+          options: [...styleOptionsNoNone],
           admin: { width: '33%' },
         },
         {

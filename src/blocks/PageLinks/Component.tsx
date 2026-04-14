@@ -3,9 +3,15 @@ import Link from 'next/link'
 import type { PageLinksBlock as PageLinksBlockProps } from '@/payload-types'
 import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
 import { Icon } from '@/components/Icon'
+import { getBlockVariant } from '@/utilities/blockStyles'
 
 const sizeClasses = {
-  xs: { padding: 'px-3 py-2', text: 'text-block-sm font-medium', icon: 'size-icon-xs', gap: 'gap-sp-xs' },
+  xs: {
+    padding: 'px-3 py-2',
+    text: 'text-block-sm font-medium',
+    icon: 'size-icon-xs',
+    gap: 'gap-sp-xs',
+  },
   small: {
     padding: 'px-px py-py-xs',
     text: 'text-block-base font-semibold',
@@ -26,10 +32,19 @@ const sizeClasses = {
   },
 } as const
 
-export const PageLinksBlockComponent: React.FC<PageLinksBlockProps> = ({ items, size }) => {
+export const PageLinksBlockComponent: React.FC<PageLinksBlockProps> = ({
+  items,
+  size,
+  style = 'secondary',
+}) => {
   if (!items || items.length === 0) return null
 
   const s = sizeClasses[(size as keyof typeof sizeClasses) || 'medium'] || sizeClasses.medium
+  const v = getBlockVariant(style)
+  const bgOnly = v.bg
+    .split(' ')
+    .filter((c: string) => !c.startsWith('border'))
+    .join(' ')
 
   return (
     <div className="container mx-auto px-px-sm">
@@ -57,7 +72,7 @@ export const PageLinksBlockComponent: React.FC<PageLinksBlockProps> = ({ items, 
             <Link
               key={item.id || label}
               href={href}
-              className={`group flex items-center justify-between border-l-[length:var(--bar)] border-primary bg-secondary ${s.padding} text-foreground no-underline transition-colors hover:bg-border`}
+              className={`group flex items-center justify-between border-l-[length:var(--bar)] ${v.accent} ${bgOnly || 'bg-surface'} ${s.padding} ${v.text} no-underline transition-opacity hover:opacity-85`}
               {...newTabProps}
             >
               <h3 className={s.text}>{label}</h3>

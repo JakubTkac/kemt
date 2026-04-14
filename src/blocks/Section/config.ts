@@ -33,18 +33,6 @@ export const Section: Block = {
       options: [...styleOptions],
     },
     {
-      name: 'padding',
-      type: 'select',
-      label: { en: 'Padding', sk: 'Odsadenie' },
-      defaultValue: 'none',
-      options: [
-        { label: { en: 'None', sk: 'Žiadne' }, value: 'none' },
-        { label: { en: 'Small', sk: 'Malé' }, value: 'sm' },
-        { label: { en: 'Default', sk: 'Predvolené' }, value: 'default' },
-        { label: { en: 'Large', sk: 'Veľké' }, value: 'lg' },
-      ],
-    },
-    {
       name: 'content',
       type: 'richText',
       localized: true,

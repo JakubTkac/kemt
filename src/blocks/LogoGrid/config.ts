@@ -64,9 +64,6 @@ export const LogoGrid: Block = {
           type: 'text',
           label: { en: 'Description', sk: 'Popis' },
           localized: true,
-          admin: {
-            condition: (data) => data?.showDescriptions === true,
-          },
         },
         {
           name: 'enableLink',

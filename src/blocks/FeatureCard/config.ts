@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 import { link } from '@/fields/link'
 import { blockLexical } from '@/fields/blockLexical'
+import { styleOptionsNoNone } from '@/utilities/blockStyles'
 
 export const FeatureCard: Block = {
   slug: 'featureCard',
@@ -13,6 +14,23 @@ export const FeatureCard: Block = {
   },
   admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
   fields: [
+    {
+      name: 'style',
+      type: 'select',
+      label: { en: 'Style', sk: 'Štýl' },
+      defaultValue: 'secondary',
+      options: [...styleOptionsNoNone],
+    },
+    {
+      name: 'imagePosition',
+      type: 'select',
+      label: { en: 'Image Position', sk: 'Pozícia obrázka' },
+      defaultValue: 'left',
+      options: [
+        { label: { en: 'Left', sk: 'Vľavo' }, value: 'left' },
+        { label: { en: 'Right', sk: 'Vpravo' }, value: 'right' },
+      ],
+    },
     {
       name: 'image',
       type: 'upload',

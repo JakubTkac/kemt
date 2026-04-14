@@ -29,6 +29,10 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ blocks }) => {
       if (block.blockType === 'cta' && block.heading) {
         return [{ heading: block.heading as string, id: toSlug(block.heading as string) }]
       }
+      // Event List block — optional heading
+      if (block.blockType === 'eventList' && block.heading) {
+        return [{ heading: block.heading as string, id: toSlug(block.heading as string) }]
+      }
       return []
     })
 

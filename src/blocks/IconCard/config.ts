@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 import { iconField } from '@/fields/iconField'
 import { blockLexical } from '@/fields/blockLexical'
+import { styleOptionsNoNone } from '@/utilities/blockStyles'
 
 export const IconCard: Block = {
   slug: 'iconCard',
@@ -13,6 +14,13 @@ export const IconCard: Block = {
   },
   admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
   fields: [
+    {
+      name: 'style',
+      type: 'select',
+      label: { en: 'Style', sk: 'Štýl' },
+      defaultValue: 'secondary',
+      options: [...styleOptionsNoNone],
+    },
     iconField({ required: true }),
     {
       name: 'content',

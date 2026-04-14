@@ -199,8 +199,17 @@ export interface Page {
     | {
         text: string;
         level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+        /**
+         * Override the visual size independently of the semantic level.
+         */
+        sizeOverride?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
         alignment?: ('left' | 'center' | 'right') | null;
         style?: ('none' | 'underline' | 'leftBorder') | null;
+        /**
+         * Color of the underline or left border.
+         */
+        accentColor?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+        marginBottom?: ('none' | 'sm' | 'default' | 'lg') | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'heading';
@@ -208,6 +217,10 @@ export interface Page {
     | {
         heading: string;
         description?: string | null;
+        /**
+         * Color of the left border and bottom line.
+         */
+        accentColor?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
         links?:
           | {
               link: {
@@ -237,7 +250,7 @@ export interface Page {
         blockType: 'cta';
       }
     | {
-        style?: ('none' | 'dark' | 'primary' | 'secondary' | 'outline') | null;
+        style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
         padding?: ('none' | 'sm' | 'default' | 'lg') | null;
         columnGap?: ('tight' | 'default' | 'wide') | null;
         columns?:
@@ -308,7 +321,7 @@ export interface Page {
           id?: string | null;
         }[];
         columns?: ('2' | '3' | '4' | '5') | null;
-        buttonStyle?: ('dark' | 'primary' | 'secondary' | 'outline') | null;
+        buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
         /**
          * Number of rows to show before "Show More".
          */
@@ -318,6 +331,7 @@ export interface Page {
         blockType: 'gallery';
       }
     | {
+        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
         title: string;
         /**
          * Optional image displayed in the header (e.g. flag, icon)
@@ -473,7 +487,7 @@ export interface Page {
       }
     | {
         text: string;
-        style?: ('outline' | 'primary' | 'dark') | null;
+        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
         size?: ('full' | 'auto') | null;
         align?: ('left' | 'center' | 'right') | null;
         link?: {
@@ -495,7 +509,7 @@ export interface Page {
         blockType: 'buttonLink';
       }
     | {
-        style: 'info' | 'warning' | 'error' | 'success';
+        style: 'info' | 'warning' | 'error' | 'success' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline';
         content: {
           root: {
             type: string;
@@ -516,6 +530,7 @@ export interface Page {
         blockType: 'banner';
       }
     | {
+        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
         size?: ('xs' | 'small' | 'medium' | 'large') | null;
         items?:
           | {
@@ -656,6 +671,8 @@ export interface Page {
         blockType: 'articleReference';
       }
     | {
+        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+        imagePosition?: ('left' | 'right') | null;
         image: number | Media;
         content?: {
           root: {
@@ -741,6 +758,8 @@ export interface Page {
         blockType: 'barList';
       }
     | {
+        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+        columns?: ('1' | '2') | null;
         items?:
           | {
               /**
@@ -758,11 +777,17 @@ export interface Page {
         blockType: 'testimonial';
       }
     | {
-        backgroundColor?:
+        style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+        padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+        width?: ('contained' | 'full') | null;
+        rounded?: boolean | null;
+        /**
+         * Override the background color independently of the style.
+         */
+        backgroundOverride?:
           | ('none' | 'black' | 'darkGray' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom')
           | null;
         customBackgroundColor?: string | null;
-        padding?: ('default' | 'small' | 'medium' | 'large' | 'xl' | 'none') | null;
         content?: {
           root: {
             type: string;
@@ -783,7 +808,7 @@ export interface Page {
         blockType: 'container';
       }
     | {
-        variant?: ('none' | 'dark' | 'primary' | 'secondary' | 'outline') | null;
+        variant?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
         cards?:
           | {
               /**
@@ -883,6 +908,10 @@ export interface Page {
         blockType: 'noticeCard';
       }
     | {
+        /**
+         * With image: styles the text panel. Without image: styles the whole card.
+         */
+        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
         title: string;
         description?: string | null;
         /**
@@ -961,6 +990,7 @@ export interface Page {
         blockType: 'linkCard';
       }
     | {
+        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
         icon:
           | 'users'
           | 'user'
@@ -1028,6 +1058,10 @@ export interface Page {
         blockType: 'iconCard';
       }
     | {
+        /**
+         * Optional heading shown above the event list. Creates an anchor for side navigation.
+         */
+        heading?: string | null;
         showMonthHeadings?: boolean | null;
         events?:
           | {
@@ -1188,7 +1222,7 @@ export interface Page {
  * via the `definition` "HeroBlock".
  */
 export interface HeroBlock {
-  style?: ('none' | 'dark' | 'primary' | 'secondary' | 'outline') | null;
+  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
   padding?: ('none' | 'sm' | 'default' | 'lg') | null;
   height?: ('compact' | 'default' | 'tall') | null;
   slides?:
@@ -1349,7 +1383,7 @@ export interface Article {
   layout?:
     | (
         | {
-            style?: ('none' | 'dark' | 'primary' | 'secondary' | 'outline') | null;
+            style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
             padding?: ('none' | 'sm' | 'default' | 'lg') | null;
             columnGap?: ('tight' | 'default' | 'wide') | null;
             columns?:
@@ -1380,8 +1414,17 @@ export interface Article {
         | {
             text: string;
             level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+            /**
+             * Override the visual size independently of the semantic level.
+             */
+            sizeOverride?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
             alignment?: ('left' | 'center' | 'right') | null;
             style?: ('none' | 'underline' | 'leftBorder') | null;
+            /**
+             * Color of the underline or left border.
+             */
+            accentColor?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+            marginBottom?: ('none' | 'sm' | 'default' | 'lg') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'heading';
@@ -1424,7 +1467,7 @@ export interface Article {
               id?: string | null;
             }[];
             columns?: ('2' | '3' | '4' | '5') | null;
-            buttonStyle?: ('dark' | 'primary' | 'secondary' | 'outline') | null;
+            buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
             /**
              * Number of rows to show before "Show More".
              */
@@ -1485,6 +1528,7 @@ export interface Article {
             blockType: 'table';
           }
         | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
             title: string;
             /**
              * Optional image displayed in the header (e.g. flag, icon)
@@ -1588,7 +1632,7 @@ export interface Article {
         | CallToActionBlock
         | {
             text: string;
-            style?: ('outline' | 'primary' | 'dark') | null;
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
             size?: ('full' | 'auto') | null;
             align?: ('left' | 'center' | 'right') | null;
             link?: {
@@ -1610,7 +1654,16 @@ export interface Article {
             blockType: 'buttonLink';
           }
         | {
-            style: 'info' | 'warning' | 'error' | 'success';
+            style:
+              | 'info'
+              | 'warning'
+              | 'error'
+              | 'success'
+              | 'dark'
+              | 'primary'
+              | 'primaryLight'
+              | 'secondary'
+              | 'outline';
             content: {
               root: {
                 type: string;
@@ -1631,6 +1684,7 @@ export interface Article {
             blockType: 'banner';
           }
         | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
             size?: ('xs' | 'small' | 'medium' | 'large') | null;
             items?:
               | {
@@ -1827,7 +1881,7 @@ export interface Contact {
   layout?:
     | (
         | {
-            style?: ('none' | 'dark' | 'primary' | 'secondary' | 'outline') | null;
+            style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
             padding?: ('none' | 'sm' | 'default' | 'lg') | null;
             columnGap?: ('tight' | 'default' | 'wide') | null;
             columns?:
@@ -1858,8 +1912,17 @@ export interface Contact {
         | {
             text: string;
             level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+            /**
+             * Override the visual size independently of the semantic level.
+             */
+            sizeOverride?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
             alignment?: ('left' | 'center' | 'right') | null;
             style?: ('none' | 'underline' | 'leftBorder') | null;
+            /**
+             * Color of the underline or left border.
+             */
+            accentColor?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+            marginBottom?: ('none' | 'sm' | 'default' | 'lg') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'heading';
@@ -1947,6 +2010,7 @@ export interface Contact {
             blockType: 'table';
           }
         | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
             title: string;
             /**
              * Optional image displayed in the header (e.g. flag, icon)
@@ -2043,7 +2107,7 @@ export interface Contact {
           }
         | {
             text: string;
-            style?: ('outline' | 'primary' | 'dark') | null;
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
             size?: ('full' | 'auto') | null;
             align?: ('left' | 'center' | 'right') | null;
             link?: {
@@ -2065,7 +2129,16 @@ export interface Contact {
             blockType: 'buttonLink';
           }
         | {
-            style: 'info' | 'warning' | 'error' | 'success';
+            style:
+              | 'info'
+              | 'warning'
+              | 'error'
+              | 'success'
+              | 'dark'
+              | 'primary'
+              | 'primaryLight'
+              | 'secondary'
+              | 'outline';
             content: {
               root: {
                 type: string;
@@ -2086,6 +2159,7 @@ export interface Contact {
             blockType: 'banner';
           }
         | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
             size?: ('xs' | 'small' | 'medium' | 'large') | null;
             items?:
               | {
@@ -2335,6 +2409,7 @@ export interface Subject {
         | MediaBlock
         | TableBlock
         | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
             title: string;
             /**
              * Optional image displayed in the header (e.g. flag, icon)
@@ -2529,7 +2604,7 @@ export interface StudyProgram {
  * via the `definition` "ContentBlock".
  */
 export interface ContentBlock {
-  style?: ('none' | 'dark' | 'primary' | 'secondary' | 'outline') | null;
+  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
   padding?: ('none' | 'sm' | 'default' | 'lg') | null;
   columnGap?: ('tight' | 'default' | 'wide') | null;
   columns?:
@@ -2564,8 +2639,17 @@ export interface ContentBlock {
 export interface HeadingBlock {
   text: string;
   level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+  /**
+   * Override the visual size independently of the semantic level.
+   */
+  sizeOverride?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
   alignment?: ('left' | 'center' | 'right') | null;
   style?: ('none' | 'underline' | 'leftBorder') | null;
+  /**
+   * Color of the underline or left border.
+   */
+  accentColor?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  marginBottom?: ('none' | 'sm' | 'default' | 'lg') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'heading';
@@ -2656,7 +2740,7 @@ export interface GalleryBlock {
     id?: string | null;
   }[];
   columns?: ('2' | '3' | '4' | '5') | null;
-  buttonStyle?: ('dark' | 'primary' | 'secondary' | 'outline') | null;
+  buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
   /**
    * Number of rows to show before "Show More".
    */
@@ -2671,7 +2755,7 @@ export interface GalleryBlock {
  */
 export interface ButtonLinkBlock {
   text: string;
-  style?: ('outline' | 'primary' | 'dark') | null;
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
   size?: ('full' | 'auto') | null;
   align?: ('left' | 'center' | 'right') | null;
   link?: {
@@ -2697,7 +2781,7 @@ export interface ButtonLinkBlock {
  * via the `definition` "BannerBlock".
  */
 export interface BannerBlock {
-  style: 'info' | 'warning' | 'error' | 'success';
+  style: 'info' | 'warning' | 'error' | 'success' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline';
   content: {
     root: {
       type: string;
@@ -2722,6 +2806,7 @@ export interface BannerBlock {
  * via the `definition` "PageLinksBlock".
  */
 export interface PageLinksBlock {
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
   size?: ('xs' | 'small' | 'medium' | 'large') | null;
   items?:
     | {
@@ -2895,6 +2980,10 @@ export interface ContactCategory {
 export interface CallToActionBlock {
   heading: string;
   description?: string | null;
+  /**
+   * Color of the left border and bottom line.
+   */
+  accentColor?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
   links?:
     | {
         link: {
@@ -2928,6 +3017,8 @@ export interface CallToActionBlock {
  * via the `definition` "FeatureCardBlock".
  */
 export interface FeatureCardBlock {
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  imagePosition?: ('left' | 'right') | null;
   image: number | Media;
   content?: {
     root: {
@@ -3025,6 +3116,8 @@ export interface BarListBlock {
  * via the `definition` "TestimonialBlock".
  */
 export interface TestimonialBlock {
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  columns?: ('1' | '2') | null;
   items?:
     | {
         /**
@@ -3046,9 +3139,15 @@ export interface TestimonialBlock {
  * via the `definition` "ContainerBlock".
  */
 export interface ContainerBlock {
-  backgroundColor?: ('none' | 'black' | 'darkGray' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
+  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+  width?: ('contained' | 'full') | null;
+  rounded?: boolean | null;
+  /**
+   * Override the background color independently of the style.
+   */
+  backgroundOverride?: ('none' | 'black' | 'darkGray' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
   customBackgroundColor?: string | null;
-  padding?: ('default' | 'small' | 'medium' | 'large' | 'xl' | 'none') | null;
   content?: {
     root: {
       type: string;
@@ -3073,7 +3172,7 @@ export interface ContainerBlock {
  * via the `definition` "NoticeCardBlock".
  */
 export interface NoticeCardBlock {
-  variant?: ('none' | 'dark' | 'primary' | 'secondary' | 'outline') | null;
+  variant?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
   cards?:
     | {
         /**
@@ -3177,6 +3276,10 @@ export interface NoticeCardBlock {
  * via the `definition` "LinkCardBlock".
  */
 export interface LinkCardBlock {
+  /**
+   * With image: styles the text panel. Without image: styles the whole card.
+   */
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
   title: string;
   description?: string | null;
   /**
@@ -3259,6 +3362,7 @@ export interface LinkCardBlock {
  * via the `definition` "IconCardBlock".
  */
 export interface IconCardBlock {
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
   icon:
     | 'users'
     | 'user'
@@ -3330,6 +3434,10 @@ export interface IconCardBlock {
  * via the `definition` "EventListBlock".
  */
 export interface EventListBlock {
+  /**
+   * Optional heading shown above the event list. Creates an anchor for side navigation.
+   */
+  heading?: string | null;
   showMonthHeadings?: boolean | null;
   events?:
     | {
@@ -3673,6 +3781,8 @@ export interface Form {
  * via the `definition` "LatestArticlesBlock".
  */
 export interface LatestArticlesBlock {
+  cardStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
   heading: string;
   viewAllLabel?: string | null;
   viewAllUrl?: string | null;
@@ -3719,6 +3829,7 @@ export interface QuickLinksBlock {
   url: string;
   variant: 'image' | 'text';
   image?: (number | null) | Media;
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
   description?: string | null;
   id?: string | null;
   blockName?: string | null;
@@ -3730,8 +3841,7 @@ export interface QuickLinksBlock {
  */
 export interface SectionBlock {
   heading: string;
-  style?: ('none' | 'dark' | 'primary' | 'secondary' | 'outline') | null;
-  padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
   content?: {
     root: {
       type: string;
@@ -3858,7 +3968,7 @@ export interface IconBlockBlock {
     | 'image'
     | 'camera'
     | 'video';
-  style?: ('none' | 'dark' | 'primary' | 'secondary' | 'outline') | null;
+  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
   shape?: ('none' | 'circle' | 'square' | 'rounded' | 'diamond' | 'hexagon') | null;
   size?: ('xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
   id?: string | null;
@@ -4351,8 +4461,11 @@ export interface HeroBlockSelect<T extends boolean = true> {
 export interface HeadingBlockSelect<T extends boolean = true> {
   text?: T;
   level?: T;
+  sizeOverride?: T;
   alignment?: T;
   style?: T;
+  accentColor?: T;
+  marginBottom?: T;
   id?: T;
   blockName?: T;
 }
@@ -4363,6 +4476,7 @@ export interface HeadingBlockSelect<T extends boolean = true> {
 export interface CallToActionBlockSelect<T extends boolean = true> {
   heading?: T;
   description?: T;
+  accentColor?: T;
   links?:
     | T
     | {
@@ -4440,6 +4554,8 @@ export interface FormBlockSelect<T extends boolean = true> {
  * via the `definition` "LatestArticlesBlock_select".
  */
 export interface LatestArticlesBlockSelect<T extends boolean = true> {
+  cardStyle?: T;
+  buttonStyle?: T;
   heading?: T;
   viewAllLabel?: T;
   viewAllUrl?: T;
@@ -4474,6 +4590,7 @@ export interface QuickLinksBlockSelect<T extends boolean = true> {
   url?: T;
   variant?: T;
   image?: T;
+  style?: T;
   description?: T;
   id?: T;
   blockName?: T;
@@ -4485,7 +4602,6 @@ export interface QuickLinksBlockSelect<T extends boolean = true> {
 export interface SectionBlockSelect<T extends boolean = true> {
   heading?: T;
   style?: T;
-  padding?: T;
   content?: T;
   id?: T;
   blockName?: T;
@@ -4513,6 +4629,7 @@ export interface GalleryBlockSelect<T extends boolean = true> {
  * via the `definition` "CollapsibleBlock_select".
  */
 export interface CollapsibleBlockSelect<T extends boolean = true> {
+  style?: T;
   title?: T;
   image?: T;
   content?: T;
@@ -4639,6 +4756,7 @@ export interface BannerBlockSelect<T extends boolean = true> {
  * via the `definition` "PageLinksBlock_select".
  */
 export interface PageLinksBlockSelect<T extends boolean = true> {
+  style?: T;
   size?: T;
   items?:
     | T
@@ -4706,6 +4824,8 @@ export interface ArticleReferenceBlockSelect<T extends boolean = true> {
  * via the `definition` "FeatureCardBlock_select".
  */
 export interface FeatureCardBlockSelect<T extends boolean = true> {
+  style?: T;
+  imagePosition?: T;
   image?: T;
   content?: T;
   enableLink?: T;
@@ -4768,6 +4888,8 @@ export interface BarListBlockSelect<T extends boolean = true> {
  * via the `definition` "TestimonialBlock_select".
  */
 export interface TestimonialBlockSelect<T extends boolean = true> {
+  style?: T;
+  columns?: T;
   items?:
     | T
     | {
@@ -4785,9 +4907,12 @@ export interface TestimonialBlockSelect<T extends boolean = true> {
  * via the `definition` "ContainerBlock_select".
  */
 export interface ContainerBlockSelect<T extends boolean = true> {
-  backgroundColor?: T;
-  customBackgroundColor?: T;
+  style?: T;
   padding?: T;
+  width?: T;
+  rounded?: T;
+  backgroundOverride?: T;
+  customBackgroundColor?: T;
   content?: T;
   id?: T;
   blockName?: T;
@@ -4825,6 +4950,7 @@ export interface NoticeCardBlockSelect<T extends boolean = true> {
  * via the `definition` "LinkCardBlock_select".
  */
 export interface LinkCardBlockSelect<T extends boolean = true> {
+  style?: T;
   title?: T;
   description?: T;
   image?: T;
@@ -4845,6 +4971,7 @@ export interface LinkCardBlockSelect<T extends boolean = true> {
  * via the `definition` "IconCardBlock_select".
  */
 export interface IconCardBlockSelect<T extends boolean = true> {
+  style?: T;
   icon?: T;
   content?: T;
   id?: T;
@@ -4855,6 +4982,7 @@ export interface IconCardBlockSelect<T extends boolean = true> {
  * via the `definition` "EventListBlock_select".
  */
 export interface EventListBlockSelect<T extends boolean = true> {
+  heading?: T;
   showMonthHeadings?: T;
   events?:
     | T
@@ -7006,6 +7134,7 @@ export interface SubjectReferenceBlock {
  * via the `definition` "CollapsibleBlock".
  */
 export interface CollapsibleBlock {
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
   title: string;
   /**
    * Optional image displayed in the header (e.g. flag, icon)

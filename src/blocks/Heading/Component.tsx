@@ -2,6 +2,7 @@ import React from 'react'
 import type { HeadingBlock } from '@/payload-types'
 import { cn } from '@/utilities/ui'
 import { toSlug } from '@/utilities/toSlug'
+import { getBlockVariant } from '@/utilities/blockStyles'
 
 const levelStyles: Record<string, string> = {
   h1: 'text-4xl lg:text-5xl font-bold tracking-tight',
@@ -18,26 +19,35 @@ const alignmentStyles: Record<string, string> = {
   right: 'text-right',
 }
 
-const accentAlignmentStyles: Record<string, string> = {
-  left: 'mr-auto',
-  center: 'mx-auto',
-  right: 'ml-auto',
+const margins: Record<string, string> = {
+  none: '',
+  sm: 'pb-4',
+  default: 'pb-8',
+  lg: 'pb-16',
 }
 
 export const HeadingBlockComponent: React.FC<HeadingBlock> = ({
   text,
   level,
+  sizeOverride,
   alignment,
   style,
+  accentColor,
+  marginBottom,
 }) => {
   if (!text) return null
 
   const Tag = (level ?? 'h2') as React.ElementType
   const headingLevel = level ?? 'h2'
+  const visualSize = sizeOverride || headingLevel
   const isAnchored = headingLevel === 'h1' || headingLevel === 'h2'
   const id = isAnchored ? toSlug(text) : undefined
   const effectiveStyle = style || 'none'
   const isLeftBorder = effectiveStyle === 'leftBorder'
+  const v = getBlockVariant(accentColor || 'none')
+  const accentClass = accentColor && accentColor !== 'none' ? v.accent : 'border-primary'
+  const underlineBg = accentColor && accentColor !== 'none' ? v.bg.split(' ')[0] : 'bg-primary'
+  const mb = margins[marginBottom as keyof typeof margins] ?? margins.none
 
   const headingContent = isAnchored ? (
     <a href={`#${id}`}>{text}</a>
@@ -46,20 +56,20 @@ export const HeadingBlockComponent: React.FC<HeadingBlock> = ({
   )
 
   return (
-    <div className={cn('container mx-auto px-px-sm', alignmentStyles[alignment ?? 'left'])}>
+    <div className={cn('container mx-auto px-px-sm', alignmentStyles[alignment ?? 'left'], mb)}>
       <div className="inline-block">
         <Tag
           id={id}
           className={cn(
-            levelStyles[headingLevel],
+            levelStyles[visualSize],
             'text-foreground scroll-mt-28',
-            isLeftBorder && 'border-l-[length:var(--bar)] border-primary pl-accent-indent',
+            isLeftBorder && `border-l-[length:var(--bar)] ${accentClass} pl-accent-indent`,
           )}
         >
           {headingContent}
         </Tag>
         {effectiveStyle === 'underline' && (
-          <div className="h-1 bg-primary mt-sp-sm" />
+          <div className={cn('h-1 mt-sp-sm', underlineBg)} />
         )}
       </div>
     </div>

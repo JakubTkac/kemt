@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { styleOptionsNoNone } from '@/utilities/blockStyles'
 
 export const Testimonial: Block = {
   slug: 'testimonial',
@@ -10,6 +11,23 @@ export const Testimonial: Block = {
   },
   admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
   fields: [
+    {
+      name: 'style',
+      type: 'select',
+      label: { en: 'Style', sk: 'Štýl' },
+      defaultValue: 'secondary',
+      options: [...styleOptionsNoNone],
+    },
+    {
+      name: 'columns',
+      type: 'select',
+      label: { en: 'Layout', sk: 'Rozloženie' },
+      defaultValue: '1',
+      options: [
+        { label: { en: 'Single Column', sk: 'Jeden stĺpec' }, value: '1' },
+        { label: { en: 'Two Columns', sk: 'Dva stĺpce' }, value: '2' },
+      ],
+    },
     {
       name: 'items',
       type: 'array',
