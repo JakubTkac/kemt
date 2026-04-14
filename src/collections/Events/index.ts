@@ -6,6 +6,7 @@ import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { populateMeta } from '../../hooks/populateMeta'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
+import { revalidateEvent, revalidateEventDelete } from './hooks/revalidateEvent'
 
 import {
   MetaDescriptionField,
@@ -67,7 +68,8 @@ export const Events: CollectionConfig = {
   },
   hooks: {
     beforeChange: [populateMeta, ensureUniqueSlug('events'), populatePublishedAt],
-    afterChange: [],
+    afterChange: [revalidateEvent],
+    afterDelete: [revalidateEventDelete],
   },
   fields: [
     {

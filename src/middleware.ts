@@ -33,8 +33,9 @@ export function middleware(request: NextRequest) {
     if (archiveMatch) {
       const fsSegment = archiveRewrites[archiveMatch[1]]
       const rest = archiveMatch[2] || ''
-      const rewrittenPath = `/${pathnameLocale}/archive/${fsSegment}${rest}`
-      return NextResponse.rewrite(new URL(rewrittenPath, request.url))
+      const url = request.nextUrl.clone()
+      url.pathname = `/${pathnameLocale}/archive/${fsSegment}${rest}`
+      return NextResponse.rewrite(url)
     }
     return NextResponse.next()
   }

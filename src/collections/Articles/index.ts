@@ -7,6 +7,7 @@ import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { populateMeta } from '../../hooks/populateMeta'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { articleBlocks } from '../../fields/contentBlocks'
+import { revalidateArticle, revalidateArticleDelete } from './hooks/revalidateArticle'
 
 import {
   MetaDescriptionField,
@@ -133,7 +134,8 @@ export const Articles: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [populatePublishedAt, populateMeta, ensureUniqueSlug('articles')],
-    afterChange: [],
+    afterChange: [revalidateArticle],
+    afterDelete: [revalidateArticleDelete],
   },
   versions: {
     drafts: {

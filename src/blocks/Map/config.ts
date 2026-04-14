@@ -35,45 +35,35 @@ export const Map: Block = {
       },
     },
     {
-      name: 'zoom',
-      type: 'number',
-      label: { en: 'Zoom Level', sk: 'Úroveň priblíženia' },
-      defaultValue: 16,
-      min: 1,
-      max: 21,
-      admin: {
-        description: {
-          en: '1 = world view, 16 = street level, 21 = max zoom',
-          sk: '1 = pohľad na svet, 16 = úroveň ulice, 21 = maximálne priblíženie',
+      type: 'row',
+      fields: [
+        {
+          name: 'zoom',
+          type: 'number',
+          label: { en: 'Zoom Level', sk: 'Úroveň priblíženia' },
+          defaultValue: 16,
+          min: 1,
+          max: 21,
+          admin: {
+            width: '50%',
+            description: {
+              en: '1 = world view, 16 = street level, 21 = max zoom',
+              sk: '1 = pohľad na svet, 16 = úroveň ulice, 21 = maximálne priblíženie',
+            },
+          },
         },
-        width: '33%',
-      },
-    },
-    {
-      name: 'height',
-      type: 'number',
-      label: { en: 'Height (px)', sk: 'Výška (px)' },
-      defaultValue: 600,
-      min: 300,
-      max: 1000,
-      admin: {
-        description: {
-          en: 'Map height in pixels (200-800)',
-          sk: 'Výška mapy v pixeloch (200-800)',
+        {
+          name: 'mapType',
+          type: 'select',
+          label: { en: 'Map Type', sk: 'Typ mapy' },
+          defaultValue: 'roadmap',
+          options: [
+            { label: { en: 'Road Map', sk: 'Cestná mapa' }, value: 'roadmap' },
+            { label: { en: 'Satellite', sk: 'Satelit' }, value: 'satellite' },
+          ],
+          admin: { width: '50%' },
         },
-        width: '33%',
-      },
-    },
-    {
-      name: 'mapType',
-      type: 'select',
-      label: { en: 'Map Type', sk: 'Typ mapy' },
-      defaultValue: 'roadmap',
-      options: [
-        { label: { en: 'Road Map', sk: 'Cestná mapa' }, value: 'roadmap' },
-        { label: { en: 'Satellite', sk: 'Satelit' }, value: 'satellite' },
       ],
-      admin: { width: '33%' },
     },
     {
       name: 'markerLabel',
@@ -111,6 +101,21 @@ export const Map: Block = {
             description: {
               en: 'Custom display width. Leave empty for full width.',
               sk: 'Vlastná šírka zobrazenia. Nechajte prázdne pre plnú šírku.',
+            },
+          },
+        },
+        {
+          name: 'height',
+          type: 'number',
+          label: { en: 'Height (px)', sk: 'Výška (px)' },
+          defaultValue: 600,
+          min: 300,
+          max: 1000,
+          admin: {
+            width: '33%',
+            description: {
+              en: 'Map height in pixels (300-1000)',
+              sk: 'Výška mapy v pixeloch (300-1000)',
             },
           },
         },

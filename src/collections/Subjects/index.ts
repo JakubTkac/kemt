@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
 import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populateMeta } from '../../hooks/populateMeta'
+import { revalidateSubject, revalidateSubjectDelete } from './hooks/revalidateSubject'
 import { authenticated } from '../../access/authenticated'
 import { anyone } from '../../access/anyone'
 import { subjectBlocks } from '../../fields/contentBlocks'
@@ -405,6 +406,7 @@ export const Subjects: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [populateMeta, ensureUniqueSlug('subjects')],
-    afterChange: [],
+    afterChange: [revalidateSubject],
+    afterDelete: [revalidateSubjectDelete],
   },
 }

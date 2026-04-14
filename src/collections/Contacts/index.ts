@@ -5,6 +5,7 @@ import type { FieldHook } from 'payload'
 import { contactBlocks } from '../../fields/contentBlocks'
 import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populateMeta } from '../../hooks/populateMeta'
+import { revalidateContact, revalidateContactDelete } from './hooks/revalidateContact'
 import {
   MetaDescriptionField,
   MetaImageField,
@@ -117,6 +118,7 @@ export const Contacts: CollectionConfig = {
   hooks: {
     beforeChange: [populateMeta, ensureUniqueSlug('contacts')],
     afterChange: [
+      revalidateContact,
       (args) => {
         // Only auto-assign on create, not on every update
         if (args.operation !== 'create') return args.doc
@@ -127,6 +129,7 @@ export const Contacts: CollectionConfig = {
         return args.doc
       },
     ],
+    afterDelete: [revalidateContactDelete],
   },
   admin: {
     useAsTitle: 'fullName',
