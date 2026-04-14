@@ -41,11 +41,12 @@ function ArticleCard({ article, locale, cardStyle }: { article: Article; locale?
   const pathSegment = articlesPath[locale || 'sk'] || 'clanky'
   const v = getBlockVariant(cardStyle || 'secondary')
   const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
+  const isOutline = cardStyle === 'outline'
 
   return (
     <Link
       href={`/archive/${pathSegment}/${article.slug}`}
-      className={`flex h-full flex-col overflow-hidden border-b-[length:var(--bar-xl)] ${v.accent} ${bgOnly || 'bg-card'} ${v.text} hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
+      className={`flex h-full flex-col overflow-hidden border-b-[length:var(--bar-xl)] ${v.accent} ${bgOnly || 'bg-card'} ${v.text} hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${isOutline ? 'border-x border-t border-secondary' : ''}`}
     >
       {/* Image — 2:1 aspect ratio */}
       <div className={`relative aspect-[2/1] overflow-hidden ${bgOnly || 'bg-secondary'}`}>
@@ -73,7 +74,7 @@ function ArticleCard({ article, locale, cardStyle }: { article: Article; locale?
         <div>
           <Separator.Root decorative className="w-full h-[1px] bg-border mb-3" />
 
-          <div className="flex items-center justify-between text-block-sm text-muted-foreground">
+          <div className="flex items-center justify-between text-block-sm opacity-60" style={{ color: 'inherit' }}>
             {categoryTitle && <span>{categoryTitle}</span>}
             {article.publishedAt && (
               <div className="flex items-center gap-2 ml-auto">

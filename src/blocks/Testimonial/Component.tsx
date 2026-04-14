@@ -9,6 +9,7 @@ export const TestimonialBlockComponent: React.FC<TestimonialBlock> = ({ items, s
 
   const v = getBlockVariant(style)
   const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
+  const isOutline = style === 'outline'
   const gridClass = columns === '2' ? 'grid grid-cols-1 md:grid-cols-2 gap-sp-lg' : 'flex flex-col gap-sp-lg'
 
   return (
@@ -20,7 +21,7 @@ export const TestimonialBlockComponent: React.FC<TestimonialBlock> = ({ items, s
           return (
             <div
               key={item.id || i}
-              className={`relative px-px py-py border-b-[length:var(--bar-lg)] sm:px-px-lg ${v.accent} ${bgOnly || 'bg-card'} ${v.text}`}
+              className={`relative px-px py-py border-b-[length:var(--bar-lg)] sm:px-px-lg ${v.accent} ${bgOnly || 'bg-card'} ${v.text} ${isOutline ? 'border-x border-t border-secondary' : ''}`}
             >
               <div className="flex items-center gap-sp mb-sp-sm">
                 <div className={`relative flex h-element w-element min-w-element items-center justify-center overflow-hidden rounded-full md:h-element-lg md:w-element-lg md:min-w-element-lg ${v.iconCircle}`}>

@@ -41,13 +41,14 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
   const wrapperProps = href ? { href, ...newTabProps } : {}
   const v = getBlockVariant(style)
   const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
+  const isOutline = style === 'outline'
 
   // Image variant: styled bg left, image right with hover arrow
   if (hasImage) {
     return (
       <Wrapper
         {...(wrapperProps as any)}
-        className="group flex h-element-xl items-center overflow-hidden no-underline"
+        className={`group flex h-element-xl items-center overflow-hidden no-underline ${isOutline ? 'border-2 border-secondary' : ''}`}
       >
         <div className={`flex h-full w-4/5 flex-col justify-between px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}>
           <div className="flex flex-col gap-1">
@@ -94,7 +95,7 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
   return (
     <Wrapper
       {...(wrapperProps as any)}
-      className="group flex h-element-xl items-center overflow-hidden no-underline"
+      className={`group flex h-element-xl items-center overflow-hidden no-underline ${isOutline ? 'border-2 border-secondary' : ''}`}
     >
       <div className={`flex h-full w-4/5 flex-col justify-between px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}>
         <div className="flex flex-col gap-1">

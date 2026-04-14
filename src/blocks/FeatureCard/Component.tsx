@@ -18,6 +18,7 @@ export const FeatureCardBlockComponent: React.FC<FeatureCardBlock & { locale?: s
   const media = image as Media | undefined
   const v = getBlockVariant(style)
   const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
+  const isOutline = style === 'outline'
   const isRight = imagePosition === 'right'
 
   const href = enableLink
@@ -50,7 +51,7 @@ export const FeatureCardBlockComponent: React.FC<FeatureCardBlock & { locale?: s
     </div>
   )
 
-  const wrapperClass = "flex flex-col overflow-hidden md:flex-row md:min-h-[250px] no-underline"
+  const wrapperClass = `flex flex-col overflow-hidden md:flex-row md:min-h-[250px] no-underline ${isOutline ? 'border-2 border-secondary' : ''}`
 
   return (
     <div className="container mx-auto px-px-sm">

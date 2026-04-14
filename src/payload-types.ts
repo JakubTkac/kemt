@@ -255,7 +255,7 @@ export interface Page {
         columnGap?: ('tight' | 'default' | 'wide') | null;
         columns?:
           | {
-              size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
+              size?: ('oneQuarter' | 'oneThird' | 'half' | 'twoThirds' | 'threeQuarters' | 'full') | null;
               richText?: {
                 root: {
                   type: string;
@@ -416,6 +416,7 @@ export interface Page {
               | 'video'
             )
           | null;
+        iconColor?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'fileLink';
@@ -1388,7 +1389,7 @@ export interface Article {
             columnGap?: ('tight' | 'default' | 'wide') | null;
             columns?:
               | {
-                  size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
+                  size?: ('oneQuarter' | 'oneThird' | 'half' | 'twoThirds' | 'threeQuarters' | 'full') | null;
                   richText?: {
                     root: {
                       type: string;
@@ -1613,6 +1614,7 @@ export interface Article {
                   | 'video'
                 )
               | null;
+            iconColor?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'fileLink';
@@ -1886,7 +1888,7 @@ export interface Contact {
             columnGap?: ('tight' | 'default' | 'wide') | null;
             columns?:
               | {
-                  size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
+                  size?: ('oneQuarter' | 'oneThird' | 'half' | 'twoThirds' | 'threeQuarters' | 'full') | null;
                   richText?: {
                     root: {
                       type: string;
@@ -2095,6 +2097,7 @@ export interface Contact {
                   | 'video'
                 )
               | null;
+            iconColor?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'fileLink';
@@ -2494,6 +2497,7 @@ export interface Subject {
                   | 'video'
                 )
               | null;
+            iconColor?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'fileLink';
@@ -2609,7 +2613,7 @@ export interface ContentBlock {
   columnGap?: ('tight' | 'default' | 'wide') | null;
   columns?:
     | {
-        size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
+        size?: ('oneQuarter' | 'oneThird' | 'half' | 'twoThirds' | 'threeQuarters' | 'full') | null;
         richText?: {
           root: {
             type: string;
@@ -4645,6 +4649,7 @@ export interface FileLinkBlockSelect<T extends boolean = true> {
   label?: T;
   fileInfo?: T;
   icon?: T;
+  iconColor?: T;
   id?: T;
   blockName?: T;
 }
@@ -7105,6 +7110,7 @@ export interface FileLinkBlock {
         | 'video'
       )
     | null;
+  iconColor?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'fileLink';

@@ -7,9 +7,11 @@ import type { ContentBlock as ContentBlockProps } from '@/payload-types'
 
 const colsSpanClasses = {
   full: '12',
+  threeQuarters: '9',
+  twoThirds: '8',
   half: '6',
   oneThird: '4',
-  twoThirds: '8',
+  oneQuarter: '3',
 }
 
 const paddings = {

@@ -12,9 +12,9 @@ import { getBlockVariant } from '@/utilities/blockStyles'
 
 const paddings = {
   none: '',
-  sm: 'px-px-sm py-py-sm',
-  default: 'px-px-sm py-py-md',
-  lg: 'px-px-lg py-py-xl',
+  sm: 'px-px-sm py-6',
+  default: 'px-px-sm py-12',
+  lg: 'px-px-lg py-20',
 }
 
 const heights = {

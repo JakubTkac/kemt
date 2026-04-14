@@ -15,6 +15,10 @@ const columnFields: Field[] = [
     defaultValue: 'oneThird',
     options: [
       {
+        label: { en: 'One Quarter', sk: 'Jedna štvrtina' },
+        value: 'oneQuarter',
+      },
+      {
         label: { en: 'One Third', sk: 'Jedna tretina' },
         value: 'oneThird',
       },
@@ -25,6 +29,10 @@ const columnFields: Field[] = [
       {
         label: { en: 'Two Thirds', sk: 'Dve tretiny' },
         value: 'twoThirds',
+      },
+      {
+        label: { en: 'Three Quarters', sk: 'Tri štvrtiny' },
+        value: 'threeQuarters',
       },
       {
         label: { en: 'Full', sk: 'Celá šírka' },

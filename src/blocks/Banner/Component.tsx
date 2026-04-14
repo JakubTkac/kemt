@@ -41,8 +41,8 @@ export const BannerBlock: React.FC<Props> = ({ className, content, style = 'info
   }
 
   const v = getBlockVariant(style as BlockVariant)
-  // For banner, strip border classes from bg (banner has its own left border)
   const bgOnly = v.bg.split(' ').filter(c => !c.startsWith('border')).join(' ')
+  const isOutline = style === 'outline'
 
   return (
     <div
@@ -50,6 +50,7 @@ export const BannerBlock: React.FC<Props> = ({ className, content, style = 'info
         'block border-l-[length:var(--bar-xl)] px-px py-py',
         v.accent,
         bgOnly || 'bg-surface',
+        isOutline && 'border-y-2 border-r-2 border-y-secondary border-r-secondary',
         className,
       )}
       style={v.linkStyle}
