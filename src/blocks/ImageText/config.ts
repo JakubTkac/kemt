@@ -3,6 +3,7 @@ import { createBlockEditor } from '@/fields/blockLexical'
 
 export const ImageText: Block = {
   slug: 'imageText',
+  imageURL: '/blocks/image-text.svg',
   interfaceName: 'ImageTextBlock',
   labels: {
     singular: { en: 'Image + Text', sk: 'Obrázok + Text' },
