@@ -1,11 +1,11 @@
 'use client'
 
-import React, { useCallback, useState } from 'react'
+import React, { useCallback, useEffect, useState, useTransition } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import type { Article, ArticleCategory } from '@/payload-types'
 import { ArticleCard } from '@/components/ArticleCard'
 import { ArticlesPagination } from '@/components/ArticlesPagination'
-import { Search, X, Rss, CalendarDays } from 'lucide-react'
+import { Search, X, Rss, CalendarDays, Loader2 } from 'lucide-react'
 
 interface ArticleListingClientProps {
   heading: string
@@ -23,6 +23,49 @@ interface ArticleListingClientProps {
   activeSearch: string | null
   activeDateFrom: string | null
   activeDateTo: string | null
+  perPage: number
+  locale: string
+}
+
+interface FetchResult {
+  docs: Article[]
+  totalPages: number
+  page: number
+}
+
+async function fetchArticles(params: {
+  locale: string
+  page: number
+  perPage: number
+  categoryId?: number | null
+  search?: string | null
+  dateFrom?: string | null
+  dateTo?: string | null
+}): Promise<FetchResult> {
+  const qs = new URLSearchParams()
+  qs.set('limit', String(params.perPage))
+  qs.set('page', String(params.page))
+  qs.set('sort', '-publishedAt')
+  qs.set('depth', '1')
+  qs.set('locale', params.locale)
+  qs.set('where[_status][equals]', 'published')
+
+  if (params.categoryId) {
+    qs.set('where[category][equals]', String(params.categoryId))
+  }
+  if (params.search) {
+    qs.set('where[title][like]', params.search)
+  }
+  if (params.dateFrom) {
+    qs.set('where[publishedAt][greater_than_equal]', params.dateFrom)
+  }
+  if (params.dateTo) {
+    qs.set('where[publishedAt][less_than_equal]', params.dateTo + 'T23:59:59')
+  }
+
+  const res = await fetch(`/api/articles?${qs.toString()}`)
+  if (!res.ok) throw new Error('Failed to fetch articles')
+  return res.json()
 }
 
 export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
@@ -33,61 +76,111 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
   datePublishedLabel = 'Dátum publikovania',
   noResultsLabel = 'Žiadne články.',
   rssUrl,
-  articles,
+  articles: initialArticles,
   categories,
-  totalPages,
-  currentPage,
-  activeCategorySlug,
-  activeSearch,
-  activeDateFrom,
-  activeDateTo,
+  totalPages: initialTotalPages,
+  currentPage: initialPage,
+  activeCategorySlug: initialCategorySlug,
+  activeSearch: initialSearch,
+  activeDateFrom: initialDateFrom,
+  activeDateTo: initialDateTo,
+  perPage,
+  locale,
 }) => {
   const router = useRouter()
   const searchParams = useSearchParams()
 
-  const [searchValue, setSearchValue] = useState(activeSearch || '')
-  const [dateFromValue, setDateFromValue] = useState(activeDateFrom || '')
-  const [dateToValue, setDateToValue] = useState(activeDateTo || '')
+  const [articles, setArticles] = useState(initialArticles)
+  const [totalPages, setTotalPages] = useState(initialTotalPages)
+  const [page, setPage] = useState(initialPage)
+  const [categorySlug, setCategorySlug] = useState(initialCategorySlug)
+  const [searchValue, setSearchValue] = useState(initialSearch || '')
+  const [activeSearch, setActiveSearch] = useState(initialSearch)
+  const [dateFromValue, setDateFromValue] = useState(initialDateFrom || '')
+  const [dateToValue, setDateToValue] = useState(initialDateTo || '')
+  const [activeDateFrom, setActiveDateFrom] = useState(initialDateFrom)
+  const [activeDateTo, setActiveDateTo] = useState(initialDateTo)
+  const [loading, setLoading] = useState(false)
 
-  const updateParams = useCallback(
-    (updates: Record<string, string | null>) => {
-      const params = new URLSearchParams(searchParams.toString())
-      for (const [key, value] of Object.entries(updates)) {
-        if (value !== null && value !== '') {
-          params.set(key, value)
-        } else {
-          params.delete(key)
-        }
-      }
-      // Reset to page 1 when any filter changes
-      if (!('page' in updates)) {
-        params.delete('page')
-      }
-      const qs = params.toString()
-      router.push(qs ? `?${qs}` : '?', { scroll: false })
+  // Get category ID from slug
+  const getCategoryId = useCallback(
+    (slug: string | null) => {
+      if (!slug) return null
+      const cat = categories.find((c) => c.slug === slug)
+      return cat?.id ?? null
     },
-    [router, searchParams],
+    [categories],
   )
+
+  // Fetch articles when filters change
+  const doFetch = useCallback(
+    async (opts: {
+      page: number
+      categorySlug: string | null
+      search: string | null
+      dateFrom: string | null
+      dateTo: string | null
+    }) => {
+      setLoading(true)
+      try {
+        const result = await fetchArticles({
+          locale,
+          page: opts.page,
+          perPage,
+          categoryId: getCategoryId(opts.categorySlug),
+          search: opts.search,
+          dateFrom: opts.dateFrom,
+          dateTo: opts.dateTo,
+        })
+        setArticles(result.docs)
+        setTotalPages(result.totalPages)
+        setPage(result.page)
+      } catch {
+        // keep current state on error
+      } finally {
+        setLoading(false)
+      }
+
+      // Update URL without navigation
+      const params = new URLSearchParams()
+      if (opts.categorySlug) params.set('category', opts.categorySlug)
+      if (opts.search) params.set('search', opts.search)
+      if (opts.dateFrom) params.set('startDate', opts.dateFrom)
+      if (opts.dateTo) params.set('endDate', opts.dateTo)
+      if (opts.page > 1) params.set('page', String(opts.page))
+      const qs = params.toString()
+      window.history.replaceState(null, '', qs ? `?${qs}` : window.location.pathname)
+    },
+    [locale, perPage, getCategoryId],
+  )
+
+  const toggleCategory = (slug: string) => {
+    const newSlug = categorySlug === slug ? null : slug
+    setCategorySlug(newSlug)
+    doFetch({ page: 1, categorySlug: newSlug, search: activeSearch, dateFrom: activeDateFrom, dateTo: activeDateTo })
+  }
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    updateParams({ search: searchValue || null })
+    const val = searchValue || null
+    setActiveSearch(val)
+    doFetch({ page: 1, categorySlug, search: val, dateFrom: activeDateFrom, dateTo: activeDateTo })
   }
 
-  const handleDateSubmit = () => {
-    updateParams({
-      startDate: dateFromValue || null,
-      endDate: dateToValue || null,
-    })
+  const handleDateChange = (from: string, to: string) => {
+    setActiveDateFrom(from || null)
+    setActiveDateTo(to || null)
+    doFetch({ page: 1, categorySlug, search: activeSearch, dateFrom: from || null, dateTo: to || null })
   }
 
-  const toggleCategory = (slug: string) => {
-    updateParams({ category: activeCategorySlug === slug ? null : slug })
+  const handlePageChange = (newPage: number) => {
+    doFetch({ page: newPage, categorySlug, search: activeSearch, dateFrom: activeDateFrom, dateTo: activeDateTo })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   // RSS URL for active category
   const activeRssUrl =
-    activeCategorySlug && rssUrl ? `${rssUrl}_${activeCategorySlug}` : rssUrl || null
+    categorySlug && rssUrl ? `${rssUrl}_${categorySlug}` : rssUrl || null
 
   return (
     <section className="container mx-auto px-4">
@@ -138,9 +231,8 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
                 value={dateFromValue}
                 onChange={(e) => {
                   setDateFromValue(e.target.value)
-                  setTimeout(handleDateSubmit, 0)
+                  setTimeout(() => handleDateChange(e.target.value, dateToValue), 0)
                 }}
-                onBlur={handleDateSubmit}
                 className="date-dmy bg-transparent text-base focus:outline-none"
               />
             </div>
@@ -152,9 +244,8 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
                 value={dateToValue}
                 onChange={(e) => {
                   setDateToValue(e.target.value)
-                  setTimeout(handleDateSubmit, 0)
+                  setTimeout(() => handleDateChange(dateFromValue, e.target.value), 0)
                 }}
-                onBlur={handleDateSubmit}
                 className="date-dmy bg-transparent text-base focus:outline-none"
               />
             </div>
@@ -165,7 +256,7 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
       {/* Category pills */}
       <div className="flex flex-wrap items-center gap-2 mt-10 mb-6">
         {categories.map((cat) => {
-          const isActive = activeCategorySlug === cat.slug
+          const isActive = categorySlug === cat.slug
           return (
             <React.Fragment key={cat.id}>
               <button
@@ -196,7 +287,12 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
       </div>
 
       {/* Articles list */}
-      <div className="bg-secondary flex h-fit w-full flex-col gap-6 py-5">
+      <div className={`bg-secondary flex h-fit w-full flex-col gap-6 py-5 transition-opacity ${loading ? 'opacity-50' : ''}`}>
+        {loading && (
+          <div className="flex justify-center py-4">
+            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+          </div>
+        )}
         {articles.length > 0 ? (
           <div className="flex flex-col gap-5 py-6 px-6">
             {articles.map((article) => (
@@ -204,12 +300,12 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
             ))}
           </div>
         ) : (
-          <p className="text-muted-foreground py-8 text-center">{noResultsLabel}</p>
+          !loading && <p className="text-muted-foreground py-8 text-center">{noResultsLabel}</p>
         )}
       </div>
 
       {/* Pagination */}
-      <ArticlesPagination currentPage={currentPage} totalPages={totalPages} />
+      <ArticlesPagination currentPage={page} totalPages={totalPages} onPageChange={handlePageChange} />
     </section>
   )
 }

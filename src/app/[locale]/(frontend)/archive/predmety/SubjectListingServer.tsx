@@ -137,6 +137,7 @@ export const SubjectListingServer: React.FC<Props> = async ({ locale, searchPara
       activeObligation={obligation}
       activeProfile={profile}
       translations={translations}
+      locale={locale}
     />
   )
 }

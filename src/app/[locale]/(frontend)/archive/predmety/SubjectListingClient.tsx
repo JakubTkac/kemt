@@ -1,11 +1,17 @@
 'use client'
 
 import React, { useCallback, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import type { Subject, StudyProgram, CompletionType, SubjectType, ObligationType, SubjectTranslation } from '@/payload-types'
+import type {
+  Subject,
+  StudyProgram,
+  CompletionType,
+  SubjectType,
+  ObligationType,
+  SubjectTranslation,
+} from '@/payload-types'
 import { SubjectCard } from '@/components/SubjectCard'
 import { ArticlesPagination } from '@/components/ArticlesPagination'
-import { Search, X } from 'lucide-react'
+import { Search, X, Loader2 } from 'lucide-react'
 
 interface SubjectListingClientProps {
   subjects: Subject[]
@@ -25,29 +31,68 @@ interface SubjectListingClientProps {
   activeObligation: string | null
   activeProfile: string | null
   translations?: SubjectTranslation
+  locale?: string
+}
+
+async function fetchSubjects(params: {
+  locale: string
+  page: number
+  search?: string | null
+  program?: string | null
+  completion?: string | null
+  type?: string | null
+  semester?: string | null
+  degree?: string | null
+  year?: string | null
+  obligation?: string | null
+  profile?: string | null
+}) {
+  const qs = new URLSearchParams()
+  qs.set('limit', '12')
+  qs.set('page', String(params.page))
+  qs.set('sort', 'code')
+  qs.set('depth', '1')
+  qs.set('locale', params.locale)
+
+  if (params.search) {
+    qs.set('where[or][0][name][like]', params.search)
+    qs.set('where[or][1][code][like]', params.search)
+    qs.set('where[or][2][abbreviation][like]', params.search)
+  }
+  if (params.program) qs.set('where[studyPrograms][equals]', params.program)
+  if (params.completion) qs.set('where[completionType][equals]', params.completion)
+  if (params.type) qs.set('where[subjectType][equals]', params.type)
+  if (params.semester) qs.set('where[semester][equals]', params.semester)
+  if (params.degree) qs.set('where[degreeLevel][equals]', params.degree)
+  if (params.year) qs.set('where[recommendedYear][equals]', params.year)
+  if (params.obligation) qs.set('where[obligationType][equals]', params.obligation)
+  if (params.profile) qs.set('where[profileSubjectType][equals]', params.profile)
+
+  const res = await fetch(`/api/subjects?${qs.toString()}`)
+  if (!res.ok) throw new Error('Failed to fetch subjects')
+  return res.json()
 }
 
 export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
-  subjects,
-  totalPages,
-  currentPage,
+  subjects: initialSubjects,
+  totalPages: initialTotalPages,
+  currentPage: initialPage,
   programs,
   completionTypes,
   subjectTypes,
   obligationTypes,
-  activeSearch,
-  activeProgram,
-  activeCompletion,
-  activeType,
-  activeSemester,
-  activeDegree,
-  activeYear,
-  activeObligation,
-  activeProfile,
+  activeSearch: initialSearch,
+  activeProgram: initialProgram,
+  activeCompletion: initialCompletion,
+  activeType: initialType,
+  activeSemester: initialSemester,
+  activeDegree: initialDegree,
+  activeYear: initialYear,
+  activeObligation: initialObligation,
+  activeProfile: initialProfile,
   translations,
+  locale = 'sk',
 }) => {
-  const router = useRouter()
-  const searchParams = useSearchParams()
   const t = translations || ({} as SubjectTranslation)
 
   const semesters: Record<string, string> = {
@@ -71,34 +116,107 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
     DPP: t.profileDPP || 'Ďalší prof.',
   }
 
-  const [searchValue, setSearchValue] = useState(activeSearch || '')
+  // Local filter state
+  const [subjects, setSubjects] = useState(initialSubjects)
+  const [totalPages, setTotalPages] = useState(initialTotalPages)
+  const [page, setPage] = useState(initialPage)
+  const [loading, setLoading] = useState(false)
 
-  const updateParams = useCallback(
-    (updates: Record<string, string | null>) => {
-      const params = new URLSearchParams(searchParams.toString())
-      for (const [key, value] of Object.entries(updates)) {
-        if (value !== null && value !== '') {
-          params.set(key, value)
-        } else {
-          params.delete(key)
-        }
+  const [searchValue, setSearchValue] = useState(initialSearch || '')
+  const [activeSearch, setActiveSearch] = useState(initialSearch)
+  const [activeProgram, setActiveProgram] = useState(initialProgram)
+  const [activeCompletion, setActiveCompletion] = useState(initialCompletion)
+  const [activeType, setActiveType] = useState(initialType)
+  const [activeSemester, setActiveSemester] = useState(initialSemester)
+  const [activeDegree, setActiveDegree] = useState(initialDegree)
+  const [activeYear, setActiveYear] = useState(initialYear)
+  const [activeObligation, setActiveObligation] = useState(initialObligation)
+  const [activeProfile, setActiveProfile] = useState(initialProfile)
+
+  const doFetch = useCallback(
+    async (filters: {
+      page: number
+      search: string | null
+      program: string | null
+      completion: string | null
+      type: string | null
+      semester: string | null
+      degree: string | null
+      year: string | null
+      obligation: string | null
+      profile: string | null
+    }) => {
+      setLoading(true)
+      try {
+        const result = await fetchSubjects({ locale, ...filters })
+        setSubjects(result.docs)
+        setTotalPages(result.totalPages)
+        setPage(result.page)
+      } catch {
+        // keep current state
+      } finally {
+        setLoading(false)
       }
-      if (!('page' in updates)) {
-        params.delete('page')
-      }
+
+      // Update URL without navigation
+      const params = new URLSearchParams()
+      if (filters.search) params.set('search', filters.search)
+      if (filters.program) params.set('program', filters.program)
+      if (filters.completion) params.set('completion', filters.completion)
+      if (filters.type) params.set('type', filters.type)
+      if (filters.semester) params.set('semester', filters.semester)
+      if (filters.degree) params.set('degree', filters.degree)
+      if (filters.year) params.set('year', filters.year)
+      if (filters.obligation) params.set('obligation', filters.obligation)
+      if (filters.profile) params.set('profile', filters.profile)
+      if (filters.page > 1) params.set('page', String(filters.page))
       const qs = params.toString()
-      router.push(qs ? `?${qs}` : '?', { scroll: false })
+      window.history.replaceState(null, '', qs ? `?${qs}` : window.location.pathname)
     },
-    [router, searchParams],
+    [locale],
   )
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    updateParams({ search: searchValue || null })
+  const currentFilters = () => ({
+    search: activeSearch,
+    program: activeProgram,
+    completion: activeCompletion,
+    type: activeType,
+    semester: activeSemester,
+    degree: activeDegree,
+    year: activeYear,
+    obligation: activeObligation,
+    profile: activeProfile,
+  })
+
+  const updateFilter = (key: string, value: string | null) => {
+    const setters: Record<string, (v: string | null) => void> = {
+      search: setActiveSearch,
+      program: setActiveProgram,
+      completion: setActiveCompletion,
+      type: setActiveType,
+      semester: setActiveSemester,
+      degree: setActiveDegree,
+      year: setActiveYear,
+      obligation: setActiveObligation,
+      profile: setActiveProfile,
+    }
+    setters[key]?.(value)
+    const filters = { ...currentFilters(), [key]: value }
+    doFetch({ page: 1, ...filters })
   }
 
   const togglePill = (key: string, value: string, active: string | null) => {
-    updateParams({ [key]: active === value ? null : value })
+    updateFilter(key, active === value ? null : value)
+  }
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    updateFilter('search', searchValue || null)
+  }
+
+  const handlePageChange = (newPage: number) => {
+    doFetch({ page: newPage, ...currentFilters() })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const pillClass = (isActive: boolean) =>
@@ -110,7 +228,9 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
 
   return (
     <section className="container mx-auto px-4">
-      <h1 className="text-3xl lg:text-4xl font-bold text-foreground mb-6">{t.listingHeading || 'Predmety'}</h1>
+      <h1 className="text-3xl lg:text-4xl font-bold text-foreground mb-6">
+        {t.listingHeading || 'Predmety'}
+      </h1>
 
       {/* Filters */}
       <div className="flex w-full flex-col border-b pb-8 gap-6">
@@ -136,10 +256,12 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
         <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           <select
             value={activeProgram || ''}
-            onChange={(e) => updateParams({ program: e.target.value || null })}
+            onChange={(e) => updateFilter('program', e.target.value || null)}
             className="h-14 bg-secondary px-4 text-base"
           >
-            <option value="">{t.programFilter || 'Študijný program'}: {t.allOption || 'Všetky'}</option>
+            <option value="">
+              {t.programFilter || 'Študijný program'}: {t.allOption || 'Všetky'}
+            </option>
             {programs.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.title}
@@ -149,10 +271,12 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
 
           <select
             value={activeCompletion || ''}
-            onChange={(e) => updateParams({ completion: e.target.value || null })}
+            onChange={(e) => updateFilter('completion', e.target.value || null)}
             className="h-14 bg-secondary px-4 text-base"
           >
-            <option value="">{t.completionTypeFilter || 'Typ ukončenia'}: {t.allOption || 'Všetky'}</option>
+            <option value="">
+              {t.completionTypeFilter || 'Typ ukončenia'}: {t.allOption || 'Všetky'}
+            </option>
             {completionTypes.map((ct) => (
               <option key={ct.id} value={ct.id}>
                 {ct.title}
@@ -162,10 +286,12 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
 
           <select
             value={activeType || ''}
-            onChange={(e) => updateParams({ type: e.target.value || null })}
+            onChange={(e) => updateFilter('type', e.target.value || null)}
             className="h-14 bg-secondary px-4 text-base"
           >
-            <option value="">{t.subjectTypeFilter || 'Typ predmetu'}: {t.allOption || 'Všetky'}</option>
+            <option value="">
+              {t.subjectTypeFilter || 'Typ predmetu'}: {t.allOption || 'Všetky'}
+            </option>
             {subjectTypes.map((st) => (
               <option key={st.id} value={st.id}>
                 {st.title}
@@ -175,10 +301,12 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
 
           <select
             value={activeObligation || ''}
-            onChange={(e) => updateParams({ obligation: e.target.value || null })}
+            onChange={(e) => updateFilter('obligation', e.target.value || null)}
             className="h-14 bg-secondary px-4 text-base"
           >
-            <option value="">{t.obligationTypeFilter || 'Typ povinnosti'}: {t.allOption || 'Všetky'}</option>
+            <option value="">
+              {t.obligationTypeFilter || 'Typ povinnosti'}: {t.allOption || 'Všetky'}
+            </option>
             {obligationTypes.map((ot) => (
               <option key={ot.id} value={ot.id}>
                 {ot.title}
@@ -189,7 +317,9 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
 
         {/* Pills row */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-foreground mr-2">{t.semesterFilter || 'Semester'}:</span>
+          <span className="text-sm font-medium text-foreground mr-2">
+            {t.semesterFilter || 'Semester'}:
+          </span>
           {(['ZS', 'LS', 'ZS_LS'] as const).map((sem) => (
             <button
               key={sem}
@@ -202,7 +332,9 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
             </button>
           ))}
 
-          <span className="text-sm font-medium text-foreground ml-4 mr-2">{t.degreeFilter || 'Stupeň'}:</span>
+          <span className="text-sm font-medium text-foreground ml-4 mr-2">
+            {t.degreeFilter || 'Stupeň'}:
+          </span>
           {(['1', '2', '3'] as const).map((deg) => (
             <button
               key={deg}
@@ -215,7 +347,9 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
             </button>
           ))}
 
-          <span className="text-sm font-medium text-foreground ml-4 mr-2">{t.yearFilter || 'Ročník'}:</span>
+          <span className="text-sm font-medium text-foreground ml-4 mr-2">
+            {t.yearFilter || 'Ročník'}:
+          </span>
           {(['1', '2', '3', ...(activeDegree === '3' ? ['4'] : [])] as const).map((yr) => (
             <button
               key={yr}
@@ -228,7 +362,9 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
             </button>
           ))}
 
-          <span className="text-sm font-medium text-foreground ml-4 mr-2">{t.profileFilter || 'Profilový predmet'}:</span>
+          <span className="text-sm font-medium text-foreground ml-4 mr-2">
+            {t.profileFilter || 'Profilový predmet'}:
+          </span>
           {(['PP', 'DPP'] as const).map((pr) => (
             <button
               key={pr}
@@ -244,19 +380,38 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
       </div>
 
       {/* Subject grid */}
-      <div className="bg-secondary flex h-fit w-full flex-col gap-4 py-5 mt-6">
+      <div
+        className={`bg-secondary flex h-fit w-full flex-col gap-4 py-5 mt-6 transition-opacity ${loading ? 'opacity-50' : ''}`}
+      >
+        {loading && (
+          <div className="flex justify-center py-4">
+            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+          </div>
+        )}
         {subjects.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 px-4">
             {subjects.map((subject) => (
-              <SubjectCard key={subject.id} subject={subject} creditsShort={t?.creditsShort || 'kr.'} />
+              <SubjectCard
+                key={subject.id}
+                subject={subject}
+                creditsShort={t?.creditsShort || 'kr.'}
+              />
             ))}
           </div>
         ) : (
-          <p className="text-muted-foreground py-8 text-center">{t.noResults || 'Žiadne predmety.'}</p>
+          !loading && (
+            <p className="text-muted-foreground py-8 text-center">
+              {t.noResults || 'Žiadne predmety.'}
+            </p>
+          )
         )}
       </div>
 
-      <ArticlesPagination currentPage={currentPage} totalPages={totalPages} />
+      <ArticlesPagination
+        currentPage={page}
+        totalPages={totalPages}
+        onPageChange={handlePageChange}
+      />
     </section>
   )
 }

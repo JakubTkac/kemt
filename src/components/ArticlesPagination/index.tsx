@@ -1,31 +1,24 @@
 'use client'
 
 import React from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
 
 interface ArticlesPaginationProps {
   currentPage: number
   totalPages: number
+  onPageChange?: (page: number) => void
 }
 
 export const ArticlesPagination: React.FC<ArticlesPaginationProps> = ({
   currentPage,
   totalPages,
+  onPageChange,
 }) => {
-  const router = useRouter()
-  const searchParams = useSearchParams()
-
   if (totalPages <= 1) return null
 
   const goToPage = (page: number) => {
-    const params = new URLSearchParams(searchParams.toString())
-    if (page <= 1) {
-      params.delete('page')
-    } else {
-      params.set('page', String(page))
+    if (onPageChange) {
+      onPageChange(page)
     }
-    const qs = params.toString()
-    router.push(qs ? `?${qs}` : '?', { scroll: true })
   }
 
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1)

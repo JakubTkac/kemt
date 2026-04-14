@@ -99,6 +99,8 @@ export const ArticleListingBlockComponent: React.FC<Props> = async (props) => {
       activeSearch={searchQuery}
       activeDateFrom={dateFrom}
       activeDateTo={dateTo}
+      perPage={perPage ?? 12}
+      locale={locale || 'sk'}
     />
   )
 }
