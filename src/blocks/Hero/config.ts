@@ -20,6 +20,16 @@ export const Hero: Block = {
       options: [...styleOptions],
     },
     {
+      name: 'width',
+      type: 'select',
+      label: { en: 'Width', sk: 'Šírka' },
+      defaultValue: 'full',
+      options: [
+        { label: { en: 'Full Width', sk: 'Plná šírka' }, value: 'full' },
+        { label: { en: 'Contained', sk: 'Obmedzená' }, value: 'contained' },
+      ],
+    },
+    {
       name: 'padding',
       type: 'select',
       label: { en: 'Padding', sk: 'Odsadenie' },

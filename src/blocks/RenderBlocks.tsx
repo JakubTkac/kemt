@@ -100,6 +100,21 @@ const blockComponents = {
 // Blocks that should render full-bleed without vertical margin
 const fullBleedBlocks: string[] = ['hero']
 
+// Blocks that should always be wrapped in a container (contained width)
+const containedBlocks = new Set([
+  'collapsible',
+  'banner',
+  'image',
+  'mediaBlock',
+  'fileLink',
+  'quickLinks',
+  'iconCard',
+  'linkCard',
+  'compactCard',
+  'imageText',
+  'calendarView',
+])
+
 export const RenderBlocks: React.FC<{
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   blocks: Page['layout'][0][] | { blockType: string; [key: string]: any }[]
@@ -123,11 +138,19 @@ export const RenderBlocks: React.FC<{
 
             if (Block) {
               const isFullBleed = fullBleedBlocks.includes(blockType)
+              const isContained = containedBlocks.has(blockType)
 
               return (
                 <div className={isFullBleed ? '' : 'my-16'} key={index}>
-                  {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                  <Block {...(block as any)} disableInnerContainer article={article} contact={contact} locale={locale} searchParams={searchParams} />
+                  {isContained ? (
+                    <div className="container mx-auto px-px-sm">
+                      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                      <Block {...(block as any)} disableInnerContainer article={article} contact={contact} locale={locale} searchParams={searchParams} />
+                    </div>
+                  ) : (
+                    /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+                    <Block {...(block as any)} disableInnerContainer article={article} contact={contact} locale={locale} searchParams={searchParams} />
+                  )}
                 </div>
               )
             }

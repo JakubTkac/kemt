@@ -1224,6 +1224,7 @@ export interface Page {
  */
 export interface HeroBlock {
   style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  width?: ('full' | 'contained') | null;
   padding?: ('none' | 'sm' | 'default' | 'lg') | null;
   height?: ('compact' | 'default' | 'tall') | null;
   slides?:
@@ -4443,6 +4444,7 @@ export interface PagesSelect<T extends boolean = true> {
  */
 export interface HeroBlockSelect<T extends boolean = true> {
   style?: T;
+  width?: T;
   padding?: T;
   height?: T;
   slides?:

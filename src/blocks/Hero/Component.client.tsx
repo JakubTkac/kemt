@@ -28,7 +28,7 @@ interface HeroClientProps {
 }
 
 export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
-  const { slides, style = 'primary', padding = 'none', height = 'default' } = block
+  const { slides, style = 'primary', width = 'full', padding = 'none', height = 'default' } = block
   const [current, setCurrent] = useState(0)
   const [videoPaused, setVideoPaused] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -102,84 +102,86 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
   }
 
   return (
-    <section className={v.card} aria-roledescription="carousel" aria-label="Hero banner">
-      <VisuallyHidden.Root aria-live="polite" aria-atomic="true">
-        Slide {current + 1} of {total}
-      </VisuallyHidden.Root>
+    <section className={width === 'contained' ? 'container mx-auto px-px-sm' : ''} aria-roledescription="carousel" aria-label="Hero banner">
+      <div className={v.card}>
+        <VisuallyHidden.Root aria-live="polite" aria-atomic="true">
+          Slide {current + 1} of {total}
+        </VisuallyHidden.Root>
 
-      <div {...slideProps}>
-        <div className={`container mx-auto ${pad || 'px-px-sm'}`}>
-          <div className={`xl:flex ${h}`}>
-            {/* Text — full width on mobile/tablet, half on desktop */}
-            <div className="xl:w-1/2 xl:flex xl:flex-col xl:justify-between xl:py-16 xl:pr-12">
-              {/* Mobile dot nav */}
-              <div className="md:hidden pt-4">
-                <DotNav
-                  total={total}
-                  active={current}
-                  onSelect={goTo}
-                  variant="inverted"
-                  ariaLabel="Slide navigation"
-                  className="pb-4"
-                />
-              </div>
-
-              <div className="xl:flex-1">
-                {slide.content && (
-                  <RichText
-                    data={slide.content}
-                    enableGutter={false}
-                    enableProse={false}
-                    className={`${v.text} [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mb-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mb-3 [&_p]:text-sm [&_p]:opacity-80 [&_a]:underline md:[&_h1]:text-3xl md:[&_h2]:text-2xl md:[&_p]:text-base xl:[&_h1]:text-4xl`}
+        <div {...slideProps}>
+          <div className={`container mx-auto ${pad || 'px-px-sm'}`}>
+            <div className={`xl:flex ${h}`}>
+              {/* Text — full width on mobile/tablet, half on desktop */}
+              <div className="xl:w-1/2 xl:flex xl:flex-col xl:justify-between xl:py-16 xl:pr-12">
+                {/* Mobile dot nav */}
+                <div className="md:hidden pt-4">
+                  <DotNav
+                    total={total}
+                    active={current}
+                    onSelect={goTo}
+                    variant="inverted"
+                    ariaLabel="Slide navigation"
+                    className="pb-4"
                   />
-                )}
+                </div>
+
+                <div className="xl:flex-1">
+                  {slide.content && (
+                    <RichText
+                      data={slide.content}
+                      enableGutter={false}
+                      enableProse={false}
+                      className={`${v.text} [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mb-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mb-3 [&_p]:text-sm [&_p]:opacity-80 [&_a]:underline md:[&_h1]:text-3xl md:[&_h2]:text-2xl md:[&_p]:text-base xl:[&_h1]:text-4xl`}
+                    />
+                  )}
+                </div>
+
+                {/* Arrow nav — tablet and desktop only */}
+                <div className="hidden md:block pt-8 pb-6 xl:pb-0">
+                  {renderArrows()}
+                </div>
               </div>
 
-              {/* Arrow nav — tablet and desktop only */}
-              <div className="hidden md:block pt-8 pb-6 xl:pb-0">
-                {renderArrows()}
-              </div>
-            </div>
-
-            {/* Media — rendered ONCE, responsive sizing via CSS */}
-            <div className="relative w-full aspect-[16/9] md:aspect-[2/1] xl:aspect-auto xl:w-1/2 overflow-hidden order-first xl:order-last">
-              {isVideo && media?.url ? (
-                <>
-                  <video
-                    ref={videoRef}
+              {/* Media — rendered ONCE, responsive sizing via CSS */}
+              <div className="relative w-full aspect-[16/9] md:aspect-[2/1] xl:aspect-auto xl:w-1/2 overflow-hidden order-first xl:order-last">
+                {isVideo && media?.url ? (
+                  <>
+                    <video
+                      ref={videoRef}
+                      src={media.url}
+                      className="h-full w-full object-cover"
+                      autoPlay={slide.videoAutoplay ?? true}
+                      muted
+                      loop
+                      playsInline
+                      aria-label={media.alt || 'Hero video'}
+                    >
+                      <track kind="captions" default />
+                    </video>
+                    <button
+                      onClick={toggleVideo}
+                      className="absolute bottom-4 right-4 z-10 w-10 h-10 bg-primary-foreground/60 text-surface rounded-full flex items-center justify-center hover:bg-primary-foreground/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface focus-visible:ring-offset-2"
+                      aria-label={videoPaused ? 'Play video' : 'Pause video'}
+                    >
+                      {videoPaused ? (
+                        <Play className="w-5 h-5" aria-hidden="true" />
+                      ) : (
+                        <Pause className="w-5 h-5" aria-hidden="true" />
+                      )}
+                    </button>
+                  </>
+                ) : media?.url ? (
+                  <NextImage
                     src={media.url}
-                    className="h-full w-full object-cover"
-                    autoPlay={slide.videoAutoplay ?? true}
-                    muted
-                    loop
-                    playsInline
-                    aria-label={media.alt || 'Hero video'}
-                  >
-                    <track kind="captions" default />
-                  </video>
-                  <button
-                    onClick={toggleVideo}
-                    className="absolute bottom-4 right-4 z-10 w-10 h-10 bg-primary-foreground/60 text-surface rounded-full flex items-center justify-center hover:bg-primary-foreground/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface focus-visible:ring-offset-2"
-                    aria-label={videoPaused ? 'Play video' : 'Pause video'}
-                  >
-                    {videoPaused ? (
-                      <Play className="w-5 h-5" aria-hidden="true" />
-                    ) : (
-                      <Pause className="w-5 h-5" aria-hidden="true" />
-                    )}
-                  </button>
-                </>
-              ) : media?.url ? (
-                <NextImage
-                  src={media.url}
-                  alt={getMediaAlt(media)}
-                  fill
-                  className="object-cover"
-                  priority
-                  fetchPriority="high"
-                  sizes="(min-width: 1280px) 50vw, 100vw"
-                />
-              ) : null}
+                    alt={getMediaAlt(media)}
+                    fill
+                    className="object-cover"
+                    priority
+                    fetchPriority="high"
+                    sizes="(min-width: 1280px) 50vw, 100vw"
+                  />
+                ) : null}
+              </div>
             </div>
           </div>
         </div>
