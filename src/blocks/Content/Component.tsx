@@ -1,38 +1,58 @@
 import { cn } from '@/utilities/ui'
 import React from 'react'
 import RichText from '@/components/RichText'
+import { getBlockVariant } from '@/utilities/blockStyles'
 
 import type { ContentBlock as ContentBlockProps } from '@/payload-types'
 
-export const ContentBlock: React.FC<ContentBlockProps> = (props) => {
-  const { columns } = props
+const colsSpanClasses = {
+  full: '12',
+  half: '6',
+  oneThird: '4',
+  twoThirds: '8',
+}
 
-  const colsSpanClasses = {
-    full: '12',
-    half: '6',
-    oneThird: '4',
-    twoThirds: '8',
-  }
+const paddings = {
+  none: '',
+  sm: 'py-py-sm px-px-sm',
+  default: 'py-py-md px-px-md',
+  lg: 'py-py-xl px-px-lg',
+}
+
+const gaps = {
+  tight: 'gap-y-4 gap-x-8',
+  default: 'gap-y-8 gap-x-16',
+  wide: 'gap-y-12 gap-x-24',
+}
+
+export const ContentBlock: React.FC<ContentBlockProps> = (props) => {
+  const { columns, style = 'none', padding = 'none', columnGap = 'default' } = props
+
+  const v = getBlockVariant(style)
+  const pad = paddings[padding as keyof typeof paddings] ?? paddings.none
+  const gap = gaps[columnGap as keyof typeof gaps] || gaps.default
 
   return (
-    <div className="container mx-auto px-px-sm">
-      <div className="grid grid-cols-4 lg:grid-cols-12 gap-y-8 gap-x-16">
-        {columns &&
-          columns.length > 0 &&
-          columns.map((col, index) => {
-            const { richText, size } = col
+    <div className={cn(v.bg && v.bg, v.text, pad)}>
+      <div className="container mx-auto px-px-sm">
+        <div className={cn('grid grid-cols-4 lg:grid-cols-12', gap)}>
+          {columns &&
+            columns.length > 0 &&
+            columns.map((col, index) => {
+              const { richText, size } = col
 
-            return (
-              <div
-                className={cn(`col-span-4 lg:col-span-${colsSpanClasses[size!]}`, {
-                  'md:col-span-2': size !== 'full',
-                })}
-                key={index}
-              >
-                {richText && <RichText data={richText} enableGutter={false} />}
-              </div>
-            )
-          })}
+              return (
+                <div
+                  className={cn(`col-span-4 lg:col-span-${colsSpanClasses[size!]}`, {
+                    'md:col-span-2': size !== 'full',
+                  })}
+                  key={index}
+                >
+                  {richText && <RichText data={richText} enableGutter={false} />}
+                </div>
+              )
+            })}
+        </div>
       </div>
     </div>
   )

@@ -237,6 +237,9 @@ export interface Page {
         blockType: 'cta';
       }
     | {
+        style?: ('none' | 'dark' | 'primary' | 'secondary' | 'outline') | null;
+        padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+        columnGap?: ('tight' | 'default' | 'wide') | null;
         columns?:
           | {
               size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
@@ -779,7 +782,7 @@ export interface Page {
         blockType: 'container';
       }
     | {
-        variant?: ('dark' | 'primary' | 'secondary' | 'outline') | null;
+        variant?: ('none' | 'dark' | 'primary' | 'secondary' | 'outline') | null;
         cards?:
           | {
               /**
@@ -1184,6 +1187,9 @@ export interface Page {
  * via the `definition` "HeroBlock".
  */
 export interface HeroBlock {
+  style?: ('none' | 'dark' | 'primary' | 'secondary' | 'outline') | null;
+  padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+  height?: ('compact' | 'default' | 'tall') | null;
   slides?:
     | {
         content: {
@@ -1342,6 +1348,9 @@ export interface Article {
   layout?:
     | (
         | {
+            style?: ('none' | 'dark' | 'primary' | 'secondary' | 'outline') | null;
+            padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+            columnGap?: ('tight' | 'default' | 'wide') | null;
             columns?:
               | {
                   size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
@@ -1816,6 +1825,9 @@ export interface Contact {
   layout?:
     | (
         | {
+            style?: ('none' | 'dark' | 'primary' | 'secondary' | 'outline') | null;
+            padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+            columnGap?: ('tight' | 'default' | 'wide') | null;
             columns?:
               | {
                   size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
@@ -2515,6 +2527,9 @@ export interface StudyProgram {
  * via the `definition` "ContentBlock".
  */
 export interface ContentBlock {
+  style?: ('none' | 'dark' | 'primary' | 'secondary' | 'outline') | null;
+  padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+  columnGap?: ('tight' | 'default' | 'wide') | null;
   columns?:
     | {
         size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
@@ -3055,7 +3070,7 @@ export interface ContainerBlock {
  * via the `definition` "NoticeCardBlock".
  */
 export interface NoticeCardBlock {
-  variant?: ('dark' | 'primary' | 'secondary' | 'outline') | null;
+  variant?: ('none' | 'dark' | 'primary' | 'secondary' | 'outline') | null;
   cards?:
     | {
         /**
@@ -3840,7 +3855,7 @@ export interface IconBlockBlock {
     | 'image'
     | 'camera'
     | 'video';
-  style?: ('dark' | 'primary' | 'secondary' | 'outline') | null;
+  style?: ('none' | 'dark' | 'primary' | 'secondary' | 'outline') | null;
   shape?: ('none' | 'circle' | 'square' | 'rounded' | 'diamond' | 'hexagon') | null;
   size?: ('xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
   id?: string | null;
@@ -4310,6 +4325,9 @@ export interface PagesSelect<T extends boolean = true> {
  * via the `definition` "HeroBlock_select".
  */
 export interface HeroBlockSelect<T extends boolean = true> {
+  style?: T;
+  padding?: T;
+  height?: T;
   slides?:
     | T
     | {
@@ -4365,6 +4383,9 @@ export interface CallToActionBlockSelect<T extends boolean = true> {
  * via the `definition` "ContentBlock_select".
  */
 export interface ContentBlockSelect<T extends boolean = true> {
+  style?: T;
+  padding?: T;
+  columnGap?: T;
   columns?:
     | T
     | {

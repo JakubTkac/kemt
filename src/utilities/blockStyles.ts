@@ -4,6 +4,15 @@
  * Pick only the keys your block needs: `blockVariants.dark.bg`, etc.
  */
 export const blockVariants = {
+  none: {
+    bg: '',
+    text: 'text-foreground',
+    card: 'text-foreground',
+    iconCircle: 'bg-primary',
+    iconColor: 'text-white',
+    title: 'text-foreground',
+    footer: 'bg-primary text-foreground',
+  },
   dark: {
     bg: 'bg-dark',
     text: 'text-white',
@@ -52,6 +61,7 @@ export function getBlockVariant(variant?: string | null) {
  * Shared style select field options — use in any block config.
  */
 export const styleOptions = [
+  { label: { en: 'None', sk: 'Žiadny' }, value: 'none' },
   { label: { en: 'Dark', sk: 'Tmavý' }, value: 'dark' },
   { label: { en: 'Primary', sk: 'Primárny' }, value: 'primary' },
   { label: { en: 'Secondary', sk: 'Sekundárny' }, value: 'secondary' },

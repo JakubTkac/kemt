@@ -8,17 +8,35 @@ import RichText from '@/components/RichText'
 import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
 import { DotNav } from '@/components/DotNav'
 import { getMediaAlt } from '@/utilities/getMediaUrl'
+import { getBlockVariant } from '@/utilities/blockStyles'
+
+const paddings = {
+  none: '',
+  sm: 'px-px-sm py-py-sm',
+  default: 'px-px-sm py-py-md',
+  lg: 'px-px-lg py-py-xl',
+}
+
+const heights = {
+  compact: 'xl:h-[24rem]',
+  default: 'xl:h-[32rem]',
+  tall: 'xl:h-[40rem]',
+}
 
 interface HeroClientProps {
   block: HeroBlock
 }
 
 export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
-  const { slides } = block
+  const { slides, style = 'primary', padding = 'none', height = 'default' } = block
   const [current, setCurrent] = useState(0)
   const [videoPaused, setVideoPaused] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
   const total = slides?.length || 0
+
+  const v = getBlockVariant(style)
+  const pad = paddings[padding as keyof typeof paddings] ?? paddings.none
+  const h = heights[height as keyof typeof heights] || heights.default
 
   const goTo = useCallback(
     (index: number) => {
@@ -55,20 +73,20 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
       <nav aria-label="Slide navigation" className="flex items-center gap-sp-xs">
         <button
           onClick={prev}
-          className="w-10 h-10 border border-primary-foreground rounded flex items-center justify-center text-primary-foreground hover:bg-primary-foreground/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+          className={`w-10 h-10 border rounded flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 border-current ${v.text} hover:bg-current/10`}
           aria-label="Previous slide"
         >
           <ArrowLeft className="w-5 h-5" aria-hidden="true" />
         </button>
         <span
-          className="text-sm font-medium text-primary-foreground tabular-nums min-w-[3ch] text-center"
+          className={`text-sm font-medium tabular-nums min-w-[3ch] text-center ${v.text}`}
           aria-hidden="true"
         >
           {current + 1}/{total}
         </span>
         <button
           onClick={next}
-          className="w-10 h-10 border border-primary-foreground rounded flex items-center justify-center text-primary-foreground hover:bg-primary-foreground/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+          className={`w-10 h-10 border rounded flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 border-current ${v.text} hover:bg-current/10`}
           aria-label="Next slide"
         >
           <ArrowRight className="w-5 h-5" aria-hidden="true" />
@@ -84,15 +102,14 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
   }
 
   return (
-    <section className="bg-primary" aria-roledescription="carousel" aria-label="Hero banner">
+    <section className={v.card} aria-roledescription="carousel" aria-label="Hero banner">
       <VisuallyHidden.Root aria-live="polite" aria-atomic="true">
         Slide {current + 1} of {total}
       </VisuallyHidden.Root>
 
       <div {...slideProps}>
-        {/* ─── Desktop (xl+): two columns ─── */}
-        <div className="container mx-auto px-px-sm">
-          <div className="xl:flex xl:h-[32rem]">
+        <div className={`container mx-auto ${pad || 'px-px-sm'}`}>
+          <div className={`xl:flex ${h}`}>
             {/* Text — full width on mobile/tablet, half on desktop */}
             <div className="xl:w-1/2 xl:flex xl:flex-col xl:justify-between xl:py-16 xl:pr-12">
               {/* Mobile dot nav */}
@@ -113,7 +130,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                     data={slide.content}
                     enableGutter={false}
                     enableProse={false}
-                    className="text-primary-foreground [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mb-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mb-3 [&_p]:text-sm [&_p]:text-primary-foreground/80 [&_a]:text-primary-foreground [&_a]:underline md:[&_h1]:text-3xl md:[&_h2]:text-2xl md:[&_p]:text-base xl:[&_h1]:text-4xl"
+                    className={`${v.text} [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mb-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mb-3 [&_p]:text-sm [&_p]:opacity-80 [&_a]:underline md:[&_h1]:text-3xl md:[&_h2]:text-2xl md:[&_p]:text-base xl:[&_h1]:text-4xl`}
                   />
                 )}
               </div>

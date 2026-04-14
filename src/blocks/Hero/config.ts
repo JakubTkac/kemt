@@ -1,5 +1,6 @@
 import type { Block } from 'payload'
 import { createBlockEditor } from '@/fields/blockLexical'
+import { styleOptions } from '@/utilities/blockStyles'
 
 export const Hero: Block = {
   slug: 'hero',
@@ -11,6 +12,36 @@ export const Hero: Block = {
     plural: { en: 'Heroes', sk: 'Hero bloky' },
   },
   fields: [
+    {
+      name: 'style',
+      type: 'select',
+      label: { en: 'Style', sk: 'Štýl' },
+      defaultValue: 'primary',
+      options: [...styleOptions],
+    },
+    {
+      name: 'padding',
+      type: 'select',
+      label: { en: 'Padding', sk: 'Odsadenie' },
+      defaultValue: 'none',
+      options: [
+        { label: { en: 'None (edge-to-edge)', sk: 'Žiadne (od kraja po kraj)' }, value: 'none' },
+        { label: { en: 'Small', sk: 'Malé' }, value: 'sm' },
+        { label: { en: 'Default', sk: 'Predvolené' }, value: 'default' },
+        { label: { en: 'Large', sk: 'Veľké' }, value: 'lg' },
+      ],
+    },
+    {
+      name: 'height',
+      type: 'select',
+      label: { en: 'Height', sk: 'Výška' },
+      defaultValue: 'default',
+      options: [
+        { label: { en: 'Compact', sk: 'Kompaktná' }, value: 'compact' },
+        { label: { en: 'Default', sk: 'Predvolená' }, value: 'default' },
+        { label: { en: 'Tall', sk: 'Vysoká' }, value: 'tall' },
+      ],
+    },
     {
       name: 'slides',
       type: 'array',
