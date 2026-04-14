@@ -9,7 +9,6 @@ export const TestimonialBlockComponent: React.FC<TestimonialBlock> = ({ items, s
 
   const v = getBlockVariant(style)
   const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
-  const isOutline = style === 'outline' || style === 'outlinePrimary'
   const gridClass = columns === '2' ? 'grid grid-cols-1 md:grid-cols-2 gap-sp-lg' : 'flex flex-col gap-sp-lg'
 
   return (

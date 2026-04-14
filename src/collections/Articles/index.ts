@@ -36,14 +36,19 @@ export const Articles: CollectionConfig = {
     category: true,
     publishedAt: true,
   },
+  forceSelect: {
+    title: true,
+    slug: true,
+  },
   admin: {
     group: { en: 'Articles', sk: 'Články' },
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'publishedAt', 'updatedAt'],
+    listSearchableFields: ['title', 'slug'],
+    pagination: { defaultLimit: 25 },
+    enableListViewSelectAPI: true,
     components: {
-      beforeListTable: [
-        'src/collections/Articles/ScrapeArticlesButton',
-      ],
+      beforeListTable: ['src/collections/Articles/ScrapeArticlesButton'],
     },
     livePreview: {
       url: ({ data, req }) =>
@@ -66,6 +71,7 @@ export const Articles: CollectionConfig = {
       type: 'text',
       required: true,
       localized: true,
+      index: true,
     },
     {
       type: 'tabs',
@@ -115,6 +121,7 @@ export const Articles: CollectionConfig = {
       type: 'relationship',
       relationTo: 'article-categories',
       required: true,
+      index: true,
       admin: {
         position: 'sidebar',
       },
@@ -123,6 +130,7 @@ export const Articles: CollectionConfig = {
       name: 'publishedAt',
       type: 'date',
       required: true,
+      index: true,
       admin: {
         position: 'sidebar',
         date: {
@@ -141,6 +149,6 @@ export const Articles: CollectionConfig = {
     drafts: {
       schedulePublish: true,
     },
-    maxPerDoc: 50,
+    maxPerDoc: 5,
   },
 }

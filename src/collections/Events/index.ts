@@ -41,10 +41,15 @@ export const Events: CollectionConfig = {
     customColor: true,
     publishedAt: true,
   },
+  forceSelect: {
+    title: true,
+    slug: true,
+  },
   admin: {
     group: { en: 'Events', sk: 'Udalosti' },
     useAsTitle: 'title',
     defaultColumns: ['title', 'calendar', 'startDate', 'endDate', 'publishedAt'],
+    enableListViewSelectAPI: true,
     livePreview: {
       url: ({ data, req }) =>
         generatePreviewPath({

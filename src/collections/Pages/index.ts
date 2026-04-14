@@ -72,8 +72,16 @@ export const Pages: CollectionConfig<'pages'> = {
     title: true,
     slug: true,
   },
+  forceSelect: {
+    title: true,
+    slug: true,
+    pageType: true,
+  },
   admin: {
     defaultColumns: ['title', 'slug', 'pageType', 'updatedAt'],
+    listSearchableFields: ['title', 'slug'],
+    pagination: { defaultLimit: 25 },
+    enableListViewSelectAPI: true,
     livePreview: {
       url: ({ data, req, locale }) =>
         generatePreviewPath({

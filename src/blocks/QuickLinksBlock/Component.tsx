@@ -20,7 +20,6 @@ export const QuickLinksBlock: React.FC<QuickLinksBlockType & { locale?: string }
   if (variant === 'text') {
     const v = getBlockVariant(style)
     const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
-    const isOutline = style === 'outline' || style === 'outlinePrimary'
 
     return (
       <Link

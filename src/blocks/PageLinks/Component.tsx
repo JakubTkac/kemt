@@ -45,7 +45,6 @@ export const PageLinksBlockComponent: React.FC<PageLinksBlockProps> = ({
     .split(' ')
     .filter((c: string) => !c.startsWith('border'))
     .join(' ')
-  const isOutline = style === 'outline' || style === 'outlinePrimary'
 
   return (
     <div className="container mx-auto px-px-sm">

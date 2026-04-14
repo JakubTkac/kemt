@@ -72,6 +72,15 @@ export const ArticleListingBlockComponent: React.FC<Props> = async (props) => {
       page: currentPage,
       depth: 1,
       locale: locale || undefined,
+      select: {
+        title: true,
+        slug: true,
+        heroImage: true,
+        category: true,
+        publishedAt: true,
+        updatedAt: true,
+        createdAt: true,
+      },
     }),
     payload.find({
       collection: 'article-categories',

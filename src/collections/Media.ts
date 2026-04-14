@@ -17,6 +17,9 @@ const dirname = path.dirname(filename)
 export const Media: CollectionConfig = {
   slug: 'media',
   folders: true,
+  admin: {
+    listSearchableFields: ['filename', 'alt'],
+  },
   access: {
     create: authenticated,
     delete: authenticated,

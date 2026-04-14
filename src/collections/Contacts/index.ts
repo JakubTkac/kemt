@@ -131,9 +131,15 @@ export const Contacts: CollectionConfig = {
     ],
     afterDelete: [revalidateContactDelete],
   },
+  forceSelect: {
+    fullName: true,
+    slug: true,
+  },
   admin: {
     useAsTitle: 'fullName',
     defaultColumns: ['lastName', 'firstName', 'category', 'email'],
+    listSearchableFields: ['fullName', 'email', 'phone', 'office'],
+    enableListViewSelectAPI: true,
     group: { en: 'Contacts', sk: 'Kontakty' },
     components: {
       beforeListTable: [

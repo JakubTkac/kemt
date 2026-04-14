@@ -47,6 +47,11 @@ async function fetchArticles(params: {
   qs.set('sort', '-publishedAt')
   qs.set('depth', '1')
   qs.set('locale', params.locale)
+  qs.set('select[title]', 'true')
+  qs.set('select[slug]', 'true')
+  qs.set('select[heroImage]', 'true')
+  qs.set('select[category]', 'true')
+  qs.set('select[publishedAt]', 'true')
   qs.set('where[_status][equals]', 'published')
 
   if (params.categoryId) {

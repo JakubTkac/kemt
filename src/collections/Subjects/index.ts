@@ -26,9 +26,16 @@ export const Subjects: CollectionConfig = {
     read: anyone,
     update: authenticated,
   },
+  forceSelect: {
+    displayTitle: true,
+    name: true,
+    slug: true,
+  },
   admin: {
     useAsTitle: 'displayTitle',
     defaultColumns: ['code', 'name', 'semester', 'credits', 'subjectType'],
+    listSearchableFields: ['code', 'name', 'abbreviation', 'displayTitle'],
+    enableListViewSelectAPI: true,
     group: { en: 'Subjects', sk: 'Predmety' },
     components: {
       beforeListTable: ['src/collections/Subjects/ScrapeButton'],
