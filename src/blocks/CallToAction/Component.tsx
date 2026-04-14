@@ -19,13 +19,14 @@ export const CallToActionBlock: React.FC<CTABlockProps> = ({ heading, descriptio
     primaryLight: 'border-primary/40',
     secondary: 'border-secondary',
     outline: 'border-border',
+    outlinePrimary: 'border-primary',
   }
   const hasAccent = accentColor && accentColor !== 'none'
   const borderClass = hasAccent ? accentBorders[accentColor] || 'border-primary' : ''
 
   return (
     <div className="container mx-auto px-px-sm">
-      <div className={cn('flex flex-col gap-sp-sm pb-section md:flex-row md:flex-wrap md:items-start md:justify-between border-b border-border', hasAccent && `border-b-[length:var(--bar-lg)] ${borderClass}`)}>
+      <div className={cn('flex flex-col gap-sp-sm pb-section md:flex-row md:flex-wrap md:items-start md:justify-between border-b border-border', hasAccent && !((accentColor as string) === 'outline' || (accentColor as string) === 'outlinePrimary') && `border-b-[length:var(--bar-lg)] ${borderClass}`, ((accentColor as string) === 'outline' || (accentColor as string) === 'outlinePrimary') && `border-2 pt-section ${borderClass}`)}>
         <div className="flex w-full flex-col gap-sp-md md:w-auto md:flex-1">
           <h2
             id={id}
@@ -52,7 +53,7 @@ export const CallToActionBlock: React.FC<CTABlockProps> = ({ heading, descriptio
               if (!href) return null
               const newTabProps = link?.newTab ? { target: '_blank' as const, rel: 'noopener noreferrer' } : {}
               const isOutlineAppearance = link?.appearance === 'outline'
-              const filledVariant = accentColor === 'outline' ? 'primary' : (hasAccent ? accentColor : 'primary')
+              const filledVariant = (accentColor as string) === 'outline' || (accentColor as string) === 'outlinePrimary' ? 'primary' : (hasAccent ? accentColor : 'primary')
               const btnStyle = isOutlineAppearance
                 ? getButtonVariant('outline')
                 : getButtonVariant(filledVariant)

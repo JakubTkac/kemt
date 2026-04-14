@@ -34,27 +34,43 @@ export const ContentBlock: React.FC<ContentBlockProps> = (props) => {
   const pad = paddings[padding as keyof typeof paddings] ?? paddings.none
   const gap = gaps[columnGap as keyof typeof gaps] || gaps.default
 
-  return (
-    <div className={cn(v.bg && v.bg, v.text, pad)} style={v.linkStyle}>
-      <div className="container mx-auto px-px-sm">
-        <div className={cn('grid grid-cols-4 lg:grid-cols-12', gap)}>
-          {columns &&
-            columns.length > 0 &&
-            columns.map((col, index) => {
-              const { richText, size } = col
+  const isOutline = style === 'outline' || style === 'outlinePrimary'
 
-              return (
-                <div
-                  className={cn(`col-span-4 lg:col-span-${colsSpanClasses[size!]}`, {
-                    'md:col-span-2': size !== 'full',
-                  })}
-                  key={index}
-                >
-                  {richText && <RichText data={richText} enableGutter={false} enableProse={style === 'none'} />}
-                </div>
-              )
-            })}
+  const grid = (
+    <div className={cn('grid grid-cols-4 lg:grid-cols-12', gap)}>
+      {columns &&
+        columns.length > 0 &&
+        columns.map((col, index) => {
+          const { richText, size } = col
+
+          return (
+            <div
+              className={cn(`col-span-4 lg:col-span-${colsSpanClasses[size!]}`, {
+                'md:col-span-2': size !== 'full',
+              })}
+              key={index}
+            >
+              {richText && <RichText data={richText} enableGutter={false} enableProse={style === 'none'} />}
+            </div>
+          )
+        })}
+    </div>
+  )
+
+  if (isOutline) {
+    return (
+      <div className="container mx-auto px-px-sm">
+        <div className={cn(v.bg, v.text, pad)} style={v.linkStyle}>
+          {grid}
         </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className={cn(v.bg, v.text, pad)} style={v.linkStyle}>
+      <div className="container mx-auto px-px-sm">
+        {grid}
       </div>
     </div>
   )

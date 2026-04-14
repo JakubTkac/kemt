@@ -26,6 +26,7 @@ export const Banner: Block = {
         { label: { en: 'Primary Light', sk: 'Svetlý primárny' }, value: 'primaryLight' },
         { label: { en: 'Secondary', sk: 'Sekundárny' }, value: 'secondary' },
         { label: { en: 'Outline', sk: 'Obrys' }, value: 'outline' },
+        { label: { en: 'Outline Primary', sk: 'Obrys primárny' }, value: 'outlinePrimary' },
       ],
       required: true,
     },

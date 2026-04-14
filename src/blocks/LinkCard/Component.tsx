@@ -13,6 +13,7 @@ const iconPanelStyles: Record<string, { bg: string; icon: string }> = {
   primaryLight: { bg: 'bg-primary/40', icon: 'text-foreground' },
   secondary: { bg: 'bg-border', icon: 'text-foreground' },
   outline: { bg: 'bg-secondary', icon: 'text-foreground' },
+  outlinePrimary: { bg: 'bg-secondary', icon: 'text-foreground' },
 }
 
 export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string }> = ({
@@ -41,16 +42,16 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
   const wrapperProps = href ? { href, ...newTabProps } : {}
   const v = getBlockVariant(style)
   const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
-  const isOutline = style === 'outline'
+  const isOutline = style === 'outline' || style === 'outlinePrimary'
 
   // Image variant: styled bg left, image right with hover arrow
   if (hasImage) {
     return (
       <Wrapper
         {...(wrapperProps as any)}
-        className={`group flex h-element-xl items-center overflow-hidden no-underline ${isOutline ? 'border-2 border-secondary' : ''}`}
+        className={`group flex w-full h-element-xl items-center overflow-hidden no-underline ${style === 'outline' ? 'border-2 border-secondary' : style === 'outlinePrimary' ? 'border-2 border-primary' : ''}`}
       >
-        <div className={`flex h-full w-4/5 flex-col justify-between px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}>
+        <div className={`flex h-full flex-1 min-w-0 flex-col justify-between px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}>
           <div className="flex flex-col gap-1">
             <span className={`text-block-sm font-semibold sm:text-block-lg ${v.title}`}>{title}</span>
             {description && (
@@ -60,7 +61,7 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
             )}
           </div>
         </div>
-        <div className="relative h-full min-w-element-xl shrink-0">
+        <div className="relative h-full w-1/5 shrink-0">
           <NextImage
             src={imageMedia.url!}
             alt={imageMedia.alt || title || ''}
@@ -95,9 +96,9 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
   return (
     <Wrapper
       {...(wrapperProps as any)}
-      className={`group flex h-element-xl items-center overflow-hidden no-underline ${isOutline ? 'border-2 border-secondary' : ''}`}
+      className={`group flex w-full h-element-xl items-center overflow-hidden no-underline ${style === 'outline' ? 'border-2 border-secondary' : style === 'outlinePrimary' ? 'border-2 border-primary' : ''}`}
     >
-      <div className={`flex h-full w-4/5 flex-col justify-between px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}>
+      <div className={`flex h-full flex-1 min-w-0 flex-col justify-between px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}>
         <div className="flex flex-col gap-1">
           <span className={`text-block-sm font-semibold sm:text-block-lg ${v.title}`}>{title}</span>
           {description && (
@@ -107,7 +108,7 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
           )}
         </div>
       </div>
-      <div className={`flex h-full min-w-element-xl shrink-0 items-center justify-center ${ip.bg}`}>
+      <div className={`flex h-full w-1/5 shrink-0 items-center justify-center ${ip.bg}`}>
         {icon ? (
           <Icon name={icon} className={`h-9 w-9 ${ip.icon}`} />
         ) : (

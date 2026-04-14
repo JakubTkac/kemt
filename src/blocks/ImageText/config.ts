@@ -30,17 +30,51 @@ export const ImageText: Block = {
       admin: { width: '50%' },
     },
     {
-      name: 'imageWidth',
-      type: 'select',
-      label: { en: 'Image Width', sk: 'Šírka obrázka' },
-      defaultValue: '25',
-      options: [
-        { label: '25%', value: '25' },
-        { label: '33%', value: '33' },
-        { label: '40%', value: '40' },
-        { label: '50%', value: '50' },
+      name: 'imageMinWidth',
+      type: 'number',
+      label: { en: 'Image Min Width (%)', sk: 'Min. šírka obrázka (%)' },
+      defaultValue: 25,
+      min: 10,
+      max: 80,
+      admin: {
+        width: '50%',
+        step: 5,
+        description: {
+          en: 'Minimum width of the image column in percent (10-80%).',
+          sk: 'Minimálna šírka stĺpca obrázka v percentách (10-80%).',
+        },
+      },
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'imageWidth',
+          type: 'number',
+          label: { en: 'Width (px)', sk: 'Šírka (px)' },
+          min: 1,
+          admin: {
+            width: '25%',
+            description: {
+              en: 'Fixed width. Leave empty for auto.',
+              sk: 'Pevná šírka. Nechajte prázdne pre auto.',
+            },
+          },
+        },
+        {
+          name: 'imageHeight',
+          type: 'number',
+          label: { en: 'Height (px)', sk: 'Výška (px)' },
+          min: 1,
+          admin: {
+            width: '25%',
+            description: {
+              en: 'Fixed height. Leave empty for auto.',
+              sk: 'Pevná výška. Nechajte prázdne pre auto.',
+            },
+          },
+        },
       ],
-      admin: { width: '50%' },
     },
     {
       name: 'content',

@@ -113,6 +113,7 @@ const containedBlocks = new Set([
   'compactCard',
   'imageText',
   'calendarView',
+  'imageLink',
 ])
 
 export const RenderBlocks: React.FC<{
@@ -145,11 +146,25 @@ export const RenderBlocks: React.FC<{
                   {isContained ? (
                     <div className="container mx-auto px-px-sm">
                       {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                      <Block {...(block as any)} disableInnerContainer article={article} contact={contact} locale={locale} searchParams={searchParams} />
+                      <Block
+                        {...(block as any)}
+                        disableInnerContainer
+                        article={article}
+                        contact={contact}
+                        locale={locale}
+                        searchParams={searchParams}
+                      />
                     </div>
                   ) : (
                     /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-                    <Block {...(block as any)} disableInnerContainer article={article} contact={contact} locale={locale} searchParams={searchParams} />
+                    <Block
+                      {...(block as any)}
+                      disableInnerContainer
+                      article={article}
+                      contact={contact}
+                      locale={locale}
+                      searchParams={searchParams}
+                    />
                   )}
                 </div>
               )

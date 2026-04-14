@@ -208,7 +208,9 @@ export interface Page {
         /**
          * Color of the underline or left border.
          */
-        accentColor?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+        accentColor?:
+          | ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary')
+          | null;
         marginBottom?: ('none' | 'sm' | 'default' | 'lg') | null;
         id?: string | null;
         blockName?: string | null;
@@ -220,7 +222,9 @@ export interface Page {
         /**
          * Color of the left border and bottom line.
          */
-        accentColor?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+        accentColor?:
+          | ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary')
+          | null;
         links?:
           | {
               link: {
@@ -250,7 +254,7 @@ export interface Page {
         blockType: 'cta';
       }
     | {
-        style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+        style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
         padding?: ('none' | 'sm' | 'default' | 'lg') | null;
         columnGap?: ('tight' | 'default' | 'wide') | null;
         columns?:
@@ -321,7 +325,7 @@ export interface Page {
           id?: string | null;
         }[];
         columns?: ('2' | '3' | '4' | '5') | null;
-        buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+        buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
         /**
          * Number of rows to show before "Show More".
          */
@@ -331,7 +335,7 @@ export interface Page {
         blockType: 'gallery';
       }
     | {
-        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
         title: string;
         /**
          * Optional image displayed in the header (e.g. flag, icon)
@@ -488,7 +492,7 @@ export interface Page {
       }
     | {
         text: string;
-        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
         size?: ('full' | 'auto') | null;
         align?: ('left' | 'center' | 'right') | null;
         link?: {
@@ -510,7 +514,17 @@ export interface Page {
         blockType: 'buttonLink';
       }
     | {
-        style: 'info' | 'warning' | 'error' | 'success' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline';
+        style:
+          | 'info'
+          | 'warning'
+          | 'error'
+          | 'success'
+          | 'dark'
+          | 'primary'
+          | 'primaryLight'
+          | 'secondary'
+          | 'outline'
+          | 'outlinePrimary';
         content: {
           root: {
             type: string;
@@ -531,7 +545,7 @@ export interface Page {
         blockType: 'banner';
       }
     | {
-        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
         size?: ('xs' | 'small' | 'medium' | 'large') | null;
         items?:
           | {
@@ -672,7 +686,7 @@ export interface Page {
         blockType: 'articleReference';
       }
     | {
-        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
         imagePosition?: ('left' | 'right') | null;
         image: number | Media;
         content?: {
@@ -759,7 +773,7 @@ export interface Page {
         blockType: 'barList';
       }
     | {
-        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
         columns?: ('1' | '2') | null;
         items?:
           | {
@@ -778,7 +792,7 @@ export interface Page {
         blockType: 'testimonial';
       }
     | {
-        style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+        style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
         padding?: ('none' | 'sm' | 'default' | 'lg') | null;
         width?: ('contained' | 'full') | null;
         rounded?: boolean | null;
@@ -809,7 +823,7 @@ export interface Page {
         blockType: 'container';
       }
     | {
-        variant?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+        variant?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
         cards?:
           | {
               /**
@@ -912,7 +926,7 @@ export interface Page {
         /**
          * With image: styles the text panel. Without image: styles the whole card.
          */
-        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
         title: string;
         description?: string | null;
         /**
@@ -991,7 +1005,7 @@ export interface Page {
         blockType: 'linkCard';
       }
     | {
-        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
         icon:
           | 'users'
           | 'user'
@@ -1116,7 +1130,18 @@ export interface Page {
     | {
         image: number | Media;
         imagePosition?: ('left' | 'right') | null;
-        imageWidth?: ('25' | '33' | '40' | '50') | null;
+        /**
+         * Minimum width of the image column in percent (10-80%).
+         */
+        imageMinWidth?: number | null;
+        /**
+         * Fixed width. Leave empty for auto.
+         */
+        imageWidth?: number | null;
+        /**
+         * Fixed height. Leave empty for auto.
+         */
+        imageHeight?: number | null;
         content?: {
           root: {
             type: string;
@@ -1140,6 +1165,7 @@ export interface Page {
         items?:
           | {
               label: string;
+              dotStyle?: ('dark' | 'primary' | 'secondary' | 'outline' | 'outlinePrimary') | null;
               id?: string | null;
             }[]
           | null;
@@ -1223,7 +1249,7 @@ export interface Page {
  * via the `definition` "HeroBlock".
  */
 export interface HeroBlock {
-  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   width?: ('full' | 'contained') | null;
   padding?: ('none' | 'sm' | 'default' | 'lg') | null;
   height?: ('compact' | 'default' | 'tall') | null;
@@ -1385,7 +1411,7 @@ export interface Article {
   layout?:
     | (
         | {
-            style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+            style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
             padding?: ('none' | 'sm' | 'default' | 'lg') | null;
             columnGap?: ('tight' | 'default' | 'wide') | null;
             columns?:
@@ -1425,7 +1451,9 @@ export interface Article {
             /**
              * Color of the underline or left border.
              */
-            accentColor?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+            accentColor?:
+              | ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary')
+              | null;
             marginBottom?: ('none' | 'sm' | 'default' | 'lg') | null;
             id?: string | null;
             blockName?: string | null;
@@ -1469,7 +1497,7 @@ export interface Article {
               id?: string | null;
             }[];
             columns?: ('2' | '3' | '4' | '5') | null;
-            buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+            buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
             /**
              * Number of rows to show before "Show More".
              */
@@ -1530,7 +1558,7 @@ export interface Article {
             blockType: 'table';
           }
         | {
-            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
             title: string;
             /**
              * Optional image displayed in the header (e.g. flag, icon)
@@ -1635,7 +1663,7 @@ export interface Article {
         | CallToActionBlock
         | {
             text: string;
-            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
             size?: ('full' | 'auto') | null;
             align?: ('left' | 'center' | 'right') | null;
             link?: {
@@ -1666,7 +1694,8 @@ export interface Article {
               | 'primary'
               | 'primaryLight'
               | 'secondary'
-              | 'outline';
+              | 'outline'
+              | 'outlinePrimary';
             content: {
               root: {
                 type: string;
@@ -1687,7 +1716,7 @@ export interface Article {
             blockType: 'banner';
           }
         | {
-            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
             size?: ('xs' | 'small' | 'medium' | 'large') | null;
             items?:
               | {
@@ -1884,7 +1913,7 @@ export interface Contact {
   layout?:
     | (
         | {
-            style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+            style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
             padding?: ('none' | 'sm' | 'default' | 'lg') | null;
             columnGap?: ('tight' | 'default' | 'wide') | null;
             columns?:
@@ -1924,7 +1953,9 @@ export interface Contact {
             /**
              * Color of the underline or left border.
              */
-            accentColor?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+            accentColor?:
+              | ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary')
+              | null;
             marginBottom?: ('none' | 'sm' | 'default' | 'lg') | null;
             id?: string | null;
             blockName?: string | null;
@@ -2013,7 +2044,7 @@ export interface Contact {
             blockType: 'table';
           }
         | {
-            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
             title: string;
             /**
              * Optional image displayed in the header (e.g. flag, icon)
@@ -2111,7 +2142,7 @@ export interface Contact {
           }
         | {
             text: string;
-            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
             size?: ('full' | 'auto') | null;
             align?: ('left' | 'center' | 'right') | null;
             link?: {
@@ -2142,7 +2173,8 @@ export interface Contact {
               | 'primary'
               | 'primaryLight'
               | 'secondary'
-              | 'outline';
+              | 'outline'
+              | 'outlinePrimary';
             content: {
               root: {
                 type: string;
@@ -2163,7 +2195,7 @@ export interface Contact {
             blockType: 'banner';
           }
         | {
-            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
             size?: ('xs' | 'small' | 'medium' | 'large') | null;
             items?:
               | {
@@ -2413,7 +2445,7 @@ export interface Subject {
         | MediaBlock
         | TableBlock
         | {
-            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
             title: string;
             /**
              * Optional image displayed in the header (e.g. flag, icon)
@@ -2609,7 +2641,7 @@ export interface StudyProgram {
  * via the `definition` "ContentBlock".
  */
 export interface ContentBlock {
-  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   padding?: ('none' | 'sm' | 'default' | 'lg') | null;
   columnGap?: ('tight' | 'default' | 'wide') | null;
   columns?:
@@ -2653,7 +2685,7 @@ export interface HeadingBlock {
   /**
    * Color of the underline or left border.
    */
-  accentColor?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  accentColor?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   marginBottom?: ('none' | 'sm' | 'default' | 'lg') | null;
   id?: string | null;
   blockName?: string | null;
@@ -2745,7 +2777,7 @@ export interface GalleryBlock {
     id?: string | null;
   }[];
   columns?: ('2' | '3' | '4' | '5') | null;
-  buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   /**
    * Number of rows to show before "Show More".
    */
@@ -2760,7 +2792,7 @@ export interface GalleryBlock {
  */
 export interface ButtonLinkBlock {
   text: string;
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   size?: ('full' | 'auto') | null;
   align?: ('left' | 'center' | 'right') | null;
   link?: {
@@ -2786,7 +2818,17 @@ export interface ButtonLinkBlock {
  * via the `definition` "BannerBlock".
  */
 export interface BannerBlock {
-  style: 'info' | 'warning' | 'error' | 'success' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline';
+  style:
+    | 'info'
+    | 'warning'
+    | 'error'
+    | 'success'
+    | 'dark'
+    | 'primary'
+    | 'primaryLight'
+    | 'secondary'
+    | 'outline'
+    | 'outlinePrimary';
   content: {
     root: {
       type: string;
@@ -2811,7 +2853,7 @@ export interface BannerBlock {
  * via the `definition` "PageLinksBlock".
  */
 export interface PageLinksBlock {
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   size?: ('xs' | 'small' | 'medium' | 'large') | null;
   items?:
     | {
@@ -2988,7 +3030,7 @@ export interface CallToActionBlock {
   /**
    * Color of the left border and bottom line.
    */
-  accentColor?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  accentColor?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   links?:
     | {
         link: {
@@ -3022,7 +3064,7 @@ export interface CallToActionBlock {
  * via the `definition` "FeatureCardBlock".
  */
 export interface FeatureCardBlock {
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   imagePosition?: ('left' | 'right') | null;
   image: number | Media;
   content?: {
@@ -3121,7 +3163,7 @@ export interface BarListBlock {
  * via the `definition` "TestimonialBlock".
  */
 export interface TestimonialBlock {
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   columns?: ('1' | '2') | null;
   items?:
     | {
@@ -3144,7 +3186,7 @@ export interface TestimonialBlock {
  * via the `definition` "ContainerBlock".
  */
 export interface ContainerBlock {
-  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   padding?: ('none' | 'sm' | 'default' | 'lg') | null;
   width?: ('contained' | 'full') | null;
   rounded?: boolean | null;
@@ -3177,7 +3219,7 @@ export interface ContainerBlock {
  * via the `definition` "NoticeCardBlock".
  */
 export interface NoticeCardBlock {
-  variant?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  variant?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   cards?:
     | {
         /**
@@ -3284,7 +3326,7 @@ export interface LinkCardBlock {
   /**
    * With image: styles the text panel. Without image: styles the whole card.
    */
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   title: string;
   description?: string | null;
   /**
@@ -3367,7 +3409,7 @@ export interface LinkCardBlock {
  * via the `definition` "IconCardBlock".
  */
 export interface IconCardBlock {
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   icon:
     | 'users'
     | 'user'
@@ -3503,7 +3545,18 @@ export interface ImageLinkBlock {
 export interface ImageTextBlock {
   image: number | Media;
   imagePosition?: ('left' | 'right') | null;
-  imageWidth?: ('25' | '33' | '40' | '50') | null;
+  /**
+   * Minimum width of the image column in percent (10-80%).
+   */
+  imageMinWidth?: number | null;
+  /**
+   * Fixed width. Leave empty for auto.
+   */
+  imageWidth?: number | null;
+  /**
+   * Fixed height. Leave empty for auto.
+   */
+  imageHeight?: number | null;
   content?: {
     root: {
       type: string;
@@ -3531,6 +3584,7 @@ export interface TimelineBlock {
   items?:
     | {
         label: string;
+        dotStyle?: ('dark' | 'primary' | 'secondary' | 'outline' | 'outlinePrimary') | null;
         id?: string | null;
       }[]
     | null;
@@ -3786,8 +3840,8 @@ export interface Form {
  * via the `definition` "LatestArticlesBlock".
  */
 export interface LatestArticlesBlock {
-  cardStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
-  buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  cardStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   heading: string;
   viewAllLabel?: string | null;
   viewAllUrl?: string | null;
@@ -3834,7 +3888,7 @@ export interface QuickLinksBlock {
   url: string;
   variant: 'image' | 'text';
   image?: (number | null) | Media;
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   description?: string | null;
   id?: string | null;
   blockName?: string | null;
@@ -3846,7 +3900,7 @@ export interface QuickLinksBlock {
  */
 export interface SectionBlock {
   heading: string;
-  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   content?: {
     root: {
       type: string;
@@ -3973,7 +4027,7 @@ export interface IconBlockBlock {
     | 'image'
     | 'camera'
     | 'video';
-  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   shape?: ('none' | 'circle' | 'square' | 'rounded' | 'diamond' | 'hexagon') | null;
   size?: ('xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
   id?: string | null;
@@ -5055,7 +5109,9 @@ export interface CompactCardBlockSelect<T extends boolean = true> {
 export interface ImageTextBlockSelect<T extends boolean = true> {
   image?: T;
   imagePosition?: T;
+  imageMinWidth?: T;
   imageWidth?: T;
+  imageHeight?: T;
   content?: T;
   id?: T;
   blockName?: T;
@@ -5069,6 +5125,7 @@ export interface TimelineBlockSelect<T extends boolean = true> {
     | T
     | {
         label?: T;
+        dotStyle?: T;
         id?: T;
       };
   id?: T;
@@ -7142,7 +7199,7 @@ export interface SubjectReferenceBlock {
  * via the `definition` "CollapsibleBlock".
  */
 export interface CollapsibleBlock {
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   title: string;
   /**
    * Optional image displayed in the header (e.g. flag, icon)

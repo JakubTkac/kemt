@@ -10,6 +10,7 @@ const iconPanelStyles: Record<string, { bg: string; icon: string; bar: string }>
   primaryLight: { bg: 'bg-primary', icon: 'text-primary-foreground', bar: 'bg-dark' },
   secondary: { bg: 'bg-dark', icon: 'text-white', bar: 'bg-primary' },
   outline: { bg: 'bg-foreground', icon: 'text-background', bar: 'bg-primary' },
+  outlinePrimary: { bg: 'bg-foreground', icon: 'text-background', bar: 'bg-primary' },
 }
 
 export const IconCardBlockComponent: React.FC<IconCardBlock & { locale?: string }> = ({
@@ -19,11 +20,11 @@ export const IconCardBlockComponent: React.FC<IconCardBlock & { locale?: string 
 }) => {
   const v = getBlockVariant(style)
   const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
-  const isOutline = style === 'outline'
+  const isOutline = style === 'outline' || style === 'outlinePrimary'
   const panel = iconPanelStyles[style as keyof typeof iconPanelStyles] || iconPanelStyles.secondary
 
   return (
-    <div className={`flex h-full w-full items-stretch ${isOutline ? 'border-2 border-secondary' : ''}`}>
+    <div className={`flex h-full w-full items-stretch ${style === 'outline' ? 'border-2 border-secondary' : style === 'outlinePrimary' ? 'border-2 border-primary' : ''}`}>
       {/* Icon area */}
       {icon && (
         <div className={`relative flex min-h-24 w-20 shrink-0 items-center justify-center sm:w-24 ${panel.bg}`}>

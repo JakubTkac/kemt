@@ -15,6 +15,35 @@ export const SectionBlockComponent: React.FC<SectionBlock> = ({
   const id = toSlug(heading)
   const v = getBlockVariant(style)
   const hasBg = style !== 'none'
+  const isOutline = style === 'outline' || style === 'outlinePrimary'
+
+  const inner = (
+    <div className={cn('flex flex-col gap-sp-md pb-section', hasBg ? 'pb-0' : 'border-b border-border', v.text)}>
+      <h2
+        id={id}
+        className={cn(
+          'border-l-[length:var(--bar)] pl-accent-indent text-block-lg md:text-block-xl font-bold scroll-mt-28',
+          v.accent,
+          v.title,
+        )}
+      >
+        <a href={`#${id}`}>{heading}</a>
+      </h2>
+      {content && (
+        <RichText data={content} enableGutter={false} enableProse={false} />
+      )}
+    </div>
+  )
+
+  if (isOutline) {
+    return (
+      <div className="container mx-auto px-px-sm">
+        <div className={cn(v.bg, 'py-section')} style={v.linkStyle}>
+          {inner}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div
@@ -22,21 +51,7 @@ export const SectionBlockComponent: React.FC<SectionBlock> = ({
       style={v.linkStyle}
     >
       <div className="container mx-auto px-px-sm">
-        <div className={cn('flex flex-col gap-sp-md pb-section', hasBg ? 'pb-0' : 'border-b border-border', v.text)}>
-          <h2
-            id={id}
-            className={cn(
-              'border-l-[length:var(--bar)] pl-accent-indent text-block-lg md:text-block-xl font-bold scroll-mt-28',
-              v.accent,
-              v.title,
-            )}
-          >
-            <a href={`#${id}`}>{heading}</a>
-          </h2>
-          {content && (
-            <RichText data={content} enableGutter={false} enableProse={false} />
-          )}
-        </div>
+        {inner}
       </div>
     </div>
   )

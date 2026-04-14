@@ -17,7 +17,7 @@ const semanticStyles: Record<string, { border: string; bg: string; text: string 
   success: { border: 'border-success', bg: 'bg-success/15', text: 'text-foreground' },
 }
 
-const variantKeys = new Set(['dark', 'primary', 'primaryLight', 'secondary', 'outline'])
+const variantKeys = new Set(['dark', 'primary', 'primaryLight', 'secondary', 'outline', 'outlinePrimary'])
 
 export const BannerBlock: React.FC<Props> = ({ className, content, style = 'info' }) => {
   const isSemantic = !variantKeys.has(style)
@@ -42,7 +42,7 @@ export const BannerBlock: React.FC<Props> = ({ className, content, style = 'info
 
   const v = getBlockVariant(style as BlockVariant)
   const bgOnly = v.bg.split(' ').filter(c => !c.startsWith('border')).join(' ')
-  const isOutline = style === 'outline'
+  const isOutline = style === 'outline' || style === 'outlinePrimary'
 
   return (
     <div
@@ -50,7 +50,8 @@ export const BannerBlock: React.FC<Props> = ({ className, content, style = 'info
         'block border-l-[length:var(--bar-xl)] px-px py-py',
         v.accent,
         bgOnly || 'bg-surface',
-        isOutline && 'border-y-2 border-r-2 border-y-secondary border-r-secondary',
+        style === 'outline' && 'border-y-2 border-r-2 border-y-secondary border-r-secondary',
+        style === 'outlinePrimary' && 'border-y-2 border-r-2 border-y-primary border-r-primary',
         className,
       )}
       style={v.linkStyle}

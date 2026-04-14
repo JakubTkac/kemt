@@ -41,12 +41,12 @@ function ArticleCard({ article, locale, cardStyle }: { article: Article; locale?
   const pathSegment = articlesPath[locale || 'sk'] || 'clanky'
   const v = getBlockVariant(cardStyle || 'secondary')
   const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
-  const isOutline = cardStyle === 'outline'
+  const isOutline = cardStyle === 'outline' || cardStyle === 'outlinePrimary'
 
   return (
     <Link
       href={`/archive/${pathSegment}/${article.slug}`}
-      className={`flex h-full flex-col overflow-hidden border-b-[length:var(--bar-xl)] ${v.accent} ${bgOnly || 'bg-card'} ${v.text} hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${isOutline ? 'border-x border-t border-secondary' : ''}`}
+      className={`flex h-full flex-col overflow-hidden border-b-[length:var(--bar-xl)] ${v.accent} ${bgOnly || 'bg-card'} ${v.text} hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${cardStyle === 'outline' ? 'border-x border-t border-secondary' : cardStyle === 'outlinePrimary' ? 'border-x border-t border-primary' : ''}`}
     >
       {/* Image — 2:1 aspect ratio */}
       <div className={`relative aspect-[2/1] overflow-hidden ${bgOnly || 'bg-secondary'}`}>

@@ -45,7 +45,7 @@ export const PageLinksBlockComponent: React.FC<PageLinksBlockProps> = ({
     .split(' ')
     .filter((c: string) => !c.startsWith('border'))
     .join(' ')
-  const isOutline = style === 'outline'
+  const isOutline = style === 'outline' || style === 'outlinePrimary'
 
   return (
     <div className="container mx-auto px-px-sm">
@@ -73,7 +73,7 @@ export const PageLinksBlockComponent: React.FC<PageLinksBlockProps> = ({
             <Link
               key={item.id || label}
               href={href}
-              className={`group flex items-center justify-between border-l-[length:var(--bar)] ${v.accent} ${bgOnly || 'bg-surface'} ${s.padding} ${v.text} no-underline transition-opacity hover:opacity-85 ${isOutline ? 'border-y border-r border-secondary' : ''}`}
+              className={`group flex items-center justify-between border-l-[length:var(--bar)] ${v.accent} ${bgOnly || 'bg-surface'} ${s.padding} ${v.text} no-underline transition-opacity hover:opacity-85 ${style === 'outline' ? 'border-y border-r border-secondary' : style === 'outlinePrimary' ? 'border-y border-r border-primary' : ''}`}
               {...newTabProps}
             >
               <h3 className={s.text}>{label}</h3>

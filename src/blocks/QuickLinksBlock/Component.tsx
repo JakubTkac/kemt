@@ -20,12 +20,12 @@ export const QuickLinksBlock: React.FC<QuickLinksBlockType & { locale?: string }
   if (variant === 'text') {
     const v = getBlockVariant(style)
     const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
-    const isOutline = style === 'outline'
+    const isOutline = style === 'outline' || style === 'outlinePrimary'
 
     return (
       <Link
         href={url}
-        className={`group relative flex flex-col overflow-hidden h-full min-h-[200px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${bgOnly || 'bg-card'} ${v.text} ${isOutline ? 'border-2 border-secondary' : ''}`}
+        className={`group relative flex flex-col overflow-hidden h-full min-h-[200px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${bgOnly || 'bg-card'} ${v.text} ${style === 'outline' ? 'border-2 border-secondary' : style === 'outlinePrimary' ? 'border-2 border-primary' : ''}`}
       >
         <div className="px-px-md py-py-md">
           <h3 className={`text-block-lg lg:text-block-xl font-bold leading-tight mb-sp-xs ${v.title}`}>

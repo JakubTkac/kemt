@@ -15,6 +15,7 @@ const headerStyles: Record<string, { bg: string; hover: string; text: string }> 
   primaryLight: { bg: 'bg-primary/15', hover: 'hover:bg-primary/25', text: 'text-foreground' },
   secondary: { bg: 'bg-secondary', hover: 'hover:bg-secondary/70', text: 'text-foreground' },
   outline: { bg: 'bg-surface border border-secondary', hover: 'hover:bg-secondary/30', text: 'text-foreground' },
+  outlinePrimary: { bg: 'bg-surface border border-primary', hover: 'hover:bg-primary/10', text: 'text-foreground' },
 }
 
 const bodyStyles: Record<string, string> = {
@@ -23,6 +24,7 @@ const bodyStyles: Record<string, string> = {
   primaryLight: 'bg-secondary text-foreground',
   secondary: 'bg-secondary/60 text-foreground',
   outline: 'bg-surface border border-t-0 border-secondary text-foreground',
+  outlinePrimary: 'bg-surface border border-t-0 border-primary text-foreground',
 }
 
 export const CollapsibleBlockComponent: React.FC<Props> = ({
