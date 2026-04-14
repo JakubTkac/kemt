@@ -19,10 +19,11 @@ export const IconCardBlockComponent: React.FC<IconCardBlock & { locale?: string 
 }) => {
   const v = getBlockVariant(style)
   const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
+  const isOutline = style === 'outline'
   const panel = iconPanelStyles[style as keyof typeof iconPanelStyles] || iconPanelStyles.secondary
 
   return (
-    <div className="flex h-full w-full items-stretch">
+    <div className={`flex h-full w-full items-stretch ${isOutline ? 'border-2 border-secondary' : ''}`}>
       {/* Icon area */}
       {icon && (
         <div className={`relative flex min-h-24 w-20 shrink-0 items-center justify-center sm:w-24 ${panel.bg}`}>

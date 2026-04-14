@@ -5,6 +5,7 @@ import { styleOptions } from '@/utilities/blockStyles'
 
 export const IconBlock: Block = {
   slug: 'iconBlock',
+  imageURL: '/blocks/icon-block.svg',
   interfaceName: 'IconBlockBlock',
   labels: {
     singular: { en: 'Icon', sk: 'Ikona' },

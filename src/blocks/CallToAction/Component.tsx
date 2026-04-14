@@ -51,10 +51,11 @@ export const CallToActionBlock: React.FC<CTABlockProps> = ({ heading, descriptio
                   : link?.url
               if (!href) return null
               const newTabProps = link?.newTab ? { target: '_blank' as const, rel: 'noopener noreferrer' } : {}
-              const isOutline = link?.appearance === 'outline'
-              const btnStyle = isOutline
+              const isOutlineAppearance = link?.appearance === 'outline'
+              const filledVariant = accentColor === 'outline' ? 'primary' : (hasAccent ? accentColor : 'primary')
+              const btnStyle = isOutlineAppearance
                 ? getButtonVariant('outline')
-                : getButtonVariant(hasAccent ? accentColor : 'primary')
+                : getButtonVariant(filledVariant)
               return (
                 <Link
                   key={i}

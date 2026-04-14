@@ -416,7 +416,7 @@ export interface Page {
               | 'video'
             )
           | null;
-        iconColor?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+        iconColor?: ('dark' | 'primary') | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'fileLink';
@@ -1614,7 +1614,7 @@ export interface Article {
                   | 'video'
                 )
               | null;
-            iconColor?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+            iconColor?: ('dark' | 'primary') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'fileLink';
@@ -2097,7 +2097,7 @@ export interface Contact {
                   | 'video'
                 )
               | null;
-            iconColor?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+            iconColor?: ('dark' | 'primary') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'fileLink';
@@ -2497,7 +2497,7 @@ export interface Subject {
                   | 'video'
                 )
               | null;
-            iconColor?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+            iconColor?: ('dark' | 'primary') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'fileLink';
@@ -7110,7 +7110,7 @@ export interface FileLinkBlock {
         | 'video'
       )
     | null;
-  iconColor?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline') | null;
+  iconColor?: ('dark' | 'primary') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'fileLink';

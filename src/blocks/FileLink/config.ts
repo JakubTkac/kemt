@@ -1,6 +1,5 @@
 import type { Block } from 'payload'
 import { iconField } from '@/fields/iconField'
-import { styleOptionsNoNone } from '@/utilities/blockStyles'
 
 export const FileLink: Block = {
   slug: 'fileLink',
@@ -48,8 +47,11 @@ export const FileLink: Block = {
       name: 'iconColor',
       type: 'select',
       label: { en: 'Icon Color', sk: 'Farba ikony' },
-      defaultValue: 'primary',
-      options: [...styleOptionsNoNone],
+      defaultValue: 'dark',
+      options: [
+        { label: { en: 'Primary', sk: 'Primárna' }, value: 'dark' },
+        { label: { en: 'Dark', sk: 'Tmavá' }, value: 'primary' },
+      ],
       admin: { width: '50%' },
     },
   ],
