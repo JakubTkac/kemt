@@ -78,6 +78,17 @@ export const blockVariants = {
     title: 'text-foreground',
     footer: 'bg-primary text-foreground',
   },
+  outlinePrimary: {
+    bg: 'bg-surface border-2 border-primary',
+    text: 'text-foreground',
+    card: 'bg-surface text-foreground border-2 border-primary',
+    linkStyle: undefined as React.CSSProperties | undefined,
+    accent: 'border-primary',
+    iconCircle: 'bg-primary',
+    iconColor: 'text-foreground',
+    title: 'text-foreground',
+    footer: 'bg-primary text-foreground',
+  },
 }
 
 export type BlockVariant = keyof typeof blockVariants
@@ -96,6 +107,7 @@ export const styleOptions = [
   { label: { en: 'Primary Light', sk: 'Svetlý primárny' }, value: 'primaryLight' },
   { label: { en: 'Secondary', sk: 'Sekundárny' }, value: 'secondary' },
   { label: { en: 'Outline', sk: 'Obrys' }, value: 'outline' },
+  { label: { en: 'Outline Primary', sk: 'Obrys primárny' }, value: 'outlinePrimary' },
 ] as const
 
 /** Style options without 'none' — for buttons, badges, etc. */
@@ -111,6 +123,7 @@ export const buttonVariants = {
   primaryLight: 'bg-primary/20 text-foreground border border-primary/40 hover:bg-primary/30',
   secondary: 'bg-secondary text-foreground border border-secondary hover:bg-secondary/80',
   outline: 'bg-transparent text-foreground border border-foreground hover:bg-secondary',
+  outlinePrimary: 'bg-transparent text-foreground border border-primary hover:bg-primary/10',
 } as const
 
 export type ButtonVariant = keyof typeof buttonVariants
