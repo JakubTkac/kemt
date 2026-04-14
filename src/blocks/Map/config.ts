@@ -98,5 +98,35 @@ export const Map: Block = {
         },
       },
     },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'width',
+          type: 'number',
+          label: { en: 'Width (px)', sk: 'Šírka (px)' },
+          min: 100,
+          admin: {
+            width: '33%',
+            description: {
+              en: 'Custom display width. Leave empty for full width.',
+              sk: 'Vlastná šírka zobrazenia. Nechajte prázdne pre plnú šírku.',
+            },
+          },
+        },
+        {
+          name: 'alignment',
+          type: 'select',
+          label: { en: 'Alignment', sk: 'Zarovnanie' },
+          defaultValue: 'center',
+          options: [
+            { label: { en: 'Left', sk: 'Vľavo' }, value: 'left' },
+            { label: { en: 'Center', sk: 'Na stred' }, value: 'center' },
+            { label: { en: 'Right', sk: 'Vpravo' }, value: 'right' },
+          ],
+          admin: { width: '33%' },
+        },
+      ],
+    },
   ],
 }

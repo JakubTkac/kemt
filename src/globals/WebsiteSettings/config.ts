@@ -65,6 +65,17 @@ export const WebsiteSettings: GlobalConfig = {
                 },
               },
             },
+            {
+              name: 'privacyPolicyUrl',
+              type: 'text',
+              label: { en: 'Privacy Policy URL', sk: 'URL podmienok ochrany súkromia' },
+              admin: {
+                description: {
+                  en: 'Link to privacy policy page (e.g. /podmienky-ochrany-sukromia or external URL). Shown in footer.',
+                  sk: 'Odkaz na stránku s podmienkami ochrany súkromia (napr. /podmienky-ochrany-sukromia alebo externý odkaz). Zobrazí sa v päte.',
+                },
+              },
+            },
           ],
         },
         {

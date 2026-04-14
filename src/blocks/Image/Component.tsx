@@ -4,7 +4,13 @@ import type { ImageBlock as ImageBlockProps } from '@/payload-types'
 import type { Media as MediaType } from '@/payload-types'
 import { getMediaUrl, getMediaAlt } from '@/utilities/getMediaUrl'
 
-export const ImageBlockComponent: React.FC<ImageBlockProps> = ({ image, width, height }) => {
+const alignmentClasses: Record<string, string> = {
+  left: 'mr-auto',
+  center: 'mx-auto',
+  right: 'ml-auto',
+}
+
+export const ImageBlockComponent: React.FC<ImageBlockProps> = ({ image, width, height, alignment }) => {
   if (!image || typeof image !== 'object') return null
 
   const media = image as MediaType
@@ -15,15 +21,13 @@ export const ImageBlockComponent: React.FC<ImageBlockProps> = ({ image, width, h
     media.updatedAt,
   )
 
-  // Use custom dimensions if provided, otherwise original
   const w = width || media.width || 1200
   const h = height || media.height || 800
-
-  // Determine responsive sizes hint based on custom width
   const sizes = width ? `(max-width: ${width}px) 100vw, ${width}px` : '100vw'
+  const align = alignmentClasses[alignment || 'center']
 
   return (
-    <div className="mx-auto" style={width ? { maxWidth: `${width}px` } : undefined}>
+    <div className={align} style={width ? { maxWidth: `${width}px` } : undefined}>
       <NextImage
         src={src}
         alt={getMediaAlt(media)}

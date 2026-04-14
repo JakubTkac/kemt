@@ -14,6 +14,9 @@ import { reopenCookieConsent } from '@/components/CookieConsent'
 interface FooterClientProps {
   data: Footer
   locale?: string
+  privacyPolicyUrl?: string
+  cookieSettingsLabel?: string
+  privacyPolicyLabel?: string
 }
 
 const PLATFORM_LABELS: Record<string, string> = {
@@ -38,7 +41,13 @@ const SocialIcon = ({ platform }: { platform: string }) => {
   return <>{icons[platform] || null}</>
 }
 
-export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData, locale }) => {
+export const FooterClient: React.FC<FooterClientProps> = ({
+  data: initialData,
+  locale,
+  privacyPolicyUrl,
+  cookieSettingsLabel = 'Nastavenia cookies',
+  privacyPolicyLabel = 'Podmienky ochrany súkromia',
+}) => {
   const { data } = useLivePreview<Footer>({
     initialData,
     serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
@@ -188,8 +197,16 @@ export const FooterClient: React.FC<FooterClientProps> = ({ data: initialData, l
                 onClick={reopenCookieConsent}
                 className="text-sm underline hover:no-underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded cursor-pointer"
               >
-                Cookies
+                {cookieSettingsLabel}
               </button>
+              {privacyPolicyUrl && (
+                <Link
+                  href={privacyPolicyUrl}
+                  className="text-sm underline hover:no-underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
+                >
+                  {privacyPolicyLabel}
+                </Link>
+              )}
             </nav>
           </div>
         </div>

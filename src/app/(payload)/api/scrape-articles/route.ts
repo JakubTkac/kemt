@@ -1,18 +1,25 @@
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
-import { toSlug } from '@/utilities/toSlug'
 
 // ─── Types ───
 
-interface ScrapedArticle {
-  title: string
+interface WPArticle {
+  id: number
+  title: { rendered: string }
+  content: { rendered: string }
+  excerpt: { rendered: string }
+  date: string
   slug: string
-  publishedAt: string // ISO date
-  heroImageUrl?: string
-  category: 'oznamy' | 'novinky'
-  bodyHtml: string // raw HTML content
-  sourceUrl: string
+  featured_media: number
+  link: string
+}
+
+interface WPMedia {
+  source_url: string
+  media_details?: {
+    sizes?: Record<string, { source_url: string }>
+  }
 }
 
 // ─── Category definitions ───
@@ -22,12 +29,12 @@ const CATEGORIES: Record<string, { sk: string; en: string }> = {
   novinky: { sk: 'Katedrové aktivity', en: 'Department Activities' },
 }
 
-const LISTING_PAGES: { url: string; category: 'oznamy' | 'novinky' }[] = [
-  { url: 'https://kps.fei.tuke.sk/oznamy_kemt/', category: 'oznamy' },
-  { url: 'https://kps.fei.tuke.sk/novinky_kemt/', category: 'novinky' },
+const API_ENDPOINTS: { url: string; category: 'oznamy' | 'novinky' }[] = [
+  { url: 'https://kps.fei.tuke.sk/wp-json/wp/v2/oznamy_kemt', category: 'oznamy' },
+  { url: 'https://kps.fei.tuke.sk/wp-json/wp/v2/novinky_kemt', category: 'novinky' },
 ]
 
-// ─── HTML Parsing Helpers ───
+// ─── HTML → Lexical Helpers ───
 
 function decodeEntities(html: string): string {
   return html
@@ -47,6 +54,10 @@ function decodeEntities(html: string): string {
       const code = parseInt(m.slice(2, -1))
       return String.fromCharCode(code)
     })
+    .replace(/\\u[\dA-Fa-f]{4}/g, (m) => {
+      return String.fromCharCode(parseInt(m.slice(2), 16))
+    })
+    .replace(/\\\//g, '/')
 }
 
 function stripTags(html: string): string {
@@ -54,191 +65,89 @@ function stripTags(html: string): string {
 }
 
 /**
- * Parse Slovak date "18.02.2026" to ISO string
+ * Parse inline HTML content (bold, italic, links) into Lexical text nodes
  */
-function parseSlovakDate(dateStr: string): string {
-  const parts = dateStr.trim().match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/)
-  if (!parts) return new Date().toISOString()
-  const [, day, month, year] = parts
-  return new Date(`${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}T12:00:00`).toISOString()
-}
-
-/**
- * Extract article URLs from a listing page
- */
-function parseListingPage(html: string, category: 'oznamy' | 'novinky'): { url: string; category: 'oznamy' | 'novinky' }[] {
-  const articles: { url: string; category: 'oznamy' | 'novinky' }[] = []
-  const basePath = category === 'oznamy' ? 'oznamy_kemt' : 'novinky_kemt'
-
-  // Find all links to individual articles
-  const linkRegex = new RegExp(
-    `href="(https?://kps\\.fei\\.tuke\\.sk/${basePath}/[^"]+/)"`,
-    'g',
+function parseInlineContent(html: string): Record<string, unknown>[] {
+  const nodes: Record<string, unknown>[] = []
+  const parts = html.split(
+    /(<a[^>]*>[\s\S]*?<\/a>|<strong[^>]*>[\s\S]*?<\/strong>|<b[^>]*>[\s\S]*?<\/b>|<em[^>]*>[\s\S]*?<\/em>|<i[^>]*>[\s\S]*?<\/i>)/g,
   )
-  let match: RegExpExecArray | null
-  const seen = new Set<string>()
 
-  while ((match = linkRegex.exec(html)) !== null) {
-    const url = match[1]
-    if (!seen.has(url)) {
-      seen.add(url)
-      articles.push({ url, category })
-    }
-  }
+  for (const part of parts) {
+    if (!part) continue
 
-  return articles
-}
-
-/**
- * Parse an article detail page
- */
-function parseArticleDetail(
-  html: string,
-  sourceUrl: string,
-  category: 'oznamy' | 'novinky',
-): ScrapedArticle | null {
-  // Extract title — WordPress uses <h2> or entry-title
-  let title = ''
-  const titleRegex = /<h[12][^>]*class="[^"]*entry-title[^"]*"[^>]*>([\s\S]*?)<\/h[12]>/
-  const titleMatch = titleRegex.exec(html)
-  if (titleMatch) {
-    title = decodeEntities(stripTags(titleMatch[1]))
-  }
-  if (!title) {
-    // Fallback: first h2 in content
-    const h2Regex = /<h2[^>]*>([\s\S]*?)<\/h2>/
-    const h2Match = h2Regex.exec(html)
-    if (h2Match) {
-      title = decodeEntities(stripTags(h2Match[1]))
-    }
-  }
-  if (!title) {
-    // Fallback: og:title
-    const ogRegex = /<meta[^>]*property="og:title"[^>]*content="([^"]*)"[^>]*>/
-    const ogMatch = ogRegex.exec(html)
-    if (ogMatch) {
-      title = decodeEntities(ogMatch[1])
-    }
-  }
-  if (!title) return null
-
-  // Extract date
-  let publishedAt = new Date().toISOString()
-  // Look for datePublished in JSON-LD or meta
-  const dateRegex = /"datePublished"\s*:\s*"([^"]+)"/
-  const dateMatch = dateRegex.exec(html)
-  if (dateMatch) {
-    publishedAt = new Date(dateMatch[1]).toISOString()
-  } else {
-    // Fallback: look for Slovak date pattern near the title
-    const skDateRegex = /(\d{1,2}\.\d{1,2}\.\d{4})/
-    const skDateMatch = skDateRegex.exec(html)
-    if (skDateMatch) {
-      publishedAt = parseSlovakDate(skDateMatch[1])
-    }
-  }
-
-  // Extract featured/hero image
-  let heroImageUrl: string | undefined
-  // og:image is most reliable
-  const ogImgRegex = /<meta[^>]*property="og:image"[^>]*content="([^"]*)"[^>]*>/
-  const ogImgMatch = ogImgRegex.exec(html)
-  if (ogImgMatch) {
-    heroImageUrl = ogImgMatch[1]
-  }
-  if (!heroImageUrl) {
-    // Look for wp-post-image
-    const wpImgRegex = /<img[^>]*class="[^"]*wp-post-image[^"]*"[^>]*src="([^"]+)"[^>]*>/
-    const wpImgMatch = wpImgRegex.exec(html)
-    if (wpImgMatch) {
-      heroImageUrl = wpImgMatch[1]
-    }
-  }
-
-  // Extract body content
-  let bodyHtml = ''
-  // WordPress typically uses entry-content or post-content
-  const contentRegex = /<div[^>]*class="[^"]*(?:entry-content|post-content|pgs-entry-content)[^"]*"[^>]*>([\s\S]*?)<\/div>\s*(?:<\/div>|<div[^>]*class="[^"]*(?:post-footer|entry-footer|sharedaddy))/
-  const contentMatch = contentRegex.exec(html)
-  if (contentMatch) {
-    bodyHtml = contentMatch[1].trim()
-  }
-  if (!bodyHtml) {
-    // Broader fallback: find content between entry-content div and next major section
-    const broadRegex = /<div[^>]*class="[^"]*entry-content[^"]*"[^>]*>([\s\S]*?)(?:<footer|<nav|<div[^>]*class="[^"]*(?:comments|related|post-navigation))/
-    const broadMatch = broadRegex.exec(html)
-    if (broadMatch) {
-      bodyHtml = broadMatch[1].trim()
-    }
-  }
-  if (!bodyHtml) {
-    // Last fallback: find the section with the most paragraphs
-    const allSections = html.match(/<section[^>]*>([\s\S]*?)<\/section>/g) || []
-    // Find the section that contains the most <p> tags — that's likely the content
-    let maxPs = 0
-    for (const section of allSections) {
-      const pCount = (section.match(/<p/g) || []).length
-      if (pCount > maxPs) {
-        maxPs = pCount
-        const innerMatch = section.match(/<section[^>]*>([\s\S]*)<\/section>/)
-        if (innerMatch) bodyHtml = innerMatch[1].trim()
-      }
-    }
-  }
-
-  // Clean up bodyHtml — remove script tags, style tags, empty divs
-  bodyHtml = bodyHtml
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .replace(/\s*style="[^"]*"/gi, '')
-    .replace(/\s*class="[^"]*"/gi, '')
-    .replace(/<div[^>]*>\s*<\/div>/gi, '')
-    .trim()
-
-  // Derive slug from URL
-  const urlParts = sourceUrl.replace(/\/$/, '').split('/')
-  const slug = urlParts[urlParts.length - 1] || toSlug(title)
-
-  return {
-    title,
-    slug,
-    publishedAt,
-    heroImageUrl,
-    category,
-    bodyHtml,
-    sourceUrl,
-  }
-}
-
-/**
- * Convert cleaned HTML to Lexical JSON structure for Payload richText
- */
-function htmlToLexical(html: string): Record<string, unknown> {
-  const children: Record<string, unknown>[] = []
-
-  // Split into block-level elements
-  const blockRegex = /<(p|h[1-6]|ul|ol|li|blockquote|figure|img)([^>]*)>([\s\S]*?)<\/\1>|<(img|br|hr)([^>]*)\/?>|([^<]+)/g
-  let blockMatch: RegExpExecArray | null
-
-  while ((blockMatch = blockRegex.exec(html)) !== null) {
-    const tag = blockMatch[1] || blockMatch[4]
-    const content = blockMatch[3] || ''
-    const textOnly = blockMatch[6]
-
-    if (textOnly) {
-      const trimmed = textOnly.trim()
-      if (trimmed) {
-        children.push({
-          type: 'paragraph',
-          children: [{ type: 'text', text: decodeEntities(trimmed), version: 1 }],
+    const linkMatch = part.match(/<a[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/)
+    if (linkMatch) {
+      const url = decodeEntities(linkMatch[1])
+      const text = decodeEntities(stripTags(linkMatch[2])).trim()
+      if (text && url && url !== '#') {
+        nodes.push({
+          type: 'link',
+          children: [{ type: 'text', text, version: 1 }],
           direction: 'ltr',
           format: '',
           indent: 0,
-          version: 1,
+          version: 3,
+          fields: { linkType: 'custom', newTab: true, url },
         })
+      } else if (text) {
+        nodes.push({ type: 'text', text, version: 1 })
       }
       continue
     }
+
+    const boldMatch = part.match(/<(?:strong|b)[^>]*>([\s\S]*?)<\/(?:strong|b)>/)
+    if (boldMatch) {
+      const text = decodeEntities(stripTags(boldMatch[1])).trim()
+      if (text) {
+        nodes.push({ type: 'text', text, format: 1, version: 1 })
+      }
+      continue
+    }
+
+    const italicMatch = part.match(/<(?:em|i)[^>]*>([\s\S]*?)<\/(?:em|i)>/)
+    if (italicMatch) {
+      const text = decodeEntities(stripTags(italicMatch[1])).trim()
+      if (text) {
+        nodes.push({ type: 'text', text, format: 2, version: 1 })
+      }
+      continue
+    }
+
+    const text = decodeEntities(stripTags(part)).trim()
+    if (text) {
+      nodes.push({ type: 'text', text, version: 1 })
+    }
+  }
+
+  if (nodes.length === 0) {
+    nodes.push({ type: 'text', text: '', version: 1 })
+  }
+  return nodes
+}
+
+/**
+ * Convert WordPress content HTML to Lexical JSON for Payload richText
+ */
+function htmlToLexical(html: string): Record<string, unknown> {
+  // Clean up WordPress-specific markup
+  html = html
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<!-- .*? -->/g, '')
+    .replace(/<figure[^>]*>[\s\S]*?<\/figure>/gi, '') // remove figure/image blocks (we use heroImage)
+    .replace(/<iframe[\s\S]*?<\/iframe>/gi, '')
+    .trim()
+
+  const children: Record<string, unknown>[] = []
+
+  // Match block-level elements
+  const blockRegex = /<(p|h[1-6]|ul|ol|blockquote)([^>]*)>([\s\S]*?)<\/\1>/gi
+  let match: RegExpExecArray | null
+
+  while ((match = blockRegex.exec(html)) !== null) {
+    const tag = match[1].toLowerCase()
+    const content = match[3]
 
     if (tag === 'p') {
       const text = decodeEntities(stripTags(content)).trim()
@@ -252,13 +161,13 @@ function htmlToLexical(html: string): Record<string, unknown> {
           version: 1,
         })
       }
-    } else if (tag?.match(/^h[1-6]$/)) {
+    } else if (tag.match(/^h[1-6]$/)) {
       const level = parseInt(tag[1])
       const text = decodeEntities(stripTags(content)).trim()
       if (text) {
         children.push({
           type: 'heading',
-          tag: `h${Math.max(2, level)}`, // clamp to h2-h6
+          tag: `h${Math.max(2, Math.min(level, 4))}`,
           children: [{ type: 'text', text, version: 1 }],
           direction: 'ltr',
           format: '',
@@ -267,19 +176,24 @@ function htmlToLexical(html: string): Record<string, unknown> {
         })
       }
     } else if (tag === 'ul' || tag === 'ol') {
-      const items = content.match(/<li[^>]*>([\s\S]*?)<\/li>/g) || []
-      const listChildren = items.map((item) => {
-        const itemContent = item.match(/<li[^>]*>([\s\S]*?)<\/li>/)?.[1] || ''
-        return {
-          type: 'listitem',
-          children: [{ type: 'text', text: decodeEntities(stripTags(itemContent)).trim(), version: 1 }],
-          direction: 'ltr',
-          format: '',
-          indent: 0,
-          value: 1,
-          version: 1,
-        }
-      })
+      const items = content.match(/<li[^>]*>([\s\S]*?)<\/li>/gi) || []
+      const listChildren = items
+        .map((item) => {
+          const itemContent = item.match(/<li[^>]*>([\s\S]*?)<\/li>/i)?.[1] || ''
+          const text = decodeEntities(stripTags(itemContent)).trim()
+          if (!text) return null
+          return {
+            type: 'listitem',
+            children: parseInlineContent(itemContent),
+            direction: 'ltr',
+            format: '',
+            indent: 0,
+            value: 1,
+            version: 1,
+          }
+        })
+        .filter(Boolean)
+
       if (listChildren.length > 0) {
         children.push({
           type: 'list',
@@ -293,22 +207,50 @@ function htmlToLexical(html: string): Record<string, unknown> {
           version: 1,
         })
       }
+    } else if (tag === 'blockquote') {
+      const text = decodeEntities(stripTags(content)).trim()
+      if (text) {
+        children.push({
+          type: 'quote',
+          children: [{ type: 'text', text, version: 1 }],
+          direction: 'ltr',
+          format: '',
+          indent: 0,
+          version: 1,
+        })
+      }
     }
   }
 
+  // Fallback: if no block elements found, treat as plain text paragraphs
   if (children.length === 0) {
-    // Fallback: treat entire HTML as one paragraph
     const text = decodeEntities(stripTags(html)).trim()
     if (text) {
-      children.push({
-        type: 'paragraph',
-        children: [{ type: 'text', text, version: 1 }],
-        direction: 'ltr',
-        format: '',
-        indent: 0,
-        version: 1,
-      })
+      // Split by double newlines into paragraphs
+      const paragraphs = text.split(/\n\s*\n/).filter((p) => p.trim())
+      for (const p of paragraphs) {
+        children.push({
+          type: 'paragraph',
+          children: [{ type: 'text', text: p.trim(), version: 1 }],
+          direction: 'ltr',
+          format: '',
+          indent: 0,
+          version: 1,
+        })
+      }
     }
+  }
+
+  // Ensure at least one empty paragraph
+  if (children.length === 0) {
+    children.push({
+      type: 'paragraph',
+      children: [{ type: 'text', text: '', version: 1 }],
+      direction: 'ltr',
+      format: '',
+      indent: 0,
+      version: 1,
+    })
   }
 
   return {
@@ -323,79 +265,34 @@ function htmlToLexical(html: string): Record<string, unknown> {
   }
 }
 
-/**
- * Parse inline HTML content (bold, italic, links) into Lexical text nodes
- */
-function parseInlineContent(html: string): Record<string, unknown>[] {
-  const nodes: Record<string, unknown>[] = []
+// ─── External fetch wrapper (bypasses Next.js fetch patching) ───
 
-  // Simple approach: extract links and bold/italic, rest as plain text
-  const parts = html.split(/(<a[^>]*>[\s\S]*?<\/a>|<strong[^>]*>[\s\S]*?<\/strong>|<b[^>]*>[\s\S]*?<\/b>|<em[^>]*>[\s\S]*?<\/em>|<i[^>]*>[\s\S]*?<\/i>)/g)
-
-  for (const part of parts) {
-    if (!part) continue
-
-    const linkMatch = part.match(/<a[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/)
-    if (linkMatch) {
-      const url = linkMatch[1]
-      const text = decodeEntities(stripTags(linkMatch[2])).trim()
-      if (text) {
-        nodes.push({
-          type: 'link',
-          children: [{ type: 'text', text, version: 1 }],
-          direction: 'ltr',
-          format: '',
-          indent: 0,
-          version: 3,
-          fields: {
-            linkType: 'custom',
-            newTab: true,
-            url,
-          },
-        })
-      }
-      continue
-    }
-
-    const boldMatch = part.match(/<(?:strong|b)[^>]*>([\s\S]*?)<\/(?:strong|b)>/)
-    if (boldMatch) {
-      const text = decodeEntities(stripTags(boldMatch[1])).trim()
-      if (text) {
-        nodes.push({ type: 'text', text, format: 1, version: 1 }) // format 1 = bold
-      }
-      continue
-    }
-
-    const italicMatch = part.match(/<(?:em|i)[^>]*>([\s\S]*?)<\/(?:em|i)>/)
-    if (italicMatch) {
-      const text = decodeEntities(stripTags(italicMatch[1])).trim()
-      if (text) {
-        nodes.push({ type: 'text', text, format: 2, version: 1 }) // format 2 = italic
-      }
-      continue
-    }
-
-    const text = decodeEntities(stripTags(part)).trim()
-    if (text) {
-      nodes.push({ type: 'text', text, version: 1 })
-    }
-  }
-
-  if (nodes.length === 0) {
-    nodes.push({ type: 'text', text: '', version: 1 })
-  }
-
-  return nodes
+async function externalFetch(url: string): Promise<Response> {
+  return fetch(url, { cache: 'no-store', next: { revalidate: 0 } } as RequestInit)
 }
 
-// ─── Photo Download Helper ───
+// ─── Image Download Helper ───
 
 async function downloadImage(imageUrl: string): Promise<Buffer | null> {
   try {
-    const res = await fetch(imageUrl)
+    const res = await externalFetch(imageUrl)
     if (!res.ok) return null
     const arrayBuffer = await res.arrayBuffer()
     return Buffer.from(arrayBuffer)
+  } catch {
+    return null
+  }
+}
+
+// ─── Fetch featured image URL from WP media endpoint ───
+
+async function getMediaUrl(mediaId: number): Promise<string | null> {
+  if (!mediaId || mediaId === 0) return null
+  try {
+    const res = await externalFetch(`https://kps.fei.tuke.sk/wp-json/wp/v2/media/${mediaId}`)
+    if (!res.ok) return null
+    const media: WPMedia = await res.json()
+    return media.source_url || null
   } catch {
     return null
   }
@@ -405,9 +302,7 @@ async function downloadImage(imageUrl: string): Promise<Buffer | null> {
 
 export async function POST() {
   const log: string[] = []
-  const addLog = (msg: string) => {
-    log.push(msg)
-  }
+  const addLog = (msg: string) => log.push(msg)
 
   try {
     const payload = await getPayload({ config: configPromise })
@@ -430,151 +325,164 @@ export async function POST() {
       } else {
         const created = await payload.create({
           collection: 'article-categories',
-          data: {
-            title: labels.sk,
-            slug,
-          },
+          data: { title: labels.sk, slug },
         })
-
         await payload.update({
           collection: 'article-categories',
           id: created.id,
           locale: 'en',
-          data: {
-            title: labels.en,
-          },
+          data: { title: labels.en },
         })
-
         categoryIds[slug] = created.id
         addLog(`  Created category "${labels.sk}" / "${labels.en}" (id: ${created.id})`)
       }
     }
 
-    // ─── Step 2: Collect all article URLs ───
-    addLog('Step 2: Collecting article URLs from listing pages...')
-    const allArticleUrls: { url: string; category: 'oznamy' | 'novinky' }[] = []
+    // ─── Step 2: Fetch all articles via WordPress REST API ───
+    addLog('Step 2: Fetching articles via WordPress REST API...')
 
-    for (const { url, category } of LISTING_PAGES) {
-      addLog(`  Fetching ${url}...`)
-      const res = await fetch(url)
-      if (!res.ok) {
-        addLog(`  ERROR: Failed to fetch ${url} (${res.status})`)
-        continue
+    const allArticles: { article: WPArticle; category: 'oznamy' | 'novinky' }[] = []
+
+    for (const { url, category } of API_ENDPOINTS) {
+      let page = 1
+      let hasMore = true
+
+      while (hasMore) {
+        const apiUrl = `${url}?per_page=100&page=${page}&orderby=date&order=desc`
+        addLog(`  Fetching ${apiUrl}...`)
+        const res = await externalFetch(apiUrl)
+
+        if (!res.ok) {
+          if (res.status === 400) {
+            // No more pages
+            hasMore = false
+            continue
+          }
+          addLog(`  ERROR: Failed to fetch ${apiUrl} (${res.status})`)
+          hasMore = false
+          continue
+        }
+
+        const articles: WPArticle[] = await res.json()
+        if (articles.length === 0) {
+          hasMore = false
+          continue
+        }
+
+        for (const article of articles) {
+          allArticles.push({ article, category })
+        }
+
+        addLog(`  Found ${articles.length} articles on page ${page}`)
+
+        // Check if there are more pages
+        const totalPages = parseInt(res.headers.get('x-wp-totalpages') || '1')
+        hasMore = page < totalPages
+        page++
+
+        await new Promise((r) => setTimeout(r, 300))
       }
-      const html = await res.text()
-      const articles = parseListingPage(html, category)
-      allArticleUrls.push(...articles)
-      addLog(`  Found ${articles.length} articles on ${category} page`)
-      await new Promise((r) => setTimeout(r, 300))
     }
 
-    addLog(`Total article URLs: ${allArticleUrls.length}`)
+    addLog(`Total articles from API: ${allArticles.length}`)
 
-    // ─── Step 3: Scrape each article detail page ───
-    addLog('Step 3: Scraping article detail pages...')
+    // ─── Step 3: Create articles in Payload ───
+    addLog('Step 3: Creating articles in Payload...')
 
     let created = 0
     let skipped = 0
     let errors = 0
 
-    for (const { url, category } of allArticleUrls) {
+    for (const { article: wpArticle, category } of allArticles) {
       try {
-        // Derive slug from URL to check if already exists
-        const urlSlug = url.replace(/\/$/, '').split('/').pop() || ''
+        const slug = wpArticle.slug
 
+        // Check if already exists
         const existing = await payload.find({
           collection: 'articles',
-          where: { slug: { equals: urlSlug } },
+          where: { slug: { equals: slug } },
           limit: 1,
           depth: 0,
         })
 
         if (existing.docs.length > 0) {
-          addLog(`  Skipped (exists): ${urlSlug}`)
+          addLog(`  Skipped (exists): ${slug}`)
           skipped++
           continue
         }
 
-        addLog(`  Fetching: ${url}`)
-        const res = await fetch(url)
-        if (!res.ok) {
-          addLog(`  ERROR: Failed to fetch ${url} (${res.status})`)
-          errors++
-          continue
-        }
-        const html = await res.text()
-        const article = parseArticleDetail(html, url, category)
-
-        if (!article) {
-          addLog(`  ERROR: Could not parse article at ${url}`)
+        // Clean title
+        const title = decodeEntities(stripTags(wpArticle.title.rendered)).trim()
+        if (!title) {
+          addLog(`  ERROR: Empty title for slug ${slug}`)
           errors++
           continue
         }
 
-        // Download and upload hero image
+        // Date
+        const publishedAt = new Date(wpArticle.date).toISOString()
+
+        // Download hero image via WP media API
         let heroImageId: number | undefined
-        if (article.heroImageUrl) {
+        if (wpArticle.featured_media && wpArticle.featured_media > 0) {
           try {
-            // Get full-size image (remove WP size suffix)
-            const fullImageUrl = article.heroImageUrl.replace(/-\d+x\d+\./, '.')
-            const imageBuffer = await downloadImage(fullImageUrl)
+            const imageUrl = await getMediaUrl(wpArticle.featured_media)
+            if (imageUrl) {
+              // Get full-size URL (remove WP size suffix like -1024x860)
+              const fullImageUrl = imageUrl.replace(/-\d+x\d+\./, '.')
+              const imageBuffer = await downloadImage(fullImageUrl)
 
-            if (imageBuffer) {
-              const ext = fullImageUrl.split('.').pop()?.split('?')[0] || 'jpg'
-              const fileName = `article-${article.slug}.${ext}`
+              if (imageBuffer) {
+                const ext = fullImageUrl.split('.').pop()?.split('?')[0] || 'jpg'
+                const fileName = `article-${slug}.${ext}`
 
-              const existingMedia = await payload.find({
-                collection: 'media',
-                where: { filename: { equals: fileName } },
-                limit: 1,
-                depth: 0,
-              })
-
-              if (existingMedia.docs.length > 0) {
-                heroImageId = existingMedia.docs[0].id
-              } else {
-                const uploaded = await payload.create({
+                const existingMedia = await payload.find({
                   collection: 'media',
-                  data: {
-                    alt: article.title,
-                  },
-                  file: {
-                    data: imageBuffer,
-                    name: fileName,
-                    mimetype: ext === 'png' ? 'image/png' : 'image/jpeg',
-                    size: imageBuffer.length,
-                  },
+                  where: { filename: { equals: fileName } },
+                  limit: 1,
+                  depth: 0,
                 })
-                heroImageId = uploaded.id
+
+                if (existingMedia.docs.length > 0) {
+                  heroImageId = existingMedia.docs[0].id
+                } else {
+                  const uploaded = await payload.create({
+                    collection: 'media',
+                    data: { alt: title },
+                    file: {
+                      data: imageBuffer,
+                      name: fileName,
+                      mimetype:
+                        ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg',
+                      size: imageBuffer.length,
+                    },
+                  })
+                  heroImageId = uploaded.id
+                }
               }
             }
           } catch {
-            addLog(`  Warning: Failed to download hero image for "${article.title}"`)
+            addLog(`  Warning: Failed to download hero image for "${title}"`)
           }
         }
 
-        // Convert body HTML to Lexical JSON for a Content block
-        const lexicalContent = htmlToLexical(article.bodyHtml)
+        // Convert WP content HTML to Lexical JSON
+        const lexicalContent = htmlToLexical(wpArticle.content.rendered)
 
-        // Create article in Payload
+        // Create article
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         await (payload as any).create({
           collection: 'articles',
           data: {
-            title: article.title,
-            slug: article.slug,
-            publishedAt: article.publishedAt,
+            title,
+            slug,
+            publishedAt,
             heroImage: heroImageId || undefined,
-            category: categoryIds[article.category],
+            category: categoryIds[category],
             layout: [
               {
                 blockType: 'content',
-                columns: [
-                  {
-                    size: 'full',
-                    richText: lexicalContent,
-                  },
-                ],
+                columns: [{ size: 'full', richText: lexicalContent }],
               },
             ],
             _status: 'published',
@@ -582,13 +490,13 @@ export async function POST() {
         })
 
         created++
-        addLog(`  Created: "${article.title}" (${article.publishedAt.slice(0, 10)})`)
+        addLog(`  Created: "${title}" (${publishedAt.slice(0, 10)})`)
 
         // Rate limit
         await new Promise((r) => setTimeout(r, 200))
       } catch (e) {
         errors++
-        addLog(`  ERROR: ${url} — ${e instanceof Error ? e.message : String(e)}`)
+        addLog(`  ERROR: ${wpArticle.slug} — ${e instanceof Error ? e.message : String(e)}`)
       }
     }
 
@@ -596,7 +504,7 @@ export async function POST() {
 
     return NextResponse.json({
       success: true,
-      total: allArticleUrls.length,
+      total: allArticles.length,
       created,
       skipped,
       errors,
@@ -605,11 +513,7 @@ export async function POST() {
   } catch (e) {
     addLog(`FATAL ERROR: ${e instanceof Error ? e.message : String(e)}`)
     return NextResponse.json(
-      {
-        success: false,
-        error: e instanceof Error ? e.message : 'Unknown error',
-        log,
-      },
+      { success: false, error: e instanceof Error ? e.message : 'Unknown error', log },
       { status: 500 },
     )
   }

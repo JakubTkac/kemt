@@ -32,6 +32,12 @@ function getEmbedSrc(url: string): string | null {
   return null
 }
 
+const alignmentClasses: Record<string, string> = {
+  left: 'mr-auto',
+  center: 'mx-auto',
+  right: 'ml-auto',
+}
+
 export const MediaBlock: React.FC<Props> = (props) => {
   const {
     captionClassName,
@@ -41,6 +47,8 @@ export const MediaBlock: React.FC<Props> = (props) => {
     media,
     mediaType,
     embedUrl,
+    width,
+    alignment,
     staticImage,
     disableInnerContainer,
   } = props
@@ -50,6 +58,7 @@ export const MediaBlock: React.FC<Props> = (props) => {
 
   const isEmbed = mediaType === 'embed' && embedUrl
   const embedSrc = isEmbed ? getEmbedSrc(embedUrl) : null
+  const align = alignmentClasses[alignment || 'center']
 
   return (
     <div
@@ -61,26 +70,31 @@ export const MediaBlock: React.FC<Props> = (props) => {
         className,
       )}
     >
-      {isEmbed && embedSrc ? (
-        <div className="relative w-full overflow-hidden" style={{ paddingBottom: '56.25%' }}>
-          <iframe
-            src={embedSrc}
-            className="absolute inset-0 h-full w-full"
-            style={{ border: 0 }}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            loading="lazy"
-            title="Embedded video"
+      <div
+        className={align}
+        style={width ? { maxWidth: `${width}px` } : undefined}
+      >
+        {isEmbed && embedSrc ? (
+          <div className="relative w-full overflow-hidden" style={{ paddingBottom: '56.25%' }}>
+            <iframe
+              src={embedSrc}
+              className="absolute inset-0 h-full w-full"
+              style={{ border: 0 }}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              loading="lazy"
+              title="Embedded video"
+            />
+          </div>
+        ) : (media || staticImage) ? (
+          <Media
+            imgClassName={cn('border border-border rounded-[0.8rem]', imgClassName)}
+            resource={media}
+            src={staticImage}
+            videoPlayer
           />
-        </div>
-      ) : (media || staticImage) ? (
-        <Media
-          imgClassName={cn('border border-border rounded-[0.8rem]', imgClassName)}
-          resource={media}
-          src={staticImage}
-          videoPlayer
-        />
-      ) : null}
+        ) : null}
+      </div>
       {caption && (
         <div
           className={cn(

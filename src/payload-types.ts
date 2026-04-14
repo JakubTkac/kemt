@@ -272,6 +272,7 @@ export interface Page {
          * Custom display height. Leave empty for original size.
          */
         height?: number | null;
+        alignment?: ('left' | 'center' | 'right') | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'image';
@@ -283,6 +284,11 @@ export interface Page {
          * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
          */
         embedUrl?: string | null;
+        /**
+         * Custom display width. Leave empty for full width.
+         */
+        width?: number | null;
+        alignment?: ('left' | 'center' | 'right') | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'mediaBlock';
@@ -607,6 +613,11 @@ export interface Page {
          * Google Maps place search (e.g. "FEI TUKE Košice"). When set, shows place card with name, address, and rating. Overrides coordinates.
          */
         placeQuery?: string | null;
+        /**
+         * Custom display width. Leave empty for full width.
+         */
+        width?: number | null;
+        alignment?: ('left' | 'center' | 'right') | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'map';
@@ -1351,6 +1362,7 @@ export interface Article {
              * Custom display height. Leave empty for original size.
              */
             height?: number | null;
+            alignment?: ('left' | 'center' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'image';
@@ -1362,6 +1374,11 @@ export interface Article {
              * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
              */
             embedUrl?: string | null;
+            /**
+             * Custom display width. Leave empty for full width.
+             */
+            width?: number | null;
+            alignment?: ('left' | 'center' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'mediaBlock';
@@ -1680,6 +1697,11 @@ export interface Article {
              * Google Maps place search (e.g. "FEI TUKE Košice"). When set, shows place card with name, address, and rating. Overrides coordinates.
              */
             placeQuery?: string | null;
+            /**
+             * Custom display width. Leave empty for full width.
+             */
+            width?: number | null;
+            alignment?: ('left' | 'center' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'map';
@@ -1813,6 +1835,7 @@ export interface Contact {
              * Custom display height. Leave empty for original size.
              */
             height?: number | null;
+            alignment?: ('left' | 'center' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'image';
@@ -1824,6 +1847,11 @@ export interface Contact {
              * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
              */
             embedUrl?: string | null;
+            /**
+             * Custom display width. Leave empty for full width.
+             */
+            width?: number | null;
+            alignment?: ('left' | 'center' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'mediaBlock';
@@ -2120,6 +2148,11 @@ export interface Contact {
              * Google Maps place search (e.g. "FEI TUKE Košice"). When set, shows place card with name, address, and rating. Overrides coordinates.
              */
             placeQuery?: string | null;
+            /**
+             * Custom display width. Leave empty for full width.
+             */
+            width?: number | null;
+            alignment?: ('left' | 'center' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'map';
@@ -2255,6 +2288,7 @@ export interface Subject {
              * Custom display height. Leave empty for original size.
              */
             height?: number | null;
+            alignment?: ('left' | 'center' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'image';
@@ -2505,6 +2539,11 @@ export interface MediaBlock {
    * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
    */
   embedUrl?: string | null;
+  /**
+   * Custom display width. Leave empty for full width.
+   */
+  width?: number | null;
+  alignment?: ('left' | 'center' | 'right') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'mediaBlock';
@@ -2745,6 +2784,11 @@ export interface MapBlock {
    * Google Maps place search (e.g. "FEI TUKE Košice"). When set, shows place card with name, address, and rating. Overrides coordinates.
    */
   placeQuery?: string | null;
+  /**
+   * Custom display width. Leave empty for full width.
+   */
+  width?: number | null;
+  alignment?: ('left' | 'center' | 'right') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'map';
@@ -3757,12 +3801,6 @@ export interface Event {
   relatedArticle?: (number | null) | Article;
   relatedContacts?: (number | Contact)[] | null;
   relatedSubjects?: (number | Subject)[] | null;
-  publishedAt?: string | null;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -3771,6 +3809,12 @@ export interface Event {
      */
     image?: (number | null) | Media;
   };
+  publishedAt?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -4226,6 +4270,7 @@ export interface ImageBlockSelect<T extends boolean = true> {
   image?: T;
   width?: T;
   height?: T;
+  alignment?: T;
   id?: T;
   blockName?: T;
 }
@@ -4237,6 +4282,8 @@ export interface MediaBlockSelect<T extends boolean = true> {
   mediaType?: T;
   media?: T;
   embedUrl?: T;
+  width?: T;
+  alignment?: T;
   id?: T;
   blockName?: T;
 }
@@ -4485,6 +4532,8 @@ export interface MapBlockSelect<T extends boolean = true> {
   mapType?: T;
   markerLabel?: T;
   placeQuery?: T;
+  width?: T;
+  alignment?: T;
   id?: T;
   blockName?: T;
 }
@@ -5144,9 +5193,6 @@ export interface EventsSelect<T extends boolean = true> {
   relatedArticle?: T;
   relatedContacts?: T;
   relatedSubjects?: T;
-  publishedAt?: T;
-  generateSlug?: T;
-  slug?: T;
   meta?:
     | T
     | {
@@ -5154,6 +5200,9 @@ export interface EventsSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
+  publishedAt?: T;
+  generateSlug?: T;
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -6059,6 +6108,8 @@ export interface UiTranslation {
   cookieAnalyticsDescription?: string | null;
   cookieMarketingTitle?: string | null;
   cookieMarketingDescription?: string | null;
+  cookieSettingsLabel?: string | null;
+  privacyPolicyLabel?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -6119,6 +6170,10 @@ export interface WebsiteSetting {
    * Default image shown when sharing pages on social media (1200x630 recommended). Used when page has no specific image.
    */
   defaultOgImage?: (number | null) | Media;
+  /**
+   * Link to privacy policy page (e.g. /podmienky-ochrany-sukromia or external URL). Shown in footer.
+   */
+  privacyPolicyUrl?: string | null;
   /**
    * Fallback description for pages without their own meta description
    */
@@ -6501,6 +6556,8 @@ export interface UiTranslationsSelect<T extends boolean = true> {
   cookieAnalyticsDescription?: T;
   cookieMarketingTitle?: T;
   cookieMarketingDescription?: T;
+  cookieSettingsLabel?: T;
+  privacyPolicyLabel?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -6543,6 +6600,7 @@ export interface WebsiteSettingsSelect<T extends boolean = true> {
   departmentFullName?: T;
   favicon?: T;
   defaultOgImage?: T;
+  privacyPolicyUrl?: T;
   metaDescription?: T;
   googleAnalyticsId?: T;
   updatedAt?: T;
@@ -6687,6 +6745,7 @@ export interface ImageBlock {
    * Custom display height. Leave empty for original size.
    */
   height?: number | null;
+  alignment?: ('left' | 'center' | 'right') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'image';
