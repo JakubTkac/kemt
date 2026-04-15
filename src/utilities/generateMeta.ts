@@ -104,7 +104,11 @@ export const generateMeta = async (args: {
     ? serverUrl + (settings.defaultOgImage.sizes?.og?.url || settings.defaultOgImage.url)
     : undefined
 
-  const ogImage = getImageURL(doc?.meta?.image, defaultOgUrl)
+  // Fallback: use heroImage (articles) or photo (contacts) when no explicit meta image is set
+  const d = (doc || {}) as Record<string, unknown>
+  const metaImage = doc?.meta?.image || d.heroImage || d.photo || null
+
+  const ogImage = getImageURL(metaImage as Media | Config['db']['defaultIDType'] | null | undefined, defaultOgUrl)
 
   const title = resolveTitle(doc as Record<string, unknown>, deptName)
   const description = resolveDescription(doc as Record<string, unknown>)
