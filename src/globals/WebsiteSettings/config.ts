@@ -33,7 +33,7 @@ export const WebsiteSettings: GlobalConfig = {
               type: 'text',
               label: { en: 'Department Full Name', sk: 'Celý názov katedry' },
               localized: true,
-              defaultValue: 'Katedra počítačových sietí',
+              defaultValue: { sk: 'Katedra počítačových sietí', en: 'Department of Computer Networks' },
               admin: {
                 description: {
                   en: 'Full name for Open Graph site name and other places',
@@ -86,6 +86,10 @@ export const WebsiteSettings: GlobalConfig = {
               type: 'textarea',
               label: { en: 'Default Meta Description', sk: 'Predvolený meta popis' },
               localized: true,
+              defaultValue: {
+                sk: 'Katedra počítačových sietí | KPS | Fakulta elektrotechniky a informatiky | FEI | TUKE',
+                en: 'Department of Computer Networks | DCN | Faculty of Electrical Engineering and Informatics | FEI | TUKE',
+              },
               admin: {
                 description: {
                   en: 'Fallback description for pages without their own meta description',

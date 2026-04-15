@@ -22,7 +22,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'breadcrumb',
               type: 'text',
               localized: true,
-              defaultValue: 'Predmety',
+              defaultValue: { sk: 'Predmety', en: 'Subjects' },
               label: { en: 'Breadcrumb', sk: 'Drobčeková navigácia' },
               admin: {
                 description: {
@@ -35,7 +35,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'credits',
               type: 'text',
               localized: true,
-              defaultValue: 'kreditov',
+              defaultValue: { sk: 'kreditov', en: 'credits' },
               label: { en: 'Credits suffix', sk: 'Prípona kreditov' },
               admin: {
                 description: {
@@ -48,7 +48,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'creditsShort',
               type: 'text',
               localized: true,
-              defaultValue: 'kr.',
+              defaultValue: { sk: 'kr.', en: 'cr.' },
               label: { en: 'Credits (abbreviated)', sk: 'Kredity (skratka)' },
               admin: {
                 description: {
@@ -61,7 +61,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'semesterWinter',
               type: 'text',
               localized: true,
-              defaultValue: 'Zimný semester',
+              defaultValue: { sk: 'Zimný semester', en: 'Winter semester' },
               label: { en: 'Winter semester', sk: 'Zimný semester' },
               admin: {
                 description: {
@@ -74,7 +74,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'semesterSummer',
               type: 'text',
               localized: true,
-              defaultValue: 'Letný semester',
+              defaultValue: { sk: 'Letný semester', en: 'Summer semester' },
               label: { en: 'Summer semester', sk: 'Letný semester' },
               admin: {
                 description: {
@@ -87,7 +87,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'semesterBoth',
               type: 'text',
               localized: true,
-              defaultValue: 'Zimný + Letný semester',
+              defaultValue: { sk: 'Zimný + Letný semester', en: 'Winter + Summer semester' },
               label: { en: 'Both semesters', sk: 'Oba semestre' },
               admin: {
                 description: {
@@ -100,7 +100,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'degree1',
               type: 'text',
               localized: true,
-              defaultValue: '1. stupeň (Bc.)',
+              defaultValue: { sk: '1. stupeň (Bc.)', en: '1st degree (BSc.)' },
               label: { en: 'Degree level 1', sk: 'Stupeň 1' },
               admin: {
                 description: {
@@ -113,7 +113,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'degree2',
               type: 'text',
               localized: true,
-              defaultValue: '2. stupeň (Ing.)',
+              defaultValue: { sk: '2. stupeň (Ing.)', en: '2nd degree (MSc.)' },
               label: { en: 'Degree level 2', sk: 'Stupeň 2' },
               admin: {
                 description: {
@@ -126,7 +126,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'degree3',
               type: 'text',
               localized: true,
-              defaultValue: '3. stupeň (PhD.)',
+              defaultValue: { sk: '3. stupeň (PhD.)', en: '3rd degree (PhD.)' },
               label: { en: 'Degree level 3', sk: 'Stupeň 3' },
               admin: {
                 description: {
@@ -139,7 +139,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'profileSubject',
               type: 'text',
               localized: true,
-              defaultValue: 'Profilový predmet',
+              defaultValue: { sk: 'Profilový predmet', en: 'Profile subject' },
               label: { en: 'Profile Subject', sk: 'Profilový predmet' },
               admin: {
                 description: {
@@ -152,7 +152,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'furtherProfileSubject',
               type: 'text',
               localized: true,
-              defaultValue: 'Ďalší profilový predmet',
+              defaultValue: { sk: 'Ďalší profilový predmet', en: 'Further profile subject' },
               label: { en: 'Further Profile Subject', sk: 'Ďalší profilový predmet' },
               admin: {
                 description: {
@@ -165,7 +165,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'studyProgramsHeading',
               type: 'text',
               localized: true,
-              defaultValue: 'Študijné programy',
+              defaultValue: { sk: 'Študijné programy', en: 'Study programs' },
               label: { en: 'Study Programs heading', sk: 'Nadpis študijných programov' },
               admin: {
                 description: {
@@ -178,7 +178,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'teachingInfoHeading',
               type: 'text',
               localized: true,
-              defaultValue: 'Informácie o výučbe',
+              defaultValue: { sk: 'Informácie o výučbe', en: 'Teaching information' },
               label: { en: 'Teaching Info heading', sk: 'Nadpis informácií o výučbe' },
               admin: {
                 description: {
@@ -191,7 +191,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'teachingFormLabel',
               type: 'text',
               localized: true,
-              defaultValue: 'Forma výučby',
+              defaultValue: { sk: 'Forma výučby', en: 'Teaching form' },
               label: { en: 'Teaching Form label', sk: 'Popis formy výučby' },
               admin: {
                 description: {
@@ -204,7 +204,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'studyMethodLabel',
               type: 'text',
               localized: true,
-              defaultValue: 'Metóda štúdia',
+              defaultValue: { sk: 'Metóda štúdia', en: 'Study method' },
               label: { en: 'Study Method label', sk: 'Popis metódy štúdia' },
               admin: {
                 description: {
@@ -217,7 +217,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'languageLabel',
               type: 'text',
               localized: true,
-              defaultValue: 'Jazyk',
+              defaultValue: { sk: 'Jazyk', en: 'Language' },
               label: { en: 'Language label', sk: 'Popis jazyka' },
               admin: {
                 description: {
@@ -230,7 +230,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'weeklyHoursLabel',
               type: 'text',
               localized: true,
-              defaultValue: 'Hodiny za týždeň (denná)',
+              defaultValue: { sk: 'Hodiny za týždeň (denná)', en: 'Hours per week (full-time)' },
               label: { en: 'Weekly Hours label', sk: 'Popis hodín za týždeň' },
               admin: {
                 description: {
@@ -243,7 +243,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'semesterHoursLabel',
               type: 'text',
               localized: true,
-              defaultValue: 'Hodiny za semester (externá)',
+              defaultValue: { sk: 'Hodiny za semester (externá)', en: 'Hours per semester (part-time)' },
               label: { en: 'Semester Hours label', sk: 'Popis hodín za semester' },
               admin: {
                 description: {
@@ -256,7 +256,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'teachersHeading',
               type: 'text',
               localized: true,
-              defaultValue: 'Vyučujúci',
+              defaultValue: { sk: 'Vyučujúci', en: 'Teachers' },
               label: { en: 'Teachers heading', sk: 'Nadpis vyučujúcich' },
               admin: {
                 description: {
@@ -269,7 +269,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'scheduleHeading',
               type: 'text',
               localized: true,
-              defaultValue: 'Rozvrh',
+              defaultValue: { sk: 'Rozvrh', en: 'Schedule' },
               label: { en: 'Schedule heading', sk: 'Nadpis rozvrhu' },
               admin: {
                 description: {
@@ -282,7 +282,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'prerequisitesHeading',
               type: 'text',
               localized: true,
-              defaultValue: 'Podmieňujúce predmety',
+              defaultValue: { sk: 'Podmieňujúce predmety', en: 'Prerequisites' },
               label: { en: 'Prerequisites heading', sk: 'Nadpis podmieňujúcich predmetov' },
               admin: {
                 description: {
@@ -295,7 +295,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'learningOutcomesHeading',
               type: 'text',
               localized: true,
-              defaultValue: 'Výsledky vzdelávania',
+              defaultValue: { sk: 'Výsledky vzdelávania', en: 'Learning outcomes' },
               label: { en: 'Learning Outcomes heading', sk: 'Nadpis výsledkov vzdelávania' },
               admin: {
                 description: {
@@ -308,7 +308,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'courseOutlineHeading',
               type: 'text',
               localized: true,
-              defaultValue: 'Stručná osnova predmetu',
+              defaultValue: { sk: 'Stručná osnova predmetu', en: 'Course outline' },
               label: { en: 'Course Outline heading', sk: 'Nadpis osnovy predmetu' },
               admin: {
                 description: {
@@ -321,7 +321,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'completionConditionsHeading',
               type: 'text',
               localized: true,
-              defaultValue: 'Podmienky na absolvovanie',
+              defaultValue: { sk: 'Podmienky na absolvovanie', en: 'Completion conditions' },
               label: {
                 en: 'Completion Conditions heading',
                 sk: 'Nadpis podmienok na absolvovanie',
@@ -337,7 +337,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'recommendedLiteratureHeading',
               type: 'text',
               localized: true,
-              defaultValue: 'Odporúčaná literatúra',
+              defaultValue: { sk: 'Odporúčaná literatúra', en: 'Recommended literature' },
               label: {
                 en: 'Recommended Literature heading',
                 sk: 'Nadpis odporúčanej literatúry',
@@ -353,7 +353,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'notesHeading',
               type: 'text',
               localized: true,
-              defaultValue: 'Poznámky',
+              defaultValue: { sk: 'Poznámky', en: 'Notes' },
               label: { en: 'Notes heading', sk: 'Nadpis poznámok' },
               admin: {
                 description: {
@@ -366,7 +366,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'gradeDistributionHeading',
               type: 'text',
               localized: true,
-              defaultValue: 'Hodnotenie',
+              defaultValue: { sk: 'Hodnotenie', en: 'Grade distribution' },
               label: { en: 'Grade Distribution heading', sk: 'Nadpis hodnotenia' },
               admin: {
                 description: {
@@ -379,7 +379,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'totalGradedStudentsLabel',
               type: 'text',
               localized: true,
-              defaultValue: 'Celkový počet hodnotených študentov',
+              defaultValue: { sk: 'Celkový počet hodnotených študentov', en: 'Total graded students' },
               label: { en: 'Total Graded Students label', sk: 'Popis celkového počtu študentov' },
               admin: {
                 description: {
@@ -397,7 +397,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'listingHeading',
               type: 'text',
               localized: true,
-              defaultValue: 'Predmety',
+              defaultValue: { sk: 'Predmety', en: 'Subjects' },
               label: { en: 'Page heading', sk: 'Nadpis stránky' },
               admin: {
                 description: {
@@ -410,7 +410,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'searchPlaceholder',
               type: 'text',
               localized: true,
-              defaultValue: 'Hľadať podľa názvu alebo kódu',
+              defaultValue: { sk: 'Hľadať podľa názvu alebo kódu', en: 'Search by name or code' },
               label: { en: 'Search placeholder', sk: 'Placeholder vyhľadávania' },
               admin: {
                 description: {
@@ -423,7 +423,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'noResults',
               type: 'text',
               localized: true,
-              defaultValue: 'Žiadne predmety.',
+              defaultValue: { sk: 'Žiadne predmety.', en: 'No subjects found.' },
               label: { en: 'No results message', sk: 'Správa bez výsledkov' },
               admin: {
                 description: {
@@ -436,7 +436,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'programFilter',
               type: 'text',
               localized: true,
-              defaultValue: 'Študijný program',
+              defaultValue: { sk: 'Študijný program', en: 'Study program' },
               label: { en: 'Program filter label', sk: 'Popis filtra programu' },
               admin: {
                 description: {
@@ -449,7 +449,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'completionTypeFilter',
               type: 'text',
               localized: true,
-              defaultValue: 'Typ ukončenia',
+              defaultValue: { sk: 'Typ ukončenia', en: 'Completion type' },
               label: { en: 'Completion Type filter label', sk: 'Popis filtra typu ukončenia' },
               admin: {
                 description: {
@@ -462,7 +462,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'subjectTypeFilter',
               type: 'text',
               localized: true,
-              defaultValue: 'Typ predmetu',
+              defaultValue: { sk: 'Typ predmetu', en: 'Subject type' },
               label: { en: 'Subject Type filter label', sk: 'Popis filtra typu predmetu' },
               admin: {
                 description: {
@@ -475,7 +475,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'obligationTypeFilter',
               type: 'text',
               localized: true,
-              defaultValue: 'Typ povinnosti',
+              defaultValue: { sk: 'Typ povinnosti', en: 'Obligation type' },
               label: { en: 'Obligation Type filter label', sk: 'Popis filtra typu povinnosti' },
               admin: {
                 description: {
@@ -488,7 +488,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'allOption',
               type: 'text',
               localized: true,
-              defaultValue: 'Všetky',
+              defaultValue: { sk: 'Všetky', en: 'All' },
               label: { en: 'All option', sk: 'Možnosť všetky' },
               admin: {
                 description: {
@@ -501,7 +501,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'semesterFilter',
               type: 'text',
               localized: true,
-              defaultValue: 'Semester',
+              defaultValue: { sk: 'Semester', en: 'Semester' },
               label: { en: 'Semester filter label', sk: 'Popis filtra semestra' },
               admin: {
                 description: {
@@ -514,7 +514,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'degreeFilter',
               type: 'text',
               localized: true,
-              defaultValue: 'Stupeň',
+              defaultValue: { sk: 'Stupeň', en: 'Degree' },
               label: { en: 'Degree filter label', sk: 'Popis filtra stupňa' },
               admin: {
                 description: {
@@ -527,7 +527,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'yearFilter',
               type: 'text',
               localized: true,
-              defaultValue: 'Ročník',
+              defaultValue: { sk: 'Ročník', en: 'Year' },
               label: { en: 'Year filter label', sk: 'Popis filtra ročníka' },
               admin: {
                 description: {
@@ -540,7 +540,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'semesterWinterShort',
               type: 'text',
               localized: true,
-              defaultValue: 'Zimný',
+              defaultValue: { sk: 'Zimný', en: 'Winter' },
               label: { en: 'Winter (short)', sk: 'Zimný (skratka)' },
               admin: {
                 description: {
@@ -553,7 +553,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'semesterSummerShort',
               type: 'text',
               localized: true,
-              defaultValue: 'Letný',
+              defaultValue: { sk: 'Letný', en: 'Summer' },
               label: { en: 'Summer (short)', sk: 'Letný (skratka)' },
               admin: {
                 description: {
@@ -566,7 +566,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'semesterBothShort',
               type: 'text',
               localized: true,
-              defaultValue: 'Oba',
+              defaultValue: { sk: 'Oba', en: 'Both' },
               label: { en: 'Both (short)', sk: 'Oba (skratka)' },
               admin: {
                 description: {
@@ -579,7 +579,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'degree1Short',
               type: 'text',
               localized: true,
-              defaultValue: 'Bc.',
+              defaultValue: { sk: 'Bc.', en: 'BSc.' },
               label: { en: 'Degree 1 (short)', sk: 'Stupeň 1 (skratka)' },
               admin: {
                 description: {
@@ -592,7 +592,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'degree2Short',
               type: 'text',
               localized: true,
-              defaultValue: 'Ing.',
+              defaultValue: { sk: 'Ing.', en: 'MSc.' },
               label: { en: 'Degree 2 (short)', sk: 'Stupeň 2 (skratka)' },
               admin: {
                 description: {
@@ -605,7 +605,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'degree3Short',
               type: 'text',
               localized: true,
-              defaultValue: 'PhD.',
+              defaultValue: { sk: 'PhD.', en: 'PhD.' },
               label: { en: 'Degree 3 (short)', sk: 'Stupeň 3 (skratka)' },
               admin: {
                 description: {
@@ -618,7 +618,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'year1',
               type: 'text',
               localized: true,
-              defaultValue: '1. ročník',
+              defaultValue: { sk: '1. ročník', en: '1st year' },
               label: { en: 'Year 1', sk: '1. ročník' },
               admin: {
                 description: {
@@ -631,7 +631,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'year2',
               type: 'text',
               localized: true,
-              defaultValue: '2. ročník',
+              defaultValue: { sk: '2. ročník', en: '2nd year' },
               label: { en: 'Year 2', sk: '2. ročník' },
               admin: {
                 description: {
@@ -644,7 +644,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'year3',
               type: 'text',
               localized: true,
-              defaultValue: '3. ročník',
+              defaultValue: { sk: '3. ročník', en: '3rd year' },
               label: { en: 'Year 3', sk: '3. ročník' },
               admin: {
                 description: {
@@ -657,7 +657,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'year4',
               type: 'text',
               localized: true,
-              defaultValue: '4. ročník',
+              defaultValue: { sk: '4. ročník', en: '4th year' },
               label: { en: 'Year 4', sk: '4. ročník' },
               admin: {
                 description: {
@@ -670,7 +670,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'profileFilter',
               type: 'text',
               localized: true,
-              defaultValue: 'Profilový predmet',
+              defaultValue: { sk: 'Profilový predmet', en: 'Profile subject' },
               label: { en: 'Profile filter label', sk: 'Popis filtra profilu' },
               admin: {
                 description: {
@@ -683,7 +683,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'profilePP',
               type: 'text',
               localized: true,
-              defaultValue: 'Profilový',
+              defaultValue: { sk: 'Profilový', en: 'Profile' },
               label: { en: 'Profile PP (short)', sk: 'Profilový (skratka)' },
               admin: {
                 description: {
@@ -696,7 +696,7 @@ export const SubjectTranslations: GlobalConfig = {
               name: 'profileDPP',
               type: 'text',
               localized: true,
-              defaultValue: 'Ďalší prof.',
+              defaultValue: { sk: 'Ďalší prof.', en: 'Further prof.' },
               label: { en: 'Profile DPP (short)', sk: 'Ďalší prof. (skratka)' },
               admin: {
                 description: {

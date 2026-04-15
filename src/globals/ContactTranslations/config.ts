@@ -22,7 +22,7 @@ export const ContactTranslations: GlobalConfig = {
               name: 'breadcrumb',
               type: 'text',
               localized: true,
-              defaultValue: 'Kontakty',
+              defaultValue: { sk: 'Kontakty', en: 'Contacts' },
               label: { en: 'Breadcrumb', sk: 'Drobčeková navigácia' },
               admin: {
                 description: {
@@ -35,7 +35,7 @@ export const ContactTranslations: GlobalConfig = {
               name: 'contactDetailsHeading',
               type: 'text',
               localized: true,
-              defaultValue: 'Kontaktné údaje',
+              defaultValue: { sk: 'Kontaktné údaje', en: 'Contact details' },
               label: { en: 'Contact Details heading', sk: 'Nadpis kontaktných údajov' },
               admin: {
                 description: {
@@ -48,7 +48,7 @@ export const ContactTranslations: GlobalConfig = {
               name: 'phoneNumberLabel',
               type: 'text',
               localized: true,
-              defaultValue: 'Telefónne číslo',
+              defaultValue: { sk: 'Telefónne číslo', en: 'Phone number' },
               label: { en: 'Phone Number label', sk: 'Popis telefónneho čísla' },
               admin: {
                 description: {
@@ -61,7 +61,7 @@ export const ContactTranslations: GlobalConfig = {
               name: 'emailLabel',
               type: 'text',
               localized: true,
-              defaultValue: 'E-mail',
+              defaultValue: { sk: 'E-mail', en: 'Email' },
               label: { en: 'Email label', sk: 'Popis e-mailu' },
               admin: {
                 description: {
@@ -74,7 +74,7 @@ export const ContactTranslations: GlobalConfig = {
               name: 'officeLabel',
               type: 'text',
               localized: true,
-              defaultValue: 'Kancelária',
+              defaultValue: { sk: 'Kancelária', en: 'Office' },
               label: { en: 'Office label', sk: 'Popis kancelárie' },
               admin: {
                 description: {
@@ -87,7 +87,7 @@ export const ContactTranslations: GlobalConfig = {
               name: 'publicationsHeading',
               type: 'text',
               localized: true,
-              defaultValue: 'Publikácie',
+              defaultValue: { sk: 'Publikácie', en: 'Publications' },
               label: { en: 'Publications heading', sk: 'Nadpis publikácií' },
               admin: {
                 description: {
@@ -100,7 +100,7 @@ export const ContactTranslations: GlobalConfig = {
               name: 'taughtSubjectsHeading',
               type: 'text',
               localized: true,
-              defaultValue: 'Vyučované predmety',
+              defaultValue: { sk: 'Vyučované predmety', en: 'Taught subjects' },
               label: { en: 'Taught Subjects heading', sk: 'Nadpis vyučovaných predmetov' },
               admin: {
                 description: {
@@ -113,7 +113,7 @@ export const ContactTranslations: GlobalConfig = {
               name: 'scheduleHeading',
               type: 'text',
               localized: true,
-              defaultValue: 'Rozvrh',
+              defaultValue: { sk: 'Rozvrh', en: 'Schedule' },
               label: { en: 'Schedule heading', sk: 'Nadpis rozvrhu' },
               admin: {
                 description: {
@@ -131,7 +131,7 @@ export const ContactTranslations: GlobalConfig = {
               name: 'listingHeading',
               type: 'text',
               localized: true,
-              defaultValue: 'Kontakty',
+              defaultValue: { sk: 'Kontakty', en: 'Contacts' },
               label: { en: 'Page heading', sk: 'Nadpis stránky' },
               admin: {
                 description: {
@@ -144,7 +144,7 @@ export const ContactTranslations: GlobalConfig = {
               name: 'searchPlaceholder',
               type: 'text',
               localized: true,
-              defaultValue: 'Hľadať kontakt...',
+              defaultValue: { sk: 'Hľadať kontakt...', en: 'Search contacts...' },
               label: { en: 'Search placeholder', sk: 'Placeholder vyhľadávania' },
               admin: {
                 description: {
@@ -157,7 +157,7 @@ export const ContactTranslations: GlobalConfig = {
               name: 'uncategorizedLabel',
               type: 'text',
               localized: true,
-              defaultValue: 'Nezaradené',
+              defaultValue: { sk: 'Nezaradené', en: 'Uncategorized' },
               label: { en: 'Uncategorized label', sk: 'Popis nezaradených' },
               admin: {
                 description: {
@@ -170,7 +170,7 @@ export const ContactTranslations: GlobalConfig = {
               name: 'noResults',
               type: 'text',
               localized: true,
-              defaultValue: 'Žiadne kontakty.',
+              defaultValue: { sk: 'Žiadne kontakty.', en: 'No contacts found.' },
               label: { en: 'No results message', sk: 'Správa bez výsledkov' },
               admin: {
                 description: {

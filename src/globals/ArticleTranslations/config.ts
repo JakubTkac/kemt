@@ -22,7 +22,7 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'breadcrumb',
               type: 'text',
               localized: true,
-              defaultValue: 'Články',
+              defaultValue: { sk: 'Články', en: 'Articles' },
               label: { en: 'Breadcrumb', sk: 'Drobčeková navigácia' },
               admin: {
                 description: {
@@ -40,7 +40,7 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'listingHeading',
               type: 'text',
               localized: true,
-              defaultValue: 'Články',
+              defaultValue: { sk: 'Články', en: 'Articles' },
               label: { en: 'Page heading', sk: 'Nadpis stránky' },
               admin: {
                 description: {
@@ -53,7 +53,7 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'searchPlaceholder',
               type: 'text',
               localized: true,
-              defaultValue: 'Hľadať články',
+              defaultValue: { sk: 'Hľadať články', en: 'Search articles' },
               label: { en: 'Search placeholder', sk: 'Placeholder vyhľadávania' },
               admin: {
                 description: {
@@ -66,7 +66,7 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'datePublishedLabel',
               type: 'text',
               localized: true,
-              defaultValue: 'Dátum publikovania',
+              defaultValue: { sk: 'Dátum publikovania', en: 'Publication date' },
               label: { en: 'Date Published label', sk: 'Popis dátumu publikovania' },
               admin: {
                 description: {
@@ -79,7 +79,7 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'dateFromLabel',
               type: 'text',
               localized: true,
-              defaultValue: 'od',
+              defaultValue: { sk: 'od', en: 'from' },
               label: { en: 'Date From label', sk: 'Popis dátumu od' },
               admin: {
                 description: {
@@ -92,7 +92,7 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'dateToLabel',
               type: 'text',
               localized: true,
-              defaultValue: 'do',
+              defaultValue: { sk: 'do', en: 'to' },
               label: { en: 'Date To label', sk: 'Popis dátumu do' },
               admin: {
                 description: {
@@ -105,7 +105,7 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'noResults',
               type: 'text',
               localized: true,
-              defaultValue: 'Žiadne články.',
+              defaultValue: { sk: 'Žiadne články.', en: 'No articles found.' },
               label: { en: 'No results message', sk: 'Správa bez výsledkov' },
               admin: {
                 description: {

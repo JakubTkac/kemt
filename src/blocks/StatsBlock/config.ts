@@ -64,10 +64,10 @@ export const StatsBlock: Block = {
         { label: { en: 'Huge', sk: 'Obrovská' }, value: 'section-lg' },
       ],
       admin: {
-        condition: (_, siblingData) => siblingData?.alignment !== 'spread',
+        condition: (_, siblingData) => siblingData?.alignment === 'left' || siblingData?.alignment === 'right' || siblingData?.alignment === 'center',
         description: {
-          en: 'Space between stat items. Only applies for Left, Right, Center and Even layouts.',
-          sk: 'Medzera medzi položkami. Platí iba pre rozloženia Vľavo, Vpravo, Na stred a Rovnomerné.',
+          en: 'Space between stat items.',
+          sk: 'Medzera medzi položkami.',
         },
       },
     },
