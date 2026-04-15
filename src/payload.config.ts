@@ -40,9 +40,7 @@ const dirname = path.dirname(filename)
 
 export default buildConfig({
   admin: {
-    components: {
-      providers: ['@/components/AdminCSS/index#AdminCSS'],
-    },
+    components: {},
     importMap: {
       baseDir: path.resolve(dirname),
     },
