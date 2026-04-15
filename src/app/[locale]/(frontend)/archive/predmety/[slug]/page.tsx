@@ -141,14 +141,15 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
     { label: subject.name, href: null },
   ]
 
-  // Grade distribution colors
+  // Grade distribution colors — using inline styles since we need distinct shades
+  // and the Tailwind config only defines flat color values (no shade scales)
   const gradeColors: Record<string, string> = {
-    A: 'bg-green-500',
-    B: 'bg-green-400',
-    C: 'bg-yellow-400',
-    D: 'bg-orange-400',
-    E: 'bg-orange-500',
-    FX: 'bg-red-500',
+    A: '#16a34a',
+    B: '#4ade80',
+    C: '#facc15',
+    D: '#fb923c',
+    E: '#f97316',
+    FX: '#ef4444',
   }
 
   return (
@@ -385,8 +386,8 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
                     return (
                       <div
                         key={grade}
-                        className={`${gradeColors[grade]} flex items-center justify-center text-xs font-bold text-white`}
-                        style={{ width: `${pct}%` }}
+                        className="flex items-center justify-center text-xs font-bold text-white"
+                        style={{ width: `${pct}%`, backgroundColor: gradeColors[grade] }}
                         title={`${grade}: ${raw}`}
                       >
                         {pct >= 5 ? grade : ''}
@@ -402,7 +403,8 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
                     return (
                       <div key={grade} className="flex items-center gap-1.5 text-sm">
                         <span
-                          className={`w-3 h-3 rounded-sm ${gradeColors[grade]}`}
+                          className="w-3 h-3 rounded-sm"
+                          style={{ backgroundColor: gradeColors[grade] }}
                         />
                         <span className="font-medium">{grade}</span>
                         <span className="text-muted-foreground">{raw}</span>
