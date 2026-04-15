@@ -75,8 +75,31 @@ export function createBlockEditor(options?: BlockEditorOptions) {
     InlineCodeFeature(),
     TextStateFeature({
       state: {
-        color: defaultColors.text,
-        background: defaultColors.background,
+        // 22px (block-22) = default — clear button restores it. Scale down ↓ and up ↑.
+        fontSize: {
+          'size-xs':   { label: '12px · block-xs',   css: { 'font-size': 'var(--font-size-xs)' } },
+          'size-sm':   { label: '14px · block-sm',   css: { 'font-size': 'var(--font-size-sm)' } },
+          'size-base': { label: '16px · block-base', css: { 'font-size': 'var(--font-size-base)' } },
+          'size-md':   { label: '18px · block-md',   css: { 'font-size': 'var(--font-size-md)' } },
+          'size-lg':   { label: '20px · block-lg',   css: { 'font-size': 'var(--font-size-lg)' } },
+          'size-24':   { label: '24px · block-24',   css: { 'font-size': 'var(--font-size-24)' } },
+          'size-28':   { label: '28px · block-28',   css: { 'font-size': 'var(--font-size-28)' } },
+          'size-xl':   { label: '30px · block-xl',   css: { 'font-size': 'var(--font-size-xl)' } },
+        },
+        color: {
+          ...defaultColors.text,
+          'brand-primary':       { label: 'Primary',       css: { color: 'var(--brand-primary)' } },
+          'brand-primary-light': { label: 'Primary Light', css: { color: 'var(--brand-primary-light)' } },
+          'brand-secondary':     { label: 'Secondary',     css: { color: 'var(--brand-secondary)' } },
+          'brand-dark':          { label: 'Dark',          css: { color: 'var(--brand-dark)' } },
+        },
+        background: {
+          ...defaultColors.background,
+          'brand-primary':       { label: 'Primary',       css: { 'background-color': 'var(--brand-primary)' } },
+          'brand-primary-light': { label: 'Primary Light', css: { 'background-color': 'var(--brand-primary-light)' } },
+          'brand-secondary':     { label: 'Secondary',     css: { 'background-color': 'var(--brand-secondary)' } },
+          'brand-dark':          { label: 'Dark',          css: { 'background-color': 'var(--brand-dark)' } },
+        },
       },
     }),
     UnorderedListFeature(),

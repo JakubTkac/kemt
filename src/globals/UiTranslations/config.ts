@@ -22,7 +22,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'notFoundTitle',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Niečo chýba.', en: 'Something is missing.' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Niečo chýba.', en: 'Something is missing.' })[locale],
               label: { en: '404 title', sk: 'Nadpis 404' },
               admin: {
                 description: {
@@ -35,7 +35,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'notFoundMessage',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Je nám ľúto, ale túto stránku nemôžeme nájsť. Na domovskej stránke nájdete veľa zaujímavých informácií.', en: 'Sorry, we can\'t find this page. You can find plenty of interesting information on the homepage.' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Je nám ľúto, ale túto stránku nemôžeme nájsť. Na domovskej stránke nájdete veľa zaujímavých informácií.', en: 'Sorry, we can\'t find this page. You can find plenty of interesting information on the homepage.' })[locale],
               label: { en: '404 description', sk: 'Popis 404' },
               admin: {
                 description: {
@@ -48,7 +48,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'notFoundButton',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Domov', en: 'Home' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Domov', en: 'Home' })[locale],
               label: { en: '404 button label', sk: 'Popis tlačidla 404' },
               admin: {
                 description: {
@@ -66,7 +66,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'searchNoResults',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Žiadne výsledky.', en: 'No results.' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Žiadne výsledky.', en: 'No results.' })[locale],
               label: { en: 'No results message', sk: 'Správa bez výsledkov' },
               admin: {
                 description: {
@@ -79,7 +79,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'searchGroupPages',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Stránky', en: 'Pages' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Stránky', en: 'Pages' })[locale],
               label: { en: 'Pages group label', sk: 'Popis skupiny stránok' },
               admin: {
                 description: {
@@ -92,7 +92,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'searchGroupContacts',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Kontakt', en: 'Contacts' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Kontakt', en: 'Contacts' })[locale],
               label: { en: 'Contacts group label', sk: 'Popis skupiny kontaktov' },
               admin: {
                 description: {
@@ -105,7 +105,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'searchGroupArticles',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Články', en: 'Articles' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Články', en: 'Articles' })[locale],
               label: { en: 'Articles group label', sk: 'Popis skupiny článkov' },
               admin: {
                 description: {
@@ -118,7 +118,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'searchGroupSubjects',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Predmety', en: 'Subjects' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Predmety', en: 'Subjects' })[locale],
               label: { en: 'Subjects group label', sk: 'Popis skupiny predmetov' },
               admin: {
                 description: {
@@ -131,7 +131,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'searchEmailPrefix',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Email: ', en: 'Email: ' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Email: ', en: 'Email: ' })[locale],
               label: { en: 'Email prefix', sk: 'Predpona emailu' },
               admin: {
                 description: {
@@ -144,7 +144,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'searchPhonePrefix',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Tel.č.: ', en: 'Phone: ' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Tel.č.: ', en: 'Phone: ' })[locale],
               label: { en: 'Phone prefix', sk: 'Predpona telefónu' },
               admin: {
                 description: {
@@ -162,7 +162,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'galleryShowMore',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Zobraziť viac', en: 'Show more' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Zobraziť viac', en: 'Show more' })[locale],
               label: { en: 'Gallery Show More', sk: 'Galéria Zobraziť viac' },
               admin: {
                 description: {
@@ -175,7 +175,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'galleryShowLess',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Zobraziť menej', en: 'Show less' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Zobraziť menej', en: 'Show less' })[locale],
               label: { en: 'Gallery Show Less', sk: 'Galéria Zobraziť menej' },
               admin: {
                 description: {
@@ -188,7 +188,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'downloadLabel',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Stiahnuť', en: 'Download' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Stiahnuť', en: 'Download' })[locale],
               label: { en: 'Download label', sk: 'Popis stiahnutia' },
               admin: {
                 description: {
@@ -201,7 +201,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'copyLabel',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Kopírovať', en: 'Copy' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Kopírovať', en: 'Copy' })[locale],
               label: { en: 'Copy button label', sk: 'Popis tlačidla kopírovania' },
               admin: {
                 description: {
@@ -214,7 +214,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'copiedLabel',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Skopírované!', en: 'Copied!' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Skopírované!', en: 'Copied!' })[locale],
               label: { en: 'Copied confirmation', sk: 'Potvrdenie skopírovania' },
               admin: {
                 description: {
@@ -227,7 +227,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'paginationPrevious',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Predchádzajúca', en: 'Previous' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Predchádzajúca', en: 'Previous' })[locale],
               label: { en: 'Pagination Previous', sk: 'Stránkovanie Predchádzajúca' },
               admin: {
                 description: {
@@ -240,7 +240,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'paginationNext',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Nasledujúca', en: 'Next' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Nasledujúca', en: 'Next' })[locale],
               label: { en: 'Pagination Next', sk: 'Stránkovanie Nasledujúca' },
               admin: {
                 description: {
@@ -258,7 +258,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'formLoading',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Načítava sa, čakajte prosím...', en: 'Loading, please wait...' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Načítava sa, čakajte prosím...', en: 'Loading, please wait...' })[locale],
               label: { en: 'Loading message', sk: 'Správa o načítavaní' },
               admin: {
                 description: {
@@ -271,7 +271,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'formError',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Niečo sa pokazilo.', en: 'Something went wrong.' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Niečo sa pokazilo.', en: 'Something went wrong.' })[locale],
               label: { en: 'Error message', sk: 'Chybová správa' },
               admin: {
                 description: {
@@ -284,7 +284,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'formServerError',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Interná chyba servera', en: 'Internal server error' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Interná chyba servera', en: 'Internal server error' })[locale],
               label: { en: 'Server error message', sk: 'Správa o chybe servera' },
               admin: {
                 description: {
@@ -297,7 +297,7 @@ export const UiTranslations: GlobalConfig = {
               name: 'formFieldRequired',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Toto pole je povinné', en: 'This field is required' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Toto pole je povinné', en: 'This field is required' })[locale],
               label: { en: 'Field required message', sk: 'Správa o povinnom poli' },
               admin: {
                 description: {
@@ -315,110 +315,98 @@ export const UiTranslations: GlobalConfig = {
           name: 'cookieTitle',
           type: 'text',
           localized: true,
-          defaultValue: { sk: 'Táto webová stránka používa cookies', en: 'This website uses cookies' },
+          defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Táto webová stránka používa cookies', en: 'This website uses cookies' })[locale],
           label: { en: 'Cookie banner title', sk: 'Nadpis cookie banneru' },
         },
         {
           name: 'cookieDescription',
           type: 'textarea',
           localized: true,
-          defaultValue: {
-            sk: 'Používame cookies, ktoré pomáhajú webovej stránke fungovať, a tiež na sledovanie, ako s ňou interagujete. Cookies použijeme iba v prípade, že s tým súhlasíte kliknutím na "Prijať všetky cookies". Môžete si tiež nastaviť individuálne preferencie cookies.',
-            en: 'We use cookies that help the website function and to track how you interact with it. We will only use cookies if you consent by clicking "Accept all cookies". You can also set individual cookie preferences.',
-          },
+          defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Používame cookies, ktoré pomáhajú webovej stránke fungovať, a tiež na sledovanie, ako s ňou interagujete. Cookies použijeme iba v prípade, že s tým súhlasíte kliknutím na "Prijať všetky cookies". Môžete si tiež nastaviť individuálne preferencie cookies.', en: 'We use cookies that help the website function and to track how you interact with it. We will only use cookies if you consent by clicking "Accept all cookies". You can also set individual cookie preferences.' })[locale],
           label: { en: 'Cookie banner description', sk: 'Popis cookie banneru' },
         },
         {
           name: 'cookiePreferences',
           type: 'text',
           localized: true,
-          defaultValue: { sk: 'Nastavenia cookies', en: 'Cookie preferences' },
+          defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Nastavenia cookies', en: 'Cookie preferences' })[locale],
           label: { en: 'Preferences link', sk: 'Odkaz na nastavenia' },
         },
         {
           name: 'cookieDecline',
           type: 'text',
           localized: true,
-          defaultValue: { sk: 'Odmietnuť', en: 'Decline' },
+          defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Odmietnuť', en: 'Decline' })[locale],
           label: { en: 'Decline button', sk: 'Tlačidlo odmietnutia' },
         },
         {
           name: 'cookieAcceptAll',
           type: 'text',
           localized: true,
-          defaultValue: { sk: 'Prijať všetky cookies', en: 'Accept all cookies' },
+          defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Prijať všetky cookies', en: 'Accept all cookies' })[locale],
           label: { en: 'Accept all button', sk: 'Tlačidlo prijatia všetkých' },
         },
         {
           name: 'cookieSave',
           type: 'text',
           localized: true,
-          defaultValue: { sk: 'Uložiť nastavenia cookies', en: 'Save cookie preferences' },
+          defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Uložiť nastavenia cookies', en: 'Save cookie preferences' })[locale],
           label: { en: 'Save preferences button', sk: 'Tlačidlo uloženia nastavení' },
         },
         {
           name: 'cookieEssentialTitle',
           type: 'text',
           localized: true,
-          defaultValue: { sk: 'Nevyhnutné', en: 'Essential' },
+          defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Nevyhnutné', en: 'Essential' })[locale],
           label: { en: 'Essential category title', sk: 'Nadpis nevyhnutných cookies' },
         },
         {
           name: 'cookieEssentialDescription',
           type: 'textarea',
           localized: true,
-          defaultValue: {
-            sk: 'Nevyhnutné cookies umožňujú základné funkcie a sú potrebné na správne fungovanie webovej stránky. Webová stránka bez týchto cookies nemôže správne fungovať.',
-            en: 'Essential cookies enable basic functions and are necessary for the website to work properly. The website cannot function correctly without these cookies.',
-          },
+          defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Nevyhnutné cookies umožňujú základné funkcie a sú potrebné na správne fungovanie webovej stránky. Webová stránka bez týchto cookies nemôže správne fungovať.', en: 'Essential cookies enable basic functions and are necessary for the website to work properly. The website cannot function correctly without these cookies.' })[locale],
           label: { en: 'Essential category description', sk: 'Popis nevyhnutných cookies' },
         },
         {
           name: 'cookieAnalyticsTitle',
           type: 'text',
           localized: true,
-          defaultValue: { sk: 'Analytické', en: 'Analytics' },
+          defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Analytické', en: 'Analytics' })[locale],
           label: { en: 'Analytics category title', sk: 'Nadpis analytických cookies' },
         },
         {
           name: 'cookieAnalyticsDescription',
           type: 'textarea',
           localized: true,
-          defaultValue: {
-            sk: 'Analytické cookies sa používajú na sledovanie návštevníkov na rôznych webových stránkach. Tieto cookies využívajú tretie strany alebo vydavatelia na zobrazovanie personalizovaných reklám.',
-            en: 'Analytics cookies are used to track visitors across websites. These cookies are used by third parties or publishers to display personalized advertisements.',
-          },
+          defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Analytické cookies sa používajú na sledovanie návštevníkov na rôznych webových stránkach. Tieto cookies využívajú tretie strany alebo vydavatelia na zobrazovanie personalizovaných reklám.', en: 'Analytics cookies are used to track visitors across websites. These cookies are used by third parties or publishers to display personalized advertisements.' })[locale],
           label: { en: 'Analytics category description', sk: 'Popis analytických cookies' },
         },
         {
           name: 'cookieMarketingTitle',
           type: 'text',
           localized: true,
-          defaultValue: { sk: 'Marketingové', en: 'Marketing' },
+          defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Marketingové', en: 'Marketing' })[locale],
           label: { en: 'Marketing category title', sk: 'Nadpis marketingových cookies' },
         },
         {
           name: 'cookieMarketingDescription',
           type: 'textarea',
           localized: true,
-          defaultValue: {
-            sk: 'Marketingové cookies sa používajú a zdieľajú s tretími stranami na analytické a marketingové účely.',
-            en: 'Marketing cookies are used and shared with third parties for analytics and marketing purposes.',
-          },
+          defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Marketingové cookies sa používajú a zdieľajú s tretími stranami na analytické a marketingové účely.', en: 'Marketing cookies are used and shared with third parties for analytics and marketing purposes.' })[locale],
           label: { en: 'Marketing category description', sk: 'Popis marketingových cookies' },
         },
         {
           name: 'cookieSettingsLabel',
           type: 'text',
           localized: true,
-          defaultValue: { sk: 'Nastavenia cookies', en: 'Cookie settings' },
+          defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Nastavenia cookies', en: 'Cookie settings' })[locale],
           label: { en: 'Footer cookie settings label', sk: 'Popisok nastavení cookies v päte' },
         },
         {
           name: 'privacyPolicyLabel',
           type: 'text',
           localized: true,
-          defaultValue: { sk: 'Podmienky ochrany súkromia', en: 'Privacy policy' },
+          defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Podmienky ochrany súkromia', en: 'Privacy policy' })[locale],
           label: { en: 'Footer privacy policy label', sk: 'Popisok podmienok súkromia v päte' },
         },
         ],

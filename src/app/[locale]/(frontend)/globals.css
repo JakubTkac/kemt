@@ -56,6 +56,28 @@
     --warning: 25 95% 53%;
     --error: 0 84% 60%;
 
+    /* Font size tokens — rich text editor TextStateFeature references these */
+    --font-size-xs:   theme('fontSize.block-xs[0]');
+    --font-size-sm:   theme('fontSize.block-sm[0]');
+    --font-size-base: theme('fontSize.block-base[0]');
+    --font-size-md:   theme('fontSize.block-md[0]');
+    --font-size-lg:   theme('fontSize.block-lg[0]');
+    --font-size-22:   theme('fontSize.block-22[0]');
+    --font-size-24:   theme('fontSize.block-24[0]');
+    --font-size-28:   theme('fontSize.block-28[0]');
+    --font-size-xl:   theme('fontSize.block-xl[0]');
+
+    /* Brand color tokens — richtext editor + other components reference these */
+    --brand-secondary: theme('colors.secondary.DEFAULT');
+    --brand-dark: theme('colors.dark.DEFAULT');
+    --brand-primary-light: color-mix(in srgb, var(--brand-primary) 40%, transparent);
+
+    /* Table border color tokens — inline styles reference these */
+    --table-border-primary: theme('colors.primary.DEFAULT');
+    --table-border-primary-light: color-mix(in srgb, theme('colors.primary.DEFAULT') 40%, transparent);
+    --table-border-secondary: theme('colors.secondary.DEFAULT');
+    --table-border-dark: theme('colors.dark.DEFAULT');
+
     /* Accent bar border widths */
     --bar: 4px;
     --bar-lg: 6px;

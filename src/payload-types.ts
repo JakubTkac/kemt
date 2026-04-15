@@ -429,7 +429,83 @@ export interface Page {
     | ArticleListingBlock
     | SubjectListingBlock
     | {
+        tableBackgroundColor?:
+          | (
+              | 'none'
+              | 'primary'
+              | 'primaryLight'
+              | 'secondary'
+              | 'dark'
+              | 'lightGray'
+              | 'white'
+              | 'red'
+              | 'green'
+              | 'blue'
+              | 'purple'
+              | 'pink'
+              | 'yellow'
+              | 'cyan'
+              | 'orange'
+              | 'custom'
+            )
+          | null;
+        /**
+         * Applied to all cells unless overridden by row or cell
+         */
+        tablePadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+        /**
+         * Applied to all rows unless overridden per row
+         */
+        tableRowHeight?:
+          | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
+          | null;
+        /**
+         * Default: middle. Overridden per cell.
+         */
+        tableVerticalAlign?: ('top' | 'middle' | 'bottom') | null;
+        /**
+         * Default: left. Overridden per cell.
+         */
+        tableHorizontalAlign?: ('left' | 'center' | 'right') | null;
+        tableCustomBackgroundColor?: string | null;
+        tableOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+        tableBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+        tableBorderTop?: boolean | null;
+        tableBorderBottom?: boolean | null;
+        tableBorderLeft?: boolean | null;
+        tableBorderRight?: boolean | null;
+        cellBorderColor?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+        cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+        cellBorderTop?: boolean | null;
+        cellBorderBottom?: boolean | null;
+        cellBorderLeft?: boolean | null;
+        cellBorderRight?: boolean | null;
+        /**
+         * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
+         */
+        columnWidths?: string | null;
         headerRow?: boolean | null;
+        headerBackgroundColor?:
+          | (
+              | 'none'
+              | 'primary'
+              | 'primaryLight'
+              | 'secondary'
+              | 'dark'
+              | 'lightGray'
+              | 'white'
+              | 'red'
+              | 'green'
+              | 'blue'
+              | 'purple'
+              | 'pink'
+              | 'yellow'
+              | 'cyan'
+              | 'orange'
+              | 'custom'
+            )
+          | null;
+        headerCustomBackgroundColor?: string | null;
         stripedRows?: boolean | null;
         enableSorting?: boolean | null;
         /**
@@ -439,6 +515,47 @@ export interface Page {
         sortDirection?: ('asc' | 'desc') | null;
         rows?:
           | {
+              /**
+               * Renders as bold header (th) cells
+               */
+              isSectionHeader?: boolean | null;
+              rowBackgroundColor?:
+                | (
+                    | 'none'
+                    | 'primary'
+                    | 'primaryLight'
+                    | 'secondary'
+                    | 'dark'
+                    | 'lightGray'
+                    | 'white'
+                    | 'red'
+                    | 'green'
+                    | 'blue'
+                    | 'purple'
+                    | 'pink'
+                    | 'yellow'
+                    | 'cyan'
+                    | 'orange'
+                    | 'custom'
+                  )
+                | null;
+              rowOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+              /**
+               * Enter a hex color code (e.g. #FF5733)
+               */
+              customBackgroundColor?: string | null;
+              /**
+               * Leave empty to inherit table padding
+               */
+              rowPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+              rowHeight?:
+                | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
+                | null;
+              rowBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+              rowBorderTop?: boolean | null;
+              rowBorderBottom?: boolean | null;
+              rowBorderLeft?: boolean | null;
+              rowBorderRight?: boolean | null;
               cells?:
                 | {
                     content?: {
@@ -456,19 +573,50 @@ export interface Page {
                       };
                       [k: string]: unknown;
                     } | null;
-                    /**
-                     * How many columns this cell spans
-                     */
                     colSpan?: number | null;
-                    /**
-                     * How many rows this cell spans
-                     */
                     rowSpan?: number | null;
-                    backgroundColor?: ('none' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
+                    /**
+                     * Default: middle
+                     */
+                    verticalAlign?: ('top' | 'middle' | 'bottom') | null;
+                    /**
+                     * Default: left
+                     */
+                    horizontalAlign?: ('left' | 'center' | 'right') | null;
+                    backgroundColor?:
+                      | (
+                          | 'none'
+                          | 'primary'
+                          | 'primaryLight'
+                          | 'secondary'
+                          | 'dark'
+                          | 'lightGray'
+                          | 'white'
+                          | 'red'
+                          | 'green'
+                          | 'blue'
+                          | 'purple'
+                          | 'pink'
+                          | 'yellow'
+                          | 'cyan'
+                          | 'orange'
+                          | 'custom'
+                        )
+                      | null;
+                    /**
+                     * Leave empty to inherit row/table padding
+                     */
+                    cellPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
                     /**
                      * Enter a hex color code (e.g. #FF5733)
                      */
                     customBackgroundColor?: string | null;
+                    cellOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+                    cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+                    cellOutlineBorderTop?: boolean | null;
+                    cellOutlineBorderBottom?: boolean | null;
+                    cellOutlineBorderLeft?: boolean | null;
+                    cellOutlineBorderRight?: boolean | null;
                     id?: string | null;
                   }[]
                 | null;
@@ -1508,7 +1656,83 @@ export interface Article {
             blockType: 'gallery';
           }
         | {
+            tableBackgroundColor?:
+              | (
+                  | 'none'
+                  | 'primary'
+                  | 'primaryLight'
+                  | 'secondary'
+                  | 'dark'
+                  | 'lightGray'
+                  | 'white'
+                  | 'red'
+                  | 'green'
+                  | 'blue'
+                  | 'purple'
+                  | 'pink'
+                  | 'yellow'
+                  | 'cyan'
+                  | 'orange'
+                  | 'custom'
+                )
+              | null;
+            /**
+             * Applied to all cells unless overridden by row or cell
+             */
+            tablePadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+            /**
+             * Applied to all rows unless overridden per row
+             */
+            tableRowHeight?:
+              | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
+              | null;
+            /**
+             * Default: middle. Overridden per cell.
+             */
+            tableVerticalAlign?: ('top' | 'middle' | 'bottom') | null;
+            /**
+             * Default: left. Overridden per cell.
+             */
+            tableHorizontalAlign?: ('left' | 'center' | 'right') | null;
+            tableCustomBackgroundColor?: string | null;
+            tableOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+            tableBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+            tableBorderTop?: boolean | null;
+            tableBorderBottom?: boolean | null;
+            tableBorderLeft?: boolean | null;
+            tableBorderRight?: boolean | null;
+            cellBorderColor?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+            cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+            cellBorderTop?: boolean | null;
+            cellBorderBottom?: boolean | null;
+            cellBorderLeft?: boolean | null;
+            cellBorderRight?: boolean | null;
+            /**
+             * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
+             */
+            columnWidths?: string | null;
             headerRow?: boolean | null;
+            headerBackgroundColor?:
+              | (
+                  | 'none'
+                  | 'primary'
+                  | 'primaryLight'
+                  | 'secondary'
+                  | 'dark'
+                  | 'lightGray'
+                  | 'white'
+                  | 'red'
+                  | 'green'
+                  | 'blue'
+                  | 'purple'
+                  | 'pink'
+                  | 'yellow'
+                  | 'cyan'
+                  | 'orange'
+                  | 'custom'
+                )
+              | null;
+            headerCustomBackgroundColor?: string | null;
             stripedRows?: boolean | null;
             enableSorting?: boolean | null;
             /**
@@ -1518,6 +1742,47 @@ export interface Article {
             sortDirection?: ('asc' | 'desc') | null;
             rows?:
               | {
+                  /**
+                   * Renders as bold header (th) cells
+                   */
+                  isSectionHeader?: boolean | null;
+                  rowBackgroundColor?:
+                    | (
+                        | 'none'
+                        | 'primary'
+                        | 'primaryLight'
+                        | 'secondary'
+                        | 'dark'
+                        | 'lightGray'
+                        | 'white'
+                        | 'red'
+                        | 'green'
+                        | 'blue'
+                        | 'purple'
+                        | 'pink'
+                        | 'yellow'
+                        | 'cyan'
+                        | 'orange'
+                        | 'custom'
+                      )
+                    | null;
+                  rowOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+                  /**
+                   * Enter a hex color code (e.g. #FF5733)
+                   */
+                  customBackgroundColor?: string | null;
+                  /**
+                   * Leave empty to inherit table padding
+                   */
+                  rowPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+                  rowHeight?:
+                    | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
+                    | null;
+                  rowBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+                  rowBorderTop?: boolean | null;
+                  rowBorderBottom?: boolean | null;
+                  rowBorderLeft?: boolean | null;
+                  rowBorderRight?: boolean | null;
                   cells?:
                     | {
                         content?: {
@@ -1535,19 +1800,50 @@ export interface Article {
                           };
                           [k: string]: unknown;
                         } | null;
-                        /**
-                         * How many columns this cell spans
-                         */
                         colSpan?: number | null;
-                        /**
-                         * How many rows this cell spans
-                         */
                         rowSpan?: number | null;
-                        backgroundColor?: ('none' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
+                        /**
+                         * Default: middle
+                         */
+                        verticalAlign?: ('top' | 'middle' | 'bottom') | null;
+                        /**
+                         * Default: left
+                         */
+                        horizontalAlign?: ('left' | 'center' | 'right') | null;
+                        backgroundColor?:
+                          | (
+                              | 'none'
+                              | 'primary'
+                              | 'primaryLight'
+                              | 'secondary'
+                              | 'dark'
+                              | 'lightGray'
+                              | 'white'
+                              | 'red'
+                              | 'green'
+                              | 'blue'
+                              | 'purple'
+                              | 'pink'
+                              | 'yellow'
+                              | 'cyan'
+                              | 'orange'
+                              | 'custom'
+                            )
+                          | null;
+                        /**
+                         * Leave empty to inherit row/table padding
+                         */
+                        cellPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
                         /**
                          * Enter a hex color code (e.g. #FF5733)
                          */
                         customBackgroundColor?: string | null;
+                        cellOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+                        cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+                        cellOutlineBorderTop?: boolean | null;
+                        cellOutlineBorderBottom?: boolean | null;
+                        cellOutlineBorderLeft?: boolean | null;
+                        cellOutlineBorderRight?: boolean | null;
                         id?: string | null;
                       }[]
                     | null;
@@ -1994,7 +2290,83 @@ export interface Contact {
             blockType: 'mediaBlock';
           }
         | {
+            tableBackgroundColor?:
+              | (
+                  | 'none'
+                  | 'primary'
+                  | 'primaryLight'
+                  | 'secondary'
+                  | 'dark'
+                  | 'lightGray'
+                  | 'white'
+                  | 'red'
+                  | 'green'
+                  | 'blue'
+                  | 'purple'
+                  | 'pink'
+                  | 'yellow'
+                  | 'cyan'
+                  | 'orange'
+                  | 'custom'
+                )
+              | null;
+            /**
+             * Applied to all cells unless overridden by row or cell
+             */
+            tablePadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+            /**
+             * Applied to all rows unless overridden per row
+             */
+            tableRowHeight?:
+              | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
+              | null;
+            /**
+             * Default: middle. Overridden per cell.
+             */
+            tableVerticalAlign?: ('top' | 'middle' | 'bottom') | null;
+            /**
+             * Default: left. Overridden per cell.
+             */
+            tableHorizontalAlign?: ('left' | 'center' | 'right') | null;
+            tableCustomBackgroundColor?: string | null;
+            tableOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+            tableBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+            tableBorderTop?: boolean | null;
+            tableBorderBottom?: boolean | null;
+            tableBorderLeft?: boolean | null;
+            tableBorderRight?: boolean | null;
+            cellBorderColor?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+            cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+            cellBorderTop?: boolean | null;
+            cellBorderBottom?: boolean | null;
+            cellBorderLeft?: boolean | null;
+            cellBorderRight?: boolean | null;
+            /**
+             * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
+             */
+            columnWidths?: string | null;
             headerRow?: boolean | null;
+            headerBackgroundColor?:
+              | (
+                  | 'none'
+                  | 'primary'
+                  | 'primaryLight'
+                  | 'secondary'
+                  | 'dark'
+                  | 'lightGray'
+                  | 'white'
+                  | 'red'
+                  | 'green'
+                  | 'blue'
+                  | 'purple'
+                  | 'pink'
+                  | 'yellow'
+                  | 'cyan'
+                  | 'orange'
+                  | 'custom'
+                )
+              | null;
+            headerCustomBackgroundColor?: string | null;
             stripedRows?: boolean | null;
             enableSorting?: boolean | null;
             /**
@@ -2004,6 +2376,47 @@ export interface Contact {
             sortDirection?: ('asc' | 'desc') | null;
             rows?:
               | {
+                  /**
+                   * Renders as bold header (th) cells
+                   */
+                  isSectionHeader?: boolean | null;
+                  rowBackgroundColor?:
+                    | (
+                        | 'none'
+                        | 'primary'
+                        | 'primaryLight'
+                        | 'secondary'
+                        | 'dark'
+                        | 'lightGray'
+                        | 'white'
+                        | 'red'
+                        | 'green'
+                        | 'blue'
+                        | 'purple'
+                        | 'pink'
+                        | 'yellow'
+                        | 'cyan'
+                        | 'orange'
+                        | 'custom'
+                      )
+                    | null;
+                  rowOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+                  /**
+                   * Enter a hex color code (e.g. #FF5733)
+                   */
+                  customBackgroundColor?: string | null;
+                  /**
+                   * Leave empty to inherit table padding
+                   */
+                  rowPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+                  rowHeight?:
+                    | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
+                    | null;
+                  rowBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+                  rowBorderTop?: boolean | null;
+                  rowBorderBottom?: boolean | null;
+                  rowBorderLeft?: boolean | null;
+                  rowBorderRight?: boolean | null;
                   cells?:
                     | {
                         content?: {
@@ -2021,19 +2434,50 @@ export interface Contact {
                           };
                           [k: string]: unknown;
                         } | null;
-                        /**
-                         * How many columns this cell spans
-                         */
                         colSpan?: number | null;
-                        /**
-                         * How many rows this cell spans
-                         */
                         rowSpan?: number | null;
-                        backgroundColor?: ('none' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
+                        /**
+                         * Default: middle
+                         */
+                        verticalAlign?: ('top' | 'middle' | 'bottom') | null;
+                        /**
+                         * Default: left
+                         */
+                        horizontalAlign?: ('left' | 'center' | 'right') | null;
+                        backgroundColor?:
+                          | (
+                              | 'none'
+                              | 'primary'
+                              | 'primaryLight'
+                              | 'secondary'
+                              | 'dark'
+                              | 'lightGray'
+                              | 'white'
+                              | 'red'
+                              | 'green'
+                              | 'blue'
+                              | 'purple'
+                              | 'pink'
+                              | 'yellow'
+                              | 'cyan'
+                              | 'orange'
+                              | 'custom'
+                            )
+                          | null;
+                        /**
+                         * Leave empty to inherit row/table padding
+                         */
+                        cellPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
                         /**
                          * Enter a hex color code (e.g. #FF5733)
                          */
                         customBackgroundColor?: string | null;
+                        cellOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+                        cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+                        cellOutlineBorderTop?: boolean | null;
+                        cellOutlineBorderBottom?: boolean | null;
+                        cellOutlineBorderLeft?: boolean | null;
+                        cellOutlineBorderRight?: boolean | null;
                         id?: string | null;
                       }[]
                     | null;
@@ -2717,7 +3161,83 @@ export interface MediaBlock {
  * via the `definition` "TableBlock".
  */
 export interface TableBlock {
+  tableBackgroundColor?:
+    | (
+        | 'none'
+        | 'primary'
+        | 'primaryLight'
+        | 'secondary'
+        | 'dark'
+        | 'lightGray'
+        | 'white'
+        | 'red'
+        | 'green'
+        | 'blue'
+        | 'purple'
+        | 'pink'
+        | 'yellow'
+        | 'cyan'
+        | 'orange'
+        | 'custom'
+      )
+    | null;
+  /**
+   * Applied to all cells unless overridden by row or cell
+   */
+  tablePadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+  /**
+   * Applied to all rows unless overridden per row
+   */
+  tableRowHeight?:
+    | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
+    | null;
+  /**
+   * Default: middle. Overridden per cell.
+   */
+  tableVerticalAlign?: ('top' | 'middle' | 'bottom') | null;
+  /**
+   * Default: left. Overridden per cell.
+   */
+  tableHorizontalAlign?: ('left' | 'center' | 'right') | null;
+  tableCustomBackgroundColor?: string | null;
+  tableOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+  tableBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+  tableBorderTop?: boolean | null;
+  tableBorderBottom?: boolean | null;
+  tableBorderLeft?: boolean | null;
+  tableBorderRight?: boolean | null;
+  cellBorderColor?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+  cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+  cellBorderTop?: boolean | null;
+  cellBorderBottom?: boolean | null;
+  cellBorderLeft?: boolean | null;
+  cellBorderRight?: boolean | null;
+  /**
+   * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
+   */
+  columnWidths?: string | null;
   headerRow?: boolean | null;
+  headerBackgroundColor?:
+    | (
+        | 'none'
+        | 'primary'
+        | 'primaryLight'
+        | 'secondary'
+        | 'dark'
+        | 'lightGray'
+        | 'white'
+        | 'red'
+        | 'green'
+        | 'blue'
+        | 'purple'
+        | 'pink'
+        | 'yellow'
+        | 'cyan'
+        | 'orange'
+        | 'custom'
+      )
+    | null;
+  headerCustomBackgroundColor?: string | null;
   stripedRows?: boolean | null;
   enableSorting?: boolean | null;
   /**
@@ -2727,6 +3247,47 @@ export interface TableBlock {
   sortDirection?: ('asc' | 'desc') | null;
   rows?:
     | {
+        /**
+         * Renders as bold header (th) cells
+         */
+        isSectionHeader?: boolean | null;
+        rowBackgroundColor?:
+          | (
+              | 'none'
+              | 'primary'
+              | 'primaryLight'
+              | 'secondary'
+              | 'dark'
+              | 'lightGray'
+              | 'white'
+              | 'red'
+              | 'green'
+              | 'blue'
+              | 'purple'
+              | 'pink'
+              | 'yellow'
+              | 'cyan'
+              | 'orange'
+              | 'custom'
+            )
+          | null;
+        rowOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+        /**
+         * Enter a hex color code (e.g. #FF5733)
+         */
+        customBackgroundColor?: string | null;
+        /**
+         * Leave empty to inherit table padding
+         */
+        rowPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+        rowHeight?:
+          | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
+          | null;
+        rowBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+        rowBorderTop?: boolean | null;
+        rowBorderBottom?: boolean | null;
+        rowBorderLeft?: boolean | null;
+        rowBorderRight?: boolean | null;
         cells?:
           | {
               content?: {
@@ -2744,19 +3305,50 @@ export interface TableBlock {
                 };
                 [k: string]: unknown;
               } | null;
-              /**
-               * How many columns this cell spans
-               */
               colSpan?: number | null;
-              /**
-               * How many rows this cell spans
-               */
               rowSpan?: number | null;
-              backgroundColor?: ('none' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
+              /**
+               * Default: middle
+               */
+              verticalAlign?: ('top' | 'middle' | 'bottom') | null;
+              /**
+               * Default: left
+               */
+              horizontalAlign?: ('left' | 'center' | 'right') | null;
+              backgroundColor?:
+                | (
+                    | 'none'
+                    | 'primary'
+                    | 'primaryLight'
+                    | 'secondary'
+                    | 'dark'
+                    | 'lightGray'
+                    | 'white'
+                    | 'red'
+                    | 'green'
+                    | 'blue'
+                    | 'purple'
+                    | 'pink'
+                    | 'yellow'
+                    | 'cyan'
+                    | 'orange'
+                    | 'custom'
+                  )
+                | null;
+              /**
+               * Leave empty to inherit row/table padding
+               */
+              cellPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
               /**
                * Enter a hex color code (e.g. #FF5733)
                */
               customBackgroundColor?: string | null;
+              cellOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+              cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+              cellOutlineBorderTop?: boolean | null;
+              cellOutlineBorderBottom?: boolean | null;
+              cellOutlineBorderLeft?: boolean | null;
+              cellOutlineBorderRight?: boolean | null;
               id?: string | null;
             }[]
           | null;
@@ -3865,7 +4457,7 @@ export interface StatsBlock {
   width?: ('full' | 'contained') | null;
   alignment?: ('spread' | 'center' | 'left' | 'right' | 'even') | null;
   /**
-   * Space between stat items. Only applies for Left, Right, Center and Even layouts.
+   * Space between stat items.
    */
   gap?: ('sp-sm' | 'sp-md' | 'sp-lg' | 'sp-xl' | 'section' | 'section-lg') | null;
   items: {
@@ -4828,7 +5420,28 @@ export interface SubjectListingBlockSelect<T extends boolean = true> {
  * via the `definition` "TableBlock_select".
  */
 export interface TableBlockSelect<T extends boolean = true> {
+  tableBackgroundColor?: T;
+  tablePadding?: T;
+  tableRowHeight?: T;
+  tableVerticalAlign?: T;
+  tableHorizontalAlign?: T;
+  tableCustomBackgroundColor?: T;
+  tableOutline?: T;
+  tableBorderWidth?: T;
+  tableBorderTop?: T;
+  tableBorderBottom?: T;
+  tableBorderLeft?: T;
+  tableBorderRight?: T;
+  cellBorderColor?: T;
+  cellBorderWidth?: T;
+  cellBorderTop?: T;
+  cellBorderBottom?: T;
+  cellBorderLeft?: T;
+  cellBorderRight?: T;
+  columnWidths?: T;
   headerRow?: T;
+  headerBackgroundColor?: T;
+  headerCustomBackgroundColor?: T;
   stripedRows?: T;
   enableSorting?: T;
   initialSortField?: T;
@@ -4836,14 +5449,34 @@ export interface TableBlockSelect<T extends boolean = true> {
   rows?:
     | T
     | {
+        isSectionHeader?: T;
+        rowBackgroundColor?: T;
+        rowOutline?: T;
+        customBackgroundColor?: T;
+        rowPadding?: T;
+        rowHeight?: T;
+        rowBorderWidth?: T;
+        rowBorderTop?: T;
+        rowBorderBottom?: T;
+        rowBorderLeft?: T;
+        rowBorderRight?: T;
         cells?:
           | T
           | {
               content?: T;
               colSpan?: T;
               rowSpan?: T;
+              verticalAlign?: T;
+              horizontalAlign?: T;
               backgroundColor?: T;
+              cellPadding?: T;
               customBackgroundColor?: T;
+              cellOutline?: T;
+              cellBorderWidth?: T;
+              cellOutlineBorderTop?: T;
+              cellOutlineBorderBottom?: T;
+              cellOutlineBorderLeft?: T;
+              cellOutlineBorderRight?: T;
               id?: T;
             };
         id?: T;

@@ -117,7 +117,15 @@ const config = {
         'avatar-lg': '6.25rem' /* = element-lg */,
         'icon-circle': '3.5rem' /* = element-sm */,
       },
-      /* ── Accent border widths — use via border-l-[--bar] etc. ── */
+      /* ── Border width scale ──
+       * Usage: border-bw-thin, border-bw-medium, border-l-bw-thick, etc.
+       */
+      borderWidth: {
+        'bw-thin': '1px',
+        'bw-medium': '2px',
+        'bw-thick': '4px',
+        'bw-extra': '8px',
+      },
       /* ── Icon sizes (used in PageLinks, arrows, etc.) ── */
       size: {
         'icon-xs': '1rem' /* 16px */,
@@ -208,12 +216,15 @@ const config = {
        * Usage: text-block-xs, text-block-title, text-block-heading, etc.
        */
       fontSize: {
-        'block-xs': ['0.75rem', { lineHeight: '1rem' }] /* 12px — meta, labels */,
-        'block-sm': ['0.875rem', { lineHeight: '1.25rem' }] /* 14px — descriptions */,
-        'block-base': ['1rem', { lineHeight: '1.5rem' }] /* 16px — body text */,
-        'block-md': ['1.125rem', { lineHeight: '1.75rem' }] /* 18px — emphasized body */,
-        'block-lg': ['1.25rem', { lineHeight: '1.75rem' }] /* 20px — card titles */,
-        'block-xl': ['1.875rem', { lineHeight: '2.25rem' }] /* 30px — section headings */,
+        'block-xs':   ['0.75rem',   { lineHeight: '1rem' }]    /* 12px — meta, labels */,
+        'block-sm':   ['0.875rem',  { lineHeight: '1.25rem' }] /* 14px — descriptions */,
+        'block-base': ['1rem',      { lineHeight: '1.5rem' }]  /* 16px — body text */,
+        'block-md':   ['1.125rem',  { lineHeight: '1.75rem' }] /* 18px — emphasized body */,
+        'block-lg':   ['1.25rem',   { lineHeight: '1.75rem' }] /* 20px — card titles */,
+        'block-22':   ['1.375rem',  { lineHeight: '1.8rem' }]  /* 22px — default content / admin base */,
+        'block-24':   ['1.5rem',    { lineHeight: '2rem' }]    /* 24px */,
+        'block-28':   ['1.75rem',   { lineHeight: '2.25rem' }] /* 28px */,
+        'block-xl':   ['1.875rem',  { lineHeight: '2.25rem' }] /* 30px — section headings */,
       },
       keyframes: {
         'accordion-down': {

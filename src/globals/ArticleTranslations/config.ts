@@ -22,7 +22,7 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'breadcrumb',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Články', en: 'Articles' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Články', en: 'Articles' })[locale],
               label: { en: 'Breadcrumb', sk: 'Drobčeková navigácia' },
               admin: {
                 description: {
@@ -40,7 +40,7 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'listingHeading',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Články', en: 'Articles' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Články', en: 'Articles' })[locale],
               label: { en: 'Page heading', sk: 'Nadpis stránky' },
               admin: {
                 description: {
@@ -53,7 +53,7 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'searchPlaceholder',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Hľadať články', en: 'Search articles' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Hľadať články', en: 'Search articles' })[locale],
               label: { en: 'Search placeholder', sk: 'Placeholder vyhľadávania' },
               admin: {
                 description: {
@@ -66,7 +66,7 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'datePublishedLabel',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Dátum publikovania', en: 'Publication date' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Dátum publikovania', en: 'Publication date' })[locale],
               label: { en: 'Date Published label', sk: 'Popis dátumu publikovania' },
               admin: {
                 description: {
@@ -79,7 +79,7 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'dateFromLabel',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'od', en: 'from' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'od', en: 'from' })[locale],
               label: { en: 'Date From label', sk: 'Popis dátumu od' },
               admin: {
                 description: {
@@ -92,7 +92,7 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'dateToLabel',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'do', en: 'to' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'do', en: 'to' })[locale],
               label: { en: 'Date To label', sk: 'Popis dátumu do' },
               admin: {
                 description: {
@@ -105,7 +105,7 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'noResults',
               type: 'text',
               localized: true,
-              defaultValue: { sk: 'Žiadne články.', en: 'No articles found.' },
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Žiadne články.', en: 'No articles found.' })[locale],
               label: { en: 'No results message', sk: 'Správa bez výsledkov' },
               admin: {
                 description: {

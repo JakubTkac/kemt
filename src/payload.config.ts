@@ -40,7 +40,9 @@ const dirname = path.dirname(filename)
 
 export default buildConfig({
   admin: {
-    components: {},
+    components: {
+      providers: ['@/components/AdminCSS/index#AdminCSS'],
+    },
     importMap: {
       baseDir: path.resolve(dirname),
     },
@@ -95,6 +97,7 @@ export default buildConfig({
       max: 3,
     },
     push: true, // Enable auto schema push in development
+    // push: process.env.NODE_ENV === 'development',
   }),
   collections: [
     Pages,
