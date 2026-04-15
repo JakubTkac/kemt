@@ -10,7 +10,7 @@ export const LogoGrid: Block = {
     singular: { en: 'Logo Grid', sk: 'Mriežka log' },
     plural: { en: 'Logo Grids', sk: 'Mriežky log' },
   },
-  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
+  admin: { group: { en: 'Data & Lists', sk: 'Dáta a zoznamy' } },
   fields: [
     {
       type: 'row',

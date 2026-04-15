@@ -9,7 +9,7 @@ export const ImageText: Block = {
     singular: { en: 'Image + Text', sk: 'Obrázok + Text' },
     plural: { en: 'Image + Text', sk: 'Obrázok + Text' },
   },
-  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
+  admin: { group: { en: 'Layout', sk: 'Rozloženie' } },
   fields: [
     {
       name: 'image',

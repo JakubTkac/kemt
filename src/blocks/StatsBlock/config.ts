@@ -1,5 +1,8 @@
 import type { Block } from 'payload'
 
+import { iconOptions } from '@/fields/iconField'
+import { styleOptionsNoNone } from '@/utilities/blockStyles'
+
 export const StatsBlock: Block = {
   slug: 'statsBlock',
   imageURL: '/blocks/stats.svg',
@@ -8,7 +11,7 @@ export const StatsBlock: Block = {
     singular: { en: 'Stats Block', sk: 'Blok štatistík' },
     plural: { en: 'Stats Blocks', sk: 'Bloky štatistík' },
   },
-  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
+  admin: { group: { en: 'Data & Lists', sk: 'Dáta a zoznamy' } },
   fields: [
     {
       name: 'heading',
@@ -16,6 +19,57 @@ export const StatsBlock: Block = {
       required: true,
       localized: true,
       label: { en: 'Heading', sk: 'Nadpis' },
+    },
+    {
+      name: 'style',
+      type: 'select',
+      label: { en: 'Style', sk: 'Štýl' },
+      defaultValue: 'secondary',
+      options: [...styleOptionsNoNone],
+    },
+    {
+      name: 'width',
+      type: 'select',
+      label: { en: 'Width', sk: 'Šírka' },
+      defaultValue: 'full',
+      options: [
+        { label: { en: 'Full Width', sk: 'Plná šírka' }, value: 'full' },
+        { label: { en: 'Contained', sk: 'Obmedzená' }, value: 'contained' },
+      ],
+    },
+    {
+      name: 'alignment',
+      type: 'select',
+      label: { en: 'Item Alignment', sk: 'Zarovnanie položiek' },
+      defaultValue: 'spread',
+      options: [
+        { label: { en: 'Spread (edge to edge)', sk: 'Rozprestierané (od kraja po kraj)' }, value: 'spread' },
+        { label: { en: 'Center', sk: 'Na stred' }, value: 'center' },
+        { label: { en: 'Left', sk: 'Vľavo' }, value: 'left' },
+        { label: { en: 'Right', sk: 'Vpravo' }, value: 'right' },
+        { label: { en: 'Even spacing', sk: 'Rovnomerné rozostupy' }, value: 'even' },
+      ],
+    },
+    {
+      name: 'gap',
+      type: 'select',
+      label: { en: 'Gap between items', sk: 'Medzera medzi položkami' },
+      defaultValue: 'sp-lg',
+      options: [
+        { label: { en: 'Extra Small', sk: 'Extra malá' }, value: 'sp-sm' },
+        { label: { en: 'Small', sk: 'Malá' }, value: 'sp-md' },
+        { label: { en: 'Medium', sk: 'Stredná' }, value: 'sp-lg' },
+        { label: { en: 'Large', sk: 'Veľká' }, value: 'sp-xl' },
+        { label: { en: 'Extra Large', sk: 'Extra veľká' }, value: 'section' },
+        { label: { en: 'Huge', sk: 'Obrovská' }, value: 'section-lg' },
+      ],
+      admin: {
+        condition: (_, siblingData) => siblingData?.alignment !== 'spread',
+        description: {
+          en: 'Space between stat items. Only applies for Left, Right, Center and Even layouts.',
+          sk: 'Medzera medzi položkami. Platí iba pre rozloženia Vľavo, Vpravo, Na stred a Rovnomerné.',
+        },
+      },
     },
     {
       name: 'items',
@@ -29,16 +83,35 @@ export const StatsBlock: Block = {
       },
       fields: [
         {
-          name: 'icon',
+          name: 'iconType',
+          type: 'select',
+          label: { en: 'Icon Type', sk: 'Typ ikony' },
+          defaultValue: 'upload',
+          options: [
+            { label: { en: 'Upload Image', sk: 'Nahrať obrázok' }, value: 'upload' },
+            { label: { en: 'Choose Icon', sk: 'Vybrať ikonu' }, value: 'icon' },
+          ],
+        },
+        {
+          name: 'iconImage',
           type: 'upload',
           relationTo: 'media',
-          required: true,
-          label: { en: 'Icon', sk: 'Ikona' },
+          label: { en: 'Icon Image', sk: 'Obrázok ikony' },
           admin: {
+            condition: (_, siblingData) => siblingData?.iconType !== 'icon',
             description: {
-              en: 'SVG or small image displayed in a gold circle.',
-              sk: 'SVG alebo malý obrázok zobrazený v zlatom kruhu.',
+              en: 'SVG or small image displayed in the circle.',
+              sk: 'SVG alebo malý obrázok zobrazený v kruhu.',
             },
+          },
+        },
+        {
+          name: 'icon',
+          type: 'select',
+          label: { en: 'Icon', sk: 'Ikona' },
+          options: [...iconOptions],
+          admin: {
+            condition: (_, siblingData) => siblingData?.iconType === 'icon',
           },
         },
         {
@@ -62,7 +135,7 @@ export const StatsBlock: Block = {
           label: { en: 'Description', sk: 'Popis' },
           admin: {
             description: {
-              en: 'Short text below the number, e.g. "študentov už získalo diplom inžiniera"',
+              en: 'Short text below the number, e.g. "students already earned a degree"',
               sk: 'Krátky text pod číslom, napr. "študentov už získalo diplom inžiniera"',
             },
           },

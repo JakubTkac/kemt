@@ -8,7 +8,7 @@ export const ArticleListing: Block = {
     singular: { en: 'Article Listing', sk: 'Zoznam článkov' },
     plural: { en: 'Article Listings', sk: 'Zoznamy článkov' },
   },
-  admin: { group: { en: 'References', sk: 'Referencie' } },
+  admin: { group: { en: 'Listings', sk: 'Výpisy' } },
   fields: [
     {
       name: 'heading',

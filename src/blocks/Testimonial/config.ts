@@ -9,7 +9,7 @@ export const Testimonial: Block = {
     singular: { en: 'Testimonial', sk: 'Referencia' },
     plural: { en: 'Testimonials', sk: 'Referencie' },
   },
-  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
+  admin: { group: { en: 'Data & Lists', sk: 'Dáta a zoznamy' } },
   fields: [
     {
       name: 'style',

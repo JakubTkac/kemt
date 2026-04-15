@@ -12,7 +12,7 @@ export const FeatureCard: Block = {
     singular: { en: 'Feature Card', sk: 'Prezentačná karta' },
     plural: { en: 'Feature Cards', sk: 'Prezentačné karty' },
   },
-  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
+  admin: { group: { en: 'Cards', sk: 'Karty' } },
   fields: [
     {
       name: 'style',

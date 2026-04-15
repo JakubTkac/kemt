@@ -8,7 +8,7 @@ export const BarList: Block = {
     singular: { en: 'Bar List', sk: 'Pruhový zoznam' },
     plural: { en: 'Bar Lists', sk: 'Pruhové zoznamy' },
   },
-  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
+  admin: { group: { en: 'Data & Lists', sk: 'Dáta a zoznamy' } },
   fields: [
     {
       name: 'items',

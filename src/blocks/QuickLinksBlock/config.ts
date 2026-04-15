@@ -9,7 +9,7 @@ export const QuickLinksBlock: Block = {
     singular: { en: 'Quick Link', sk: 'Rýchly odkaz' },
     plural: { en: 'Quick Links', sk: 'Rýchle odkazy' },
   },
-  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
+  admin: { group: { en: 'Cards', sk: 'Karty' } },
   fields: [
     {
       name: 'title',

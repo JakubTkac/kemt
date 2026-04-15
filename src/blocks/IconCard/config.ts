@@ -12,7 +12,7 @@ export const IconCard: Block = {
     singular: { en: 'Icon Card', sk: 'Ikonová karta' },
     plural: { en: 'Icon Cards', sk: 'Ikonové karty' },
   },
-  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
+  admin: { group: { en: 'Cards', sk: 'Karty' } },
   fields: [
     {
       name: 'style',

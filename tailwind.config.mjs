@@ -27,6 +27,12 @@ const config = {
     'bg-success/30',
     'border-warning',
     'bg-warning/30',
+    'gap-sp-sm',
+    'gap-sp-md',
+    'gap-sp-lg',
+    'gap-sp-xl',
+    'gap-section',
+    'gap-section-lg',
   ],
   theme: {
     container: {

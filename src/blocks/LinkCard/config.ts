@@ -12,7 +12,7 @@ export const LinkCard: Block = {
     singular: { en: 'Link Card', sk: 'Odkazová karta' },
     plural: { en: 'Link Cards', sk: 'Odkazové karty' },
   },
-  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
+  admin: { group: { en: 'Cards', sk: 'Karty' } },
   fields: [
     {
       name: 'style',

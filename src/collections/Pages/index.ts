@@ -17,6 +17,7 @@ import { Collapsible } from '../../blocks/Collapsible/config'
 import { FileLink } from '../../blocks/FileLink/config'
 import { ContactListing } from '../../blocks/ContactListing/config'
 import { ArticleListing } from '../../blocks/ArticleListing/config'
+import { SubjectListing } from '../../blocks/SubjectListing/config'
 import { Table } from '../../blocks/Table/config'
 import { ContactReference } from '../../blocks/ContactReference/config'
 import { SubjectReference } from '../../blocks/SubjectReference/config'
@@ -132,6 +133,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 FileLink,
                 ContactListing,
                 ArticleListing,
+                SubjectListing,
                 Table,
                 ContactReference,
                 SubjectReference,

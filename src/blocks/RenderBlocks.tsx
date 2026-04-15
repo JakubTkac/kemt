@@ -8,6 +8,7 @@ import { LatestArticles } from '@/blocks/LatestArticles/Component'
 import { ContactListingBlockComponent } from '@/blocks/ContactListing/Component'
 import { ArticleListingBlockComponent } from '@/blocks/ArticleListing/Component'
 import { SubjectReferenceBlockComponent } from '@/blocks/SubjectReference/Component'
+import { SubjectListingBlockComponent } from '@/blocks/SubjectListing/Component'
 import { CalendarViewBlockComponent } from '@/blocks/CalendarView/Component'
 
 // All other blocks are dynamically imported for code splitting
@@ -39,6 +40,7 @@ const blockComponents = {
   ),
   contactListing: ContactListingBlockComponent,
   articleListing: ArticleListingBlockComponent,
+  subjectListing: SubjectListingBlockComponent,
   table: dynamic(() => import('@/blocks/Table/Component').then((m) => m.TableBlockComponent)),
   contactReference: dynamic(() =>
     import('@/blocks/ContactReference/Component').then((m) => m.ContactReferenceBlockComponent),

@@ -10,7 +10,7 @@ export const ImageLink: Block = {
     singular: { en: 'Image Link', sk: 'Obrázkový odkaz' },
     plural: { en: 'Image Links', sk: 'Obrázkové odkazy' },
   },
-  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
+  admin: { group: { en: 'Cards', sk: 'Karty' } },
   fields: [
     {
       name: 'image',

@@ -16,7 +16,7 @@ export const Timeline: Block = {
     singular: { en: 'Timeline', sk: 'Časová os' },
     plural: { en: 'Timelines', sk: 'Časové osi' },
   },
-  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
+  admin: { group: { en: 'Data & Lists', sk: 'Dáta a zoznamy' } },
   fields: [
     {
       name: 'items',

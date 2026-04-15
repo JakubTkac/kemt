@@ -13,7 +13,7 @@ export const NoticeCard: Block = {
     singular: { en: 'Notice Card', sk: 'Oznamovacia karta' },
     plural: { en: 'Notice Cards', sk: 'Oznamovacie karty' },
   },
-  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
+  admin: { group: { en: 'Cards', sk: 'Karty' } },
   fields: [
     {
       name: 'variant',

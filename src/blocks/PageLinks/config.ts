@@ -12,7 +12,7 @@ export const PageLinks: Block = {
     plural: { en: 'Page Links', sk: 'Odkazy na stránky' },
   },
   admin: {
-    group: { en: 'Interactive', sk: 'Interaktívne' },
+    group: { en: 'Data & Lists', sk: 'Dáta a zoznamy' },
   },
   fields: [
     {

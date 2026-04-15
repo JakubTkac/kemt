@@ -10,7 +10,7 @@ export const EventList: Block = {
     singular: { en: 'Event List', sk: 'Zoznam udalostí' },
     plural: { en: 'Event Lists', sk: 'Zoznamy udalostí' },
   },
-  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
+  admin: { group: { en: 'Data & Lists', sk: 'Dáta a zoznamy' } },
   fields: [
     {
       name: 'heading',

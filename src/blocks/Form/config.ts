@@ -6,7 +6,7 @@ export const FormBlock: Block = {
   slug: 'formBlock',
   imageURL: '/blocks/form.svg',
   interfaceName: 'FormBlock',
-  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
+  admin: { group: { en: 'Text', sk: 'Text' } },
   fields: [
     {
       name: 'form',

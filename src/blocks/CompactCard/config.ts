@@ -8,7 +8,7 @@ export const CompactCard: Block = {
     singular: { en: 'Compact Card', sk: 'Kompaktná karta' },
     plural: { en: 'Compact Cards', sk: 'Kompaktné karty' },
   },
-  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
+  admin: { group: { en: 'Cards', sk: 'Karty' } },
   fields: [
     {
       name: 'image',

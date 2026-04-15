@@ -8,7 +8,7 @@ export const CalendarView: Block = {
     singular: { en: 'Calendar View', sk: 'Zobrazenie kalendára' },
     plural: { en: 'Calendar Views', sk: 'Zobrazenia kalendára' },
   },
-  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
+  admin: { group: { en: 'References', sk: 'Referencie' } },
   fields: [
     {
       name: 'calendars',

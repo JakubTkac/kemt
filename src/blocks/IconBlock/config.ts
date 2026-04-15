@@ -11,7 +11,7 @@ export const IconBlock: Block = {
     singular: { en: 'Icon', sk: 'Ikona' },
     plural: { en: 'Icons', sk: 'Ikony' },
   },
-  admin: { group: { en: 'Content', sk: 'Obsah' } },
+  admin: { group: { en: 'Text', sk: 'Text' } },
   fields: [
     iconField({ required: true }),
     {

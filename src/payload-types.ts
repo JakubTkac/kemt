@@ -427,6 +427,7 @@ export interface Page {
       }
     | ContactListingBlock
     | ArticleListingBlock
+    | SubjectListingBlock
     | {
         headerRow?: boolean | null;
         stripedRows?: boolean | null;
@@ -1874,7 +1875,7 @@ export interface Article {
   meta?: {
     title?: string | null;
     /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     * By default, the hero image is used. Only upload if you want a different image for SEO.
      */
     image?: (number | null) | Media;
     description?: string | null;
@@ -2340,7 +2341,7 @@ export interface Contact {
   meta?: {
     title?: string | null;
     /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     * By default, the contact photo is used. Only upload if you want a different image for SEO.
      */
     image?: (number | null) | Media;
     description?: string | null;
@@ -3860,17 +3861,75 @@ export interface LatestArticlesBlock {
  */
 export interface StatsBlock {
   heading: string;
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  width?: ('full' | 'contained') | null;
+  alignment?: ('spread' | 'center' | 'left' | 'right' | 'even') | null;
+  /**
+   * Space between stat items. Only applies for Left, Right, Center and Even layouts.
+   */
+  gap?: ('sp-sm' | 'sp-md' | 'sp-lg' | 'sp-xl' | 'section' | 'section-lg') | null;
   items: {
+    iconType?: ('upload' | 'icon') | null;
     /**
-     * SVG or small image displayed in a gold circle.
+     * SVG or small image displayed in the circle.
      */
-    icon: number | Media;
+    iconImage?: (number | null) | Media;
+    icon?:
+      | (
+          | 'users'
+          | 'user'
+          | 'handshake'
+          | 'heart'
+          | 'accessibility'
+          | 'graduationCap'
+          | 'bookOpen'
+          | 'flask'
+          | 'microscope'
+          | 'brain'
+          | 'atom'
+          | 'library'
+          | 'monitor'
+          | 'code'
+          | 'server'
+          | 'wifi'
+          | 'cpu'
+          | 'database'
+          | 'shield'
+          | 'mail'
+          | 'phone'
+          | 'messageCircle'
+          | 'megaphone'
+          | 'globe'
+          | 'trophy'
+          | 'award'
+          | 'star'
+          | 'target'
+          | 'trendingUp'
+          | 'chartBar'
+          | 'calendar'
+          | 'clock'
+          | 'mapPin'
+          | 'building'
+          | 'briefcase'
+          | 'lightbulb'
+          | 'palette'
+          | 'puzzle'
+          | 'settings'
+          | 'link'
+          | 'externalLink'
+          | 'download'
+          | 'file'
+          | 'image'
+          | 'camera'
+          | 'video'
+        )
+      | null;
     /**
      * The stat number/value, e.g. "15 350", "42"
      */
     value: string;
     /**
-     * Short text below the number, e.g. "študentov už získalo diplom inžiniera"
+     * Short text below the number, e.g. "students already earned a degree"
      */
     description: string;
     id?: string | null;
@@ -3948,6 +4007,17 @@ export interface ArticleListingBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'articleListing';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SubjectListingBlock".
+ */
+export interface SubjectListingBlock {
+  heading: string;
+  perPage?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'subjectListing';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4447,6 +4517,7 @@ export interface PagesSelect<T extends boolean = true> {
         fileLink?: T | FileLinkBlockSelect<T>;
         contactListing?: T | ContactListingBlockSelect<T>;
         articleListing?: T | ArticleListingBlockSelect<T>;
+        subjectListing?: T | SubjectListingBlockSelect<T>;
         table?: T | TableBlockSelect<T>;
         contactReference?: T | ContactReferenceBlockSelect<T>;
         subjectReference?: T | SubjectReferenceBlockSelect<T>;
@@ -4630,9 +4701,15 @@ export interface LatestArticlesBlockSelect<T extends boolean = true> {
  */
 export interface StatsBlockSelect<T extends boolean = true> {
   heading?: T;
+  style?: T;
+  width?: T;
+  alignment?: T;
+  gap?: T;
   items?:
     | T
     | {
+        iconType?: T;
+        iconImage?: T;
         icon?: T;
         value?: T;
         description?: T;
@@ -4733,6 +4810,16 @@ export interface ArticleListingBlockSelect<T extends boolean = true> {
   noResultsLabel?: T;
   perPage?: T;
   rssUrl?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SubjectListingBlock_select".
+ */
+export interface SubjectListingBlockSelect<T extends boolean = true> {
+  heading?: T;
+  perPage?: T;
   id?: T;
   blockName?: T;
 }

@@ -11,7 +11,7 @@ export const ButtonLink: Block = {
     singular: { en: 'Button Link', sk: 'Odkazové tlačidlo' },
     plural: { en: 'Button Links', sk: 'Odkazové tlačidlá' },
   },
-  admin: { group: { en: 'Interactive', sk: 'Interaktívne' } },
+  admin: { group: { en: 'Text', sk: 'Text' } },
   fields: [
     {
       name: 'text',
