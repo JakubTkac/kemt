@@ -12,7 +12,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { generateMeta } from '@/utilities/generateMeta'
 import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
-import type { Contact, CompletionType, SubjectType, StudyProgram, ObligationType, SubjectTranslation } from '@/payload-types'
+import type { Contact, CompletionType, SubjectType, StudyProgram, ObligationType, SubjectTranslation, Subject } from '@/payload-types'
 import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
 import { ScheduleTable } from '@/components/ScheduleTable'
 import { ContactReferenceCard } from '@/blocks/ContactReference/Component'
@@ -466,7 +466,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   }
 
   const subjectsSegment = locale === 'en' ? 'subjects' : 'predmety'
-  const seoMeta = await generateMeta({ doc: subject as any, pathname: `/${locale}/archive/${subjectsSegment}/${decodedSlug}` })
+  const seoMeta = await generateMeta({ doc: subject as Partial<Subject>, pathname: `/${locale}/archive/${subjectsSegment}/${decodedSlug}` })
 
   return {
     ...seoMeta,

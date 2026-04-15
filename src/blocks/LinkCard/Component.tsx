@@ -38,19 +38,15 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
   const newTabProps = link?.newTab ? { target: '_blank' as const, rel: 'noopener noreferrer' } : {}
 
   const hasImage = imageMedia?.url
-  const Wrapper = href ? Link : 'div'
-  const wrapperProps = href ? { href, ...newTabProps } : {}
   const v = getBlockVariant(style)
   const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
-  const isOutline = style === 'outline' || style === 'outlinePrimary'
+  const outlineClass = style === 'outline' ? 'border-2 border-secondary' : style === 'outlinePrimary' ? 'border-2 border-primary' : ''
+  const wrapperClass = `group flex w-full h-element-xl items-center overflow-hidden no-underline ${outlineClass}`
 
   // Image variant: styled bg left, image right with hover arrow
   if (hasImage) {
-    return (
-      <Wrapper
-        {...(wrapperProps as any)}
-        className={`group flex w-full h-element-xl items-center overflow-hidden no-underline ${style === 'outline' ? 'border-2 border-secondary' : style === 'outlinePrimary' ? 'border-2 border-primary' : ''}`}
-      >
+    const imageChildren = (
+      <>
         <div className={`flex h-full flex-1 min-w-0 flex-col justify-between px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}>
           <div className="flex flex-col gap-1">
             <span className={`text-block-sm font-semibold sm:text-block-lg ${v.title}`}>{title}</span>
@@ -86,18 +82,20 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
             </svg>
           </div>
         </div>
-      </Wrapper>
+      </>
     )
+
+    if (href) {
+      return <Link href={href} {...newTabProps} className={wrapperClass}>{imageChildren}</Link>
+    }
+    return <div className={wrapperClass}>{imageChildren}</div>
   }
 
   // Icon variant: styled bg, icon panel on right
   const ip = iconPanelStyles[style as keyof typeof iconPanelStyles] || iconPanelStyles.secondary
 
-  return (
-    <Wrapper
-      {...(wrapperProps as any)}
-      className={`group flex w-full h-element-xl items-center overflow-hidden no-underline ${style === 'outline' ? 'border-2 border-secondary' : style === 'outlinePrimary' ? 'border-2 border-primary' : ''}`}
-    >
+  const iconChildren = (
+    <>
       <div className={`flex h-full flex-1 min-w-0 flex-col justify-between px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}>
         <div className="flex flex-col gap-1">
           <span className={`text-block-sm font-semibold sm:text-block-lg ${v.title}`}>{title}</span>
@@ -124,6 +122,11 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
           </svg>
         )}
       </div>
-    </Wrapper>
+    </>
   )
+
+  if (href) {
+    return <Link href={href} {...newTabProps} className={wrapperClass}>{iconChildren}</Link>
+  }
+  return <div className={wrapperClass}>{iconChildren}</div>
 }

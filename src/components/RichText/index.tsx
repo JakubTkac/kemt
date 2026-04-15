@@ -38,6 +38,7 @@ import { ButtonLinkBlockComponent } from '@/blocks/ButtonLink/Component'
 import { InlineIconComponent } from '@/blocks/InlineIcon/Component'
 import { ContactReferenceCard } from '@/blocks/ContactReference/Component'
 import { SubjectReferenceCard } from '@/blocks/SubjectReference/Card'
+import type { Contact, Subject } from '@/payload-types'
 import { cn } from '@/utilities/ui'
 import { getCollectionUrl } from '@/utilities/getCollectionUrl'
 
@@ -133,8 +134,7 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     )
   },
   text: ({ node }) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const n = node as any
+    const n = node as { text: string; format: number; '$'?: Record<string, string> }
     let text: React.ReactNode = n.text
 
     if (n.format & 1) text = <strong>{text}</strong>
@@ -146,7 +146,7 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     if (n.format & 64) text = <sup>{text}</sup>
 
     // Handle TextStateFeature colors stored under "$" key
-    const nodeState = n['$'] as Record<string, string> | undefined
+    const nodeState = n['$']
     if (nodeState) {
       const styles = getTextStateStyles(nodeState)
       if (styles) {
@@ -176,21 +176,21 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     buttonLink: ({ node }) => <ButtonLinkBlockComponent {...node.fields} />,
     inlineIcon: ({ node }) => <InlineIconComponent {...node.fields} />,
     contactReference: ({ node }: { node: { fields: Record<string, unknown> } }) => {
-      const contacts = (node.fields.contacts || []) as { id: number; firstName?: string; lastName?: string; titlesBeforeName?: string; titlesAfterName?: string; fullName?: string; subtitle?: string; email?: string; phone?: string; photo?: unknown; slug?: string }[]
+      const contacts = (node.fields.contacts || []) as Contact[]
       return (
         <div className="grid gap-4 sm:grid-cols-2 my-4">
           {contacts.map((c) => (
-            <ContactReferenceCard key={c.id} contact={c as any} locale="sk" />
+            <ContactReferenceCard key={c.id} contact={c as Contact} locale="sk" />
           ))}
         </div>
       )
     },
     subjectReference: ({ node }: { node: { fields: Record<string, unknown> } }) => {
-      const subjects = (node.fields.subjects || []) as { id: number; name?: string; code?: string; abbreviation?: string; slug?: string; credits?: number; semester?: string }[]
+      const subjects = (node.fields.subjects || []) as Subject[]
       return (
         <div className="grid gap-4 sm:grid-cols-2 my-4">
           {subjects.map((s) => (
-            <SubjectReferenceCard key={s.id} subject={s as any} locale="sk" />
+            <SubjectReferenceCard key={s.id} subject={s as Subject} locale="sk" />
           ))}
         </div>
       )

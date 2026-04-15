@@ -41,8 +41,6 @@ function ArticleCard({ article, locale, cardStyle }: { article: Article; locale?
   const pathSegment = articlesPath[locale || 'sk'] || 'clanky'
   const v = getBlockVariant(cardStyle || 'secondary')
   const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
-  const isOutline = cardStyle === 'outline' || cardStyle === 'outlinePrimary'
-
   return (
     <Link
       href={`/archive/${pathSegment}/${article.slug}`}

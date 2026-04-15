@@ -42,8 +42,6 @@ export const BannerBlock: React.FC<Props> = ({ className, content, style = 'info
 
   const v = getBlockVariant(style as BlockVariant)
   const bgOnly = v.bg.split(' ').filter(c => !c.startsWith('border')).join(' ')
-  const isOutline = style === 'outline' || style === 'outlinePrimary'
-
   return (
     <div
       className={cn(

@@ -2,11 +2,12 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { NextRequest, NextResponse } from 'next/server'
 import { extractTextFromLexical } from '@/utilities/extractTextFromLexical'
+import type { Page } from '@/payload-types'
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+type LayoutBlock = Page['layout'][0]
 
 /** Extract searchable text from all page layout blocks */
-function extractPageText(layout: any[], maxLen: number): string {
+function extractPageText(layout: LayoutBlock[], maxLen: number): string {
   if (!layout) return ''
   const parts: string[] = []
 
@@ -35,7 +36,8 @@ function extractPageText(layout: any[], maxLen: number): string {
         if (block.content) parts.push(extractTextFromLexical(block.content, maxLen))
         break
       case 'cta':
-        if (block.richText) parts.push(extractTextFromLexical(block.richText, maxLen))
+        if (block.heading) parts.push(block.heading)
+        if (block.description) parts.push(block.description)
         break
       case 'heading':
         if (block.text) parts.push(block.text)
@@ -50,12 +52,8 @@ function extractPageText(layout: any[], maxLen: number): string {
         }
         break
       case 'quickLinks':
-        if (Array.isArray(block.items)) {
-          for (const item of block.items) {
-            if (item.title) parts.push(item.title)
-            if (item.description) parts.push(item.description)
-          }
-        }
+        if (block.title) parts.push(block.title)
+        if (block.description) parts.push(block.description)
         break
     }
   }
@@ -170,7 +168,7 @@ export async function GET(req: NextRequest) {
       id: article.id,
       title: article.title,
       excerpt: article.layout
-        ? extractPageText(article.layout as any[], 200).substring(0, 200)
+        ? extractPageText(article.layout as LayoutBlock[], 200).substring(0, 200)
         : '',
       slug: article.slug || '',
       collection: 'articles' as const,
@@ -222,7 +220,7 @@ export async function GET(req: NextRequest) {
   for (const article of articlesResult.docs) {
     if (articles.length >= 10) break
     const contentText = article.layout
-      ? extractPageText(article.layout as any[], 1000)
+      ? extractPageText(article.layout as LayoutBlock[], 1000)
       : ''
     const titleMatch = article.title.toLowerCase().includes(lowerQuery)
     const contentMatch = contentText.toLowerCase().includes(lowerQuery)

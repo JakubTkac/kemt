@@ -2,9 +2,9 @@ import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { searchPlugin } from '@payloadcms/plugin-search'
-import { Plugin } from 'payload'
+import { Plugin, type Field } from 'payload'
 import { revalidateRedirects } from '@/hooks/revalidateRedirects'
-import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
+import { GenerateTitle, GenerateURL, GenerateDescription } from '@payloadcms/plugin-seo/types'
 import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { searchFields } from '@/search/fieldOverrides'
 import { beforeSyncWithSearch } from '@/search/beforeSync'
@@ -18,17 +18,17 @@ const generateTitle: GenerateTitle<Article | Page | Subject | Contact> = ({ doc 
   if (!doc) return 'KPS'
 
   // Subject: "Name - Abbreviation (Code)"
-  const d = doc as unknown as Record<string, unknown>
-  if (d.code && d.abbreviation) {
-    return `${d.name} - ${d.abbreviation} (${d.code})`
-  }
-  if (d.code) {
-    return `${d.name} (${d.code})`
+  if ('code' in doc && doc.code) {
+    const subject = doc as Subject
+    if (subject.abbreviation) {
+      return `${subject.name} - ${subject.abbreviation} (${subject.code})`
+    }
+    return `${subject.name} (${subject.code})`
   }
 
   // Contact: use fullName
-  if (d.fullName) {
-    return `${d.fullName} | KPS`
+  if ('fullName' in doc && doc.fullName) {
+    return `${doc.fullName} | KPS`
   }
 
   // Article/Page
@@ -86,19 +86,19 @@ export const plugins: Plugin[] = [
   redirectsPlugin({
     collections: ['pages', 'articles'],
     overrides: {
-      // @ts-expect-error - This is a valid override, mapped fields don't resolve to the same type
-      fields: ({ defaultFields }) => {
+      fields: ({ defaultFields }: { defaultFields: Field[] }): Field[] => {
         return defaultFields.map((field) => {
           if ('name' in field && field.name === 'from') {
             return {
               ...field,
               admin: {
+                ...('admin' in field ? field.admin : {}),
                 description: {
                   en: 'You will need to rebuild the website when changing this field.',
                   sk: 'Pri zmene tohto poľa bude potrebné znovu zostaviť webovú stránku.',
                 },
               },
-            }
+            } as Field
           }
           return field
         })
@@ -110,8 +110,7 @@ export const plugins: Plugin[] = [
   }),
   seoPlugin({
     generateTitle,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    generateDescription: generateDescription as (...args: any[]) => string,
+    generateDescription: generateDescription as GenerateDescription,
     generateURL,
   }),
   formBuilderPlugin({

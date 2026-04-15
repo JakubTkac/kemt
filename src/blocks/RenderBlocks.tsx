@@ -117,8 +117,7 @@ const containedBlocks = new Set([
 ])
 
 export const RenderBlocks: React.FC<{
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  blocks: Page['layout'][0][] | { blockType: string; [key: string]: any }[]
+  blocks: Page['layout'][0][] | { blockType: string; [key: string]: unknown }[]
   article?: Article | null
   contact?: Contact | null
   locale?: string
@@ -140,31 +139,24 @@ export const RenderBlocks: React.FC<{
             if (Block) {
               const isFullBleed = fullBleedBlocks.includes(blockType)
               const isContained = containedBlocks.has(blockType)
+              const BlockComponent = Block as React.ComponentType<typeof block & Record<string, unknown>>
+              const blockProps = {
+                ...block,
+                disableInnerContainer: true,
+                article,
+                contact,
+                locale,
+                searchParams,
+              }
 
               return (
                 <div className={isFullBleed ? '' : 'my-16'} key={index}>
                   {isContained ? (
                     <div className="container mx-auto px-px-sm">
-                      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                      <Block
-                        {...(block as any)}
-                        disableInnerContainer
-                        article={article}
-                        contact={contact}
-                        locale={locale}
-                        searchParams={searchParams}
-                      />
+                      <BlockComponent {...blockProps} />
                     </div>
                   ) : (
-                    /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-                    <Block
-                      {...(block as any)}
-                      disableInnerContainer
-                      article={article}
-                      contact={contact}
-                      locale={locale}
-                      searchParams={searchParams}
-                    />
+                    <BlockComponent {...blockProps} />
                   )}
                 </div>
               )

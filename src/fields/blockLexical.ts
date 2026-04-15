@@ -36,6 +36,7 @@ interface BlockEditorOptions {
   /** Inline block configs to nest inside the editor */
   inlineBlocks?: Block[]
   /** Extra features to add on top of the defaults */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   extraFeatures?: FeatureProviderServer<any, any, any>[]
   /** Features to exclude by name (e.g. 'blockquote', 'horizontalRule') */
   exclude?: string[]
@@ -61,6 +62,7 @@ export function createBlockEditor(options?: BlockEditorOptions) {
 
   const excludeSet = new Set(exclude.map((n) => n.toLowerCase()))
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const allFeatures: FeatureProviderServer<any, any, any>[] = [
     ParagraphFeature(),
     HeadingFeature({ enabledHeadingSizes: headings }),

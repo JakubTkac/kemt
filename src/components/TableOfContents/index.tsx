@@ -1,5 +1,6 @@
 import React from 'react'
 import { toSlug } from '@/utilities/toSlug'
+import type { Page } from '@/payload-types'
 
 interface TocEntry {
   heading: string
@@ -7,8 +8,7 @@ interface TocEntry {
 }
 
 interface TableOfContentsProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  blocks: { blockType: string; [key: string]: any }[]
+  blocks: Page['layout']
 }
 
 export const TableOfContents: React.FC<TableOfContentsProps> = ({ blocks }) => {

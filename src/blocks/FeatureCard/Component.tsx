@@ -21,7 +21,6 @@ export const FeatureCardBlockComponent: React.FC<FeatureCardBlock & { locale?: s
     .split(' ')
     .filter((c: string) => !c.startsWith('border'))
     .join(' ')
-  const isOutline = style === 'outline' || style === 'outlinePrimary'
   const isRight = imagePosition === 'right'
 
   const href = enableLink

@@ -9,7 +9,7 @@ import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { generateMeta } from '@/utilities/generateMeta'
 import { getServerSideURL } from '@/utilities/getURL'
 import { getCachedGlobal } from '@/utilities/getGlobals'
-import type { EventTranslation, Event, Calendar } from '@/payload-types'
+import type { EventTranslation, Event, Calendar, Contact } from '@/payload-types'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import RichText from '@/components/RichText'
 import { MiniCalendar } from '@/blocks/CalendarView/MiniCalendar'
@@ -82,7 +82,7 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
   const monthNames = (t.monthNames || 'január,február,marec,apríl,máj,jún,júl,august,september,október,november,december').split(',')
 
   // Related contacts
-  const relatedContacts = event.relatedContacts as { id: number; firstName?: string; lastName?: string; titlesBeforeName?: string; titlesAfterName?: string; subtitle?: string; email?: string; phone?: string; photo?: unknown; slug?: string }[] | undefined
+  const relatedContacts = event.relatedContacts as Contact[] | undefined
 
   return (
     <div className="container mx-auto px-4">
@@ -195,7 +195,7 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
               <h3 className="text-lg font-bold mb-4">{t.relatedContactsHeading || 'Súvisiace kontakty'}</h3>
               <div className="grid gap-4 sm:grid-cols-2">
                 {relatedContacts.map((contact) => (
-                  <ContactReferenceCard key={contact.id} contact={contact as any} locale={locale} />
+                  <ContactReferenceCard key={contact.id} contact={contact as Contact} locale={locale} />
                 ))}
               </div>
             </div>

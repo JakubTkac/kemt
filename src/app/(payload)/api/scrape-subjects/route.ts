@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import type { Contact, Subject } from '@/payload-types'
 import {
   parseSubjectList,
   parseSubjectDetail,
@@ -300,11 +301,11 @@ async function findOrCreateObligationType(
 /**
  * Format a contact's name as "titlesBeforeName firstName lastName, titlesAfterName"
  */
-function formatContactName(contact: Record<string, unknown>): string {
-  const before = (contact.titlesBeforeName as string) || ''
-  const first = (contact.firstName as string) || ''
-  const last = (contact.lastName as string) || ''
-  const after = (contact.titlesAfterName as string) || ''
+function formatContactName(contact: Contact): string {
+  const before = contact.titlesBeforeName || ''
+  const first = contact.firstName || ''
+  const last = contact.lastName || ''
+  const after = contact.titlesAfterName || ''
 
   let name = [before, first, last].filter(Boolean).join(' ')
   if (after) name += `, ${after}`
@@ -339,8 +340,8 @@ async function findContactsByNames(
     })
 
     if (result.docs.length > 0) {
-      const contact = result.docs[0] as unknown as Record<string, unknown>
-      contactIds.push(result.docs[0].id)
+      const contact = result.docs[0]
+      contactIds.push(contact.id)
       formattedNames.push(formatContactName(contact))
     } else {
       formattedNames.push(name)
@@ -717,8 +718,7 @@ export async function POST(request: NextRequest) {
             continue
           }
 
-          const subjectMaisId = (linked.docs[0] as unknown as Record<string, unknown>)
-            .maisId as string
+          const subjectMaisId = (linked.docs[0] as Subject).maisId as string
           if (!subjectMaisId) continue
 
           // Get SK title from DB to find the full code in parentheses
@@ -872,8 +872,8 @@ export async function POST(request: NextRequest) {
               if (existing.docs[0].locked) continue
 
               // Subject exists — update recommendedYear, obligationType, profileSubjectType
-              const doc = existing.docs[0] as unknown as Record<string, unknown>
-              const updateData: Record<string, unknown> = {}
+              const doc = existing.docs[0]
+              const updateData: Partial<Subject> = {}
 
               const newYear = progSub.year as '1' | '2' | '3' | '4'
               if (newYear && !doc.recommendedYear) {
@@ -890,8 +890,8 @@ export async function POST(request: NextRequest) {
                 updateData.obligationType = obligationTypeCache.get(oTypeValue)
               }
 
-              const pType = ['PP', 'DPP'].includes(progSub.profileSubjectType)
-                ? progSub.profileSubjectType : undefined
+              const pType = (['PP', 'DPP'] as const).includes(progSub.profileSubjectType as 'PP' | 'DPP')
+                ? (progSub.profileSubjectType as 'PP' | 'DPP') : undefined
               if (pType && !doc.profileSubjectType) {
                 updateData.profileSubjectType = pType
               }
@@ -1108,8 +1108,7 @@ export async function POST(request: NextRequest) {
             locale: 'sk',
           })
           if (existing.docs.length > 0) {
-            const currentYear = (existing.docs[0] as unknown as Record<string, unknown>)
-              .recommendedYear as string | undefined
+            const currentYear = existing.docs[0].recommendedYear
             if (currentYear !== year) {
               await payload.update({
                 collection: 'subjects',

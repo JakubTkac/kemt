@@ -31,7 +31,7 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
   let src: StaticImageData | string = srcFromProps || ''
 
   if (!src && resource && typeof resource === 'object') {
-    const { alt: altFromResource, sizes: mediaSizes, url, width: fullWidth, height: fullHeight } =
+    const { sizes: mediaSizes, url, width: fullWidth, height: fullHeight } =
       resource
 
     alt = getMediaAlt(resource)

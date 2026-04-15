@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getPayload } from 'payload'
+import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
 import configPromise from '@payload-config'
 import { toSlug } from '@/utilities/toSlug'
 
@@ -577,7 +577,7 @@ export async function POST() {
           }
         }
 
-        const contactData: Record<string, unknown> = {
+        const contactData: Partial<RequiredDataFromCollectionSlug<'contacts'>> = {
           firstName: contact.firstName,
           lastName: contact.lastName,
           titlesBeforeName: contact.titlesBeforeName || undefined,
@@ -627,8 +627,7 @@ export async function POST() {
           await payload.update({
             collection: 'contacts',
             id: existingDoc.id,
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            data: contactData as any,
+            data: contactData as RequiredDataFromCollectionSlug<'contacts'>,
             depth: 0,
             context: { skipAutoAssign: true },
           })
@@ -637,8 +636,7 @@ export async function POST() {
         } else {
           await payload.create({
             collection: 'contacts',
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            data: contactData as any,
+            data: contactData as RequiredDataFromCollectionSlug<'contacts'>,
             depth: 0,
             context: { skipAutoAssign: true },
           })

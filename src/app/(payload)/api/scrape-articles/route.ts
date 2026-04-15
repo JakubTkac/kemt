@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getPayload } from 'payload'
+import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
 import configPromise from '@payload-config'
 
 // ─── Types ───
@@ -470,8 +470,7 @@ export async function POST() {
         const lexicalContent = htmlToLexical(wpArticle.content.rendered)
 
         // Create article
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        await (payload as any).create({
+        await payload.create({
           collection: 'articles',
           data: {
             title,
@@ -484,7 +483,7 @@ export async function POST() {
                 blockType: 'content',
                 columns: [{ size: 'full', richText: lexicalContent }],
               },
-            ],
+            ] as RequiredDataFromCollectionSlug<'articles'>['layout'],
             _status: 'published',
           },
         })

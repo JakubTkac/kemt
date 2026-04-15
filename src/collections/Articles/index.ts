@@ -105,7 +105,17 @@ export const Articles: CollectionConfig = {
               imagePath: 'meta.image',
             }),
             MetaTitleField({ hasGenerateFn: true }),
-            MetaImageField({ relationTo: 'media' }),
+            MetaImageField({
+              relationTo: 'media',
+              overrides: {
+                admin: {
+                  description: {
+                    en: 'By default, the hero image is used. Only upload if you want a different image for SEO.',
+                    sk: 'Štandardne sa použije titulný obrázok. Nahrajte len ak chcete iný obrázok pre SEO.',
+                  },
+                },
+              },
+            }),
             MetaDescriptionField({}),
             PreviewField({
               hasGenerateFn: true,

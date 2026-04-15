@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { CallToActionBlock as CTABlockProps } from '@/payload-types'
 
 import { toSlug } from '@/utilities/toSlug'
-import { getBlockVariant, getButtonVariant } from '@/utilities/blockStyles'
+import { getButtonVariant } from '@/utilities/blockStyles'
 import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
 import { cn } from '@/utilities/ui'
 

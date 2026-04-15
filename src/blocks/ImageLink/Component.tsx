@@ -28,9 +28,6 @@ export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: strin
     ? { target: '_blank' as const, rel: 'noopener noreferrer' }
     : {}
 
-  const Wrapper = href ? Link : 'div'
-  const wrapperProps = href ? { href, ...newTabProps } : {}
-
   const imageSrc = media?.url
     ? getMediaUrl(
         media.sizes?.large?.url || media.sizes?.xlarge?.url || media.url,
@@ -38,11 +35,10 @@ export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: strin
       )
     : undefined
 
-  return (
-    <Wrapper
-      {...(wrapperProps as any)}
-      className="group relative flex min-h-[90px] w-full cursor-pointer items-center justify-center overflow-hidden px-px-xl no-underline md:min-h-[250px] md:justify-between"
-    >
+  const sharedClassName = "group relative flex min-h-[90px] w-full cursor-pointer items-center justify-center overflow-hidden px-px-xl no-underline md:min-h-[250px] md:justify-between"
+
+  const children = (
+    <>
       {/* Background image via next/image for optimization + caching */}
       {imageSrc && (
         <NextImage
@@ -79,6 +75,20 @@ export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: strin
           strokeLinejoin="round"
         />
       </svg>
-    </Wrapper>
+    </>
+  )
+
+  if (href) {
+    return (
+      <Link href={href} {...newTabProps} className={sharedClassName}>
+        {children}
+      </Link>
+    )
+  }
+
+  return (
+    <div className={sharedClassName}>
+      {children}
+    </div>
   )
 }

@@ -30,9 +30,12 @@ export const populateMeta: CollectionBeforeChangeHook = ({ data, operation }) =>
       const suffix = [abbr, code ? `(${code})` : ''].filter(Boolean).join(' ')
       title = suffix ? `${data.name} - ${suffix}` : data.name
     }
-    // Contact pattern
-    else if (data.fullName) {
-      title = `${data.fullName} | KPS`
+    // Contact pattern — build from name parts since fullName field hook runs after collection hooks
+    else if (data.firstName || data.lastName) {
+      const fullName = [data.titlesBeforeName, data.firstName, data.lastName]
+        .filter(Boolean)
+        .join(' ') + (data.titlesAfterName ? `, ${data.titlesAfterName}` : '')
+      title = `${fullName} | KPS`
     }
     // Page/Article pattern
     else if (data.title) {
