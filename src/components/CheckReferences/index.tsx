@@ -186,7 +186,7 @@ const CheckReferencesButton: React.FC = () => {
                           whiteSpace: 'nowrap',
                         }}
                       >
-                        {ref.sourceCollection} › {ref.sourceField}
+                        {ref.sourceCollection} › {ref.sourceField.replace(/(\d+)/g, (_, n) => String(Number(n) + 1))}
                       </span>
                     </a>
                   ))}
