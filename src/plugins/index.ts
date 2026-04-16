@@ -13,6 +13,7 @@ import { Page, Article, Subject, Contact } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
 import { extractTextFromBlocks } from '@/utilities/extractTextFromBlocks'
 import { extractTextFromLexical } from '@/utilities/extractTextFromLexical'
+import { checkReferencesPlugin } from './checkReferences'
 
 const generateTitle: GenerateTitle<Article | Page | Subject | Contact> = ({ doc }) => {
   if (!doc) return 'KPS'
@@ -83,6 +84,7 @@ const generateURL: GenerateURL<Article | Page | Subject | Contact> = ({ doc }) =
 }
 
 export const plugins: Plugin[] = [
+  checkReferencesPlugin,
   redirectsPlugin({
     collections: ['pages', 'articles'],
     overrides: {
