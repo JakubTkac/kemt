@@ -10,6 +10,7 @@ interface Ref {
   docId: number | string
   docTitle: string
   isGlobal?: boolean
+  count?: number
 }
 
 // Cache for collection config lookups
@@ -97,8 +98,9 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Helper: add a ref if not seen (dedup by slug + parentId + field)
-  async function addRef(slug: string, parentId: number, field: string) {
+  // Helper: add a ref if not seen (dedup by slug + parentId + field).
+  // `count` is how many times this field references our target IDs (default 1).
+  async function addRef(slug: string, parentId: number, field: string, count = 1) {
     const key = `${slug}:${parentId}:${field}`
     if (seenDocs.has(key)) return
     seenDocs.add(key)
@@ -115,6 +117,7 @@ export async function POST(req: NextRequest) {
       sourceField: field,
       docId: parentId,
       docTitle: titleCache.get(titleKey)!,
+      count,
     })
   }
   const titleCache = new Map<string, string>()
@@ -359,16 +362,21 @@ export async function POST(req: NextRequest) {
       const lastAlias = chain.length > 0 ? `t${chain.length}` : 't0'
       const docIdExpr = `${lastAlias}."id"`
 
-      let joinSql = `SELECT DISTINCT ${docIdExpr} AS doc_id FROM "${table_name}" t0`
+      // Sum match counts across all JSONPaths (relationship + inline-block shapes).
+      // jsonb_path_query_array returns ALL matches; array length = how many references
+      // to our target IDs are inside this single JSONB column for this row.
+      const hitsExpr = allPaths
+        .map(
+          (p) =>
+            `jsonb_array_length(jsonb_path_query_array(t0."${column_name}", '${p}'))`,
+        )
+        .join(' + ')
+
+      let joinSql = `SELECT DISTINCT ${docIdExpr} AS doc_id, (${hitsExpr}) AS hits FROM "${table_name}" t0`
       for (let j = 0; j < chain.length; j++) {
         joinSql += ` JOIN "${chain[j]}" t${j + 1} ON t${j + 1}."id" = t${j}."_parent_id"`
       }
-
-      // OR all the JSONPath checks together with separate jsonb_path_exists calls
-      const whereOr = allPaths
-        .map((p) => `jsonb_path_exists(t0."${column_name}", '${p}')`)
-        .join(' OR ')
-      joinSql += ` WHERE (${whereOr}) LIMIT 30`
+      joinSql += ` WHERE (${hitsExpr}) > 0 LIMIT 30`
 
       try {
         const rows = await db.execute(sql.raw(joinSql))
@@ -376,8 +384,8 @@ export async function POST(req: NextRequest) {
 
         const sourceSlug = rootTable.replace(/_/g, '-')
         debugErrors.push(`Layer 3 HIT: ${table_name}.${column_name} → ${rows.rows.length} rows`)
-        for (const row of (rows.rows || []) as { doc_id: number }[]) {
-          await addRef(sourceSlug, row.doc_id, `rich text (${column_name})`)
+        for (const row of (rows.rows || []) as { doc_id: number; hits: number }[]) {
+          await addRef(sourceSlug, row.doc_id, `rich text (${column_name})`, Number(row.hits) || 1)
         }
       } catch (e) {
         debugErrors.push(

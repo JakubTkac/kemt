@@ -11,6 +11,7 @@ interface Ref {
   docId: number | string
   docTitle: string
   isGlobal?: boolean
+  count?: number
 }
 
 const labels = {
@@ -178,7 +179,24 @@ const CheckReferencesButton: React.FC = () => {
                         gap: '0.5rem',
                       }}
                     >
-                      <span style={{ fontWeight: 500 }}>{ref.docTitle}</span>
+                      <span style={{ fontWeight: 500 }}>
+                        {ref.docTitle}
+                        {ref.count && ref.count > 1 ? (
+                          <span
+                            style={{
+                              marginLeft: '0.5rem',
+                              padding: '0.125rem 0.375rem',
+                              fontSize: '0.6875rem',
+                              fontWeight: 600,
+                              color: 'var(--theme-elevation-0)',
+                              background: 'var(--theme-elevation-500)',
+                              borderRadius: '999px',
+                            }}
+                          >
+                            {ref.count}×
+                          </span>
+                        ) : null}
+                      </span>
                       <span
                         style={{
                           color: 'var(--theme-elevation-500)',
