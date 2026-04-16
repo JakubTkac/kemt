@@ -6716,6 +6716,16 @@ export interface ContactTranslation {
    * Section heading for schedule on contact detail page
    */
   scheduleHeading?: string | null;
+  scheduleDayLabel?: string | null;
+  scheduleTypeLecture?: string | null;
+  scheduleTypeLab?: string | null;
+  scheduleTypeNumerical?: string | null;
+  scheduleTypeSeminar?: string | null;
+  scheduleTypeProject?: string | null;
+  scheduleLoadError?: string | null;
+  scheduleNotAvailable?: string | null;
+  scheduleNoClasses?: string | null;
+  scheduleSource?: string | null;
   /**
    * Main heading and browser tab title on contact listing page
    */
@@ -6853,6 +6863,31 @@ export interface SubjectTranslation {
    * Label before total graded students count in grade section
    */
   totalGradedStudentsLabel?: string | null;
+  /**
+   * Column header for the day name in the schedule table
+   */
+  scheduleDayLabel?: string | null;
+  scheduleTypeLecture?: string | null;
+  scheduleTypeLab?: string | null;
+  scheduleTypeNumerical?: string | null;
+  scheduleTypeSeminar?: string | null;
+  scheduleTypeProject?: string | null;
+  /**
+   * Error message when schedule API call fails
+   */
+  scheduleLoadError?: string | null;
+  /**
+   * Message when no schedule data is returned
+   */
+  scheduleNotAvailable?: string | null;
+  /**
+   * Message when schedule has no class entries
+   */
+  scheduleNoClasses?: string | null;
+  /**
+   * Label before the MAIS Portal source link
+   */
+  scheduleSource?: string | null;
   /**
    * Main heading and browser tab title on subject listing page
    */
@@ -7026,6 +7061,10 @@ export interface UiTranslation {
    * Label for next page button in pagination
    */
   paginationNext?: string | null;
+  /**
+   * Toast message shown when content is not available in the requested language
+   */
+  localeFallbackMessage?: string | null;
   /**
    * Message shown while a form is being submitted
    */
@@ -7395,6 +7434,16 @@ export interface ContactTranslationsSelect<T extends boolean = true> {
   publicationsHeading?: T;
   taughtSubjectsHeading?: T;
   scheduleHeading?: T;
+  scheduleDayLabel?: T;
+  scheduleTypeLecture?: T;
+  scheduleTypeLab?: T;
+  scheduleTypeNumerical?: T;
+  scheduleTypeSeminar?: T;
+  scheduleTypeProject?: T;
+  scheduleLoadError?: T;
+  scheduleNotAvailable?: T;
+  scheduleNoClasses?: T;
+  scheduleSource?: T;
   listingHeading?: T;
   searchPlaceholder?: T;
   uncategorizedLabel?: T;
@@ -7436,6 +7485,16 @@ export interface SubjectTranslationsSelect<T extends boolean = true> {
   notesHeading?: T;
   gradeDistributionHeading?: T;
   totalGradedStudentsLabel?: T;
+  scheduleDayLabel?: T;
+  scheduleTypeLecture?: T;
+  scheduleTypeLab?: T;
+  scheduleTypeNumerical?: T;
+  scheduleTypeSeminar?: T;
+  scheduleTypeProject?: T;
+  scheduleLoadError?: T;
+  scheduleNotAvailable?: T;
+  scheduleNoClasses?: T;
+  scheduleSource?: T;
   listingHeading?: T;
   searchPlaceholder?: T;
   noResults?: T;
@@ -7486,6 +7545,7 @@ export interface UiTranslationsSelect<T extends boolean = true> {
   copiedLabel?: T;
   paginationPrevious?: T;
   paginationNext?: T;
+  localeFallbackMessage?: T;
   formLoading?: T;
   formError?: T;
   formServerError?: T;

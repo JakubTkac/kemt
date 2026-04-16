@@ -93,6 +93,7 @@
     --z-search-panel: 56;
     --z-header: 60;
     --z-dropdown: 70;
+    --z-toast: 80;
   }
 
   [data-theme='dark'] {

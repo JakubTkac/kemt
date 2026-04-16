@@ -21,6 +21,7 @@ import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
 import { type Locale, defaultLocale } from '@/i18n/config'
 import { CookieConsent } from '@/components/CookieConsent'
+import { LocaleFallbackToast } from '@/components/LocaleFallbackToast'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import type { UiTranslation, WebsiteSetting } from '@/payload-types'
 import { GoogleAnalytics } from '@/components/GoogleAnalytics'
@@ -102,6 +103,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
           <Header locale={currentLocale} />
           <main>{children}</main>
           <Footer locale={currentLocale} />
+          <LocaleFallbackToast />
           <CookieConsent translations={t} />
           <GoogleAnalytics gaId={gaId} />
           {/*<ThemeToggle />*/}

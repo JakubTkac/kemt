@@ -100,7 +100,7 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
           redirect(`/${locale}/archive/${pathSegment}/${currentSlug}`)
         } else {
           const otherPathSegment = contactsPath[otherLocale] || 'kontakty'
-          redirect(`/${otherLocale}/archive/${otherPathSegment}/${decodedSlug}`)
+          redirect(`/${otherLocale}/archive/${otherPathSegment}/${decodedSlug}?localeFallback=1`)
         }
       }
     }
@@ -305,7 +305,22 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
               <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
                 {t.scheduleHeading || 'Rozvrh'}
               </h2>
-              <ScheduleTable maisId={contact.maisId} locale={locale} />
+              <ScheduleTable
+                maisId={contact.maisId}
+                locale={locale}
+                translations={{
+                  dayLabel: t.scheduleDayLabel,
+                  typeLecture: t.scheduleTypeLecture,
+                  typeLab: t.scheduleTypeLab,
+                  typeNumerical: t.scheduleTypeNumerical,
+                  typeSeminar: t.scheduleTypeSeminar,
+                  typeProject: t.scheduleTypeProject,
+                  loadError: t.scheduleLoadError,
+                  notAvailable: t.scheduleNotAvailable,
+                  noClasses: t.scheduleNoClasses,
+                  sourceLabel: t.scheduleSource,
+                }}
+              />
             </div>
           )}
         </div>

@@ -252,6 +252,24 @@ export const UiTranslations: GlobalConfig = {
           ],
         },
         {
+          label: { en: 'Locale', sk: 'Jazyk' },
+          fields: [
+            {
+              name: 'localeFallbackMessage',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Tento obsah nie je dostupný v zvolenom jazyku. Zobrazuje sa v pôvodnom jazyku.', en: 'This content is not available in the selected language. Showing in the original language.' })[locale],
+              label: { en: 'Locale fallback message', sk: 'Správa o jazykovom návrate' },
+              admin: {
+                description: {
+                  en: 'Toast message shown when content is not available in the requested language',
+                  sk: 'Správa zobrazená keď obsah nie je dostupný v požadovanom jazyku',
+                },
+              },
+            },
+          ],
+        },
+        {
           label: { en: 'Forms', sk: 'Formuláre' },
           fields: [
             {

@@ -97,7 +97,7 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
           redirect(`/${locale}/archive/${pathSegment}/${currentSlug}`)
         } else {
           const otherPathSegment = subjectsPath[otherLocale] || 'predmety'
-          redirect(`/${otherLocale}/archive/${otherPathSegment}/${decodedSlug}`)
+          redirect(`/${otherLocale}/archive/${otherPathSegment}/${decodedSlug}?localeFallback=1`)
         }
       }
     }
@@ -322,7 +322,24 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
               <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
                 {t.scheduleHeading || 'Rozvrh'}
               </h2>
-              <ScheduleTable maisId={subject.maisId} locale={locale} type="subject" semester={subject.semester || undefined} />
+              <ScheduleTable
+                maisId={subject.maisId}
+                locale={locale}
+                type="subject"
+                semester={subject.semester || undefined}
+                translations={{
+                  dayLabel: t.scheduleDayLabel,
+                  typeLecture: t.scheduleTypeLecture,
+                  typeLab: t.scheduleTypeLab,
+                  typeNumerical: t.scheduleTypeNumerical,
+                  typeSeminar: t.scheduleTypeSeminar,
+                  typeProject: t.scheduleTypeProject,
+                  loadError: t.scheduleLoadError,
+                  notAvailable: t.scheduleNotAvailable,
+                  noClasses: t.scheduleNoClasses,
+                  sourceLabel: t.scheduleSource,
+                }}
+              />
             </div>
           )}
 
@@ -382,41 +399,43 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
                   <strong>{subject.totalGradedStudents}</strong>
                 </p>
 
-                {/* Grade bar */}
-                <div className="flex w-full h-8 overflow-hidden rounded">
-                  {(['A', 'B', 'C', 'D', 'E', 'FX'] as const).map((grade) => {
-                    const raw = subject.gradeDistribution?.[grade] || '0%'
-                    const pct = parseFloat(raw)
-                    if (pct <= 0) return null
-                    return (
-                      <div
-                        key={grade}
-                        className="flex items-center justify-center text-xs font-bold text-white"
-                        style={{ width: `${pct}%`, backgroundColor: gradeColors[grade] }}
-                        title={`${grade}: ${raw}`}
-                      >
-                        {pct >= 5 ? grade : ''}
-                      </div>
-                    )
-                  })}
-                </div>
+                <figure className="flex flex-col gap-4">
+                  {/* Grade bar */}
+                  <div className="flex w-full h-8 overflow-hidden rounded">
+                    {(['A', 'B', 'C', 'D', 'E', 'FX'] as const).map((grade) => {
+                      const raw = subject.gradeDistribution?.[grade] || '0%'
+                      const pct = parseFloat(raw)
+                      if (pct <= 0) return null
+                      return (
+                        <div
+                          key={grade}
+                          className="flex items-center justify-center text-xs font-bold text-white"
+                          style={{ width: `${pct}%`, backgroundColor: gradeColors[grade] }}
+                          title={`${grade}: ${raw}`}
+                        >
+                          {pct >= 5 ? grade : ''}
+                        </div>
+                      )
+                    })}
+                  </div>
 
-                {/* Grade legend */}
-                <div className="flex flex-wrap gap-4">
-                  {(['A', 'B', 'C', 'D', 'E', 'FX'] as const).map((grade) => {
-                    const raw = subject.gradeDistribution?.[grade] || '0%'
-                    return (
-                      <div key={grade} className="flex items-center gap-1.5 text-sm">
-                        <span
-                          className="w-3 h-3 rounded-sm"
-                          style={{ backgroundColor: gradeColors[grade] }}
-                        />
-                        <span className="font-medium">{grade}</span>
-                        <span className="text-muted-foreground">{raw}</span>
-                      </div>
-                    )
-                  })}
-                </div>
+                  {/* Grade legend */}
+                  <figcaption className="flex flex-wrap gap-4">
+                    {(['A', 'B', 'C', 'D', 'E', 'FX'] as const).map((grade) => {
+                      const raw = subject.gradeDistribution?.[grade] || '0%'
+                      return (
+                        <div key={grade} className="flex items-center gap-1.5 text-sm">
+                          <span
+                            className="w-3 h-3 rounded-sm"
+                            style={{ backgroundColor: gradeColors[grade] }}
+                          />
+                          <span className="font-medium">{grade}</span>
+                          <span className="text-muted-foreground">{raw}</span>
+                        </div>
+                      )
+                    })}
+                  </figcaption>
+                </figure>
               </div>
             )}
 

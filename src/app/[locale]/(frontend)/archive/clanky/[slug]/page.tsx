@@ -102,7 +102,7 @@ export default async function ArticleDetailPage({ params: paramsPromise }: Args)
         } else {
           // No translation in current locale — redirect to the locale that has it
           const pathSegment = articlesPath[otherLocale] || 'clanky'
-          redirect(`/${otherLocale}/archive/${pathSegment}/${decodedSlug}`)
+          redirect(`/${otherLocale}/archive/${pathSegment}/${decodedSlug}?localeFallback=1`)
         }
       }
     }

@@ -3,19 +3,25 @@
 import React, { useEffect, useState } from 'react'
 import type { ScheduleData, ScheduleEntry } from '@/app/(payload)/api/schedule/[maisId]/route'
 
+export interface ScheduleTranslations {
+  dayLabel?: string | null
+  typeLecture?: string | null
+  typeLab?: string | null
+  typeNumerical?: string | null
+  typeSeminar?: string | null
+  typeProject?: string | null
+  loadError?: string | null
+  notAvailable?: string | null
+  noClasses?: string | null
+  sourceLabel?: string | null
+}
+
 interface ScheduleTableProps {
   maisId: string
   locale: string
   type?: 'subject'
   semester?: string
-}
-
-const typeLabels: Record<string, Record<string, string>> = {
-  P: { sk: 'Prednáška', en: 'Lecture' },
-  CL: { sk: 'Laboratórne cvičenie', en: 'Lab' },
-  CN: { sk: 'Numerické cvičenie', en: 'Numerical Exercise' },
-  S: { sk: 'Seminár', en: 'Seminar' },
-  PP: { sk: 'Projektová práca', en: 'Project Work' },
+  translations?: ScheduleTranslations
 }
 
 const dayTranslations: Record<string, string> = {
@@ -28,20 +34,21 @@ const dayTranslations: Record<string, string> = {
   Nedeľa: 'Sunday',
 }
 
-function getTypeColor(type: string): { cell: string; legend: string } {
-  switch (type) {
-    case 'P':
-      return { cell: 'bg-blue-50 border-blue-300 text-blue-900', legend: 'bg-blue-400' }
-    case 'CL':
-      return { cell: 'bg-green-50 border-green-300 text-green-900', legend: 'bg-green-400' }
-    case 'CN':
-      return { cell: 'bg-teal-50 border-teal-300 text-teal-900', legend: 'bg-teal-400' }
-    case 'S':
-      return { cell: 'bg-amber-50 border-amber-300 text-amber-900', legend: 'bg-amber-400' }
-    case 'PP':
-      return { cell: 'bg-purple-50 border-purple-300 text-purple-900', legend: 'bg-purple-400' }
-    default:
-      return { cell: 'bg-secondary border-border text-foreground', legend: 'bg-muted-foreground' }
+// Inline color styles — Tailwind config uses flat colors without shade scales
+const typeColors: Record<string, { bg: string; border: string; text: string; legend: string }> = {
+  P:  { bg: '#EFF6FF', border: '#93C5FD', text: '#1E3A5F', legend: '#60A5FA' },
+  CL: { bg: '#DCFCE7', border: '#4ADE80', text: '#14532D', legend: '#22C55E' },
+  CN: { bg: '#F0FDF4', border: '#BBF7D0', text: '#166534', legend: '#86EFAC' },
+  S:  { bg: '#FEF2F2', border: '#FCA5A5', text: '#7F1D1D', legend: '#F87171' },
+  PP: { bg: '#FFFBEB', border: '#FCD34D', text: '#78350F', legend: '#FBBF24' },
+}
+
+function getTypeStyles(type: string): { cellStyle: React.CSSProperties; legendBg: string } {
+  const c = typeColors[type]
+  if (!c) return { cellStyle: {}, legendBg: '' }
+  return {
+    cellStyle: { backgroundColor: c.bg, borderColor: c.border, color: c.text },
+    legendBg: c.legend,
   }
 }
 
@@ -51,7 +58,6 @@ function splitIntoRows(entries: ScheduleEntry[]): ScheduleEntry[][] {
   const rows: ScheduleEntry[][] = []
 
   for (const entry of sorted) {
-    // Find the first row where this entry doesn't overlap
     let placed = false
     for (const row of rows) {
       const lastEntry = row[row.length - 1]
@@ -69,10 +75,18 @@ function splitIntoRows(entries: ScheduleEntry[]): ScheduleEntry[][] {
   return rows
 }
 
-export function ScheduleTable({ maisId, locale, type, semester }: ScheduleTableProps) {
+export function ScheduleTable({ maisId, locale, type, semester, translations: t = {} }: ScheduleTableProps) {
   const [data, setData] = useState<ScheduleData | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+
+  const typeLabels: Record<string, string> = {
+    P: t.typeLecture || 'Prednáška',
+    CL: t.typeLab || 'Laboratórne cvičenie',
+    CN: t.typeNumerical || 'Numerické cvičenie',
+    S: t.typeSeminar || 'Seminár',
+    PP: t.typeProject || 'Projektová práca',
+  }
 
   useEffect(() => {
     const params = new URLSearchParams()
@@ -86,9 +100,9 @@ export function ScheduleTable({ maisId, locale, type, semester }: ScheduleTableP
         return res.json()
       })
       .then((d: ScheduleData) => setData(d))
-      .catch(() => setError(locale === 'sk' ? 'Nepodarilo sa načítať rozvrh' : 'Failed to load schedule'))
+      .catch(() => setError(t.loadError || 'Nepodarilo sa načítať rozvrh'))
       .finally(() => setLoading(false))
-  }, [maisId, locale, type, semester])
+  }, [maisId, type, semester, t.loadError])
 
   if (loading) {
     return (
@@ -103,7 +117,7 @@ export function ScheduleTable({ maisId, locale, type, semester }: ScheduleTableP
   if (error || !data) {
     return (
       <p className="text-sm text-muted-foreground">
-        {error || (locale === 'sk' ? 'Rozvrh nie je k dispozícii' : 'Schedule not available')}
+        {error || t.notAvailable || 'Rozvrh nie je k dispozícii'}
       </p>
     )
   }
@@ -114,7 +128,7 @@ export function ScheduleTable({ maisId, locale, type, semester }: ScheduleTableP
   if (activeDays.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        {locale === 'sk' ? 'Žiadne hodiny v rozvrhu' : 'No classes in schedule'}
+        {t.noClasses || 'Žiadne hodiny v rozvrhu'}
       </p>
     )
   }
@@ -136,13 +150,13 @@ export function ScheduleTable({ maisId, locale, type, semester }: ScheduleTableP
   const visibleSlots = data.timeSlots.slice(minSlot, maxSlot)
 
   return (
-    <div className="space-y-4">
+    <figure className="space-y-4">
       <div className="overflow-x-auto -mx-4 px-4">
         <table className="w-full border-collapse text-xs min-w-[600px]">
           <thead>
             <tr>
               <th className="py-2 px-3 text-left font-semibold text-foreground bg-muted border border-border w-24">
-                {locale === 'sk' ? 'Deň' : 'Day'}
+                {t.dayLabel || 'Deň'}
               </th>
               {visibleSlots.map((slot, i) => (
                 <th
@@ -162,6 +176,7 @@ export function ScheduleTable({ maisId, locale, type, semester }: ScheduleTableP
                 minSlot={minSlot}
                 maxSlot={maxSlot}
                 locale={locale}
+                typeLabels={typeLabels}
               />
             ))}
           </tbody>
@@ -169,7 +184,7 @@ export function ScheduleTable({ maisId, locale, type, semester }: ScheduleTableP
       </div>
 
       {/* Legend — only show types present in the schedule */}
-      <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+      <figcaption className="flex flex-wrap gap-4 text-xs text-muted-foreground">
         {(() => {
           const usedTypes = new Set<string>()
           for (const day of activeDays) {
@@ -177,21 +192,24 @@ export function ScheduleTable({ maisId, locale, type, semester }: ScheduleTableP
               if (entry.type) usedTypes.add(entry.type)
             }
           }
-          return [...usedTypes].sort().map((t) => {
-            const { legend: legendBg } = getTypeColor(t)
-            const label = typeLabels[t]?.[locale] || t
+          return [...usedTypes].sort().map((typeKey) => {
+            const { legendBg } = getTypeStyles(typeKey)
+            const label = typeLabels[typeKey] || typeKey
             return (
-              <span key={t} className="flex items-center gap-1.5">
-                <span className={`inline-block w-3 h-3 rounded-sm ${legendBg}`} />
+              <span key={typeKey} className="flex items-center gap-1.5">
+                <span
+                  className="inline-block w-3 h-3 rounded-sm"
+                  style={{ backgroundColor: legendBg }}
+                />
                 {label}
               </span>
             )
           })
         })()}
-      </div>
+      </figcaption>
 
       <p className="text-xs text-muted-foreground">
-        {locale === 'sk' ? 'Zdroj: ' : 'Source: '}
+        {t.sourceLabel || 'Zdroj'}:{' '}
         <a
           href="https://maisportal.tuke.sk/portal/rozvrhy.mais"
           target="_blank"
@@ -201,7 +219,7 @@ export function ScheduleTable({ maisId, locale, type, semester }: ScheduleTableP
           MAIS Portal TUKE
         </a>
       </p>
-    </div>
+    </figure>
   )
 }
 
@@ -210,11 +228,13 @@ function ScheduleDayRows({
   minSlot,
   maxSlot,
   locale,
+  typeLabels,
 }: {
   day: { name: string; entries: ScheduleEntry[] }
   minSlot: number
   maxSlot: number
   locale: string
+  typeLabels: Record<string, string>
 }) {
   const totalCols = maxSlot - minSlot
   const dayLabel = locale === 'sk' ? day.name : dayTranslations[day.name] || day.name
@@ -225,7 +245,7 @@ function ScheduleDayRows({
   return (
     <>
       {entryRows.map((rowEntries, rowIdx) => {
-        const cells = buildRowCells(rowEntries, minSlot, totalCols, locale)
+        const cells = buildRowCells(rowEntries, minSlot, totalCols, typeLabels)
         return (
           <tr key={`${day.name}-${rowIdx}`}>
             {rowIdx === 0 && (
@@ -248,7 +268,7 @@ function buildRowCells(
   entries: ScheduleEntry[],
   minSlot: number,
   totalCols: number,
-  locale: string,
+  typeLabels: Record<string, string>,
 ): React.ReactNode[] {
   const cells: React.ReactNode[] = []
   let col = 0
@@ -269,14 +289,15 @@ function buildRowCells(
       )
     }
 
-    const { cell: colorClass } = getTypeColor(entry.type)
-    const typeLabel = typeLabels[entry.type]?.[locale] || entry.type
+    const { cellStyle } = getTypeStyles(entry.type)
+    const typeLabel = typeLabels[entry.type] || entry.type
 
     cells.push(
       <td
         key={`entry-${entry.startSlot}`}
         colSpan={span}
-        className={`border p-1.5 align-top ${colorClass}`}
+        className="border border-border p-1.5 align-top"
+        style={cellStyle}
       >
         <div className="font-semibold leading-tight">{entry.subject}</div>
         <div className="mt-0.5 text-[10px] opacity-80">{typeLabel}</div>

@@ -391,6 +391,111 @@ export const SubjectTranslations: GlobalConfig = {
           ],
         },
         {
+          label: { en: 'Schedule', sk: 'Rozvrh' },
+          fields: [
+            {
+              name: 'scheduleDayLabel',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Deň', en: 'Day' })[locale],
+              label: { en: 'Day column header', sk: 'Hlavička stĺpca dní' },
+              admin: {
+                description: {
+                  en: 'Column header for the day name in the schedule table',
+                  sk: 'Hlavička stĺpca s názvom dňa v tabuľke rozvrhu',
+                },
+              },
+            },
+            {
+              name: 'scheduleTypeLecture',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Prednáška', en: 'Lecture' })[locale],
+              label: { en: 'Lecture type label', sk: 'Popis typu Prednáška' },
+            },
+            {
+              name: 'scheduleTypeLab',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Laboratórne cvičenie', en: 'Lab' })[locale],
+              label: { en: 'Lab type label', sk: 'Popis typu Laboratórne cvičenie' },
+            },
+            {
+              name: 'scheduleTypeNumerical',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Numerické cvičenie', en: 'Numerical Exercise' })[locale],
+              label: { en: 'Numerical exercise type label', sk: 'Popis typu Numerické cvičenie' },
+            },
+            {
+              name: 'scheduleTypeSeminar',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Seminár', en: 'Seminar' })[locale],
+              label: { en: 'Seminar type label', sk: 'Popis typu Seminár' },
+            },
+            {
+              name: 'scheduleTypeProject',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Projektová práca', en: 'Project Work' })[locale],
+              label: { en: 'Project work type label', sk: 'Popis typu Projektová práca' },
+            },
+            {
+              name: 'scheduleLoadError',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Nepodarilo sa načítať rozvrh', en: 'Failed to load schedule' })[locale],
+              label: { en: 'Schedule load error', sk: 'Chyba načítania rozvrhu' },
+              admin: {
+                description: {
+                  en: 'Error message when schedule API call fails',
+                  sk: 'Chybová správa keď zlyhá načítanie rozvrhu z API',
+                },
+              },
+            },
+            {
+              name: 'scheduleNotAvailable',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Rozvrh nie je k dispozícii', en: 'Schedule not available' })[locale],
+              label: { en: 'Schedule not available', sk: 'Rozvrh nie je k dispozícii' },
+              admin: {
+                description: {
+                  en: 'Message when no schedule data is returned',
+                  sk: 'Správa keď nie sú dostupné žiadne dáta rozvrhu',
+                },
+              },
+            },
+            {
+              name: 'scheduleNoClasses',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Žiadne hodiny v rozvrhu', en: 'No classes in schedule' })[locale],
+              label: { en: 'No classes message', sk: 'Správa o žiadnych hodinách' },
+              admin: {
+                description: {
+                  en: 'Message when schedule has no class entries',
+                  sk: 'Správa keď rozvrh neobsahuje žiadne hodiny',
+                },
+              },
+            },
+            {
+              name: 'scheduleSource',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Zdroj', en: 'Source' })[locale],
+              label: { en: 'Source label', sk: 'Popis zdroja' },
+              admin: {
+                description: {
+                  en: 'Label before the MAIS Portal source link',
+                  sk: 'Popis pred odkazom na MAIS Portál',
+                },
+              },
+            },
+          ],
+        },
+        {
           label: { en: 'Listing Page', sk: 'Výpisová stránka' },
           fields: [
             {
