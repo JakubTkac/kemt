@@ -390,40 +390,98 @@ export async function POST(req: NextRequest) {
   }
 
   // ── 4. Verify references are not stale ──
+  // Payload's Drizzle adapter leaves orphaned _rels rows after block edits
+  // (e.g., layout[15] used to be a LinkCard with an `items` array, now it's an
+  // Image — _rels still contains rows for "layout.15.items.3.link.reference"
+  // even though that path no longer exists in the doc). Walk the path and
+  // confirm the resolved value still contains our target ID.
   const verified: Ref[] = []
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const docCache = new Map<string, any>()
 
-  // Trust SQL hits — only filter out refs whose parent document no longer exists.
-  // Walking Payload's _rels.path against the doc structure is unreliable: paths use
-  // field names and array indices that don't always map back cleanly, especially
-  // after block reorders or schema edits. The SQL JOIN already proved the row exists.
-  const docExistsCache = new Map<string, boolean>()
+  // Recursively check whether `v` references one of our target IDs.
+  // Handles primitives, polymorphic { value, relationTo }, populated { id, ... }, arrays.
+  function valueContainsId(v: unknown): boolean {
+    if (v == null) return false
+    if (Array.isArray(v)) return v.some((e) => valueContainsId(e))
+    if (typeof v === 'object') {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const o = v as any
+      if (o.value != null && numericIds.includes(Number(o.value))) return true
+      if (o.id != null && numericIds.includes(Number(o.id))) return true
+      return false
+    }
+    return numericIds.includes(Number(v))
+  }
+
   for (const ref of refs) {
     if (ref.isGlobal) {
       verified.push(ref)
       continue
     }
+
+    // SQL-verified refs (FK joined): block: prefix, rich text, or single-segment
+    const f = ref.sourceField
+    if (f.startsWith('block:') || f.includes('rich text') || !f.includes('.')) {
+      verified.push(ref)
+      continue
+    }
+
+    // Walk the doc path to verify the row isn't orphaned
     const cacheKey = `${ref.sourceSlug}:${ref.docId}`
-    let exists = docExistsCache.get(cacheKey)
-    if (exists === undefined) {
+    let doc = docCache.get(cacheKey)
+    if (doc === undefined) {
       try {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        await payload.findByID({
+        doc = await payload.findByID({
           collection: ref.sourceSlug as any,
           id: ref.docId as number,
           depth: 0,
-          select: { id: true },
         })
-        exists = true
       } catch {
-        exists = false
+        doc = null
       }
-      docExistsCache.set(cacheKey, exists)
+      docCache.set(cacheKey, doc)
     }
-    if (exists) {
-      verified.push(ref)
-    } else {
-      debugErrors.push(`Skipped: ${ref.sourceSlug}#${ref.docId} dosn't exist`)
+    if (!doc) {
+      debugErrors.push(`Stale: ${ref.sourceSlug}#${ref.docId} doc missing (${f})`)
+      continue
     }
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let current: any = doc
+    let broken = false
+    for (const part of f.split('.')) {
+      if (current == null) {
+        broken = true
+        break
+      }
+      if (Array.isArray(current)) {
+        const idx = parseInt(part, 10)
+        if (isNaN(idx) || idx >= current.length) {
+          broken = true
+          break
+        }
+        current = current[idx]
+      } else if (typeof current === 'object') {
+        current = current[part]
+      } else {
+        broken = true
+        break
+      }
+    }
+
+    if (broken) {
+      debugErrors.push(`Stale: ${ref.sourceSlug}#${ref.docId} path="${f}" — path no longer exists`)
+      continue
+    }
+    if (!valueContainsId(current)) {
+      debugErrors.push(
+        `Stale: ${ref.sourceSlug}#${ref.docId} path="${f}" — value=${JSON.stringify(current)?.slice(0, 60)}`,
+      )
+      continue
+    }
+    verified.push(ref)
   }
 
   return NextResponse.json({
