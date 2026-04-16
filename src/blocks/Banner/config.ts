@@ -34,7 +34,7 @@ export const Banner: Block = {
       name: 'content',
       type: 'richText',
       localized: true,
-      editor: createBlockEditor({ depth: 6 }),
+      editor: createBlockEditor({ noInlineBlocks: true }),
       label: false,
       required: true,
     },

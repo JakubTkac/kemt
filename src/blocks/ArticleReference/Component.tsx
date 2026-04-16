@@ -18,7 +18,7 @@ function formatDate(dateString: string, locale: string): string {
   })
 }
 
-function ArticleReferenceCard({ article, locale }: { article: Article; locale: string }) {
+export function ArticleReferenceCard({ article, locale }: { article: Article; locale: string }) {
   const pathSegment = articlesPath[locale] || 'clanky'
   const href = `/archive/${pathSegment}/${article.slug}`
   const image = article.heroImage as Media | undefined

@@ -92,7 +92,7 @@ export const NoticeCardBlockComponent: React.FC<NoticeCardBlock & { locale?: str
                   className={`mt-auto flex items-center gap-2.5 px-px-xs py-py-sm no-underline md:px-px md:py-py ${v.footer}`}
                   {...newTabProps}
                 >
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path
                       d="M14 6L20 12L14 18L12.6 16.55L16.15 13L4 13L4 11L16.15 11L12.6 7.45L14 6Z"
                       fill="currentColor"

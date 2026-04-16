@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
     'payload-locked-documents', 'payload_locked_documents',
     'payload-preferences', 'payload_preferences',
     'payload-migrations', 'payload_migrations',
-    'redirects',
+    'redirects', 'forms', 'form-submissions', 'form_submissions',
   ])
   const shouldSkip = (slug: string) => skipSlugs.has(slug) || skipSlugs.has(slug.replace(/-/g, '_'))
 
@@ -83,19 +83,27 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Helper: add a ref if not seen
+  // Helper: add a ref if not seen (dedup by slug + parentId + field)
   async function addRef(slug: string, parentId: number, field: string) {
-    const key = `${slug}:${parentId}`
+    const key = `${slug}:${parentId}:${field}`
     if (seenDocs.has(key)) return
     seenDocs.add(key)
+
+    // Resolve title only once per document
+    const titleKey = `${slug}:${parentId}`
+    if (!titleCache.has(titleKey)) {
+      titleCache.set(titleKey, await resolveTitle(slug, parentId))
+    }
+
     refs.push({
       sourceCollection: getCollectionLabel(config, slug),
       sourceSlug: slug,
       sourceField: field,
       docId: parentId,
-      docTitle: await resolveTitle(slug, parentId),
+      docTitle: titleCache.get(titleKey)!,
     })
   }
+  const titleCache = new Map<string, string>()
 
   // ── 1. Search _rels tables ──
   // These store: polymorphic relationships, block relationships, hasMany relationships
@@ -204,5 +212,69 @@ export async function POST(req: NextRequest) {
     }
   } catch { /* skip */ }
 
-  return NextResponse.json({ refs })
+  // ── 4. Verify references are not stale ──
+  // Payload's Drizzle adapter can leave orphaned _rels rows after block edits.
+  // Walk the actual document path to confirm the reference still exists.
+  const verified: Ref[] = []
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const docObjCache = new Map<string, any>()
+
+  for (const ref of refs) {
+    if (ref.isGlobal) {
+      verified.push(ref)
+      continue
+    }
+
+    // Refs from direct FK columns (not _rels paths) are always valid — the SQL matched a live row
+    if (!ref.sourceField.includes('.')) {
+      verified.push(ref)
+      continue
+    }
+
+    // For _rels path entries, traverse the document to verify the path exists
+    const cacheKey = `${ref.sourceSlug}:${ref.docId}`
+    let doc = docObjCache.get(cacheKey)
+
+    if (doc === undefined) {
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        doc = await payload.findByID({ collection: ref.sourceSlug as any, id: ref.docId as number, depth: 0 })
+        docObjCache.set(cacheKey, doc)
+      } catch {
+        verified.push(ref)
+        continue
+      }
+    }
+
+    // Walk the path: "layout.14.items.2.link.reference" → doc.layout[14].items[2].link.reference
+    const pathParts = ref.sourceField.split('.')
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let current: any = doc
+    let valid = true
+    for (const part of pathParts) {
+      if (current == null) { valid = false; break }
+      if (Array.isArray(current)) {
+        const idx = parseInt(part, 10)
+        if (isNaN(idx) || idx >= current.length) { valid = false; break }
+        current = current[idx]
+      } else if (typeof current === 'object') {
+        current = current[part]
+      } else {
+        valid = false; break
+      }
+    }
+
+    // Check if the resolved value matches one of our target IDs
+    if (valid && current != null) {
+      const val = typeof current === 'object' ? current.value : current
+      if (numericIds.includes(Number(val))) {
+        verified.push(ref)
+        continue
+      }
+    }
+
+    // Path didn't resolve — stale entry, skip it
+  }
+
+  return NextResponse.json({ refs: verified })
 }

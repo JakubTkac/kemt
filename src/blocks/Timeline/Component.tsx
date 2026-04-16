@@ -23,19 +23,19 @@ export const TimelineBlockComponent: React.FC<TimelineBlock> = ({ items }) => {
           <div className="absolute left-0 right-0 top-8 h-[3px] bg-foreground -translate-y-1/2" />
 
           {/* Milestones */}
-          <div className="relative w-full flex justify-between">
+          <ol className="relative w-full flex justify-between list-none m-0 p-0">
             {items.map((item, i) => {
               const dot = dotStyles[(item.dotStyle as string) || 'dark'] || dotStyles.dark
               return (
-                <div key={item.id || i} className="flex flex-col items-center">
+                <li key={item.id || i} className="flex flex-col items-center">
                   <div className={`relative z-10 w-4 h-4 rounded-full shrink-0 md:w-5 md:h-5 -mt-2 md:-mt-2.5 ${dot}`} />
                   <span className="mt-2 text-xs font-semibold text-foreground whitespace-nowrap md:text-sm lg:text-base">
                     {item.label}
                   </span>
-                </div>
+                </li>
               )
             })}
-          </div>
+          </ol>
         </div>
       </div>
     </div>

@@ -6,7 +6,7 @@ export const BarListBlockComponent: React.FC<BarListBlock> = ({ items }) => {
 
   return (
     <div className="container mx-auto px-px-sm">
-      <div className="flex flex-col gap-sp">
+      <ul className="flex flex-col gap-sp list-none m-0 p-0">
         {items.map((item, i) => {
           const lightness = item.lightness ?? 50
           // 0% = darkest shade (80% black + 20% primary), 50% = pure primary, 100% = lightest shade (80% white + 20% primary)
@@ -16,7 +16,7 @@ export const BarListBlockComponent: React.FC<BarListBlock> = ({ items }) => {
               : `color-mix(in srgb, var(--brand-primary) ${20 + (100 - lightness) * 1.6}%, white)`
 
           return (
-            <div
+            <li
               key={item.id || i}
               className={`flex items-center px-px py-py font-medium text-block-base ${lightness > 35 ? 'text-foreground' : 'text-background'}`}
               style={{
@@ -25,10 +25,10 @@ export const BarListBlockComponent: React.FC<BarListBlock> = ({ items }) => {
               }}
             >
               {item.label}
-            </div>
+            </li>
           )
         })}
-      </div>
+      </ul>
     </div>
   )
 }

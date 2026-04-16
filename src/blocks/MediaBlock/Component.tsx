@@ -61,7 +61,7 @@ export const MediaBlock: React.FC<Props> = (props) => {
   const align = alignmentClasses[alignment || 'center']
 
   return (
-    <div
+    <figure
       className={cn(
         '',
         {
@@ -96,7 +96,7 @@ export const MediaBlock: React.FC<Props> = (props) => {
         ) : null}
       </div>
       {caption && (
-        <div
+        <figcaption
           className={cn(
             'mt-6',
             {
@@ -106,8 +106,8 @@ export const MediaBlock: React.FC<Props> = (props) => {
           )}
         >
           <RichText data={caption} enableGutter={false} />
-        </div>
+        </figcaption>
       )}
-    </div>
+    </figure>
   )
 }

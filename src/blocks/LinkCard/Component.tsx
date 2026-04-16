@@ -70,6 +70,7 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
               className="h-10 w-10 -translate-x-5 text-white transition-transform duration-500 group-hover:translate-x-0"
               viewBox="0 0 24 24"
               fill="none"
+              aria-hidden="true"
             >
               <path
                 d="M14 6L20 12L14 18"
@@ -110,7 +111,7 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
         {icon ? (
           <Icon name={icon} className={`h-9 w-9 ${ip.icon}`} />
         ) : (
-          <svg className={`h-9 w-9 ${ip.icon}`} viewBox="0 0 24 24" fill="none">
+          <svg className={`h-9 w-9 ${ip.icon}`} viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
               d="M14 6L20 12L14 18"
               stroke="currentColor"

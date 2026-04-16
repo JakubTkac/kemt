@@ -14,6 +14,9 @@ import { Breadcrumbs } from '@/components/Breadcrumbs'
 import RichText from '@/components/RichText'
 import { MiniCalendar } from '@/blocks/CalendarView/MiniCalendar'
 import { ContactReferenceCard } from '@/blocks/ContactReference/Component'
+import { SubjectReferenceCard } from '@/blocks/SubjectReference/Component'
+import { ArticleReferenceCard } from '@/blocks/ArticleReference/Component'
+import type { Subject, Article } from '@/payload-types'
 import { EventIcsButton } from './IcsButton'
 import { CalendarDays } from 'lucide-react'
 
@@ -156,7 +159,7 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
         </aside>
 
         {/* Right — Event Detail */}
-        <div className="py-6">
+        <article className="py-6">
           <Breadcrumbs items={breadcrumbs} locale={locale} />
 
           <h1 className="text-2xl font-bold mt-4 mb-6 md:text-4xl lg:text-5xl">{event.title}</h1>
@@ -218,12 +221,9 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
           {event.relatedArticle && typeof event.relatedArticle === 'object' && (
             <div className="mb-8">
               <h3 className="text-lg font-bold mb-4">{t.relatedArticleHeading || 'Súvisiaci článok'}</h3>
-              <Link
-                href={`/archive/${locale === 'en' ? 'articles' : 'clanky'}/${(event.relatedArticle as { slug?: string }).slug}`}
-                className="inline-flex items-center gap-2 text-link hover:text-link-hover underline font-medium"
-              >
-                {(event.relatedArticle as { title?: string }).title}
-              </Link>
+              <div className="max-w-sm">
+                <ArticleReferenceCard article={event.relatedArticle as Article} locale={locale} />
+              </div>
             </div>
           )}
 
@@ -243,21 +243,14 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
           {event.relatedSubjects && Array.isArray(event.relatedSubjects) && event.relatedSubjects.length > 0 && (
             <div className="mb-8">
               <h3 className="text-lg font-bold mb-4">{t.relatedSubjectsHeading || 'Súvisiace predmety'}</h3>
-              <ul className="space-y-2">
-                {(event.relatedSubjects as { id: number; name?: string; slug?: string }[]).map((subject) => (
-                  <li key={subject.id}>
-                    <Link
-                      href={`/archive/${locale === 'en' ? 'subjects' : 'predmety'}/${subject.slug}`}
-                      className="text-link hover:text-link-hover underline"
-                    >
-                      {subject.name}
-                    </Link>
-                  </li>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {(event.relatedSubjects as Subject[]).filter((s) => typeof s === 'object').map((subject) => (
+                  <SubjectReferenceCard key={subject.id} subject={subject} locale={locale} />
                 ))}
-              </ul>
+              </div>
             </div>
           )}
-        </div>
+        </article>
       </div>
     </div>
   )

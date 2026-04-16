@@ -36,7 +36,7 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
           ref={videoRef}
         >
           <source src={src} />
-          <track kind="captions" default />
+          <track kind="captions" srcLang="sk" label="Slovenčina" default />
         </video>
       )
     }

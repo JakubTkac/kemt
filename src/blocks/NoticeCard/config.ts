@@ -65,7 +65,7 @@ export const NoticeCard: Block = {
           type: 'richText',
           label: { en: 'Content', sk: 'Obsah' },
           localized: true,
-          editor: createBlockEditor({ depth: 2 }),
+          editor: createBlockEditor({ noInlineBlocks: true }),
         },
         {
           name: 'enableLink',

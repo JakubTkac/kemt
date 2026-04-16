@@ -25,7 +25,7 @@ export const CallToActionBlock: React.FC<CTABlockProps> = ({ heading, descriptio
   const borderClass = hasAccent ? accentBorders[accentColor] || 'border-primary' : ''
 
   return (
-    <div className="container mx-auto px-px-sm">
+    <section aria-labelledby={id} className="container mx-auto px-px-sm">
       <div className={cn('flex flex-col gap-sp-sm pb-section md:flex-row md:flex-wrap md:items-start md:justify-between border-b border-border', hasAccent && !((accentColor as string) === 'outline' || (accentColor as string) === 'outlinePrimary') && `border-b-[length:var(--bar-lg)] ${borderClass}`, ((accentColor as string) === 'outline' || (accentColor as string) === 'outlinePrimary') && `border-2 pt-section ${borderClass}`)}>
         <div className="flex w-full flex-col gap-sp-md md:w-auto md:flex-1">
           <h2
@@ -71,6 +71,6 @@ export const CallToActionBlock: React.FC<CTABlockProps> = ({ heading, descriptio
           </div>
         )}
       </div>
-    </div>
+    </section>
   )
 }

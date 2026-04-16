@@ -106,24 +106,16 @@ const DEFAULT_INLINE_EXCLUDE_SLUGS = [
 /**
  * Linear depth chain for blocks with rich text editors.
  * Each block at depth N includes all blocks at depth N+1..max + leaf blocks.
- * This is the MAXIMUM flexibility possible — Payload's type generator
- * crashes on any mutual inclusion (A includes B AND B includes A).
  *
- * Order: containers first, leaves last. Blocks later in the chain are
- * available inside MORE blocks (ideal for simple content like Banner).
+ * Max 3 levels deep for admin performance:
+ *   Content → Collapsible(0) → Table(1) → leaf blocks (text-only editors)
  *
- *   Content → Collapsible(0) → Table(1) → NoticeCard(2) → FeatureCard(3) →
- *             ImageText(4) → IconCard(5) → Banner(6) → FormBlock(7) → text
+ * Leaf blocks (depth 2+) have noInlineBlocks — their editors only have text formatting.
  */
 const INLINE_EDITOR_DEPTH_CHAIN: string[][] = [
   /* depth 0 */ ['collapsible'],
   /* depth 1 */ ['table'],
-  /* depth 2 */ ['noticeCard'],
-  /* depth 3 */ ['featureCard'],
-  /* depth 4 */ ['imageText'],
-  /* depth 5 */ ['iconCard'],
-  /* depth 6 */ ['banner'],
-  /* depth 7 */ ['formBlock'],
+  /* depth 2 */ ['noticeCard', 'featureCard', 'imageText', 'iconCard', 'banner', 'formBlock'],
 ]
 
 function getSlugsAtOrAbove(depth: number): string[] {

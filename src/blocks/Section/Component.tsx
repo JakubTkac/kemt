@@ -37,22 +37,23 @@ export const SectionBlockComponent: React.FC<SectionBlock> = ({
 
   if (isOutline) {
     return (
-      <div className="container mx-auto px-px-sm">
+      <section aria-labelledby={id} className="container mx-auto px-px-sm">
         <div className={cn(v.bg, 'py-section')} style={v.linkStyle}>
           {inner}
         </div>
-      </div>
+      </section>
     )
   }
 
   return (
-    <div
+    <section
+      aria-labelledby={id}
       className={cn(hasBg ? v.bg : '', hasBg ? 'py-section' : '')}
       style={v.linkStyle}
     >
       <div className="container mx-auto px-px-sm">
         {inner}
       </div>
-    </div>
+    </section>
   )
 }

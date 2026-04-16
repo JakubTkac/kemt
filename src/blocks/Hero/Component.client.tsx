@@ -156,7 +156,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                       playsInline
                       aria-label={media.alt || 'Hero video'}
                     >
-                      <track kind="captions" default />
+                      <track kind="captions" srcLang="sk" label="Slovenčina" default />
                     </video>
                     <button
                       onClick={toggleVideo}

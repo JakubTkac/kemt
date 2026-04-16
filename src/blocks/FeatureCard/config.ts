@@ -43,7 +43,7 @@ export const FeatureCard: Block = {
       type: 'richText',
       label: { en: 'Content', sk: 'Obsah' },
       localized: true,
-      editor: createBlockEditor({ depth: 3 }),
+      editor: createBlockEditor({ noInlineBlocks: true }),
     },
     {
       name: 'enableLink',

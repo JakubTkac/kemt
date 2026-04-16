@@ -363,6 +363,7 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, onClose, onNavigate 
       className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/90"
       onClick={onClose}
       role="dialog"
+      aria-modal="true"
       aria-label="Image lightbox"
     >
       {/* Close button */}
