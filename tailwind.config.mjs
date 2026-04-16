@@ -221,10 +221,13 @@ const config = {
         'block-base': ['1rem',      { lineHeight: '1.5rem' }]  /* 16px — body text */,
         'block-md':   ['1.125rem',  { lineHeight: '1.75rem' }] /* 18px — emphasized body */,
         'block-lg':   ['1.25rem',   { lineHeight: '1.75rem' }] /* 20px — card titles */,
-        'block-22':   ['1.375rem',  { lineHeight: '1.8rem' }]  /* 22px — default content / admin base */,
-        'block-24':   ['1.5rem',    { lineHeight: '2rem' }]    /* 24px */,
-        'block-28':   ['1.75rem',   { lineHeight: '2.25rem' }] /* 28px */,
-        'block-xl':   ['1.875rem',  { lineHeight: '2.25rem' }] /* 30px — section headings */,
+        'block-xl':   ['1.375rem',  { lineHeight: '1.8rem' }]  /* 22px — default content / admin base */,
+        'block-2xl':  ['1.5rem',    { lineHeight: '2rem' }]    /* 24px */,
+        'block-3xl':  ['1.75rem',   { lineHeight: '2.25rem' }] /* 28px */,
+        'block-4xl':  ['1.875rem',  { lineHeight: '2.25rem' }] /* 30px — section headings */,
+        'block-5xl':  ['2rem',      { lineHeight: '2.5rem' }]  /* 32px */,
+        'block-6xl':  ['2.25rem',   { lineHeight: '2.75rem' }] /* 36px */,
+        'block-7xl':  ['2.625rem',  { lineHeight: '3rem' }]    /* 42px */,
       },
       keyframes: {
         'accordion-down': {

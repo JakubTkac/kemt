@@ -45,6 +45,20 @@ import { getCollectionUrl } from '@/utilities/getCollectionUrl'
 // CSS lookup for TextStateFeature — mirrors defaultColors from @payloadcms/richtext-lexical
 // We inline the values to avoid importing the server-heavy barrel export
 const textStateCss: Record<string, Record<string, React.CSSProperties>> = {
+  fontSize: {
+    'size-xs': { fontSize: 'var(--font-size-xs)' },
+    'size-sm': { fontSize: 'var(--font-size-sm)' },
+    'size-base': { fontSize: 'var(--font-size-base)' },
+    'size-md': { fontSize: 'var(--font-size-md)' },
+    'size-lg': { fontSize: 'var(--font-size-lg)' },
+    'size-xl': { fontSize: 'var(--font-size-xl)' },
+    'size-2xl': { fontSize: 'var(--font-size-2xl)' },
+    'size-3xl': { fontSize: 'var(--font-size-3xl)' },
+    'size-4xl': { fontSize: 'var(--font-size-4xl)' },
+    'size-5xl': { fontSize: 'var(--font-size-5xl)' },
+    'size-6xl': { fontSize: 'var(--font-size-6xl)' },
+    'size-7xl': { fontSize: 'var(--font-size-7xl)' },
+  },
   color: {
     'text-red': { color: 'oklch(0.577 0.245 27.325)' },
     'text-orange': { color: 'oklch(0.646 0.222 41.116)' },
@@ -53,6 +67,10 @@ const textStateCss: Record<string, Record<string, React.CSSProperties>> = {
     'text-blue': { color: 'oklch(0.546 0.245 262.881)' },
     'text-purple': { color: 'oklch(0.558 0.288 302.321)' },
     'text-pink': { color: 'oklch(0.592 0.249 0.584)' },
+    'brand-primary': { color: 'var(--brand-primary)' },
+    'brand-primary-light': { color: 'var(--brand-primary-light)' },
+    'brand-secondary': { color: 'var(--brand-secondary)' },
+    'brand-dark': { color: 'var(--brand-dark)' },
   },
   background: {
     'bg-red': { backgroundColor: 'oklch(0.704 0.191 22.216)' },
@@ -62,6 +80,10 @@ const textStateCss: Record<string, Record<string, React.CSSProperties>> = {
     'bg-blue': { backgroundColor: 'oklch(0.707 0.165 254.624)' },
     'bg-purple': { backgroundColor: 'oklch(0.714 0.203 305.504)' },
     'bg-pink': { backgroundColor: 'oklch(0.718 0.202 349.761)' },
+    'brand-primary': { backgroundColor: 'var(--brand-primary)' },
+    'brand-primary-light': { backgroundColor: 'var(--brand-primary-light)' },
+    'brand-secondary': { backgroundColor: 'var(--brand-secondary)' },
+    'brand-dark': { backgroundColor: 'var(--brand-dark)' },
   },
 }
 
@@ -78,7 +100,17 @@ function getTextStateStyles(nodeState: Record<string, string>): React.CSSPropert
 
 type NodeTypes =
   | DefaultNodeTypes
-  | SerializedBlockNode<CTABlockProps | MediaBlockProps | BannerBlockProps | CodeBlockProps | FileLinkBlockProps | CollapsibleBlockProps | ImageBlockProps | ButtonLinkBlockProps | InlineIconBlockProps>
+  | SerializedBlockNode<
+      | CTABlockProps
+      | MediaBlockProps
+      | BannerBlockProps
+      | CodeBlockProps
+      | FileLinkBlockProps
+      | CollapsibleBlockProps
+      | ImageBlockProps
+      | ButtonLinkBlockProps
+      | InlineIconBlockProps
+    >
 
 const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   const { value, relationTo } = linkNode.fields.doc!
@@ -96,7 +128,11 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
   list: ({ node, nodesToJSX }) => {
     const children = nodesToJSX({ nodes: node.children })
     if (node.listType === 'check') {
-      return <div role="group" className="list-check">{children}</div>
+      return (
+        <div role="group" className="list-check">
+          {children}
+        </div>
+      )
     }
     const NodeTag = node.tag as 'ul' | 'ol'
     return <NodeTag className={`list-${node.listType}`}>{children}</NodeTag>
@@ -134,7 +170,7 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     )
   },
   text: ({ node }) => {
-    const n = node as { text: string; format: number; '$'?: Record<string, string> }
+    const n = node as { text: string; format: number; $?: Record<string, string> }
     let text: React.ReactNode = n.text
 
     if (n.format & 1) text = <strong>{text}</strong>

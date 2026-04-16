@@ -62,10 +62,13 @@
     --font-size-base: theme('fontSize.block-base[0]');
     --font-size-md:   theme('fontSize.block-md[0]');
     --font-size-lg:   theme('fontSize.block-lg[0]');
-    --font-size-22:   theme('fontSize.block-22[0]');
-    --font-size-24:   theme('fontSize.block-24[0]');
-    --font-size-28:   theme('fontSize.block-28[0]');
     --font-size-xl:   theme('fontSize.block-xl[0]');
+    --font-size-2xl:  theme('fontSize.block-2xl[0]');
+    --font-size-3xl:  theme('fontSize.block-3xl[0]');
+    --font-size-4xl:  theme('fontSize.block-4xl[0]');
+    --font-size-5xl:  theme('fontSize.block-5xl[0]');
+    --font-size-6xl:  theme('fontSize.block-6xl[0]');
+    --font-size-7xl:  theme('fontSize.block-7xl[0]');
 
     /* Brand color tokens — richtext editor + other components reference these */
     --brand-secondary: theme('colors.secondary.DEFAULT');

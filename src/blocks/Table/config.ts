@@ -264,7 +264,7 @@ export const Table: Block = {
               name: 'tableOutline',
               type: 'select',
               label: { en: 'Table Outline', sk: 'Obrys tabuľky' },
-              defaultValue: 'default',
+              defaultValue: 'none',
               options: outlineColorOptions,
               admin: { width: '50%' },
             },
@@ -272,7 +272,7 @@ export const Table: Block = {
               name: 'tableBorderWidth',
               type: 'select',
               label: { en: 'Border Width', sk: 'Šírka okraja' },
-              defaultValue: 'thin',
+              defaultValue: 'none',
               options: borderWidthOptions,
               admin: {
                 width: '50%',
@@ -353,7 +353,7 @@ export const Table: Block = {
               name: 'headerRow',
               type: 'checkbox',
               label: { en: 'First row is header', sk: 'Prvý riadok je hlavička' },
-              defaultValue: true,
+              defaultValue: false,
               admin: { width: '33%' },
             },
             {

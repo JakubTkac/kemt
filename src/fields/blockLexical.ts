@@ -1,4 +1,6 @@
 import type { Block } from 'payload'
+import resolveConfig from 'tailwindcss/resolveConfig'
+import tailwindConfig from '../../tailwind.config.mjs'
 import {
   AlignFeature,
   BlockquoteFeature,
@@ -29,6 +31,54 @@ import {
 } from '@payloadcms/richtext-lexical'
 import { linkableCollections } from '@/fields/linkCollections'
 import { InlineIcon } from '@/blocks/InlineIcon/config'
+
+/* ── Resolve Tailwind tokens at build time for admin editor ── */
+const fullConfig = resolveConfig(tailwindConfig)
+const twColors = fullConfig.theme.colors as unknown as Record<
+  string,
+  string | Record<string, string>
+>
+const twFontSize = fullConfig.theme.fontSize as unknown as Record<
+  string,
+  [string, { lineHeight: string }]
+>
+
+function resolveColor(token: string | Record<string, string>): string {
+  if (typeof token === 'string') return token
+  if (token && 'DEFAULT' in token) return token.DEFAULT
+  return ''
+}
+
+function remToPx(rem: string): string {
+  return Math.round(parseFloat(rem) * 16) + 'px'
+}
+
+function fsEntry(token: string) {
+  const rem = twFontSize[token]?.[0] || '1rem'
+  return { rem, label: `${remToPx(rem)} · ${token}` }
+}
+
+// Order matters — this is the order shown in the admin dropdown
+const fsSizeTokens = [
+  'block-xs', 'block-sm', 'block-base', 'block-md',
+  'block-lg', 'block-xl', 'block-2xl', 'block-3xl',
+  'block-4xl', 'block-5xl', 'block-6xl', 'block-7xl',
+] as const
+
+const twFontSizeState = Object.fromEntries(
+  fsSizeTokens.map((token) => {
+    const { rem, label } = fsEntry(token)
+    const key = `size-${token.replace('block-', '')}`
+    return [key, { label, css: { 'font-size': rem } }]
+  }),
+)
+
+const tw = {
+  primary: resolveColor(twColors.primary),
+  primaryLight: `color-mix(in srgb, ${resolveColor(twColors.primary)} 40%, transparent)`,
+  secondary: resolveColor(twColors.secondary),
+  dark: resolveColor(twColors.dark),
+}
 
 interface BlockEditorOptions {
   /** Heading sizes to enable. Default: ['h2','h3','h4'] */
@@ -76,29 +126,22 @@ export function createBlockEditor(options?: BlockEditorOptions) {
     TextStateFeature({
       state: {
         // 22px (block-22) = default — clear button restores it. Scale down ↓ and up ↑.
-        fontSize: {
-          'size-xs':   { label: '12px · block-xs',   css: { 'font-size': 'var(--font-size-xs)' } },
-          'size-sm':   { label: '14px · block-sm',   css: { 'font-size': 'var(--font-size-sm)' } },
-          'size-base': { label: '16px · block-base', css: { 'font-size': 'var(--font-size-base)' } },
-          'size-md':   { label: '18px · block-md',   css: { 'font-size': 'var(--font-size-md)' } },
-          'size-lg':   { label: '20px · block-lg',   css: { 'font-size': 'var(--font-size-lg)' } },
-          'size-24':   { label: '24px · block-24',   css: { 'font-size': 'var(--font-size-24)' } },
-          'size-28':   { label: '28px · block-28',   css: { 'font-size': 'var(--font-size-28)' } },
-          'size-xl':   { label: '30px · block-xl',   css: { 'font-size': 'var(--font-size-xl)' } },
-        },
+        // Values resolved from tailwind.config.mjs at build time (admin doesn't have CSS vars).
+        // Frontend rendering uses CSS vars via textStateCss in RichText/index.tsx.
+        fontSize: twFontSizeState,
         color: {
           ...defaultColors.text,
-          'brand-primary':       { label: 'Primary',       css: { color: 'var(--brand-primary)' } },
-          'brand-primary-light': { label: 'Primary Light', css: { color: 'var(--brand-primary-light)' } },
-          'brand-secondary':     { label: 'Secondary',     css: { color: 'var(--brand-secondary)' } },
-          'brand-dark':          { label: 'Dark',          css: { color: 'var(--brand-dark)' } },
+          'brand-primary': { label: 'Primary', css: { color: tw.primary } },
+          'brand-primary-light': { label: 'Primary Light', css: { color: tw.primaryLight } },
+          'brand-secondary': { label: 'Secondary', css: { color: tw.secondary } },
+          'brand-dark': { label: 'Dark', css: { color: tw.dark } },
         },
         background: {
           ...defaultColors.background,
-          'brand-primary':       { label: 'Primary',       css: { 'background-color': 'var(--brand-primary)' } },
-          'brand-primary-light': { label: 'Primary Light', css: { 'background-color': 'var(--brand-primary-light)' } },
-          'brand-secondary':     { label: 'Secondary',     css: { 'background-color': 'var(--brand-secondary)' } },
-          'brand-dark':          { label: 'Dark',          css: { 'background-color': 'var(--brand-dark)' } },
+          'brand-primary': { label: 'Primary', css: { 'background-color': tw.primary } },
+          'brand-primary-light': { label: 'Primary Light', css: { 'background-color': tw.primaryLight } },
+          'brand-secondary': { label: 'Secondary', css: { 'background-color': tw.secondary } },
+          'brand-dark': { label: 'Dark', css: { 'background-color': tw.dark } },
         },
       },
     }),
