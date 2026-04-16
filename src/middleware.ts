@@ -26,6 +26,10 @@ export function middleware(request: NextRequest) {
     (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`,
   )
   if (pathnameLocale) {
+    // Sync the locale cookie to match the URL locale
+    const currentCookie = request.cookies.get('locale')?.value
+    const needsCookieUpdate = currentCookie !== pathnameLocale
+
     // Rewrite localized archive paths to filesystem routes
     const archiveMatch = pathname.match(
       new RegExp(`^/${pathnameLocale}/archive/(${Object.keys(archiveRewrites).join('|')})(/.*)?\$`),
@@ -35,9 +39,18 @@ export function middleware(request: NextRequest) {
       const rest = archiveMatch[2] || ''
       const url = request.nextUrl.clone()
       url.pathname = `/${pathnameLocale}/archive/${fsSegment}${rest}`
-      return NextResponse.rewrite(url)
+      const response = NextResponse.rewrite(url)
+      if (needsCookieUpdate) {
+        response.cookies.set('locale', pathnameLocale, { path: '/', maxAge: 31536000 })
+      }
+      return response
     }
-    return NextResponse.next()
+
+    const response = NextResponse.next()
+    if (needsCookieUpdate) {
+      response.cookies.set('locale', pathnameLocale, { path: '/', maxAge: 31536000 })
+    }
+    return response
   }
 
   // Get locale from cookie
