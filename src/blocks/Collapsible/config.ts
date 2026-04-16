@@ -46,7 +46,7 @@ export const Collapsible: Block = {
       label: { en: 'Content', sk: 'Obsah' },
       editor: createBlockEditor({
         headings: ['h3', 'h4'],
-        nestedEditor: true,
+        depth: 0,
       }),
     },
   ],

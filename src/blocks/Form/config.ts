@@ -25,7 +25,7 @@ export const FormBlock: Block = {
       admin: {
         condition: (_, { enableIntro }) => Boolean(enableIntro),
       },
-      editor: createBlockEditor({ headings: ['h1', 'h2', 'h3', 'h4'], noInlineBlocks: true }),
+      editor: createBlockEditor({ headings: ['h1', 'h2', 'h3', 'h4'], depth: 7 }),
       label: { en: 'Intro Content', sk: 'Úvodný obsah' },
     },
   ],

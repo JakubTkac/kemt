@@ -61,9 +61,18 @@ function fsEntry(token: string) {
 
 // Order matters — this is the order shown in the admin dropdown
 const fsSizeTokens = [
-  'block-xs', 'block-sm', 'block-base', 'block-md',
-  'block-lg', 'block-xl', 'block-2xl', 'block-3xl',
-  'block-4xl', 'block-5xl', 'block-6xl', 'block-7xl',
+  'block-xs',
+  'block-sm',
+  'block-base',
+  'block-md',
+  'block-lg',
+  'block-xl',
+  'block-2xl',
+  'block-3xl',
+  'block-4xl',
+  'block-5xl',
+  'block-6xl',
+  'block-7xl',
 ] as const
 
 const twFontSizeState = Object.fromEntries(
@@ -81,36 +90,49 @@ const tw = {
   dark: resolveColor(twColors.dark),
 }
 
-/* ── Default inline block exclusions ── */
+/* ── Blocks never available as inline (page-level layout only) ── */
 const DEFAULT_INLINE_EXCLUDE_SLUGS = [
-  'hero',           // Page-level layout only
-  'content',        // Column layout wrapper
-  'section',        // Layout wrapper with heading
-  'gallery',        // Complex layout block
-  'container',      // Layout wrapper
-  'calendarView',   // Complex interactive calendar
+  'hero', // Page-level layout only
+  'content', // Column layout wrapper
+  'section', // Layout wrapper with heading
+  'gallery', // Complex layout block
+  'container', // Layout wrapper
+  'calendarView', // Complex interactive calendar
   'articleListing', // Full archive page component
   'contactListing', // Full archive page component
   'subjectListing', // Full archive page component
 ]
 
 /**
- * Blocks whose editors themselves contain inline blocks (nestedEditor: true).
- * These MUST be excluded from each other to prevent infinite recursion
- * in Payload's JSON schema / type generation.
+ * Linear depth chain for blocks with rich text editors.
+ * Each block at depth N includes all blocks at depth N+1..max + leaf blocks.
+ * This is the MAXIMUM flexibility possible — Payload's type generator
+ * crashes on any mutual inclusion (A includes B AND B includes A).
  *
- * Blocks with noInlineBlocks (Table, Banner, cards, Form) are safe to
- * include everywhere because their editors contain only text formatting.
+ * Order: containers first, leaves last. Blocks later in the chain are
+ * available inside MORE blocks (ideal for simple content like Banner).
  *
- * Hierarchy:
- *   Top-level (Content, Section, Container, Hero) → ALL blocks
- *   Nested (Collapsible, ImageText)               → all EXCEPT each other
- *   Leaf (Table, Banner, cards, Form)              → text only, no inline blocks
+ *   Content → Collapsible(0) → Table(1) → NoticeCard(2) → FeatureCard(3) →
+ *             ImageText(4) → IconCard(5) → Banner(6) → FormBlock(7) → text
  */
-const BLOCKS_WITH_INLINE_EDITORS = [
-  'collapsible',
-  'imageText',
+const INLINE_EDITOR_DEPTH_CHAIN: string[][] = [
+  /* depth 0 */ ['collapsible'],
+  /* depth 1 */ ['table'],
+  /* depth 2 */ ['noticeCard'],
+  /* depth 3 */ ['featureCard'],
+  /* depth 4 */ ['imageText'],
+  /* depth 5 */ ['iconCard'],
+  /* depth 6 */ ['banner'],
+  /* depth 7 */ ['formBlock'],
 ]
+
+function getSlugsAtOrAbove(depth: number): string[] {
+  const slugs: string[] = []
+  for (let i = 0; i <= depth && i < INLINE_EDITOR_DEPTH_CHAIN.length; i++) {
+    slugs.push(...INLINE_EDITOR_DEPTH_CHAIN[i])
+  }
+  return slugs
+}
 
 interface BlockEditorOptions {
   /** Heading sizes to enable. Default: ['h2','h3','h4'] */
@@ -118,12 +140,10 @@ interface BlockEditorOptions {
   /** Block slugs to exclude from inline blocks (added to default exclusions) */
   excludeInlineBlocks?: string[]
   /**
-   * Mark this as a nested editor (inside a block that is itself inline-able).
-   * Automatically excludes other editor-having blocks to prevent infinite
-   * recursion in Payload's type generator. Leaf blocks (Image, FileLink, etc.)
-   * remain available.
+   * Nesting depth — blocks at this depth and above are excluded.
+   * See INLINE_EDITOR_DEPTH_CHAIN for the order.
    */
-  nestedEditor?: boolean
+  depth?: number
   /** Disable all inline blocks (keeps only InlineIcon) */
   noInlineBlocks?: boolean
   /** Extra features to add on top of the defaults */
@@ -137,22 +157,21 @@ interface BlockEditorOptions {
  * Creates a Lexical editor with all standard features and inline blocks.
  *
  * By default, ALL registered blocks are available as inline blocks except
- * layout wrappers (hero, content, section, gallery, container) and
- * full-page components (calendarView, articleListing, contactListing, subjectListing).
+ * layout wrappers and full-page components (see DEFAULT_INLINE_EXCLUDE_SLUGS).
+ *
+ * Each block with an editor should exclude ONLY ITSELF via excludeInlineBlocks
+ * to allow ANY nesting combination. The editor user picks the order at runtime.
  *
  * Usage:
- *   editor: createBlockEditor()                                              // all inline blocks
- *   editor: createBlockEditor({ headings: ['h1','h2','h3'] })               // custom headings
- *   editor: createBlockEditor({ excludeInlineBlocks: ['collapsible'] })      // exclude specific
- *   editor: createBlockEditor({ nestedEditor: true })                        // leaf blocks only (for blocks that are themselves inline)
- *   editor: createBlockEditor({ noInlineBlocks: true })                      // only InlineIcon
- *   editor: createBlockEditor({ exclude: ['horizontalRule'] })               // exclude features
+ *   editor: createBlockEditor()                                        // top-level, all blocks
+ *   editor: createBlockEditor({ excludeInlineBlocks: ['collapsible'] }) // self-exclusion
+ *   editor: createBlockEditor({ noInlineBlocks: true })                 // only InlineIcon
  */
 export function createBlockEditor(options?: BlockEditorOptions) {
   const {
-    headings = ['h2', 'h3', 'h4'],
+    headings = ['h2', 'h3', 'h4', 'h5', 'h6'],
     excludeInlineBlocks = [],
-    nestedEditor = false,
+    depth,
     noInlineBlocks = false,
     extraFeatures = [],
     exclude = [],
@@ -187,7 +206,10 @@ export function createBlockEditor(options?: BlockEditorOptions) {
         background: {
           ...defaultColors.background,
           'brand-primary': { label: 'Primary', css: { 'background-color': tw.primary } },
-          'brand-primary-light': { label: 'Primary Light', css: { 'background-color': tw.primaryLight } },
+          'brand-primary-light': {
+            label: 'Primary Light',
+            css: { 'background-color': tw.primaryLight },
+          },
           'brand-secondary': { label: 'Secondary', css: { 'background-color': tw.secondary } },
           'brand-dark': { label: 'Dark', css: { 'background-color': tw.dark } },
         },
@@ -226,7 +248,7 @@ export function createBlockEditor(options?: BlockEditorOptions) {
         const inlineExcludeSet = new Set([
           ...DEFAULT_INLINE_EXCLUDE_SLUGS,
           ...excludeInlineBlocks,
-          ...(nestedEditor ? BLOCKS_WITH_INLINE_EDITORS : []),
+          ...(depth !== undefined ? getSlugsAtOrAbove(depth) : []),
         ])
         const inlineBlocks = getRegisteredInlineBlocks().filter(
           (b) => !inlineExcludeSet.has(b.slug),

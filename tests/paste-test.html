@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Paste Style Test — Copy this into Payload Lexical Editor</title>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; max-width: 900px; margin: 40px auto; padding: 20px; }
+  h1 { border-bottom: 3px solid #EAAA00; padding-bottom: 8px; }
+  h2 { color: #333; margin-top: 40px; border-left: 4px solid #EAAA00; padding-left: 12px; }
+  .test-section { background: #f9f9f9; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin: 16px 0; }
+  .label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  hr { border: none; border-top: 1px solid #eee; margin: 32px 0; }
+</style>
+</head>
+<body>
+
+<h1>Payload Lexical Editor — Paste Style Test</h1>
+<p>Open this HTML file in a browser, select all (Ctrl+A), copy (Ctrl+C), then paste into a Payload Lexical rich text editor. Each section tests a specific formatting property.</p>
+
+<hr>
+
+<!-- ════════════════════════════════════════════ -->
+<h2>1. Format Flags (Lexical native — should always work)</h2>
+<!-- ════════════════════════════════════════════ -->
+
+<div class="test-section">
+  <div class="label">Bold</div>
+  <p>This is <b>bold text using &lt;b&gt; tag</b> and this is <span style="font-weight: 700">bold text using font-weight: 700</span> and this is <strong>bold using &lt;strong&gt;</strong>.</p>
+
+  <div class="label">Italic</div>
+  <p>This is <i>italic text using &lt;i&gt; tag</i> and this is <span style="font-style: italic">italic using font-style: italic</span> and this is <em>italic using &lt;em&gt;</em>.</p>
+
+  <div class="label">Underline</div>
+  <p>This is <u>underlined text using &lt;u&gt; tag</u> and this is <span style="text-decoration: underline">underlined using text-decoration</span>.</p>
+
+  <div class="label">Strikethrough</div>
+  <p>This is <s>strikethrough using &lt;s&gt; tag</s> and this is <span style="text-decoration: line-through">strikethrough using text-decoration</span>.</p>
+
+  <div class="label">Subscript &amp; Superscript</div>
+  <p>H<sub>2</sub>O is water. E = mc<sup>2</sup> is famous. Also <span style="vertical-align: sub">sub via style</span> and <span style="vertical-align: super">super via style</span>.</p>
+
+  <div class="label">Combined formats</div>
+  <p>This is <b><i><u>bold + italic + underline combined</u></i></b>. And <b><s>bold + strikethrough</s></b>.</p>
+</div>
+
+<hr>
+
+<!-- ════════════════════════════════════════════ -->
+<h2>2. Font Size (PasteStyleFeature)</h2>
+<!-- ════════════════════════════════════════════ -->
+
+<div class="test-section">
+  <div class="label">Pixel values</div>
+  <p>
+    <span style="font-size: 10px">10px — tiny text</span> |
+    <span style="font-size: 12px">12px — small text</span> |
+    <span style="font-size: 14px">14px — default-ish</span> |
+    <span style="font-size: 16px">16px — body text</span> |
+    <span style="font-size: 20px">20px — larger text</span> |
+    <span style="font-size: 24px">24px — heading size</span> |
+    <span style="font-size: 32px">32px — big heading</span> |
+    <span style="font-size: 48px">48px — hero text</span>
+  </p>
+
+  <div class="label">Point values (Word/Google Docs format)</div>
+  <p>
+    <span style="font-size: 8pt">8pt text</span> |
+    <span style="font-size: 10pt">10pt text</span> |
+    <span style="font-size: 11pt">11pt (Word default)</span> |
+    <span style="font-size: 12pt">12pt text</span> |
+    <span style="font-size: 14pt">14pt text</span> |
+    <span style="font-size: 18pt">18pt text</span> |
+    <span style="font-size: 24pt">24pt text</span> |
+    <span style="font-size: 36pt">36pt large</span>
+  </p>
+
+  <div class="label">Rem values</div>
+  <p>
+    <span style="font-size: 0.75rem">0.75rem</span> |
+    <span style="font-size: 1rem">1rem</span> |
+    <span style="font-size: 1.25rem">1.25rem</span> |
+    <span style="font-size: 1.5rem">1.5rem</span> |
+    <span style="font-size: 2rem">2rem</span> |
+    <span style="font-size: 3rem">3rem</span>
+  </p>
+</div>
+
+<hr>
+
+<!-- ════════════════════════════════════════════ -->
+<h2>3. Text Color (PasteStyleFeature)</h2>
+<!-- ════════════════════════════════════════════ -->
+
+<div class="test-section">
+  <div class="label">Named colors</div>
+  <p>
+    <span style="color: red">Red text</span> |
+    <span style="color: blue">Blue text</span> |
+    <span style="color: green">Green text</span> |
+    <span style="color: orange">Orange text</span> |
+    <span style="color: purple">Purple text</span> |
+    <span style="color: gray">Gray text</span>
+  </p>
+
+  <div class="label">Hex colors (Word format)</div>
+  <p>
+    <span style="color: #FF0000">Hex red #FF0000</span> |
+    <span style="color: #1F497D">Word dark blue #1F497D</span> |
+    <span style="color: #4472C4">Word accent blue #4472C4</span> |
+    <span style="color: #70AD47">Word green #70AD47</span> |
+    <span style="color: #FFC000">Word gold #FFC000</span>
+  </p>
+
+  <div class="label">RGB colors (Google Docs format)</div>
+  <p>
+    <span style="color: rgb(255, 0, 0)">rgb red</span> |
+    <span style="color: rgb(0, 100, 200)">rgb blue</span> |
+    <span style="color: rgb(50, 150, 50)">rgb green</span> |
+    <span style="color: rgb(200, 100, 0)">rgb orange</span> |
+    <span style="color: rgb(128, 0, 128)">rgb purple</span>
+  </p>
+
+  <div class="label">Black text (should NOT be preserved — default)</div>
+  <p>
+    <span style="color: black">This is black — should paste as normal text</span> |
+    <span style="color: rgb(0, 0, 0)">This is rgb(0,0,0) — should paste as normal text</span> |
+    <span style="color: #000000">This is #000000 — should paste as normal text</span>
+  </p>
+</div>
+
+<hr>
+
+<!-- ════════════════════════════════════════════ -->
+<h2>4. Background / Highlight Color (PasteStyleFeature)</h2>
+<!-- ════════════════════════════════════════════ -->
+
+<div class="test-section">
+  <div class="label">Common highlight colors</div>
+  <p>
+    <span style="background-color: yellow">Yellow highlight</span> |
+    <span style="background-color: #00FF00">Green highlight</span> |
+    <span style="background-color: cyan">Cyan highlight</span> |
+    <span style="background-color: rgb(255, 200, 200)">Pink highlight</span> |
+    <span style="background-color: rgb(200, 200, 255)">Light blue highlight</span> |
+    <span style="background-color: rgb(255, 165, 0)">Orange highlight</span>
+  </p>
+
+  <div class="label">Color + Background combined</div>
+  <p>
+    <span style="color: white; background-color: #333333">White on dark gray</span> |
+    <span style="color: #FFFFFF; background-color: #1F497D">White on Word blue</span> |
+    <span style="color: yellow; background-color: red">Yellow on red (warning)</span> |
+    <span style="color: rgb(0,0,0); background-color: #EAAA00">Black on gold (KEMT primary)</span>
+  </p>
+
+  <div class="label">Transparent background (should NOT be preserved)</div>
+  <p>
+    <span style="background-color: transparent">Transparent — should paste as normal</span> |
+    <span style="background-color: rgba(0, 0, 0, 0)">rgba transparent — should paste as normal</span>
+  </p>
+</div>
+
+<hr>
+
+<!-- ════════════════════════════════════════════ -->
+<h2>5. Font Family (PasteStyleFeature)</h2>
+<!-- ════════════════════════════════════════════ -->
+
+<div class="test-section">
+  <div class="label">Common fonts</div>
+  <p>
+    <span style="font-family: 'Times New Roman', serif">Times New Roman (serif) — Word default for formal docs</span>
+  </p>
+  <p>
+    <span style="font-family: 'Calibri', sans-serif">Calibri (sans-serif) — Word default since 2007</span>
+  </p>
+  <p>
+    <span style="font-family: 'Arial', sans-serif">Arial (sans-serif) — Google Docs default</span>
+  </p>
+  <p>
+    <span style="font-family: 'Courier New', monospace">Courier New (monospace) — code font</span>
+  </p>
+  <p>
+    <span style="font-family: 'Georgia', serif">Georgia (serif) — elegant serif</span>
+  </p>
+  <p>
+    <span style="font-family: 'Comic Sans MS', cursive">Comic Sans MS — the infamous font</span>
+  </p>
+  <p>
+    <span style="font-family: 'Roboto', sans-serif">Roboto — Google's system font</span>
+  </p>
+</div>
+
+<hr>
+
+<!-- ════════════════════════════════════════════ -->
+<h2>6. Text Transform (PasteStyleFeature)</h2>
+<!-- ════════════════════════════════════════════ -->
+
+<div class="test-section">
+  <p>
+    <span style="text-transform: uppercase">this should appear as uppercase text</span>
+  </p>
+  <p>
+    <span style="text-transform: lowercase">THIS SHOULD APPEAR AS LOWERCASE TEXT</span>
+  </p>
+  <p>
+    <span style="text-transform: capitalize">this should have each word capitalized</span>
+  </p>
+  <p>
+    <span style="text-transform: none">This has text-transform: none — should paste as normal</span>
+  </p>
+</div>
+
+<hr>
+
+<!-- ════════════════════════════════════════════ -->
+<h2>7. Letter Spacing (PasteStyleFeature)</h2>
+<!-- ════════════════════════════════════════════ -->
+
+<div class="test-section">
+  <p>
+    <span style="letter-spacing: normal">Normal letter spacing (should not be preserved)</span>
+  </p>
+  <p>
+    <span style="letter-spacing: 1px">Letter spacing: 1px — slightly spaced</span>
+  </p>
+  <p>
+    <span style="letter-spacing: 3px">Letter spacing: 3px — wide spacing</span>
+  </p>
+  <p>
+    <span style="letter-spacing: 5px">Letter spacing: 5px — very wide</span>
+  </p>
+  <p>
+    <span style="letter-spacing: -0.5px">Letter spacing: -0.5px — tighter than normal</span>
+  </p>
+  <p>
+    <span style="letter-spacing: 0.5pt">Letter spacing: 0.5pt — Word format</span>
+  </p>
+</div>
+
+<hr>
+
+<!-- ════════════════════════════════════════════ -->
+<h2>8. Combined Properties (Real-World Scenarios)</h2>
+<!-- ════════════════════════════════════════════ -->
+
+<div class="test-section">
+  <div class="label">Word-style heading</div>
+  <p>
+    <span style="font-size: 16pt; font-family: 'Calibri', sans-serif; color: #1F497D; font-weight: bold">This simulates a Word heading — bold, 16pt, Calibri, dark blue</span>
+  </p>
+
+  <div class="label">Google Docs highlighted text</div>
+  <p>
+    <span style="font-size: 11pt; font-family: 'Arial'; color: rgb(0, 0, 0); background-color: rgb(255, 255, 0)">Google Docs yellow highlight — 11pt Arial</span>
+  </p>
+
+  <div class="label">Word warning callout</div>
+  <p>
+    <span style="font-size: 11pt; color: red; font-weight: bold; text-transform: uppercase">WARNING: This is an important notice in red bold uppercase</span>
+  </p>
+
+  <div class="label">Academic citation style</div>
+  <p>
+    <span style="font-family: 'Times New Roman', serif; font-size: 12pt">Smith, J. (2024). <i>Modern Web Development</i>. Journal of Computing, <b>42</b>(3), 123–145.</span>
+  </p>
+
+  <div class="label">Code snippet from docs</div>
+  <p>
+    Use <span style="font-family: 'Courier New', monospace; font-size: 13px; background-color: #f4f4f4; color: #d63384">npx payload generate:types</span> to regenerate TypeScript types after schema changes.
+  </p>
+
+  <div class="label">Mixed formatting paragraph</div>
+  <p>
+    <span style="font-size: 14pt">This paragraph has </span><span style="font-size: 14pt; color: blue; font-weight: bold">blue bold text</span><span style="font-size: 14pt">, then </span><span style="font-size: 14pt; background-color: yellow">yellow highlighted text</span><span style="font-size: 14pt">, then </span><span style="font-size: 14pt; font-family: 'Courier New', monospace">monospace code</span><span style="font-size: 14pt">, then </span><span style="font-size: 14pt; text-transform: uppercase; letter-spacing: 2px">spaced uppercase</span><span style="font-size: 14pt">.</span>
+  </p>
+</div>
+
+<hr>
+
+<!-- ════════════════════════════════════════════ -->
+<h2>9. Properties We Deliberately Skip</h2>
+<!-- ════════════════════════════════════════════ -->
+
+<div class="test-section">
+  <div class="label">These should paste as plain text (styles dropped)</div>
+
+  <p style="line-height: 2.0">Line height 2.0 — this spacing should NOT be preserved (CMS controls layout)</p>
+
+  <p style="margin-left: 40px">Margin-left: 40px — indentation should NOT be preserved (use Lexical indent)</p>
+
+  <p style="text-indent: 30px">Text-indent: 30px — first-line indent should NOT be preserved</p>
+
+  <p style="word-spacing: 10px">Word spacing: 10px — too specific, should NOT be preserved</p>
+
+  <p style="direction: rtl; text-align: right">Direction: RTL — not needed for SK/EN site</p>
+</div>
+
+<hr>
+
+<!-- ════════════════════════════════════════════ -->
+<h2>10. Headings &amp; Lists (Lexical structure)</h2>
+<!-- ════════════════════════════════════════════ -->
+
+<div class="test-section">
+  <h1>Heading 1</h1>
+  <h2>Heading 2</h2>
+  <h3>Heading 3</h3>
+  <h4>Heading 4</h4>
+
+  <div class="label">Unordered list</div>
+  <ul>
+    <li>First item</li>
+    <li>Second item</li>
+    <li>Third item with <b>bold</b> and <span style="color: red">red text</span></li>
+  </ul>
+
+  <div class="label">Ordered list</div>
+  <ol>
+    <li>Step one</li>
+    <li>Step two</li>
+    <li>Step three with <span style="font-size: 18px; color: blue">large blue text</span></li>
+  </ol>
+
+  <div class="label">Nested list</div>
+  <ul>
+    <li>Parent item
+      <ul>
+        <li>Nested child 1</li>
+        <li>Nested child 2
+          <ul>
+            <li>Deep nested item</li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li>Another parent</li>
+  </ul>
+</div>
+
+<hr>
+
+<p style="text-align: center; color: #888; font-size: 12px">
+  End of paste test document. All sections above should be copied and pasted into the Payload editor to verify formatting preservation.
+</p>
+
+</body>
+</html>

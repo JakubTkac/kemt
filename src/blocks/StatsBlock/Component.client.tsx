@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useCallback } from 'react'
 import Image from 'next/image'
 import type { StatsBlock as StatsBlockType, Media } from '@/payload-types'
 import { getMediaAlt } from '@/utilities/getMediaUrl'
@@ -82,27 +82,62 @@ export const StatsBlockClient: React.FC<StatsBlockClientProps> = ({ block }) => 
     alignment === 'even' ? 'justify-evenly' :
     'justify-between'
 
+  // Mobile carousel: 'idle' → 'sliding-out' → 'sliding-in' → 'idle'
+  const [slidePhase, setSlidePhase] = useState<'idle' | 'out' | 'in'>('idle')
+  const [slideDir, setSlideDir] = useState<'left' | 'right'>('left')
+
+  const handleMobileSelect = useCallback(
+    (index: number) => {
+      if (index === activeMobile || slidePhase !== 'idle') return
+      const direction = index > activeMobile ? 'left' : 'right'
+      setSlideDir(direction)
+      setSlidePhase('out')
+
+      // After slide-out completes, swap item and start slide-in from opposite side
+      setTimeout(() => {
+        setActiveMobile(index)
+        setSlidePhase('in')
+        // After a frame, remove the in-position so it animates to center
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            setSlidePhase('idle')
+          })
+        })
+      }, 250)
+    },
+    [activeMobile, slidePhase],
+  )
+
+  const slideTransform =
+    slidePhase === 'out'
+      ? `translateX(${slideDir === 'left' ? '-100%' : '100%'})`
+      : slidePhase === 'in'
+        ? `translateX(${slideDir === 'left' ? '100%' : '-100%'})`
+        : 'translateX(0)'
+
+  const slideTransition = slidePhase === 'in' ? 'none' : 'transform 250ms ease-in-out'
+
   if (!items || items.length === 0) return null
 
   const innerContent = (
     <>
-      {/* ─── Desktop (md+): title left, stats right ─── */}
-      <div className="hidden md:flex py-section-lg items-start gap-sp-xl">
+      {/* ─── Desktop (sm+): title left, stats right ─── */}
+      <div className="hidden sm:flex py-section-lg items-start gap-sp-xl">
         <h2
           className={`text-2xl lg:text-3xl font-bold shrink-0 max-w-[280px] ${v.title}`}
         >
           {heading}
         </h2>
 
-        <div className={`flex flex-1 items-start gap-${gap || 'sp-xl'} ${alignmentClass}`}>
+        <div className={`flex flex-1 flex-wrap items-start gap-${gap || 'sp-xl'} ${alignmentClass}`}>
           {items.map((item, i) => (
             <StatItem key={i} item={item} variant={v} circle={circle} />
           ))}
         </div>
       </div>
 
-      {/* ─── Mobile (below md): stacked with carousel ─── */}
-      <div className="md:hidden py-section">
+      {/* ─── Mobile (below sm): stacked with animated carousel ─── */}
+      <div className="sm:hidden py-section">
         <h2
           className={`text-2xl font-bold mb-8 ${v.title}`}
         >
@@ -113,12 +148,21 @@ export const StatsBlockClient: React.FC<StatsBlockClientProps> = ({ block }) => 
           Stat {activeMobile + 1} of {items.length}
         </VisuallyHidden.Root>
 
-        <StatItem item={items[activeMobile]} variant={v} circle={circle} />
+        <div className="overflow-hidden">
+          <div
+            style={{
+              transform: slideTransform,
+              transition: slideTransition,
+            }}
+          >
+            <StatItem item={items[activeMobile]} variant={v} circle={circle} />
+          </div>
+        </div>
 
         <DotNav
           total={items.length}
           active={activeMobile}
-          onSelect={setActiveMobile}
+          onSelect={handleMobileSelect}
           ariaLabel="Stats navigation"
           className="mt-6"
         />

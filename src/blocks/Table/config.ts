@@ -4,7 +4,7 @@ import { createBlockEditor } from '@/fields/blockLexical'
 const cellEditor = createBlockEditor({
   headings: [],
   exclude: ['horizontalRule', 'relationship'],
-  noInlineBlocks: true,
+  depth: 1,
 })
 
 /* ── Shared option arrays ── */
@@ -209,6 +209,16 @@ export const Table: Block = {
             },
           ],
         },
+        /* Custom Table Background — directly below Table Background row */
+        {
+          name: 'tableCustomBackgroundColor',
+          type: 'text',
+          label: { en: 'Custom Table Background (hex)', sk: 'Vlastné pozadie tabuľky (hex)' },
+          admin: {
+            placeholder: '#FF5733',
+            condition: (_, siblingData) => siblingData?.tableBackgroundColor === 'custom',
+          },
+        },
         /* Row 1b: Default Vertical Align | Default Horizontal Align */
         {
           type: 'row',
@@ -237,20 +247,20 @@ export const Table: Block = {
             },
           ],
         },
+        /* Column Widths — below alignment */
         {
-          type: 'row',
-          fields: [
-            {
-              name: 'tableCustomBackgroundColor',
-              type: 'text',
-              label: { en: 'Custom Table Background (hex)', sk: 'Vlastné pozadie tabuľky (hex)' },
-              admin: {
-                width: '100%',
-                placeholder: '#FF5733',
-                condition: (_, siblingData) => siblingData?.tableBackgroundColor === 'custom',
-              },
+          name: 'columnWidths',
+          type: 'text',
+          label: { en: 'Column Widths', sk: 'Šírky stĺpcov' },
+          admin: {
+            description: {
+              en: 'Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.',
+              sk: 'Vstupy sa automaticky prispôsobia počtu stĺpcov. 0 = auto.',
             },
-          ],
+            components: {
+              Field: '@/blocks/Table/ColumnWidthsField#ColumnWidthsField',
+            },
+          },
         },
         /* Row 2: Table Outline | Border Width */
         {
@@ -296,12 +306,9 @@ export const Table: Block = {
               name: 'cellBorderColor',
               type: 'select',
               label: { en: 'Cell Border Color', sk: 'Farba okraja bunky' },
-              defaultValue: 'default',
+              defaultValue: 'none',
               options: outlineColorOptions,
-              admin: {
-                width: '50%',
-                condition: (_, siblingData) => siblingData?.tableOutline !== 'none',
-              },
+              admin: { width: '50%' },
             },
             {
               name: 'cellBorderWidth',
@@ -311,7 +318,7 @@ export const Table: Block = {
               options: borderWidthOptions,
               admin: {
                 width: '50%',
-                condition: (_, siblingData) => siblingData?.tableOutline !== 'none',
+                condition: (_, siblingData) => siblingData?.cellBorderColor !== 'none',
               },
             },
           ],
@@ -322,24 +329,10 @@ export const Table: Block = {
           label: { en: 'Cell Border Sides', sk: 'Strany okraja buniek' },
           admin: {
             initCollapsed: false,
-            condition: (_, siblingData) => siblingData?.tableOutline !== 'none' && siblingData?.cellBorderWidth !== 'none',
+            condition: (_, siblingData) =>
+              siblingData?.cellBorderColor !== 'none' && siblingData?.cellBorderWidth !== 'none',
           },
           fields: [{ type: 'row', fields: borderSidesFields('cell') }],
-        },
-        /* Column Widths */
-        {
-          name: 'columnWidths',
-          type: 'text',
-          label: { en: 'Column Widths', sk: 'Šírky stĺpcov' },
-          admin: {
-            description: {
-              en: 'Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.',
-              sk: 'Vstupy sa automaticky prispôsobia počtu stĺpcov. 0 = auto.',
-            },
-            components: {
-              Field: '@/blocks/Table/ColumnWidthsField#ColumnWidthsField',
-            },
-          },
         },
         /* Row 4: First row is header | Header Background */
         {

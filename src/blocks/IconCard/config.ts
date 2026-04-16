@@ -27,7 +27,7 @@ export const IconCard: Block = {
       type: 'richText',
       label: { en: 'Content', sk: 'Obsah' },
       localized: true,
-      editor: createBlockEditor({ noInlineBlocks: true }),
+      editor: createBlockEditor({ depth: 5 }),
     },
   ],
 }

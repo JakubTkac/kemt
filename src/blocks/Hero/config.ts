@@ -65,7 +65,7 @@ export const Hero: Block = {
           label: { en: 'Content', sk: 'Obsah' },
           localized: true,
           required: true,
-          editor: createBlockEditor({ headings: ['h1', 'h2', 'h3'] }),
+          editor: createBlockEditor({ headings: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] }),
         },
         {
           name: 'mediaType',

@@ -582,6 +582,7 @@ export interface Page {
         tableRowHeight?:
           | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
           | null;
+        tableCustomBackgroundColor?: string | null;
         /**
          * Default: middle. Overridden per cell.
          */
@@ -590,7 +591,10 @@ export interface Page {
          * Default: left. Overridden per cell.
          */
         tableHorizontalAlign?: ('left' | 'center' | 'right') | null;
-        tableCustomBackgroundColor?: string | null;
+        /**
+         * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
+         */
+        columnWidths?: string | null;
         tableOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
         tableBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
         tableBorderTop?: boolean | null;
@@ -603,10 +607,6 @@ export interface Page {
         cellBorderBottom?: boolean | null;
         cellBorderLeft?: boolean | null;
         cellBorderRight?: boolean | null;
-        /**
-         * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
-         */
-        columnWidths?: string | null;
         headerRow?: boolean | null;
         headerBackgroundColor?:
           | (
@@ -1884,6 +1884,7 @@ export interface Article {
             tableRowHeight?:
               | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
               | null;
+            tableCustomBackgroundColor?: string | null;
             /**
              * Default: middle. Overridden per cell.
              */
@@ -1892,7 +1893,10 @@ export interface Article {
              * Default: left. Overridden per cell.
              */
             tableHorizontalAlign?: ('left' | 'center' | 'right') | null;
-            tableCustomBackgroundColor?: string | null;
+            /**
+             * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
+             */
+            columnWidths?: string | null;
             tableOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
             tableBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
             tableBorderTop?: boolean | null;
@@ -1905,10 +1909,6 @@ export interface Article {
             cellBorderBottom?: boolean | null;
             cellBorderLeft?: boolean | null;
             cellBorderRight?: boolean | null;
-            /**
-             * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
-             */
-            columnWidths?: string | null;
             headerRow?: boolean | null;
             headerBackgroundColor?:
               | (
@@ -3001,6 +3001,7 @@ export interface Contact {
             tableRowHeight?:
               | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
               | null;
+            tableCustomBackgroundColor?: string | null;
             /**
              * Default: middle. Overridden per cell.
              */
@@ -3009,7 +3010,10 @@ export interface Contact {
              * Default: left. Overridden per cell.
              */
             tableHorizontalAlign?: ('left' | 'center' | 'right') | null;
-            tableCustomBackgroundColor?: string | null;
+            /**
+             * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
+             */
+            columnWidths?: string | null;
             tableOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
             tableBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
             tableBorderTop?: boolean | null;
@@ -3022,10 +3026,6 @@ export interface Contact {
             cellBorderBottom?: boolean | null;
             cellBorderLeft?: boolean | null;
             cellBorderRight?: boolean | null;
-            /**
-             * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
-             */
-            columnWidths?: string | null;
             headerRow?: boolean | null;
             headerBackgroundColor?:
               | (
@@ -3634,6 +3634,7 @@ export interface Subject {
             tableRowHeight?:
               | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
               | null;
+            tableCustomBackgroundColor?: string | null;
             /**
              * Default: middle. Overridden per cell.
              */
@@ -3642,7 +3643,10 @@ export interface Subject {
              * Default: left. Overridden per cell.
              */
             tableHorizontalAlign?: ('left' | 'center' | 'right') | null;
-            tableCustomBackgroundColor?: string | null;
+            /**
+             * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
+             */
+            columnWidths?: string | null;
             tableOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
             tableBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
             tableBorderTop?: boolean | null;
@@ -3655,10 +3659,6 @@ export interface Subject {
             cellBorderBottom?: boolean | null;
             cellBorderLeft?: boolean | null;
             cellBorderRight?: boolean | null;
-            /**
-             * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
-             */
-            columnWidths?: string | null;
             headerRow?: boolean | null;
             headerBackgroundColor?:
               | (
@@ -5294,9 +5294,10 @@ export interface TableBlockSelect<T extends boolean = true> {
   tableBackgroundColor?: T;
   tablePadding?: T;
   tableRowHeight?: T;
+  tableCustomBackgroundColor?: T;
   tableVerticalAlign?: T;
   tableHorizontalAlign?: T;
-  tableCustomBackgroundColor?: T;
+  columnWidths?: T;
   tableOutline?: T;
   tableBorderWidth?: T;
   tableBorderTop?: T;
@@ -5309,7 +5310,6 @@ export interface TableBlockSelect<T extends boolean = true> {
   cellBorderBottom?: T;
   cellBorderLeft?: T;
   cellBorderRight?: T;
-  columnWidths?: T;
   headerRow?: T;
   headerBackgroundColor?: T;
   headerCustomBackgroundColor?: T;
@@ -7689,41 +7689,6 @@ export interface ArticleReferenceBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "BannerBlock".
- */
-export interface BannerBlock {
-  style:
-    | 'info'
-    | 'warning'
-    | 'error'
-    | 'success'
-    | 'dark'
-    | 'primary'
-    | 'primaryLight'
-    | 'secondary'
-    | 'outline'
-    | 'outlinePrimary';
-  content: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'banner';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "BarListBlock".
  */
 export interface BarListBlock {
@@ -7910,48 +7875,6 @@ export interface EventListBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FeatureCardBlock".
- */
-export interface FeatureCardBlock {
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  imagePosition?: ('left' | 'right') | null;
-  image: number | Media;
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  enableLink?: boolean | null;
-  link?: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'articles';
-          value: number | Article;
-        } | null);
-    url?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'featureCard';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "FileLinkBlock".
  */
 export interface FileLinkBlock {
@@ -8018,32 +7941,6 @@ export interface FileLinkBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'fileLink';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FormBlock".
- */
-export interface FormBlock {
-  form: number | Form;
-  enableIntro?: boolean | null;
-  introContent?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'formBlock';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -8125,78 +8022,6 @@ export interface IconBlockBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'iconBlock';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "IconCardBlock".
- */
-export interface IconCardBlock {
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  icon:
-    | 'users'
-    | 'user'
-    | 'handshake'
-    | 'heart'
-    | 'accessibility'
-    | 'graduationCap'
-    | 'bookOpen'
-    | 'flask'
-    | 'microscope'
-    | 'brain'
-    | 'atom'
-    | 'library'
-    | 'monitor'
-    | 'code'
-    | 'server'
-    | 'wifi'
-    | 'cpu'
-    | 'database'
-    | 'shield'
-    | 'mail'
-    | 'phone'
-    | 'messageCircle'
-    | 'megaphone'
-    | 'globe'
-    | 'trophy'
-    | 'award'
-    | 'star'
-    | 'target'
-    | 'trendingUp'
-    | 'chartBar'
-    | 'calendar'
-    | 'clock'
-    | 'mapPin'
-    | 'building'
-    | 'briefcase'
-    | 'lightbulb'
-    | 'palette'
-    | 'puzzle'
-    | 'settings'
-    | 'link'
-    | 'externalLink'
-    | 'download'
-    | 'file'
-    | 'image'
-    | 'camera'
-    | 'video';
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'iconCard';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -8445,110 +8270,6 @@ export interface MediaBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "NoticeCardBlock".
- */
-export interface NoticeCardBlock {
-  variant?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  cards?:
-    | {
-        /**
-         * Circular image. If empty, icon will be used instead.
-         */
-        image?: (number | null) | Media;
-        /**
-         * Icon shown in gold circle when no image is set.
-         */
-        icon?:
-          | (
-              | 'users'
-              | 'user'
-              | 'handshake'
-              | 'heart'
-              | 'accessibility'
-              | 'graduationCap'
-              | 'bookOpen'
-              | 'flask'
-              | 'microscope'
-              | 'brain'
-              | 'atom'
-              | 'library'
-              | 'monitor'
-              | 'code'
-              | 'server'
-              | 'wifi'
-              | 'cpu'
-              | 'database'
-              | 'shield'
-              | 'mail'
-              | 'phone'
-              | 'messageCircle'
-              | 'megaphone'
-              | 'globe'
-              | 'trophy'
-              | 'award'
-              | 'star'
-              | 'target'
-              | 'trendingUp'
-              | 'chartBar'
-              | 'calendar'
-              | 'clock'
-              | 'mapPin'
-              | 'building'
-              | 'briefcase'
-              | 'lightbulb'
-              | 'palette'
-              | 'puzzle'
-              | 'settings'
-              | 'link'
-              | 'externalLink'
-              | 'download'
-              | 'file'
-              | 'image'
-              | 'camera'
-              | 'video'
-            )
-          | null;
-        title: string;
-        content?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        enableLink?: boolean | null;
-        link?: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'articles';
-                value: number | Article;
-              } | null);
-          url?: string | null;
-          label: string;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'noticeCard';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "PageLinksBlock".
  */
 export interface PageLinksBlock {
@@ -8738,6 +8459,362 @@ export interface SubjectReferenceBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TestimonialBlock".
+ */
+export interface TestimonialBlock {
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  columns?: ('1' | '2') | null;
+  items?:
+    | {
+        /**
+         * Optional photo. A placeholder will be shown if empty.
+         */
+        avatar?: (number | null) | Media;
+        name: string;
+        subtitle?: string | null;
+        quote?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'testimonial';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TimelineBlock".
+ */
+export interface TimelineBlock {
+  items?:
+    | {
+        label: string;
+        dotStyle?: ('dark' | 'primary' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'timeline';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FormBlock".
+ */
+export interface FormBlock {
+  form: number | Form;
+  enableIntro?: boolean | null;
+  introContent?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'formBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BannerBlock".
+ */
+export interface BannerBlock {
+  style:
+    | 'info'
+    | 'warning'
+    | 'error'
+    | 'success'
+    | 'dark'
+    | 'primary'
+    | 'primaryLight'
+    | 'secondary'
+    | 'outline'
+    | 'outlinePrimary';
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'banner';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IconCardBlock".
+ */
+export interface IconCardBlock {
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  icon:
+    | 'users'
+    | 'user'
+    | 'handshake'
+    | 'heart'
+    | 'accessibility'
+    | 'graduationCap'
+    | 'bookOpen'
+    | 'flask'
+    | 'microscope'
+    | 'brain'
+    | 'atom'
+    | 'library'
+    | 'monitor'
+    | 'code'
+    | 'server'
+    | 'wifi'
+    | 'cpu'
+    | 'database'
+    | 'shield'
+    | 'mail'
+    | 'phone'
+    | 'messageCircle'
+    | 'megaphone'
+    | 'globe'
+    | 'trophy'
+    | 'award'
+    | 'star'
+    | 'target'
+    | 'trendingUp'
+    | 'chartBar'
+    | 'calendar'
+    | 'clock'
+    | 'mapPin'
+    | 'building'
+    | 'briefcase'
+    | 'lightbulb'
+    | 'palette'
+    | 'puzzle'
+    | 'settings'
+    | 'link'
+    | 'externalLink'
+    | 'download'
+    | 'file'
+    | 'image'
+    | 'camera'
+    | 'video';
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'iconCard';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageTextBlock".
+ */
+export interface ImageTextBlock {
+  image: number | Media;
+  imagePosition?: ('left' | 'right') | null;
+  /**
+   * Minimum width of the image column in percent (10-80%).
+   */
+  imageMinWidth?: number | null;
+  /**
+   * Fixed width. Leave empty for auto.
+   */
+  imageWidth?: number | null;
+  /**
+   * Fixed height. Leave empty for auto.
+   */
+  imageHeight?: number | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeatureCardBlock".
+ */
+export interface FeatureCardBlock {
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  imagePosition?: ('left' | 'right') | null;
+  image: number | Media;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  enableLink?: boolean | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'articles';
+          value: number | Article;
+        } | null);
+    url?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'featureCard';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "NoticeCardBlock".
+ */
+export interface NoticeCardBlock {
+  variant?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  cards?:
+    | {
+        /**
+         * Circular image. If empty, icon will be used instead.
+         */
+        image?: (number | null) | Media;
+        /**
+         * Icon shown in gold circle when no image is set.
+         */
+        icon?:
+          | (
+              | 'users'
+              | 'user'
+              | 'handshake'
+              | 'heart'
+              | 'accessibility'
+              | 'graduationCap'
+              | 'bookOpen'
+              | 'flask'
+              | 'microscope'
+              | 'brain'
+              | 'atom'
+              | 'library'
+              | 'monitor'
+              | 'code'
+              | 'server'
+              | 'wifi'
+              | 'cpu'
+              | 'database'
+              | 'shield'
+              | 'mail'
+              | 'phone'
+              | 'messageCircle'
+              | 'megaphone'
+              | 'globe'
+              | 'trophy'
+              | 'award'
+              | 'star'
+              | 'target'
+              | 'trendingUp'
+              | 'chartBar'
+              | 'calendar'
+              | 'clock'
+              | 'mapPin'
+              | 'building'
+              | 'briefcase'
+              | 'lightbulb'
+              | 'palette'
+              | 'puzzle'
+              | 'settings'
+              | 'link'
+              | 'externalLink'
+              | 'download'
+              | 'file'
+              | 'image'
+              | 'camera'
+              | 'video'
+            )
+          | null;
+        title: string;
+        content?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        enableLink?: boolean | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+          label: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'noticeCard';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TableBlock".
  */
 export interface TableBlock {
@@ -8771,6 +8848,7 @@ export interface TableBlock {
   tableRowHeight?:
     | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
     | null;
+  tableCustomBackgroundColor?: string | null;
   /**
    * Default: middle. Overridden per cell.
    */
@@ -8779,7 +8857,10 @@ export interface TableBlock {
    * Default: left. Overridden per cell.
    */
   tableHorizontalAlign?: ('left' | 'center' | 'right') | null;
-  tableCustomBackgroundColor?: string | null;
+  /**
+   * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
+   */
+  columnWidths?: string | null;
   tableOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
   tableBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
   tableBorderTop?: boolean | null;
@@ -8792,10 +8873,6 @@ export interface TableBlock {
   cellBorderBottom?: boolean | null;
   cellBorderLeft?: boolean | null;
   cellBorderRight?: boolean | null;
-  /**
-   * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
-   */
-  columnWidths?: string | null;
   headerRow?: boolean | null;
   headerBackgroundColor?:
     | (
@@ -8941,45 +9018,6 @@ export interface TableBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TestimonialBlock".
- */
-export interface TestimonialBlock {
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  columns?: ('1' | '2') | null;
-  items?:
-    | {
-        /**
-         * Optional photo. A placeholder will be shown if empty.
-         */
-        avatar?: (number | null) | Media;
-        name: string;
-        subtitle?: string | null;
-        quote?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'testimonial';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TimelineBlock".
- */
-export interface TimelineBlock {
-  items?:
-    | {
-        label: string;
-        dotStyle?: ('dark' | 'primary' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'timeline';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CollapsibleBlock".
  */
 export interface CollapsibleBlock {
@@ -9007,44 +9045,6 @@ export interface CollapsibleBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'collapsible';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ImageTextBlock".
- */
-export interface ImageTextBlock {
-  image: number | Media;
-  imagePosition?: ('left' | 'right') | null;
-  /**
-   * Minimum width of the image column in percent (10-80%).
-   */
-  imageMinWidth?: number | null;
-  /**
-   * Fixed width. Leave empty for auto.
-   */
-  imageWidth?: number | null;
-  /**
-   * Fixed height. Leave empty for auto.
-   */
-  imageHeight?: number | null;
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'imageText';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
