@@ -313,10 +313,133 @@ export interface Page {
         blockName?: string | null;
         blockType: 'mediaBlock';
       }
-    | FormBlock
-    | LatestArticlesBlock
-    | StatsBlock
-    | QuickLinksBlock
+    | {
+        form: number | Form;
+        enableIntro?: boolean | null;
+        introContent?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'formBlock';
+      }
+    | {
+        cardStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+        buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+        heading: string;
+        viewAllLabel?: string | null;
+        viewAllUrl?: string | null;
+        /**
+         * Show latest articles from this category
+         */
+        category: number | ArticleCategory;
+        limit?: number | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'latestArticles';
+      }
+    | {
+        heading: string;
+        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+        width?: ('full' | 'contained') | null;
+        alignment?: ('spread' | 'center' | 'left' | 'right' | 'even') | null;
+        /**
+         * Space between stat items.
+         */
+        gap?: ('sp-sm' | 'sp-md' | 'sp-lg' | 'sp-xl' | 'section' | 'section-lg') | null;
+        items: {
+          iconType?: ('upload' | 'icon') | null;
+          /**
+           * SVG or small image displayed in the circle.
+           */
+          iconImage?: (number | null) | Media;
+          icon?:
+            | (
+                | 'users'
+                | 'user'
+                | 'handshake'
+                | 'heart'
+                | 'accessibility'
+                | 'graduationCap'
+                | 'bookOpen'
+                | 'flask'
+                | 'microscope'
+                | 'brain'
+                | 'atom'
+                | 'library'
+                | 'monitor'
+                | 'code'
+                | 'server'
+                | 'wifi'
+                | 'cpu'
+                | 'database'
+                | 'shield'
+                | 'mail'
+                | 'phone'
+                | 'messageCircle'
+                | 'megaphone'
+                | 'globe'
+                | 'trophy'
+                | 'award'
+                | 'star'
+                | 'target'
+                | 'trendingUp'
+                | 'chartBar'
+                | 'calendar'
+                | 'clock'
+                | 'mapPin'
+                | 'building'
+                | 'briefcase'
+                | 'lightbulb'
+                | 'palette'
+                | 'puzzle'
+                | 'settings'
+                | 'link'
+                | 'externalLink'
+                | 'download'
+                | 'file'
+                | 'image'
+                | 'camera'
+                | 'video'
+              )
+            | null;
+          /**
+           * The stat number/value, e.g. "15 350", "42"
+           */
+          value: string;
+          /**
+           * Short text below the number, e.g. "students already earned a degree"
+           */
+          description: string;
+          id?: string | null;
+        }[];
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'statsBlock';
+      }
+    | {
+        title: string;
+        url: string;
+        variant: 'image' | 'text';
+        image?: (number | null) | Media;
+        style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+        description?: string | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'quickLinks';
+      }
     | SectionBlock
     | {
         displayMode?: ('grid' | 'carousel') | null;
@@ -1275,7 +1398,28 @@ export interface Page {
         blockName?: string | null;
         blockType: 'imageLink';
       }
-    | CompactCardBlock
+    | {
+        image?: (number | null) | Media;
+        title: string;
+        description?: string | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+          newTab?: boolean | null;
+        };
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'compactCard';
+      }
     | {
         image: number | Media;
         imagePosition?: ('left' | 'right') | null;
@@ -1336,7 +1480,61 @@ export interface Page {
         blockName?: string | null;
         blockType: 'calendarView';
       }
-    | IconBlockBlock
+    | {
+        icon:
+          | 'users'
+          | 'user'
+          | 'handshake'
+          | 'heart'
+          | 'accessibility'
+          | 'graduationCap'
+          | 'bookOpen'
+          | 'flask'
+          | 'microscope'
+          | 'brain'
+          | 'atom'
+          | 'library'
+          | 'monitor'
+          | 'code'
+          | 'server'
+          | 'wifi'
+          | 'cpu'
+          | 'database'
+          | 'shield'
+          | 'mail'
+          | 'phone'
+          | 'messageCircle'
+          | 'megaphone'
+          | 'globe'
+          | 'trophy'
+          | 'award'
+          | 'star'
+          | 'target'
+          | 'trendingUp'
+          | 'chartBar'
+          | 'calendar'
+          | 'clock'
+          | 'mapPin'
+          | 'building'
+          | 'briefcase'
+          | 'lightbulb'
+          | 'palette'
+          | 'puzzle'
+          | 'settings'
+          | 'link'
+          | 'externalLink'
+          | 'download'
+          | 'file'
+          | 'image'
+          | 'camera'
+          | 'video';
+        style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+        shape?: ('none' | 'circle' | 'square' | 'rounded' | 'diamond' | 'hexagon') | null;
+        size?: ('xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'iconBlock';
+      }
   )[];
   meta?: {
     title?: string | null;
@@ -1957,7 +2155,43 @@ export interface Article {
             blockName?: string | null;
             blockType: 'subjectReference';
           }
-        | CallToActionBlock
+        | {
+            heading: string;
+            description?: string | null;
+            /**
+             * Color of the left border and bottom line.
+             */
+            accentColor?:
+              | ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary')
+              | null;
+            links?:
+              | {
+                  link: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null);
+                    url?: string | null;
+                    label: string;
+                    /**
+                     * Choose how the link should be rendered.
+                     */
+                    appearance?: ('default' | 'outline') | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'cta';
+          }
         | {
             text: string;
             style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
@@ -2153,18 +2387,465 @@ export interface Article {
             blockName?: string | null;
             blockType: 'articleReference';
           }
-        | FeatureCardBlock
-        | LogoGridBlock
-        | BarListBlock
-        | TestimonialBlock
+        | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            imagePosition?: ('left' | 'right') | null;
+            image: number | Media;
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            enableLink?: boolean | null;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null);
+              url?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'featureCard';
+          }
+        | {
+            columns?: ('3' | '4' | '5' | '6' | '7' | '8') | null;
+            grayscale?: boolean | null;
+            showDescriptions?: boolean | null;
+            items?:
+              | {
+                  image: number | Media;
+                  description?: string | null;
+                  enableLink?: boolean | null;
+                  /**
+                   * Logo will be clickable
+                   */
+                  link?: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null);
+                    url?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'logoGrid';
+          }
+        | {
+            items?:
+              | {
+                  label: string;
+                  width: number;
+                  /**
+                   * 0% = darkest shade, 50% = primary color, 100% = lightest shade
+                   */
+                  lightness: number;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'barList';
+          }
+        | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            columns?: ('1' | '2') | null;
+            items?:
+              | {
+                  /**
+                   * Optional photo. A placeholder will be shown if empty.
+                   */
+                  avatar?: (number | null) | Media;
+                  name: string;
+                  subtitle?: string | null;
+                  quote?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'testimonial';
+          }
         | ContainerBlock
-        | NoticeCardBlock
-        | LinkCardBlock
-        | IconCardBlock
-        | EventListBlock
-        | ImageLinkBlock
-        | ImageTextBlock
-        | TimelineBlock
+        | {
+            variant?:
+              | ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary')
+              | null;
+            cards?:
+              | {
+                  /**
+                   * Circular image. If empty, icon will be used instead.
+                   */
+                  image?: (number | null) | Media;
+                  /**
+                   * Icon shown in gold circle when no image is set.
+                   */
+                  icon?:
+                    | (
+                        | 'users'
+                        | 'user'
+                        | 'handshake'
+                        | 'heart'
+                        | 'accessibility'
+                        | 'graduationCap'
+                        | 'bookOpen'
+                        | 'flask'
+                        | 'microscope'
+                        | 'brain'
+                        | 'atom'
+                        | 'library'
+                        | 'monitor'
+                        | 'code'
+                        | 'server'
+                        | 'wifi'
+                        | 'cpu'
+                        | 'database'
+                        | 'shield'
+                        | 'mail'
+                        | 'phone'
+                        | 'messageCircle'
+                        | 'megaphone'
+                        | 'globe'
+                        | 'trophy'
+                        | 'award'
+                        | 'star'
+                        | 'target'
+                        | 'trendingUp'
+                        | 'chartBar'
+                        | 'calendar'
+                        | 'clock'
+                        | 'mapPin'
+                        | 'building'
+                        | 'briefcase'
+                        | 'lightbulb'
+                        | 'palette'
+                        | 'puzzle'
+                        | 'settings'
+                        | 'link'
+                        | 'externalLink'
+                        | 'download'
+                        | 'file'
+                        | 'image'
+                        | 'camera'
+                        | 'video'
+                      )
+                    | null;
+                  title: string;
+                  content?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  enableLink?: boolean | null;
+                  link?: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null);
+                    url?: string | null;
+                    label: string;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'noticeCard';
+          }
+        | {
+            /**
+             * With image: styles the text panel. Without image: styles the whole card.
+             */
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            title: string;
+            description?: string | null;
+            /**
+             * Photo for the card. If empty, the card uses a dark background with the icon.
+             */
+            image?: (number | null) | Media;
+            /**
+             * Icon shown when no image is set. Displayed on dark background.
+             */
+            icon?:
+              | (
+                  | 'users'
+                  | 'user'
+                  | 'handshake'
+                  | 'heart'
+                  | 'accessibility'
+                  | 'graduationCap'
+                  | 'bookOpen'
+                  | 'flask'
+                  | 'microscope'
+                  | 'brain'
+                  | 'atom'
+                  | 'library'
+                  | 'monitor'
+                  | 'code'
+                  | 'server'
+                  | 'wifi'
+                  | 'cpu'
+                  | 'database'
+                  | 'shield'
+                  | 'mail'
+                  | 'phone'
+                  | 'messageCircle'
+                  | 'megaphone'
+                  | 'globe'
+                  | 'trophy'
+                  | 'award'
+                  | 'star'
+                  | 'target'
+                  | 'trendingUp'
+                  | 'chartBar'
+                  | 'calendar'
+                  | 'clock'
+                  | 'mapPin'
+                  | 'building'
+                  | 'briefcase'
+                  | 'lightbulb'
+                  | 'palette'
+                  | 'puzzle'
+                  | 'settings'
+                  | 'link'
+                  | 'externalLink'
+                  | 'download'
+                  | 'file'
+                  | 'image'
+                  | 'camera'
+                  | 'video'
+                )
+              | null;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null);
+              url?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'linkCard';
+          }
+        | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            icon:
+              | 'users'
+              | 'user'
+              | 'handshake'
+              | 'heart'
+              | 'accessibility'
+              | 'graduationCap'
+              | 'bookOpen'
+              | 'flask'
+              | 'microscope'
+              | 'brain'
+              | 'atom'
+              | 'library'
+              | 'monitor'
+              | 'code'
+              | 'server'
+              | 'wifi'
+              | 'cpu'
+              | 'database'
+              | 'shield'
+              | 'mail'
+              | 'phone'
+              | 'messageCircle'
+              | 'megaphone'
+              | 'globe'
+              | 'trophy'
+              | 'award'
+              | 'star'
+              | 'target'
+              | 'trendingUp'
+              | 'chartBar'
+              | 'calendar'
+              | 'clock'
+              | 'mapPin'
+              | 'building'
+              | 'briefcase'
+              | 'lightbulb'
+              | 'palette'
+              | 'puzzle'
+              | 'settings'
+              | 'link'
+              | 'externalLink'
+              | 'download'
+              | 'file'
+              | 'image'
+              | 'camera'
+              | 'video';
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'iconCard';
+          }
+        | {
+            /**
+             * Optional heading shown above the event list. Creates an anchor for side navigation.
+             */
+            heading?: string | null;
+            showMonthHeadings?: boolean | null;
+            events?:
+              | {
+                  date: string;
+                  title: string;
+                  description?: string | null;
+                  enableLink?: boolean | null;
+                  link?: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null);
+                    url?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'eventList';
+          }
+        | {
+            image: number | Media;
+            title: string;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null);
+              url?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'imageLink';
+          }
+        | {
+            image: number | Media;
+            imagePosition?: ('left' | 'right') | null;
+            /**
+             * Minimum width of the image column in percent (10-80%).
+             */
+            imageMinWidth?: number | null;
+            /**
+             * Fixed width. Leave empty for auto.
+             */
+            imageWidth?: number | null;
+            /**
+             * Fixed height. Leave empty for auto.
+             */
+            imageHeight?: number | null;
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'imageText';
+          }
+        | {
+            items?:
+              | {
+                  label: string;
+                  dotStyle?: ('dark' | 'primary' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'timeline';
+          }
         | CalendarViewBlock
       )[]
     | null;
@@ -2871,7 +3552,26 @@ export interface Subject {
   layout?:
     | (
         | ContentBlock
-        | HeadingBlock
+        | {
+            text: string;
+            level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+            /**
+             * Override the visual size independently of the semantic level.
+             */
+            sizeOverride?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            alignment?: ('left' | 'center' | 'right') | null;
+            style?: ('none' | 'underline' | 'leftBorder') | null;
+            /**
+             * Color of the underline or left border.
+             */
+            accentColor?:
+              | ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary')
+              | null;
+            marginBottom?: ('none' | 'sm' | 'default' | 'lg') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'heading';
+          }
         | {
             image: number | Media;
             /**
@@ -2887,8 +3587,221 @@ export interface Subject {
             blockName?: string | null;
             blockType: 'image';
           }
-        | MediaBlock
-        | TableBlock
+        | {
+            mediaType?: ('upload' | 'embed') | null;
+            media?: (number | null) | Media;
+            /**
+             * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
+             */
+            embedUrl?: string | null;
+            /**
+             * Custom display width. Leave empty for full width.
+             */
+            width?: number | null;
+            alignment?: ('left' | 'center' | 'right') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'mediaBlock';
+          }
+        | {
+            tableBackgroundColor?:
+              | (
+                  | 'none'
+                  | 'primary'
+                  | 'primaryLight'
+                  | 'secondary'
+                  | 'dark'
+                  | 'lightGray'
+                  | 'white'
+                  | 'red'
+                  | 'green'
+                  | 'blue'
+                  | 'purple'
+                  | 'pink'
+                  | 'yellow'
+                  | 'cyan'
+                  | 'orange'
+                  | 'custom'
+                )
+              | null;
+            /**
+             * Applied to all cells unless overridden by row or cell
+             */
+            tablePadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+            /**
+             * Applied to all rows unless overridden per row
+             */
+            tableRowHeight?:
+              | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
+              | null;
+            /**
+             * Default: middle. Overridden per cell.
+             */
+            tableVerticalAlign?: ('top' | 'middle' | 'bottom') | null;
+            /**
+             * Default: left. Overridden per cell.
+             */
+            tableHorizontalAlign?: ('left' | 'center' | 'right') | null;
+            tableCustomBackgroundColor?: string | null;
+            tableOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+            tableBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+            tableBorderTop?: boolean | null;
+            tableBorderBottom?: boolean | null;
+            tableBorderLeft?: boolean | null;
+            tableBorderRight?: boolean | null;
+            cellBorderColor?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+            cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+            cellBorderTop?: boolean | null;
+            cellBorderBottom?: boolean | null;
+            cellBorderLeft?: boolean | null;
+            cellBorderRight?: boolean | null;
+            /**
+             * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
+             */
+            columnWidths?: string | null;
+            headerRow?: boolean | null;
+            headerBackgroundColor?:
+              | (
+                  | 'none'
+                  | 'primary'
+                  | 'primaryLight'
+                  | 'secondary'
+                  | 'dark'
+                  | 'lightGray'
+                  | 'white'
+                  | 'red'
+                  | 'green'
+                  | 'blue'
+                  | 'purple'
+                  | 'pink'
+                  | 'yellow'
+                  | 'cyan'
+                  | 'orange'
+                  | 'custom'
+                )
+              | null;
+            headerCustomBackgroundColor?: string | null;
+            stripedRows?: boolean | null;
+            enableSorting?: boolean | null;
+            /**
+             * Column index to sort by initially (0 = first column)
+             */
+            initialSortField?: number | null;
+            sortDirection?: ('asc' | 'desc') | null;
+            rows?:
+              | {
+                  /**
+                   * Renders as bold header (th) cells
+                   */
+                  isSectionHeader?: boolean | null;
+                  rowBackgroundColor?:
+                    | (
+                        | 'none'
+                        | 'primary'
+                        | 'primaryLight'
+                        | 'secondary'
+                        | 'dark'
+                        | 'lightGray'
+                        | 'white'
+                        | 'red'
+                        | 'green'
+                        | 'blue'
+                        | 'purple'
+                        | 'pink'
+                        | 'yellow'
+                        | 'cyan'
+                        | 'orange'
+                        | 'custom'
+                      )
+                    | null;
+                  rowOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+                  /**
+                   * Enter a hex color code (e.g. #FF5733)
+                   */
+                  customBackgroundColor?: string | null;
+                  /**
+                   * Leave empty to inherit table padding
+                   */
+                  rowPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+                  rowHeight?:
+                    | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
+                    | null;
+                  rowBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+                  rowBorderTop?: boolean | null;
+                  rowBorderBottom?: boolean | null;
+                  rowBorderLeft?: boolean | null;
+                  rowBorderRight?: boolean | null;
+                  cells?:
+                    | {
+                        content?: {
+                          root: {
+                            type: string;
+                            children: {
+                              type: any;
+                              version: number;
+                              [k: string]: unknown;
+                            }[];
+                            direction: ('ltr' | 'rtl') | null;
+                            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                            indent: number;
+                            version: number;
+                          };
+                          [k: string]: unknown;
+                        } | null;
+                        colSpan?: number | null;
+                        rowSpan?: number | null;
+                        /**
+                         * Default: middle
+                         */
+                        verticalAlign?: ('top' | 'middle' | 'bottom') | null;
+                        /**
+                         * Default: left
+                         */
+                        horizontalAlign?: ('left' | 'center' | 'right') | null;
+                        backgroundColor?:
+                          | (
+                              | 'none'
+                              | 'primary'
+                              | 'primaryLight'
+                              | 'secondary'
+                              | 'dark'
+                              | 'lightGray'
+                              | 'white'
+                              | 'red'
+                              | 'green'
+                              | 'blue'
+                              | 'purple'
+                              | 'pink'
+                              | 'yellow'
+                              | 'cyan'
+                              | 'orange'
+                              | 'custom'
+                            )
+                          | null;
+                        /**
+                         * Leave empty to inherit row/table padding
+                         */
+                        cellPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+                        /**
+                         * Enter a hex color code (e.g. #FF5733)
+                         */
+                        customBackgroundColor?: string | null;
+                        cellOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+                        cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+                        cellOutlineBorderTop?: boolean | null;
+                        cellOutlineBorderBottom?: boolean | null;
+                        cellOutlineBorderLeft?: boolean | null;
+                        cellOutlineBorderRight?: boolean | null;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'table';
+          }
         | {
             style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
             title: string;
@@ -2987,12 +3900,201 @@ export interface Subject {
             blockName?: string | null;
             blockType: 'contactReference';
           }
-        | ButtonLinkBlock
-        | BannerBlock
-        | PageLinksBlock
-        | MapBlock
-        | DocumentPreviewBlock
-        | ArticleReferenceBlock
+        | {
+            text: string;
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            size?: ('full' | 'auto') | null;
+            align?: ('left' | 'center' | 'right') | null;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null);
+              url?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'buttonLink';
+          }
+        | {
+            style:
+              | 'info'
+              | 'warning'
+              | 'error'
+              | 'success'
+              | 'dark'
+              | 'primary'
+              | 'primaryLight'
+              | 'secondary'
+              | 'outline'
+              | 'outlinePrimary';
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'banner';
+          }
+        | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            size?: ('xs' | 'small' | 'medium' | 'large') | null;
+            items?:
+              | {
+                  label: string;
+                  icon?:
+                    | (
+                        | 'users'
+                        | 'user'
+                        | 'handshake'
+                        | 'heart'
+                        | 'accessibility'
+                        | 'graduationCap'
+                        | 'bookOpen'
+                        | 'flask'
+                        | 'microscope'
+                        | 'brain'
+                        | 'atom'
+                        | 'library'
+                        | 'monitor'
+                        | 'code'
+                        | 'server'
+                        | 'wifi'
+                        | 'cpu'
+                        | 'database'
+                        | 'shield'
+                        | 'mail'
+                        | 'phone'
+                        | 'messageCircle'
+                        | 'megaphone'
+                        | 'globe'
+                        | 'trophy'
+                        | 'award'
+                        | 'star'
+                        | 'target'
+                        | 'trendingUp'
+                        | 'chartBar'
+                        | 'calendar'
+                        | 'clock'
+                        | 'mapPin'
+                        | 'building'
+                        | 'briefcase'
+                        | 'lightbulb'
+                        | 'palette'
+                        | 'puzzle'
+                        | 'settings'
+                        | 'link'
+                        | 'externalLink'
+                        | 'download'
+                        | 'file'
+                        | 'image'
+                        | 'camera'
+                        | 'video'
+                      )
+                    | null;
+                  link?: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null);
+                    url?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'pageLinks';
+          }
+        | {
+            /**
+             * e.g. 48.7313 for TUKE
+             */
+            latitude: number;
+            /**
+             * e.g. 21.2453 for TUKE
+             */
+            longitude: number;
+            /**
+             * 1 = world view, 16 = street level, 21 = max zoom
+             */
+            zoom?: number | null;
+            mapType?: ('roadmap' | 'satellite') | null;
+            /**
+             * Text shown on the map marker and used as iframe title (optional)
+             */
+            markerLabel?: string | null;
+            /**
+             * Google Maps place search (e.g. "FEI TUKE Košice"). When set, shows place card with name, address, and rating. Overrides coordinates.
+             */
+            placeQuery?: string | null;
+            /**
+             * Custom display width. Leave empty for full width.
+             */
+            width?: number | null;
+            /**
+             * Map height in pixels (300-1000)
+             */
+            height?: number | null;
+            alignment?: ('left' | 'center' | 'right') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'map';
+          }
+        | {
+            documents?:
+              | {
+                  /**
+                   * Upload the PDF document
+                   */
+                  file: number | Media;
+                  /**
+                   * Upload a screenshot/image of the first page. If empty, a generic PDF icon will be shown.
+                   */
+                  preview?: (number | null) | Media;
+                  /**
+                   * Optional label shown below the preview. Defaults to the file name.
+                   */
+                  label?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            columns?: ('2' | '3' | '4') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'documentPreview';
+          }
+        | {
+            articles: (number | Article)[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'articleReference';
+          }
       )[]
     | null;
   meta?: {
@@ -3116,251 +4218,6 @@ export interface ContentBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "HeadingBlock".
- */
-export interface HeadingBlock {
-  text: string;
-  level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
-  /**
-   * Override the visual size independently of the semantic level.
-   */
-  sizeOverride?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
-  alignment?: ('left' | 'center' | 'right') | null;
-  style?: ('none' | 'underline' | 'leftBorder') | null;
-  /**
-   * Color of the underline or left border.
-   */
-  accentColor?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  marginBottom?: ('none' | 'sm' | 'default' | 'lg') | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'heading';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "MediaBlock".
- */
-export interface MediaBlock {
-  mediaType?: ('upload' | 'embed') | null;
-  media?: (number | null) | Media;
-  /**
-   * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
-   */
-  embedUrl?: string | null;
-  /**
-   * Custom display width. Leave empty for full width.
-   */
-  width?: number | null;
-  alignment?: ('left' | 'center' | 'right') | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'mediaBlock';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TableBlock".
- */
-export interface TableBlock {
-  tableBackgroundColor?:
-    | (
-        | 'none'
-        | 'primary'
-        | 'primaryLight'
-        | 'secondary'
-        | 'dark'
-        | 'lightGray'
-        | 'white'
-        | 'red'
-        | 'green'
-        | 'blue'
-        | 'purple'
-        | 'pink'
-        | 'yellow'
-        | 'cyan'
-        | 'orange'
-        | 'custom'
-      )
-    | null;
-  /**
-   * Applied to all cells unless overridden by row or cell
-   */
-  tablePadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
-  /**
-   * Applied to all rows unless overridden per row
-   */
-  tableRowHeight?:
-    | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
-    | null;
-  /**
-   * Default: middle. Overridden per cell.
-   */
-  tableVerticalAlign?: ('top' | 'middle' | 'bottom') | null;
-  /**
-   * Default: left. Overridden per cell.
-   */
-  tableHorizontalAlign?: ('left' | 'center' | 'right') | null;
-  tableCustomBackgroundColor?: string | null;
-  tableOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
-  tableBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
-  tableBorderTop?: boolean | null;
-  tableBorderBottom?: boolean | null;
-  tableBorderLeft?: boolean | null;
-  tableBorderRight?: boolean | null;
-  cellBorderColor?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
-  cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
-  cellBorderTop?: boolean | null;
-  cellBorderBottom?: boolean | null;
-  cellBorderLeft?: boolean | null;
-  cellBorderRight?: boolean | null;
-  /**
-   * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
-   */
-  columnWidths?: string | null;
-  headerRow?: boolean | null;
-  headerBackgroundColor?:
-    | (
-        | 'none'
-        | 'primary'
-        | 'primaryLight'
-        | 'secondary'
-        | 'dark'
-        | 'lightGray'
-        | 'white'
-        | 'red'
-        | 'green'
-        | 'blue'
-        | 'purple'
-        | 'pink'
-        | 'yellow'
-        | 'cyan'
-        | 'orange'
-        | 'custom'
-      )
-    | null;
-  headerCustomBackgroundColor?: string | null;
-  stripedRows?: boolean | null;
-  enableSorting?: boolean | null;
-  /**
-   * Column index to sort by initially (0 = first column)
-   */
-  initialSortField?: number | null;
-  sortDirection?: ('asc' | 'desc') | null;
-  rows?:
-    | {
-        /**
-         * Renders as bold header (th) cells
-         */
-        isSectionHeader?: boolean | null;
-        rowBackgroundColor?:
-          | (
-              | 'none'
-              | 'primary'
-              | 'primaryLight'
-              | 'secondary'
-              | 'dark'
-              | 'lightGray'
-              | 'white'
-              | 'red'
-              | 'green'
-              | 'blue'
-              | 'purple'
-              | 'pink'
-              | 'yellow'
-              | 'cyan'
-              | 'orange'
-              | 'custom'
-            )
-          | null;
-        rowOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
-        /**
-         * Enter a hex color code (e.g. #FF5733)
-         */
-        customBackgroundColor?: string | null;
-        /**
-         * Leave empty to inherit table padding
-         */
-        rowPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
-        rowHeight?:
-          | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
-          | null;
-        rowBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
-        rowBorderTop?: boolean | null;
-        rowBorderBottom?: boolean | null;
-        rowBorderLeft?: boolean | null;
-        rowBorderRight?: boolean | null;
-        cells?:
-          | {
-              content?: {
-                root: {
-                  type: string;
-                  children: {
-                    type: any;
-                    version: number;
-                    [k: string]: unknown;
-                  }[];
-                  direction: ('ltr' | 'rtl') | null;
-                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                  indent: number;
-                  version: number;
-                };
-                [k: string]: unknown;
-              } | null;
-              colSpan?: number | null;
-              rowSpan?: number | null;
-              /**
-               * Default: middle
-               */
-              verticalAlign?: ('top' | 'middle' | 'bottom') | null;
-              /**
-               * Default: left
-               */
-              horizontalAlign?: ('left' | 'center' | 'right') | null;
-              backgroundColor?:
-                | (
-                    | 'none'
-                    | 'primary'
-                    | 'primaryLight'
-                    | 'secondary'
-                    | 'dark'
-                    | 'lightGray'
-                    | 'white'
-                    | 'red'
-                    | 'green'
-                    | 'blue'
-                    | 'purple'
-                    | 'pink'
-                    | 'yellow'
-                    | 'cyan'
-                    | 'orange'
-                    | 'custom'
-                  )
-                | null;
-              /**
-               * Leave empty to inherit row/table padding
-               */
-              cellPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
-              /**
-               * Enter a hex color code (e.g. #FF5733)
-               */
-              customBackgroundColor?: string | null;
-              cellOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
-              cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
-              cellOutlineBorderTop?: boolean | null;
-              cellOutlineBorderBottom?: boolean | null;
-              cellOutlineBorderLeft?: boolean | null;
-              cellOutlineBorderRight?: boolean | null;
-              id?: string | null;
-            }[]
-          | null;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'table';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "GalleryBlock".
  */
 export interface GalleryBlock {
@@ -3381,225 +4238,6 @@ export interface GalleryBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ButtonLinkBlock".
- */
-export interface ButtonLinkBlock {
-  text: string;
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  size?: ('full' | 'auto') | null;
-  align?: ('left' | 'center' | 'right') | null;
-  link?: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'articles';
-          value: number | Article;
-        } | null);
-    url?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'buttonLink';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "BannerBlock".
- */
-export interface BannerBlock {
-  style:
-    | 'info'
-    | 'warning'
-    | 'error'
-    | 'success'
-    | 'dark'
-    | 'primary'
-    | 'primaryLight'
-    | 'secondary'
-    | 'outline'
-    | 'outlinePrimary';
-  content: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'banner';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "PageLinksBlock".
- */
-export interface PageLinksBlock {
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  size?: ('xs' | 'small' | 'medium' | 'large') | null;
-  items?:
-    | {
-        label: string;
-        icon?:
-          | (
-              | 'users'
-              | 'user'
-              | 'handshake'
-              | 'heart'
-              | 'accessibility'
-              | 'graduationCap'
-              | 'bookOpen'
-              | 'flask'
-              | 'microscope'
-              | 'brain'
-              | 'atom'
-              | 'library'
-              | 'monitor'
-              | 'code'
-              | 'server'
-              | 'wifi'
-              | 'cpu'
-              | 'database'
-              | 'shield'
-              | 'mail'
-              | 'phone'
-              | 'messageCircle'
-              | 'megaphone'
-              | 'globe'
-              | 'trophy'
-              | 'award'
-              | 'star'
-              | 'target'
-              | 'trendingUp'
-              | 'chartBar'
-              | 'calendar'
-              | 'clock'
-              | 'mapPin'
-              | 'building'
-              | 'briefcase'
-              | 'lightbulb'
-              | 'palette'
-              | 'puzzle'
-              | 'settings'
-              | 'link'
-              | 'externalLink'
-              | 'download'
-              | 'file'
-              | 'image'
-              | 'camera'
-              | 'video'
-            )
-          | null;
-        link?: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'articles';
-                value: number | Article;
-              } | null);
-          url?: string | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'pageLinks';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "MapBlock".
- */
-export interface MapBlock {
-  /**
-   * e.g. 48.7313 for TUKE
-   */
-  latitude: number;
-  /**
-   * e.g. 21.2453 for TUKE
-   */
-  longitude: number;
-  /**
-   * 1 = world view, 16 = street level, 21 = max zoom
-   */
-  zoom?: number | null;
-  mapType?: ('roadmap' | 'satellite') | null;
-  /**
-   * Text shown on the map marker and used as iframe title (optional)
-   */
-  markerLabel?: string | null;
-  /**
-   * Google Maps place search (e.g. "FEI TUKE Košice"). When set, shows place card with name, address, and rating. Overrides coordinates.
-   */
-  placeQuery?: string | null;
-  /**
-   * Custom display width. Leave empty for full width.
-   */
-  width?: number | null;
-  /**
-   * Map height in pixels (300-1000)
-   */
-  height?: number | null;
-  alignment?: ('left' | 'center' | 'right') | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'map';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "DocumentPreviewBlock".
- */
-export interface DocumentPreviewBlock {
-  documents?:
-    | {
-        /**
-         * Upload the PDF document
-         */
-        file: number | Media;
-        /**
-         * Upload a screenshot/image of the first page. If empty, a generic PDF icon will be shown.
-         */
-        preview?: (number | null) | Media;
-        /**
-         * Optional label shown below the preview. Defaults to the file name.
-         */
-        label?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  columns?: ('2' | '3' | '4') | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'documentPreview';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ArticleReferenceBlock".
- */
-export interface ArticleReferenceBlock {
-  articles: (number | Article)[];
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'articleReference';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact-categories".
  */
 export interface ContactCategory {
@@ -3612,167 +4250,6 @@ export interface ContactCategory {
   slug: string;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CallToActionBlock".
- */
-export interface CallToActionBlock {
-  heading: string;
-  description?: string | null;
-  /**
-   * Color of the left border and bottom line.
-   */
-  accentColor?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  links?:
-    | {
-        link: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'articles';
-                value: number | Article;
-              } | null);
-          url?: string | null;
-          label: string;
-          /**
-           * Choose how the link should be rendered.
-           */
-          appearance?: ('default' | 'outline') | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'cta';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FeatureCardBlock".
- */
-export interface FeatureCardBlock {
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  imagePosition?: ('left' | 'right') | null;
-  image: number | Media;
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  enableLink?: boolean | null;
-  link?: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'articles';
-          value: number | Article;
-        } | null);
-    url?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'featureCard';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LogoGridBlock".
- */
-export interface LogoGridBlock {
-  columns?: ('3' | '4' | '5' | '6' | '7' | '8') | null;
-  grayscale?: boolean | null;
-  showDescriptions?: boolean | null;
-  items?:
-    | {
-        image: number | Media;
-        description?: string | null;
-        enableLink?: boolean | null;
-        /**
-         * Logo will be clickable
-         */
-        link?: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'articles';
-                value: number | Article;
-              } | null);
-          url?: string | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'logoGrid';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "BarListBlock".
- */
-export interface BarListBlock {
-  items?:
-    | {
-        label: string;
-        width: number;
-        /**
-         * 0% = darkest shade, 50% = primary color, 100% = lightest shade
-         */
-        lightness: number;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'barList';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TestimonialBlock".
- */
-export interface TestimonialBlock {
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  columns?: ('1' | '2') | null;
-  items?:
-    | {
-        /**
-         * Optional photo. A placeholder will be shown if empty.
-         */
-        avatar?: (number | null) | Media;
-        name: string;
-        subtitle?: string | null;
-        quote?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'testimonial';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3806,384 +4283,6 @@ export interface ContainerBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'container';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "NoticeCardBlock".
- */
-export interface NoticeCardBlock {
-  variant?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  cards?:
-    | {
-        /**
-         * Circular image. If empty, icon will be used instead.
-         */
-        image?: (number | null) | Media;
-        /**
-         * Icon shown in gold circle when no image is set.
-         */
-        icon?:
-          | (
-              | 'users'
-              | 'user'
-              | 'handshake'
-              | 'heart'
-              | 'accessibility'
-              | 'graduationCap'
-              | 'bookOpen'
-              | 'flask'
-              | 'microscope'
-              | 'brain'
-              | 'atom'
-              | 'library'
-              | 'monitor'
-              | 'code'
-              | 'server'
-              | 'wifi'
-              | 'cpu'
-              | 'database'
-              | 'shield'
-              | 'mail'
-              | 'phone'
-              | 'messageCircle'
-              | 'megaphone'
-              | 'globe'
-              | 'trophy'
-              | 'award'
-              | 'star'
-              | 'target'
-              | 'trendingUp'
-              | 'chartBar'
-              | 'calendar'
-              | 'clock'
-              | 'mapPin'
-              | 'building'
-              | 'briefcase'
-              | 'lightbulb'
-              | 'palette'
-              | 'puzzle'
-              | 'settings'
-              | 'link'
-              | 'externalLink'
-              | 'download'
-              | 'file'
-              | 'image'
-              | 'camera'
-              | 'video'
-            )
-          | null;
-        title: string;
-        content?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        enableLink?: boolean | null;
-        link?: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'articles';
-                value: number | Article;
-              } | null);
-          url?: string | null;
-          label: string;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'noticeCard';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LinkCardBlock".
- */
-export interface LinkCardBlock {
-  /**
-   * With image: styles the text panel. Without image: styles the whole card.
-   */
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  title: string;
-  description?: string | null;
-  /**
-   * Photo for the card. If empty, the card uses a dark background with the icon.
-   */
-  image?: (number | null) | Media;
-  /**
-   * Icon shown when no image is set. Displayed on dark background.
-   */
-  icon?:
-    | (
-        | 'users'
-        | 'user'
-        | 'handshake'
-        | 'heart'
-        | 'accessibility'
-        | 'graduationCap'
-        | 'bookOpen'
-        | 'flask'
-        | 'microscope'
-        | 'brain'
-        | 'atom'
-        | 'library'
-        | 'monitor'
-        | 'code'
-        | 'server'
-        | 'wifi'
-        | 'cpu'
-        | 'database'
-        | 'shield'
-        | 'mail'
-        | 'phone'
-        | 'messageCircle'
-        | 'megaphone'
-        | 'globe'
-        | 'trophy'
-        | 'award'
-        | 'star'
-        | 'target'
-        | 'trendingUp'
-        | 'chartBar'
-        | 'calendar'
-        | 'clock'
-        | 'mapPin'
-        | 'building'
-        | 'briefcase'
-        | 'lightbulb'
-        | 'palette'
-        | 'puzzle'
-        | 'settings'
-        | 'link'
-        | 'externalLink'
-        | 'download'
-        | 'file'
-        | 'image'
-        | 'camera'
-        | 'video'
-      )
-    | null;
-  link?: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'articles';
-          value: number | Article;
-        } | null);
-    url?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'linkCard';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "IconCardBlock".
- */
-export interface IconCardBlock {
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  icon:
-    | 'users'
-    | 'user'
-    | 'handshake'
-    | 'heart'
-    | 'accessibility'
-    | 'graduationCap'
-    | 'bookOpen'
-    | 'flask'
-    | 'microscope'
-    | 'brain'
-    | 'atom'
-    | 'library'
-    | 'monitor'
-    | 'code'
-    | 'server'
-    | 'wifi'
-    | 'cpu'
-    | 'database'
-    | 'shield'
-    | 'mail'
-    | 'phone'
-    | 'messageCircle'
-    | 'megaphone'
-    | 'globe'
-    | 'trophy'
-    | 'award'
-    | 'star'
-    | 'target'
-    | 'trendingUp'
-    | 'chartBar'
-    | 'calendar'
-    | 'clock'
-    | 'mapPin'
-    | 'building'
-    | 'briefcase'
-    | 'lightbulb'
-    | 'palette'
-    | 'puzzle'
-    | 'settings'
-    | 'link'
-    | 'externalLink'
-    | 'download'
-    | 'file'
-    | 'image'
-    | 'camera'
-    | 'video';
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'iconCard';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "EventListBlock".
- */
-export interface EventListBlock {
-  /**
-   * Optional heading shown above the event list. Creates an anchor for side navigation.
-   */
-  heading?: string | null;
-  showMonthHeadings?: boolean | null;
-  events?:
-    | {
-        date: string;
-        title: string;
-        description?: string | null;
-        enableLink?: boolean | null;
-        link?: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'articles';
-                value: number | Article;
-              } | null);
-          url?: string | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'eventList';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ImageLinkBlock".
- */
-export interface ImageLinkBlock {
-  image: number | Media;
-  title: string;
-  link?: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'articles';
-          value: number | Article;
-        } | null);
-    url?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'imageLink';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ImageTextBlock".
- */
-export interface ImageTextBlock {
-  image: number | Media;
-  imagePosition?: ('left' | 'right') | null;
-  /**
-   * Minimum width of the image column in percent (10-80%).
-   */
-  imageMinWidth?: number | null;
-  /**
-   * Fixed width. Leave empty for auto.
-   */
-  imageWidth?: number | null;
-  /**
-   * Fixed height. Leave empty for auto.
-   */
-  imageHeight?: number | null;
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'imageText';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TimelineBlock".
- */
-export interface TimelineBlock {
-  items?:
-    | {
-        label: string;
-        dotStyle?: ('dark' | 'primary' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'timeline';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4227,32 +4326,6 @@ export interface ArticleCategory {
   slug: string;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FormBlock".
- */
-export interface FormBlock {
-  form: number | Form;
-  enableIntro?: boolean | null;
-  introContent?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'formBlock';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4430,123 +4503,6 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LatestArticlesBlock".
- */
-export interface LatestArticlesBlock {
-  cardStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  heading: string;
-  viewAllLabel?: string | null;
-  viewAllUrl?: string | null;
-  /**
-   * Show latest articles from this category
-   */
-  category: number | ArticleCategory;
-  limit?: number | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'latestArticles';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "StatsBlock".
- */
-export interface StatsBlock {
-  heading: string;
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  width?: ('full' | 'contained') | null;
-  alignment?: ('spread' | 'center' | 'left' | 'right' | 'even') | null;
-  /**
-   * Space between stat items.
-   */
-  gap?: ('sp-sm' | 'sp-md' | 'sp-lg' | 'sp-xl' | 'section' | 'section-lg') | null;
-  items: {
-    iconType?: ('upload' | 'icon') | null;
-    /**
-     * SVG or small image displayed in the circle.
-     */
-    iconImage?: (number | null) | Media;
-    icon?:
-      | (
-          | 'users'
-          | 'user'
-          | 'handshake'
-          | 'heart'
-          | 'accessibility'
-          | 'graduationCap'
-          | 'bookOpen'
-          | 'flask'
-          | 'microscope'
-          | 'brain'
-          | 'atom'
-          | 'library'
-          | 'monitor'
-          | 'code'
-          | 'server'
-          | 'wifi'
-          | 'cpu'
-          | 'database'
-          | 'shield'
-          | 'mail'
-          | 'phone'
-          | 'messageCircle'
-          | 'megaphone'
-          | 'globe'
-          | 'trophy'
-          | 'award'
-          | 'star'
-          | 'target'
-          | 'trendingUp'
-          | 'chartBar'
-          | 'calendar'
-          | 'clock'
-          | 'mapPin'
-          | 'building'
-          | 'briefcase'
-          | 'lightbulb'
-          | 'palette'
-          | 'puzzle'
-          | 'settings'
-          | 'link'
-          | 'externalLink'
-          | 'download'
-          | 'file'
-          | 'image'
-          | 'camera'
-          | 'video'
-        )
-      | null;
-    /**
-     * The stat number/value, e.g. "15 350", "42"
-     */
-    value: string;
-    /**
-     * Short text below the number, e.g. "students already earned a degree"
-     */
-    description: string;
-    id?: string | null;
-  }[];
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'statsBlock';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "QuickLinksBlock".
- */
-export interface QuickLinksBlock {
-  title: string;
-  url: string;
-  variant: 'image' | 'text';
-  image?: (number | null) | Media;
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  description?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'quickLinks';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "SectionBlock".
  */
 export interface SectionBlock {
@@ -4610,91 +4566,6 @@ export interface SubjectListingBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'subjectListing';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CompactCardBlock".
- */
-export interface CompactCardBlock {
-  image?: (number | null) | Media;
-  title: string;
-  description?: string | null;
-  link?: {
-    type?: ('reference' | 'custom') | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'articles';
-          value: number | Article;
-        } | null);
-    url?: string | null;
-    newTab?: boolean | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'compactCard';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "IconBlockBlock".
- */
-export interface IconBlockBlock {
-  icon:
-    | 'users'
-    | 'user'
-    | 'handshake'
-    | 'heart'
-    | 'accessibility'
-    | 'graduationCap'
-    | 'bookOpen'
-    | 'flask'
-    | 'microscope'
-    | 'brain'
-    | 'atom'
-    | 'library'
-    | 'monitor'
-    | 'code'
-    | 'server'
-    | 'wifi'
-    | 'cpu'
-    | 'database'
-    | 'shield'
-    | 'mail'
-    | 'phone'
-    | 'messageCircle'
-    | 'megaphone'
-    | 'globe'
-    | 'trophy'
-    | 'award'
-    | 'star'
-    | 'target'
-    | 'trendingUp'
-    | 'chartBar'
-    | 'calendar'
-    | 'clock'
-    | 'mapPin'
-    | 'building'
-    | 'briefcase'
-    | 'lightbulb'
-    | 'palette'
-    | 'puzzle'
-    | 'settings'
-    | 'link'
-    | 'externalLink'
-    | 'download'
-    | 'file'
-    | 'image'
-    | 'camera'
-    | 'video';
-  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  shape?: ('none' | 'circle' | 'square' | 'rounded' | 'diamond' | 'hexagon') | null;
-  size?: ('xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'iconBlock';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -7808,22 +7679,276 @@ export interface InlineIconBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ImageBlock".
+ * via the `definition` "ArticleReferenceBlock".
  */
-export interface ImageBlock {
-  image: number | Media;
-  /**
-   * Custom display width. Leave empty for original size.
-   */
-  width?: number | null;
-  /**
-   * Custom display height. Leave empty for original size.
-   */
-  height?: number | null;
-  alignment?: ('left' | 'center' | 'right') | null;
+export interface ArticleReferenceBlock {
+  articles: (number | Article)[];
   id?: string | null;
   blockName?: string | null;
-  blockType: 'image';
+  blockType: 'articleReference';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BannerBlock".
+ */
+export interface BannerBlock {
+  style:
+    | 'info'
+    | 'warning'
+    | 'error'
+    | 'success'
+    | 'dark'
+    | 'primary'
+    | 'primaryLight'
+    | 'secondary'
+    | 'outline'
+    | 'outlinePrimary';
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'banner';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BarListBlock".
+ */
+export interface BarListBlock {
+  items?:
+    | {
+        label: string;
+        width: number;
+        /**
+         * 0% = darkest shade, 50% = primary color, 100% = lightest shade
+         */
+        lightness: number;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'barList';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ButtonLinkBlock".
+ */
+export interface ButtonLinkBlock {
+  text: string;
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  size?: ('full' | 'auto') | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'articles';
+          value: number | Article;
+        } | null);
+    url?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'buttonLink';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CallToActionBlock".
+ */
+export interface CallToActionBlock {
+  heading: string;
+  description?: string | null;
+  /**
+   * Color of the left border and bottom line.
+   */
+  accentColor?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'cta';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompactCardBlock".
+ */
+export interface CompactCardBlock {
+  image?: (number | null) | Media;
+  title: string;
+  description?: string | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'articles';
+          value: number | Article;
+        } | null);
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'compactCard';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactReferenceBlock".
+ */
+export interface ContactReferenceBlock {
+  contacts: (number | Contact)[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contactReference';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DocumentPreviewBlock".
+ */
+export interface DocumentPreviewBlock {
+  documents?:
+    | {
+        /**
+         * Upload the PDF document
+         */
+        file: number | Media;
+        /**
+         * Upload a screenshot/image of the first page. If empty, a generic PDF icon will be shown.
+         */
+        preview?: (number | null) | Media;
+        /**
+         * Optional label shown below the preview. Defaults to the file name.
+         */
+        label?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  columns?: ('2' | '3' | '4') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'documentPreview';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EventListBlock".
+ */
+export interface EventListBlock {
+  /**
+   * Optional heading shown above the event list. Creates an anchor for side navigation.
+   */
+  heading?: string | null;
+  showMonthHeadings?: boolean | null;
+  events?:
+    | {
+        date: string;
+        title: string;
+        description?: string | null;
+        enableLink?: boolean | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'eventList';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeatureCardBlock".
+ */
+export interface FeatureCardBlock {
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  imagePosition?: ('left' | 'right') | null;
+  image: number | Media;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  enableLink?: boolean | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'articles';
+          value: number | Article;
+        } | null);
+    url?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'featureCard';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -7896,13 +8021,710 @@ export interface FileLinkBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ContactReferenceBlock".
+ * via the `definition` "FormBlock".
  */
-export interface ContactReferenceBlock {
-  contacts: (number | Contact)[];
+export interface FormBlock {
+  form: number | Form;
+  enableIntro?: boolean | null;
+  introContent?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'contactReference';
+  blockType: 'formBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeadingBlock".
+ */
+export interface HeadingBlock {
+  text: string;
+  level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+  /**
+   * Override the visual size independently of the semantic level.
+   */
+  sizeOverride?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+  alignment?: ('left' | 'center' | 'right') | null;
+  style?: ('none' | 'underline' | 'leftBorder') | null;
+  /**
+   * Color of the underline or left border.
+   */
+  accentColor?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  marginBottom?: ('none' | 'sm' | 'default' | 'lg') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'heading';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IconBlockBlock".
+ */
+export interface IconBlockBlock {
+  icon:
+    | 'users'
+    | 'user'
+    | 'handshake'
+    | 'heart'
+    | 'accessibility'
+    | 'graduationCap'
+    | 'bookOpen'
+    | 'flask'
+    | 'microscope'
+    | 'brain'
+    | 'atom'
+    | 'library'
+    | 'monitor'
+    | 'code'
+    | 'server'
+    | 'wifi'
+    | 'cpu'
+    | 'database'
+    | 'shield'
+    | 'mail'
+    | 'phone'
+    | 'messageCircle'
+    | 'megaphone'
+    | 'globe'
+    | 'trophy'
+    | 'award'
+    | 'star'
+    | 'target'
+    | 'trendingUp'
+    | 'chartBar'
+    | 'calendar'
+    | 'clock'
+    | 'mapPin'
+    | 'building'
+    | 'briefcase'
+    | 'lightbulb'
+    | 'palette'
+    | 'puzzle'
+    | 'settings'
+    | 'link'
+    | 'externalLink'
+    | 'download'
+    | 'file'
+    | 'image'
+    | 'camera'
+    | 'video';
+  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  shape?: ('none' | 'circle' | 'square' | 'rounded' | 'diamond' | 'hexagon') | null;
+  size?: ('xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'iconBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IconCardBlock".
+ */
+export interface IconCardBlock {
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  icon:
+    | 'users'
+    | 'user'
+    | 'handshake'
+    | 'heart'
+    | 'accessibility'
+    | 'graduationCap'
+    | 'bookOpen'
+    | 'flask'
+    | 'microscope'
+    | 'brain'
+    | 'atom'
+    | 'library'
+    | 'monitor'
+    | 'code'
+    | 'server'
+    | 'wifi'
+    | 'cpu'
+    | 'database'
+    | 'shield'
+    | 'mail'
+    | 'phone'
+    | 'messageCircle'
+    | 'megaphone'
+    | 'globe'
+    | 'trophy'
+    | 'award'
+    | 'star'
+    | 'target'
+    | 'trendingUp'
+    | 'chartBar'
+    | 'calendar'
+    | 'clock'
+    | 'mapPin'
+    | 'building'
+    | 'briefcase'
+    | 'lightbulb'
+    | 'palette'
+    | 'puzzle'
+    | 'settings'
+    | 'link'
+    | 'externalLink'
+    | 'download'
+    | 'file'
+    | 'image'
+    | 'camera'
+    | 'video';
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'iconCard';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageBlock".
+ */
+export interface ImageBlock {
+  image: number | Media;
+  /**
+   * Custom display width. Leave empty for original size.
+   */
+  width?: number | null;
+  /**
+   * Custom display height. Leave empty for original size.
+   */
+  height?: number | null;
+  alignment?: ('left' | 'center' | 'right') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'image';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageLinkBlock".
+ */
+export interface ImageLinkBlock {
+  image: number | Media;
+  title: string;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'articles';
+          value: number | Article;
+        } | null);
+    url?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageLink';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LatestArticlesBlock".
+ */
+export interface LatestArticlesBlock {
+  cardStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  heading: string;
+  viewAllLabel?: string | null;
+  viewAllUrl?: string | null;
+  /**
+   * Show latest articles from this category
+   */
+  category: number | ArticleCategory;
+  limit?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'latestArticles';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LinkCardBlock".
+ */
+export interface LinkCardBlock {
+  /**
+   * With image: styles the text panel. Without image: styles the whole card.
+   */
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  title: string;
+  description?: string | null;
+  /**
+   * Photo for the card. If empty, the card uses a dark background with the icon.
+   */
+  image?: (number | null) | Media;
+  /**
+   * Icon shown when no image is set. Displayed on dark background.
+   */
+  icon?:
+    | (
+        | 'users'
+        | 'user'
+        | 'handshake'
+        | 'heart'
+        | 'accessibility'
+        | 'graduationCap'
+        | 'bookOpen'
+        | 'flask'
+        | 'microscope'
+        | 'brain'
+        | 'atom'
+        | 'library'
+        | 'monitor'
+        | 'code'
+        | 'server'
+        | 'wifi'
+        | 'cpu'
+        | 'database'
+        | 'shield'
+        | 'mail'
+        | 'phone'
+        | 'messageCircle'
+        | 'megaphone'
+        | 'globe'
+        | 'trophy'
+        | 'award'
+        | 'star'
+        | 'target'
+        | 'trendingUp'
+        | 'chartBar'
+        | 'calendar'
+        | 'clock'
+        | 'mapPin'
+        | 'building'
+        | 'briefcase'
+        | 'lightbulb'
+        | 'palette'
+        | 'puzzle'
+        | 'settings'
+        | 'link'
+        | 'externalLink'
+        | 'download'
+        | 'file'
+        | 'image'
+        | 'camera'
+        | 'video'
+      )
+    | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'articles';
+          value: number | Article;
+        } | null);
+    url?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'linkCard';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LogoGridBlock".
+ */
+export interface LogoGridBlock {
+  columns?: ('3' | '4' | '5' | '6' | '7' | '8') | null;
+  grayscale?: boolean | null;
+  showDescriptions?: boolean | null;
+  items?:
+    | {
+        image: number | Media;
+        description?: string | null;
+        enableLink?: boolean | null;
+        /**
+         * Logo will be clickable
+         */
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'logoGrid';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MapBlock".
+ */
+export interface MapBlock {
+  /**
+   * e.g. 48.7313 for TUKE
+   */
+  latitude: number;
+  /**
+   * e.g. 21.2453 for TUKE
+   */
+  longitude: number;
+  /**
+   * 1 = world view, 16 = street level, 21 = max zoom
+   */
+  zoom?: number | null;
+  mapType?: ('roadmap' | 'satellite') | null;
+  /**
+   * Text shown on the map marker and used as iframe title (optional)
+   */
+  markerLabel?: string | null;
+  /**
+   * Google Maps place search (e.g. "FEI TUKE Košice"). When set, shows place card with name, address, and rating. Overrides coordinates.
+   */
+  placeQuery?: string | null;
+  /**
+   * Custom display width. Leave empty for full width.
+   */
+  width?: number | null;
+  /**
+   * Map height in pixels (300-1000)
+   */
+  height?: number | null;
+  alignment?: ('left' | 'center' | 'right') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'map';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MediaBlock".
+ */
+export interface MediaBlock {
+  mediaType?: ('upload' | 'embed') | null;
+  media?: (number | null) | Media;
+  /**
+   * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
+   */
+  embedUrl?: string | null;
+  /**
+   * Custom display width. Leave empty for full width.
+   */
+  width?: number | null;
+  alignment?: ('left' | 'center' | 'right') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'mediaBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "NoticeCardBlock".
+ */
+export interface NoticeCardBlock {
+  variant?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  cards?:
+    | {
+        /**
+         * Circular image. If empty, icon will be used instead.
+         */
+        image?: (number | null) | Media;
+        /**
+         * Icon shown in gold circle when no image is set.
+         */
+        icon?:
+          | (
+              | 'users'
+              | 'user'
+              | 'handshake'
+              | 'heart'
+              | 'accessibility'
+              | 'graduationCap'
+              | 'bookOpen'
+              | 'flask'
+              | 'microscope'
+              | 'brain'
+              | 'atom'
+              | 'library'
+              | 'monitor'
+              | 'code'
+              | 'server'
+              | 'wifi'
+              | 'cpu'
+              | 'database'
+              | 'shield'
+              | 'mail'
+              | 'phone'
+              | 'messageCircle'
+              | 'megaphone'
+              | 'globe'
+              | 'trophy'
+              | 'award'
+              | 'star'
+              | 'target'
+              | 'trendingUp'
+              | 'chartBar'
+              | 'calendar'
+              | 'clock'
+              | 'mapPin'
+              | 'building'
+              | 'briefcase'
+              | 'lightbulb'
+              | 'palette'
+              | 'puzzle'
+              | 'settings'
+              | 'link'
+              | 'externalLink'
+              | 'download'
+              | 'file'
+              | 'image'
+              | 'camera'
+              | 'video'
+            )
+          | null;
+        title: string;
+        content?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        enableLink?: boolean | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+          label: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'noticeCard';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PageLinksBlock".
+ */
+export interface PageLinksBlock {
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  size?: ('xs' | 'small' | 'medium' | 'large') | null;
+  items?:
+    | {
+        label: string;
+        icon?:
+          | (
+              | 'users'
+              | 'user'
+              | 'handshake'
+              | 'heart'
+              | 'accessibility'
+              | 'graduationCap'
+              | 'bookOpen'
+              | 'flask'
+              | 'microscope'
+              | 'brain'
+              | 'atom'
+              | 'library'
+              | 'monitor'
+              | 'code'
+              | 'server'
+              | 'wifi'
+              | 'cpu'
+              | 'database'
+              | 'shield'
+              | 'mail'
+              | 'phone'
+              | 'messageCircle'
+              | 'megaphone'
+              | 'globe'
+              | 'trophy'
+              | 'award'
+              | 'star'
+              | 'target'
+              | 'trendingUp'
+              | 'chartBar'
+              | 'calendar'
+              | 'clock'
+              | 'mapPin'
+              | 'building'
+              | 'briefcase'
+              | 'lightbulb'
+              | 'palette'
+              | 'puzzle'
+              | 'settings'
+              | 'link'
+              | 'externalLink'
+              | 'download'
+              | 'file'
+              | 'image'
+              | 'camera'
+              | 'video'
+            )
+          | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'pageLinks';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuickLinksBlock".
+ */
+export interface QuickLinksBlock {
+  title: string;
+  url: string;
+  variant: 'image' | 'text';
+  image?: (number | null) | Media;
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  description?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'quickLinks';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatsBlock".
+ */
+export interface StatsBlock {
+  heading: string;
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  width?: ('full' | 'contained') | null;
+  alignment?: ('spread' | 'center' | 'left' | 'right' | 'even') | null;
+  /**
+   * Space between stat items.
+   */
+  gap?: ('sp-sm' | 'sp-md' | 'sp-lg' | 'sp-xl' | 'section' | 'section-lg') | null;
+  items: {
+    iconType?: ('upload' | 'icon') | null;
+    /**
+     * SVG or small image displayed in the circle.
+     */
+    iconImage?: (number | null) | Media;
+    icon?:
+      | (
+          | 'users'
+          | 'user'
+          | 'handshake'
+          | 'heart'
+          | 'accessibility'
+          | 'graduationCap'
+          | 'bookOpen'
+          | 'flask'
+          | 'microscope'
+          | 'brain'
+          | 'atom'
+          | 'library'
+          | 'monitor'
+          | 'code'
+          | 'server'
+          | 'wifi'
+          | 'cpu'
+          | 'database'
+          | 'shield'
+          | 'mail'
+          | 'phone'
+          | 'messageCircle'
+          | 'megaphone'
+          | 'globe'
+          | 'trophy'
+          | 'award'
+          | 'star'
+          | 'target'
+          | 'trendingUp'
+          | 'chartBar'
+          | 'calendar'
+          | 'clock'
+          | 'mapPin'
+          | 'building'
+          | 'briefcase'
+          | 'lightbulb'
+          | 'palette'
+          | 'puzzle'
+          | 'settings'
+          | 'link'
+          | 'externalLink'
+          | 'download'
+          | 'file'
+          | 'image'
+          | 'camera'
+          | 'video'
+        )
+      | null;
+    /**
+     * The stat number/value, e.g. "15 350", "42"
+     */
+    value: string;
+    /**
+     * Short text below the number, e.g. "students already earned a degree"
+     */
+    description: string;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'statsBlock';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -7913,6 +8735,248 @@ export interface SubjectReferenceBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'subjectReference';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TableBlock".
+ */
+export interface TableBlock {
+  tableBackgroundColor?:
+    | (
+        | 'none'
+        | 'primary'
+        | 'primaryLight'
+        | 'secondary'
+        | 'dark'
+        | 'lightGray'
+        | 'white'
+        | 'red'
+        | 'green'
+        | 'blue'
+        | 'purple'
+        | 'pink'
+        | 'yellow'
+        | 'cyan'
+        | 'orange'
+        | 'custom'
+      )
+    | null;
+  /**
+   * Applied to all cells unless overridden by row or cell
+   */
+  tablePadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+  /**
+   * Applied to all rows unless overridden per row
+   */
+  tableRowHeight?:
+    | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
+    | null;
+  /**
+   * Default: middle. Overridden per cell.
+   */
+  tableVerticalAlign?: ('top' | 'middle' | 'bottom') | null;
+  /**
+   * Default: left. Overridden per cell.
+   */
+  tableHorizontalAlign?: ('left' | 'center' | 'right') | null;
+  tableCustomBackgroundColor?: string | null;
+  tableOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+  tableBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+  tableBorderTop?: boolean | null;
+  tableBorderBottom?: boolean | null;
+  tableBorderLeft?: boolean | null;
+  tableBorderRight?: boolean | null;
+  cellBorderColor?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+  cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+  cellBorderTop?: boolean | null;
+  cellBorderBottom?: boolean | null;
+  cellBorderLeft?: boolean | null;
+  cellBorderRight?: boolean | null;
+  /**
+   * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
+   */
+  columnWidths?: string | null;
+  headerRow?: boolean | null;
+  headerBackgroundColor?:
+    | (
+        | 'none'
+        | 'primary'
+        | 'primaryLight'
+        | 'secondary'
+        | 'dark'
+        | 'lightGray'
+        | 'white'
+        | 'red'
+        | 'green'
+        | 'blue'
+        | 'purple'
+        | 'pink'
+        | 'yellow'
+        | 'cyan'
+        | 'orange'
+        | 'custom'
+      )
+    | null;
+  headerCustomBackgroundColor?: string | null;
+  stripedRows?: boolean | null;
+  enableSorting?: boolean | null;
+  /**
+   * Column index to sort by initially (0 = first column)
+   */
+  initialSortField?: number | null;
+  sortDirection?: ('asc' | 'desc') | null;
+  rows?:
+    | {
+        /**
+         * Renders as bold header (th) cells
+         */
+        isSectionHeader?: boolean | null;
+        rowBackgroundColor?:
+          | (
+              | 'none'
+              | 'primary'
+              | 'primaryLight'
+              | 'secondary'
+              | 'dark'
+              | 'lightGray'
+              | 'white'
+              | 'red'
+              | 'green'
+              | 'blue'
+              | 'purple'
+              | 'pink'
+              | 'yellow'
+              | 'cyan'
+              | 'orange'
+              | 'custom'
+            )
+          | null;
+        rowOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+        /**
+         * Enter a hex color code (e.g. #FF5733)
+         */
+        customBackgroundColor?: string | null;
+        /**
+         * Leave empty to inherit table padding
+         */
+        rowPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+        rowHeight?:
+          | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
+          | null;
+        rowBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+        rowBorderTop?: boolean | null;
+        rowBorderBottom?: boolean | null;
+        rowBorderLeft?: boolean | null;
+        rowBorderRight?: boolean | null;
+        cells?:
+          | {
+              content?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              colSpan?: number | null;
+              rowSpan?: number | null;
+              /**
+               * Default: middle
+               */
+              verticalAlign?: ('top' | 'middle' | 'bottom') | null;
+              /**
+               * Default: left
+               */
+              horizontalAlign?: ('left' | 'center' | 'right') | null;
+              backgroundColor?:
+                | (
+                    | 'none'
+                    | 'primary'
+                    | 'primaryLight'
+                    | 'secondary'
+                    | 'dark'
+                    | 'lightGray'
+                    | 'white'
+                    | 'red'
+                    | 'green'
+                    | 'blue'
+                    | 'purple'
+                    | 'pink'
+                    | 'yellow'
+                    | 'cyan'
+                    | 'orange'
+                    | 'custom'
+                  )
+                | null;
+              /**
+               * Leave empty to inherit row/table padding
+               */
+              cellPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+              /**
+               * Enter a hex color code (e.g. #FF5733)
+               */
+              customBackgroundColor?: string | null;
+              cellOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+              cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+              cellOutlineBorderTop?: boolean | null;
+              cellOutlineBorderBottom?: boolean | null;
+              cellOutlineBorderLeft?: boolean | null;
+              cellOutlineBorderRight?: boolean | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'table';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TestimonialBlock".
+ */
+export interface TestimonialBlock {
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  columns?: ('1' | '2') | null;
+  items?:
+    | {
+        /**
+         * Optional photo. A placeholder will be shown if empty.
+         */
+        avatar?: (number | null) | Media;
+        name: string;
+        subtitle?: string | null;
+        quote?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'testimonial';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TimelineBlock".
+ */
+export interface TimelineBlock {
+  items?:
+    | {
+        label: string;
+        dotStyle?: ('dark' | 'primary' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'timeline';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -7943,6 +9007,44 @@ export interface CollapsibleBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'collapsible';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageTextBlock".
+ */
+export interface ImageTextBlock {
+  image: number | Media;
+  imagePosition?: ('left' | 'right') | null;
+  /**
+   * Minimum width of the image column in percent (10-80%).
+   */
+  imageMinWidth?: number | null;
+  /**
+   * Fixed width. Leave empty for auto.
+   */
+  imageWidth?: number | null;
+  /**
+   * Fixed height. Leave empty for auto.
+   */
+  imageHeight?: number | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageText';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

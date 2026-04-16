@@ -1,10 +1,6 @@
 import type { Block } from 'payload'
 
 import { createBlockEditor } from '@/fields/blockLexical'
-import { FileLink } from '@/blocks/FileLink/config'
-import { Image } from '@/blocks/Image/config'
-import { ContactReference } from '@/blocks/ContactReference/config'
-import { SubjectReference } from '@/blocks/SubjectReference/config'
 import { styleOptionsNoNone } from '@/utilities/blockStyles'
 
 export const Collapsible: Block = {
@@ -48,10 +44,9 @@ export const Collapsible: Block = {
       type: 'richText',
       localized: true,
       label: { en: 'Content', sk: 'Obsah' },
-      // Does NOT include Collapsible itself (prevents recursion)
       editor: createBlockEditor({
         headings: ['h3', 'h4'],
-        inlineBlocks: [Image, FileLink, ContactReference, SubjectReference],
+        nestedEditor: true,
       }),
     },
   ],

@@ -1,14 +1,10 @@
 import type { Block, SelectField } from 'payload'
 import { createBlockEditor } from '@/fields/blockLexical'
-import { Image } from '@/blocks/Image/config'
-import { FileLink } from '@/blocks/FileLink/config'
-import { ContactReference } from '@/blocks/ContactReference/config'
-import { SubjectReference } from '@/blocks/SubjectReference/config'
 
 const cellEditor = createBlockEditor({
   headings: [],
   exclude: ['horizontalRule', 'relationship'],
-  inlineBlocks: [Image, FileLink, ContactReference, SubjectReference],
+  noInlineBlocks: true,
 })
 
 /* ── Shared option arrays ── */

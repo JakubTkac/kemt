@@ -2,7 +2,7 @@ import type { Block } from 'payload'
 
 import { link } from '@/fields/link'
 import { iconField } from '@/fields/iconField'
-import { blockLexical } from '@/fields/blockLexical'
+import { createBlockEditor } from '@/fields/blockLexical'
 import { styleOptions } from '@/utilities/blockStyles'
 
 export const NoticeCard: Block = {
@@ -65,7 +65,7 @@ export const NoticeCard: Block = {
           type: 'richText',
           label: { en: 'Content', sk: 'Obsah' },
           localized: true,
-          editor: blockLexical,
+          editor: createBlockEditor({ noInlineBlocks: true }),
         },
         {
           name: 'enableLink',

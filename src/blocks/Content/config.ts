@@ -1,11 +1,6 @@
 import type { Block, Field } from 'payload'
 
 import { createBlockEditor } from '@/fields/blockLexical'
-import { FileLink } from '@/blocks/FileLink/config'
-import { Collapsible } from '@/blocks/Collapsible/config'
-import { ContactReference } from '@/blocks/ContactReference/config'
-import { SubjectReference } from '@/blocks/SubjectReference/config'
-import { Image } from '@/blocks/Image/config'
 import { styleOptions } from '@/utilities/blockStyles'
 
 const columnFields: Field[] = [
@@ -44,9 +39,7 @@ const columnFields: Field[] = [
     name: 'richText',
     type: 'richText',
     localized: true,
-    editor: createBlockEditor({
-      inlineBlocks: [Image, FileLink, Collapsible, ContactReference, SubjectReference],
-    }),
+    editor: createBlockEditor(),
     label: false,
   },
 ]

@@ -1,11 +1,6 @@
 import type { Block } from 'payload'
 
 import { createBlockEditor } from '@/fields/blockLexical'
-import { FileLink } from '@/blocks/FileLink/config'
-import { Collapsible } from '@/blocks/Collapsible/config'
-import { ContactReference } from '@/blocks/ContactReference/config'
-import { SubjectReference } from '@/blocks/SubjectReference/config'
-import { Image } from '@/blocks/Image/config'
 import { styleOptions } from '@/utilities/blockStyles'
 
 export const Section: Block = {
@@ -37,9 +32,7 @@ export const Section: Block = {
       type: 'richText',
       localized: true,
       label: { en: 'Content', sk: 'Obsah' },
-      editor: createBlockEditor({
-        inlineBlocks: [Image, FileLink, Collapsible, ContactReference, SubjectReference],
-      }),
+      editor: createBlockEditor(),
     },
   ],
 }

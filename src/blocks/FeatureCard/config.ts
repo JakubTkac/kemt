@@ -1,7 +1,7 @@
 import type { Block } from 'payload'
 
 import { link } from '@/fields/link'
-import { blockLexical } from '@/fields/blockLexical'
+import { createBlockEditor } from '@/fields/blockLexical'
 import { styleOptionsNoNone } from '@/utilities/blockStyles'
 
 export const FeatureCard: Block = {
@@ -43,7 +43,7 @@ export const FeatureCard: Block = {
       type: 'richText',
       label: { en: 'Content', sk: 'Obsah' },
       localized: true,
-      editor: blockLexical,
+      editor: createBlockEditor({ noInlineBlocks: true }),
     },
     {
       name: 'enableLink',

@@ -81,7 +81,7 @@ export const ImageText: Block = {
       type: 'richText',
       label: { en: 'Content', sk: 'Obsah' },
       localized: true,
-      editor: createBlockEditor(),
+      editor: createBlockEditor({ nestedEditor: true }),
     },
   ],
 }

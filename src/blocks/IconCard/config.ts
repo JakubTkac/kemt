@@ -1,7 +1,7 @@
 import type { Block } from 'payload'
 
 import { iconField } from '@/fields/iconField'
-import { blockLexical } from '@/fields/blockLexical'
+import { createBlockEditor } from '@/fields/blockLexical'
 import { styleOptionsNoNone } from '@/utilities/blockStyles'
 
 export const IconCard: Block = {
@@ -27,7 +27,7 @@ export const IconCard: Block = {
       type: 'richText',
       label: { en: 'Content', sk: 'Obsah' },
       localized: true,
-      editor: blockLexical,
+      editor: createBlockEditor({ noInlineBlocks: true }),
     },
   ],
 }
