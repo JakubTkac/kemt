@@ -119,193 +119,256 @@ export async function POST(req: NextRequest) {
   }
   const titleCache = new Map<string, string>()
 
-  // ── 1. Search _rels tables ──
-  // These store: polymorphic relationships, block relationships, hasMany relationships
-  // Two types: collection-level (pages_rels) and block-level (pages_blocks_cta_rels)
-  // Block-level _rels have parent_id → block table row, not the page. Need to join through.
-  try {
-    const relsTablesResult = await db.execute(sql`
-      SELECT table_name FROM information_schema.columns
-      WHERE column_name = ${refColumn} AND table_schema = 'public'
-      AND table_name LIKE '%_rels'
-    `)
-
-    for (const { table_name } of (relsTablesResult.rows || []) as { table_name: string }[]) {
-      if (table_name.startsWith('_')) continue // skip version tables
-      const slug = tableToSlug(table_name)
-      if (shouldSkip(slug)) continue
-
-      const collectionTable = collection.replace(/-/g, '_')
-
-      // Detect block-level _rels: pattern like pages_blocks_cta_rels
-      const blockMatch = table_name.match(/^(.+?)_blocks_(.+?)_rels$/)
-
-      if (blockMatch) {
-        // Block-level rels: join through the block table to get the actual document ID
-        const blockTable = table_name.replace(/_rels$/, '') // e.g. pages_blocks_button_link
-        const isSelfCollection = blockMatch[1] === collectionTable
-        const selfExclude = isSelfCollection ? ` AND b."_parent_id" NOT IN (${idsStr})` : ''
-
-        try {
-          const rows = await db.execute(
-            sql.raw(
-              `SELECT DISTINCT b."_parent_id" as doc_id, r."path" FROM "${table_name}" r JOIN "${blockTable}" b ON b."id" = r."parent_id" WHERE r."${refColumn}" IN (${idsStr})${selfExclude} LIMIT 50`,
-            ),
-          )
-          for (const row of (rows.rows || []) as { doc_id: number; path: string }[]) {
-            // Mark as block-verified (SQL join confirms it's live, skip path verification)
-            await addRef(slug, row.doc_id, `block:${blockMatch[2]}.${row.path || 'reference'}`)
-          }
-        } catch {
-          /* skip */
-        }
-      } else {
-        // Collection-level rels: parent_id IS the document ID
-        const isSelfRels = table_name === `${collectionTable}_rels`
-        const selfExclude = isSelfRels ? ` AND "parent_id" NOT IN (${idsStr})` : ''
-
-        try {
-          const rows = await db.execute(
-            sql.raw(
-              `SELECT DISTINCT "parent_id", "path" FROM "${table_name}" WHERE "${refColumn}" IN (${idsStr})${selfExclude} LIMIT 50`,
-            ),
-          )
-          for (const row of (rows.rows || []) as { parent_id: number; path: string }[]) {
-            await addRef(slug, row.parent_id, row.path || table_name)
-          }
-        } catch {
-          /* skip */
-        }
-      }
+  // FK lookup cache: tableName → table that its _parent_id references (null if no FK).
+  // Used to walk arbitrarily-deep block nesting back to the root collection table
+  // (e.g., page → section → contactReference inline block).
+  const parentTableCache = new Map<string, string | null>()
+  const getParentTable = async (tbl: string): Promise<string | null> => {
+    if (parentTableCache.has(tbl)) return parentTableCache.get(tbl)!
+    try {
+      const r = await db.execute(
+        sql.raw(
+          `SELECT ccu.table_name AS p
+           FROM information_schema.table_constraints tc
+           JOIN information_schema.key_column_usage kcu ON kcu.constraint_name = tc.constraint_name AND kcu.table_schema = tc.table_schema
+           JOIN information_schema.constraint_column_usage ccu ON ccu.constraint_name = tc.constraint_name AND ccu.table_schema = tc.table_schema
+           WHERE tc.constraint_type = 'FOREIGN KEY'
+             AND tc.table_schema = 'public'
+             AND tc.table_name = '${tbl}'
+             AND kcu.column_name = '_parent_id'
+           LIMIT 1`,
+        ),
+      )
+      const p = (r.rows?.[0] as { p?: string })?.p ?? null
+      parentTableCache.set(tbl, p)
+      return p
+    } catch {
+      parentTableCache.set(tbl, null)
+      return null
     }
-  } catch {
-    /* skip */
   }
 
-  // ── 2. Search direct FK columns ──
-  // These store: upload fields, hasOne relationships (e.g., hero_image_id, category_id)
-  try {
-    const fkTablesResult = await db.execute(sql`
-      SELECT table_name FROM information_schema.columns
-      WHERE column_name = ${refColumn} AND table_schema = 'public'
-      AND table_name NOT LIKE '%_rels'
-    `)
+  // Walks the FK chain from a starting table up to the root collection table.
+  // Returns: the chain of intermediate tables to JOIN, plus the root table.
+  // Each chain[i] is JOINed via: t{i+1}.id = t{i}._parent_id.
+  // The root's id is the document ID we want.
+  async function walkToRoot(start: string): Promise<{ chain: string[]; root: string }> {
+    const chain: string[] = []
+    let current = start
+    let safety = 0
+    while (safety++ < 10) {
+      const parent = await getParentTable(current)
+      if (!parent) break
+      chain.push(parent)
+      current = parent
+    }
+    return { chain, root: current }
+  }
 
-    for (const { table_name } of (fkTablesResult.rows || []) as { table_name: string }[]) {
-      const collectionTable = collection.replace(/-/g, '_')
-      if (table_name === collectionTable) continue // skip self
-      if (table_name.startsWith('_')) continue // skip version tables
-      const fkSlug = tableToSlug(table_name)
-      if (shouldSkip(fkSlug)) continue
+  // Like getParentTable but follows the `parent_id` FK (used by _rels tables)
+  // instead of `_parent_id` (used by regular sub-tables).
+  const parentIdTargetCache = new Map<string, string | null>()
+  async function getParentIdTarget(tbl: string): Promise<string | null> {
+    if (parentIdTargetCache.has(tbl)) return parentIdTargetCache.get(tbl)!
+    try {
+      const r = await db.execute(
+        sql.raw(
+          `SELECT ccu.table_name AS p
+           FROM information_schema.table_constraints tc
+           JOIN information_schema.key_column_usage kcu ON kcu.constraint_name = tc.constraint_name AND kcu.table_schema = tc.table_schema
+           JOIN information_schema.constraint_column_usage ccu ON ccu.constraint_name = tc.constraint_name AND ccu.table_schema = tc.table_schema
+           WHERE tc.constraint_type = 'FOREIGN KEY'
+             AND tc.table_schema = 'public'
+             AND tc.table_name = '${tbl}'
+             AND kcu.column_name = 'parent_id'
+           LIMIT 1`,
+        ),
+      )
+      const p = (r.rows?.[0] as { p?: string })?.p ?? null
+      parentIdTargetCache.set(tbl, p)
+      return p
+    } catch {
+      parentIdTargetCache.set(tbl, null)
+      return null
+    }
+  }
+
+  // ── 1+2. Search ALL FK columns referencing this collection ──
+  // Find every column anywhere in the schema whose foreign key points to
+  // <collection>.id, then walk each up to the root collection table.
+  // This catches: direct upload fields (image_id, hero_image_id), single
+  // relationships (category_id), polymorphic _rels (media_id), block-level
+  // and inline-block _rels — regardless of column naming.
+  try {
+    const collectionTable = collection.replace(/-/g, '_')
+
+    const fkColsResult = await db.execute(
+      sql.raw(
+        `SELECT kcu.table_name, kcu.column_name
+         FROM information_schema.table_constraints tc
+         JOIN information_schema.key_column_usage kcu ON kcu.constraint_name = tc.constraint_name AND kcu.table_schema = tc.table_schema
+         JOIN information_schema.constraint_column_usage ccu ON ccu.constraint_name = tc.constraint_name AND ccu.table_schema = tc.table_schema
+         WHERE tc.constraint_type = 'FOREIGN KEY'
+           AND tc.table_schema = 'public'
+           AND ccu.table_name = '${collectionTable}'
+           AND ccu.column_name = 'id'`,
+      ),
+    )
+
+    const fkCols = (fkColsResult.rows || []) as { table_name: string; column_name: string }[]
+    debugErrors.push(
+      `Layer 1+2: ${fkCols.length} FK columns reference ${collectionTable}.id: ${fkCols.map((c) => `${c.table_name}.${c.column_name}`).join(', ')}`,
+    )
+
+    for (const { table_name, column_name } of fkCols) {
+      if (table_name.startsWith('_')) continue // version tables
+      if (table_name === collectionTable && column_name === 'id') continue // self
+      // Structural FKs — these point UP the parent chain, NOT references TO the collection
+      if (column_name === '_parent_id' || column_name === 'parent_id') continue
+
+      const isRels = table_name.endsWith('_rels')
+
+      let startTable: string
+      let initialJoin = ''
+      if (isRels) {
+        const parentTarget = await getParentIdTarget(table_name)
+        if (!parentTarget) continue
+        startTable = parentTarget
+        initialJoin = ` JOIN "${table_name}" r ON r."parent_id" = t0."id"`
+      } else {
+        startTable = table_name
+      }
+
+      const { chain, root } = await walkToRoot(startTable)
+      if (shouldSkip(root.replace(/_/g, '-'))) continue
+
+      const lastAlias = chain.length > 0 ? `t${chain.length}` : 't0'
+      const docIdExpr = `${lastAlias}."id"`
+      const isSelfCollection = root === collectionTable
+      const selfExclude = isSelfCollection ? ` AND ${docIdExpr} NOT IN (${idsStr})` : ''
+
+      // For _rels, also fetch r.path for friendly field display
+      const selectExtra = isRels ? `, r."path" AS path` : ''
+      let q = `SELECT DISTINCT ${docIdExpr} AS doc_id${selectExtra} FROM "${startTable}" t0` + initialJoin
+      for (let j = 0; j < chain.length; j++) {
+        q += ` JOIN "${chain[j]}" t${j + 1} ON t${j + 1}."id" = t${j}."_parent_id"`
+      }
+      const whereCol = isRels ? `r."${column_name}"` : `t0."${column_name}"`
+      q += ` WHERE ${whereCol} IN (${idsStr})${selfExclude} LIMIT 50`
 
       try {
-        // Tables might be the collection itself or a block/array sub-table
-        // Sub-tables have _parent_id pointing to the parent, main tables have id
-        const hasParentId = await db.execute(
-          sql.raw(
-            `SELECT 1 FROM information_schema.columns WHERE table_name = '${table_name}' AND column_name = '_parent_id' AND table_schema = 'public' LIMIT 1`,
-          ),
-        )
-
-        if (hasParentId.rows?.length) {
-          // Sub-table (block or array) — trace back to root collection
-          const rows = await db.execute(
-            sql.raw(
-              `SELECT DISTINCT "_parent_id" FROM "${table_name}" WHERE "${refColumn}" IN (${idsStr}) LIMIT 50`,
-            ),
+        const rows = await db.execute(sql.raw(q))
+        if (rows.rows?.length) {
+          debugErrors.push(
+            `HIT: ${table_name}.${column_name} → ${rows.rows.length} rows (root=${root})`,
           )
-          const sourceSlug = tableToSlug(table_name)
-          for (const row of (rows.rows || []) as { _parent_id: number }[]) {
-            await addRef(sourceSlug, row._parent_id, refColumn)
-          }
-        } else {
-          // Main collection table — id is the document ID
-          const rows = await db.execute(
-            sql.raw(
-              `SELECT "id" FROM "${table_name}" WHERE "${refColumn}" IN (${idsStr}) LIMIT 50`,
-            ),
-          )
-          const sourceSlug = table_name.replace(/_/g, '-')
-          for (const row of (rows.rows || []) as { id: number }[]) {
-            await addRef(sourceSlug, row.id, refColumn)
-          }
         }
-      } catch {
-        /* skip */
+        const rootSlug = root.replace(/_/g, '-')
+        for (const row of (rows.rows || []) as { doc_id: number; path?: string }[]) {
+          // Build a user-friendly field label:
+          //   _rels with path: "layout.3.contacts" (use path column directly)
+          //   direct FK on a block table: "block:image.image" (derive from table)
+          //   else: fallback to "table.column"
+          let label: string
+          if (isRels && row.path) {
+            label = row.path
+          } else if (table_name.includes('_blocks_')) {
+            const blockName = table_name.replace(/^.+_blocks_/, '')
+            const fieldName = column_name.replace(/_id$/, '')
+            label = `block:${blockName}.${fieldName}`
+          } else {
+            label = `${table_name}.${column_name}`
+          }
+          await addRef(rootSlug, row.doc_id, label)
+        }
+      } catch (e) {
+        debugErrors.push(`Query error for ${table_name}.${column_name}: ${(e as Error).message}`)
       }
     }
-  } catch {
-    /* skip */
+  } catch (e) {
+    debugErrors.push(`Layer 1+2 schema error: ${(e as Error).message}`)
   }
 
   // ── 3. Search Lexical rich text JSONB ──
-  // Lexical link nodes have shape: { type: "link", fields: { linkType: "internal",
-  //   doc: { relationTo, value } } } — value can be number or string depending on adapter.
-  // Use jsonb_path_exists with JSONPath wildcard to match anywhere in the document tree,
-  // which avoids LIKE pitfalls (key order, whitespace, escaping).
+  // Two structures to find inside JSONB:
+  //   A) Lexical link/relationship nodes: { fields: { doc: { relationTo, value } } }
+  //      or directly { relationTo, value } — handled by relationship-shape JSONPath
+  //   B) Lexical inline blocks (BlocksFeature): { type: "block", fields: { blockType, <field>: <id|[ids]> } }
+  //      Inline block relationships are stored ONLY in JSONB (no _rels table).
+  //      We enumerate registered inline blocks and build a JSONPath for each
+  //      block whose schema has a relationship/upload field referencing this collection.
   try {
+    // Enumerate inline block fields that reference this collection
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const inlineBlocks = (await import('@/fields/inlineBlocksRegistry')).getRegisteredInlineBlocks()
+    const inlineMatches: Array<{ blockSlug: string; fieldName: string }> = []
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    function walkFields(fields: any[], blockSlug: string) {
+      for (const field of fields) {
+        if (field.type === 'relationship' || field.type === 'upload') {
+          const rt = field.relationTo
+          const matches = Array.isArray(rt) ? rt.includes(collection) : rt === collection
+          if (matches) inlineMatches.push({ blockSlug, fieldName: field.name })
+        }
+      }
+    }
+    for (const block of inlineBlocks) {
+      walkFields((block.fields || []) as unknown[] as never[], block.slug)
+    }
+    debugErrors.push(
+      `Layer 3 inline matches: ${inlineMatches.map((m) => `${m.blockSlug}.${m.fieldName}`).join(', ') || '(none)'}`,
+    )
+
     const jsonbResult = await db.execute(sql`
       SELECT table_name, column_name FROM information_schema.columns
       WHERE data_type = 'jsonb' AND table_schema = 'public'
     `)
-
     const allRows = (jsonbResult.rows || []) as { table_name: string; column_name: string }[]
-    // Filter version tables (start with _) in JS — avoids SQL LIKE escape pitfalls
     const jsonbRows = allRows.filter((r) => !r.table_name.startsWith('_'))
     debugErrors.push(
       `Layer 3: ${allRows.length} total JSONB cols, ${jsonbRows.length} after filter`,
     )
 
+    // Build the JSONPath WHERE clause: combine relationship-shape AND inline-block-shape filters
+    const idVariants = numericIds
+      .map((id) => `@.value == ${id} || @.value == "${id}"`)
+      .join(' || ')
+    const relationshipPath = `$.** ? (@.relationTo == "${collection}" && (${idVariants}))`
+
+    // Inline block JSONPaths: one per (blockSlug, fieldName) pair.
+    // Match any "fields" object with the matching blockType AND the relationship value.
+    const inlineIdChecks = numericIds.flatMap((id) => [id, `"${id}"`])
+    const inlinePaths = inlineMatches.map(({ blockSlug, fieldName }) => {
+      // Check single value, array element, polymorphic { value }, polymorphic array { value }
+      const valueChecks = inlineIdChecks
+        .map(
+          (v) =>
+            `@.${fieldName} == ${v} || @.${fieldName}[*] == ${v} || @.${fieldName}.value == ${v} || @.${fieldName}[*].value == ${v}`,
+        )
+        .join(' || ')
+      return `$.**.fields ? (@.blockType == "${blockSlug}" && (${valueChecks}))`
+    })
+
+    const allPaths = [relationshipPath, ...inlinePaths]
+
     for (const { table_name, column_name } of jsonbRows) {
       const rtSlug = tableToSlug(table_name)
       if (shouldSkip(rtSlug)) continue
 
-      // Build dynamic JOIN chain from sub-table back to root collection table.
-      // Sub-table _parent_id always points one level up. Walk until we hit the root.
-      const chain: string[] = []
-      let walk = table_name.replace(/_locales$/, '')
-      const rootTable = walk.split('_blocks_')[0]
-
-      // Sub-table: needs join chain. Push first parent (de-localized) if different.
-      if (walk !== table_name) chain.push(walk)
-
-      let safety = 0
-      while (walk !== rootTable && safety++ < 8) {
-        const lastUnderscore = walk.lastIndexOf('_')
-        if (lastUnderscore <= 0) break
-        const candidate = walk.substring(0, lastUnderscore)
-        if (candidate === rootTable) break
-        try {
-          const exists = await db.execute(
-            sql.raw(
-              `SELECT 1 FROM information_schema.columns WHERE table_name = '${candidate}' AND column_name = '_parent_id' AND table_schema = 'public' LIMIT 1`,
-            ),
-          )
-          if (exists.rows?.length) chain.push(candidate)
-        } catch {
-          /* skip */
-        }
-        walk = candidate
-      }
-
-      // For root tables (no chain), the table's own id IS the doc ID
+      const { chain, root: rootTable } = await walkToRoot(table_name)
       const lastAlias = chain.length > 0 ? `t${chain.length}` : 't0'
-      const docIdExpr = chain.length > 0 ? `${lastAlias}."_parent_id"` : `t0."id"`
+      const docIdExpr = `${lastAlias}."id"`
 
       let joinSql = `SELECT DISTINCT ${docIdExpr} AS doc_id FROM "${table_name}" t0`
       for (let j = 0; j < chain.length; j++) {
-        const prevAlias = `t${j}`
-        const alias = `t${j + 1}`
-        joinSql += ` JOIN "${chain[j]}" ${alias} ON ${alias}."id" = ${prevAlias}."_parent_id"`
+        joinSql += ` JOIN "${chain[j]}" t${j + 1} ON t${j + 1}."id" = t${j}."_parent_id"`
       }
 
-      // JSONPath: any node anywhere where relationTo matches AND value matches (num or str)
-      const idVariants = numericIds
-        .map((id) => `@.value == ${id} || @.value == "${id}"`)
-        .join(' || ')
-      const jsonPath = `$.** ? (@.relationTo == "${collection}" && (${idVariants}))`
-
-      joinSql += ` WHERE jsonb_path_exists(t0."${column_name}", '${jsonPath}') LIMIT 30`
+      // OR all the JSONPath checks together with separate jsonb_path_exists calls
+      const whereOr = allPaths
+        .map((p) => `jsonb_path_exists(t0."${column_name}", '${p}')`)
+        .join(' OR ')
+      joinSql += ` WHERE (${whereOr}) LIMIT 30`
 
       try {
         const rows = await db.execute(sql.raw(joinSql))
@@ -327,83 +390,44 @@ export async function POST(req: NextRequest) {
   }
 
   // ── 4. Verify references are not stale ──
-  // Payload's Drizzle adapter can leave orphaned _rels rows after block edits.
-  // Walk the actual document path to confirm the reference still exists.
   const verified: Ref[] = []
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const docObjCache = new Map<string, any>()
 
+  // Trust SQL hits — only filter out refs whose parent document no longer exists.
+  // Walking Payload's _rels.path against the doc structure is unreliable: paths use
+  // field names and array indices that don't always map back cleanly, especially
+  // after block reorders or schema edits. The SQL JOIN already proved the row exists.
+  const docExistsCache = new Map<string, boolean>()
   for (const ref of refs) {
     if (ref.isGlobal) {
       verified.push(ref)
       continue
     }
-
-    // Refs from direct FK columns, block-level joins, or JSONB search are always valid
-    if (
-      !ref.sourceField.includes('.') ||
-      ref.sourceField.startsWith('block:') ||
-      ref.sourceField.includes('rich text')
-    ) {
-      verified.push(ref)
-      continue
-    }
-
-    // For _rels path entries, traverse the document to verify the path exists
     const cacheKey = `${ref.sourceSlug}:${ref.docId}`
-    let doc = docObjCache.get(cacheKey)
-
-    if (doc === undefined) {
+    let exists = docExistsCache.get(cacheKey)
+    if (exists === undefined) {
       try {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        doc = await payload.findByID({
+        await payload.findByID({
           collection: ref.sourceSlug as any,
           id: ref.docId as number,
           depth: 0,
+          select: { id: true },
         })
-        docObjCache.set(cacheKey, doc)
+        exists = true
       } catch {
-        verified.push(ref)
-        continue
+        exists = false
       }
+      docExistsCache.set(cacheKey, exists)
     }
-
-    // Walk the path: "layout.14.items.2.link.reference" → doc.layout[14].items[2].link.reference
-    const pathParts = ref.sourceField.split('.')
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let current: any = doc
-    let valid = true
-    for (const part of pathParts) {
-      if (current == null) {
-        valid = false
-        break
-      }
-      if (Array.isArray(current)) {
-        const idx = parseInt(part, 10)
-        if (isNaN(idx) || idx >= current.length) {
-          valid = false
-          break
-        }
-        current = current[idx]
-      } else if (typeof current === 'object') {
-        current = current[part]
-      } else {
-        valid = false
-        break
-      }
+    if (exists) {
+      verified.push(ref)
+    } else {
+      debugErrors.push(`Skipped: ${ref.sourceSlug}#${ref.docId} dosn't exist`)
     }
-
-    // Check if the resolved value matches one of our target IDs
-    if (valid && current != null) {
-      const val = typeof current === 'object' ? current.value : current
-      if (numericIds.includes(Number(val))) {
-        verified.push(ref)
-        continue
-      }
-    }
-
-    // Path didn't resolve — stale entry, skip it
   }
 
-  return NextResponse.json({ refs: verified, ...(debugErrors.length > 0 && { debug: debugErrors }) })
+  return NextResponse.json({
+    refs: verified,
+    ...(debugErrors.length > 0 && { debug: debugErrors }),
+  })
 }
