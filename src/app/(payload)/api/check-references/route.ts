@@ -12,10 +12,31 @@ interface Ref {
   isGlobal?: boolean
 }
 
+// Cache for collection config lookups
+function getCollectionLabel(
+  config: { collections: { slug: string; labels?: { singular?: unknown } }[] },
+  slug: string,
+): string {
+  const col = config.collections.find((c) => c.slug === slug)
+  if (!col?.labels?.singular) return slug
+  return typeof col.labels.singular === 'string' ? col.labels.singular : slug
+}
+
+// Derive parent collection slug from a table name
+function tableToSlug(tableName: string): string {
+  return tableName
+    .replace(/_rels$/, '')
+    .replace(/_blocks_.*/, '')
+    .replace(/_locales$/, '')
+    .replace(/_/g, '-')
+}
+
 /**
  * Generic reference checker.
- * Searches all _rels tables in the database for references to the given collection + IDs.
- * This catches everything: top-level fields, block-internal fields, array fields, etc.
+ * Searches 3 storage layers in PostgreSQL:
+ * 1. _rels tables (polymorphic relationships, block relationships)
+ * 2. Direct FK columns (uploads, hasOne relationships)
+ * 3. Lexical rich text JSONB (internal links in rich text content)
  */
 export async function POST(req: NextRequest) {
   const body = await req.json()
@@ -29,89 +50,159 @@ export async function POST(req: NextRequest) {
   const db = payload.db?.drizzle
   if (!db) return NextResponse.json({ refs: [] })
 
+  const config = payload.config
   const refs: Ref[] = []
   const seenDocs = new Set<string>()
+  const numericIds = ids.map(Number).filter(Boolean)
+  const idsStr = numericIds.join(',')
 
-  // The column that references our collection is named {collection_slug}_id
-  // with hyphens replaced by underscores
+  if (!idsStr) return NextResponse.json({ refs: [] })
+
+  // Column name that references our collection: {slug_with_underscores}_id
   const refColumn = `${collection.replace(/-/g, '_')}_id`
 
-  // Find all tables that have this column (= all _rels tables referencing this collection)
-  const tablesResult = await db.execute(sql`
-    SELECT table_name
-    FROM information_schema.columns
-    WHERE column_name = ${refColumn}
-    AND table_schema = 'public'
-  `)
+  // Skip auto-generated / internal collections
+  const skipSlugs = new Set([
+    'search', 'search-results', 'search_results',
+    'payload-locked-documents', 'payload_locked_documents',
+    'payload-preferences', 'payload_preferences',
+    'payload-migrations', 'payload_migrations',
+    'redirects',
+  ])
+  const shouldSkip = (slug: string) => skipSlugs.has(slug) || skipSlugs.has(slug.replace(/-/g, '_'))
 
-  const tables = (tablesResult.rows || []) as { table_name: string }[]
-
-  for (const { table_name } of tables) {
-    // Skip the collection's own rels table (self-references)
-    const collectionTable = collection.replace(/-/g, '_')
-    if (table_name === `${collectionTable}_rels`) continue
-
-    // Query this rels table for our IDs
-    const idsPlaceholder = ids.map((id) => `${Number(id)}`).join(',')
-
+  // Helper: resolve a parent doc title
+  async function resolveTitle(slug: string, parentId: number): Promise<string> {
     try {
-      const rows = await db.execute(
-        sql.raw(`
-          SELECT DISTINCT "${refColumn}", "parent_id", "path"
-          FROM "${table_name}"
-          WHERE "${refColumn}" IN (${idsPlaceholder})
-          LIMIT 50
-        `),
-      )
-
-      if (!rows.rows?.length) continue
-
-      // Figure out which collection this rels table belongs to
-      // Pattern: {collection_slug}_rels or {collection_slug}_blocks_{block}_rels etc.
-      const sourceSlug = table_name.replace(/_rels$/, '').replace(/_blocks_.*/, '').replace(/_/g, '-')
-
-      // Find the collection config for a friendly label
-      const sourceCol = payload.config.collections.find((c) => c.slug === sourceSlug)
-      const sourceLabel = sourceCol?.labels?.singular
-        ? typeof sourceCol.labels.singular === 'string' ? sourceCol.labels.singular : sourceSlug
-        : sourceSlug
-
-      // Fetch document titles for the parent documents
-      for (const row of rows.rows as { parent_id: number; path: string }[]) {
-        const docKey = `${sourceSlug}:${row.parent_id}`
-        if (seenDocs.has(docKey)) continue
-        seenDocs.add(docKey)
-
-        let docTitle = `#${row.parent_id}`
-
-        if (sourceCol) {
-          try {
-            const doc = await payload.findByID({
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              collection: sourceSlug as any,
-              id: row.parent_id,
-              depth: 0,
-              select: { title: true, name: true, slug: true, filename: true },
-            })
-            const d = doc as unknown as Record<string, unknown>
-            docTitle = (d.title || d.name || d.filename || d.slug || `#${row.parent_id}`) as string
-          } catch {
-            // Keep the ID as fallback title
-          }
-        }
-
-        refs.push({
-          sourceCollection: sourceLabel,
-          sourceSlug,
-          sourceField: row.path || table_name.replace(`${sourceSlug.replace(/-/g, '_')}_`, ''),
-          docId: row.parent_id,
-          docTitle,
-        })
-      }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const doc = await payload.findByID({ collection: slug as any, id: parentId, depth: 0, select: { title: true, name: true, slug: true, filename: true } })
+      const d = doc as unknown as Record<string, unknown>
+      return (d.title || d.name || d.filename || d.slug || `#${parentId}`) as string
     } catch {
-      // Skip tables that fail (e.g., globals rels with different structure)
+      return `#${parentId}`
     }
   }
+
+  // Helper: add a ref if not seen
+  async function addRef(slug: string, parentId: number, field: string) {
+    const key = `${slug}:${parentId}`
+    if (seenDocs.has(key)) return
+    seenDocs.add(key)
+    refs.push({
+      sourceCollection: getCollectionLabel(config, slug),
+      sourceSlug: slug,
+      sourceField: field,
+      docId: parentId,
+      docTitle: await resolveTitle(slug, parentId),
+    })
+  }
+
+  // ── 1. Search _rels tables ──
+  // These store: polymorphic relationships, block relationships, hasMany relationships
+  try {
+    const relsTablesResult = await db.execute(sql`
+      SELECT table_name FROM information_schema.columns
+      WHERE column_name = ${refColumn} AND table_schema = 'public'
+      AND table_name LIKE '%_rels'
+    `)
+
+    for (const { table_name } of (relsTablesResult.rows || []) as { table_name: string }[]) {
+      if (table_name.startsWith('_')) continue // skip version tables
+      const slug = tableToSlug(table_name)
+      if (shouldSkip(slug)) continue
+
+      // For the collection's own _rels table, exclude rows where parent IS the checked doc (self-ref)
+      const collectionTable = collection.replace(/-/g, '_')
+      const isSelfRels = table_name === `${collectionTable}_rels`
+      const selfExclude = isSelfRels ? ` AND "parent_id" NOT IN (${idsStr})` : ''
+
+      try {
+        const rows = await db.execute(
+          sql.raw(`SELECT DISTINCT "parent_id", "path" FROM "${table_name}" WHERE "${refColumn}" IN (${idsStr})${selfExclude} LIMIT 50`),
+        )
+        for (const row of (rows.rows || []) as { parent_id: number; path: string }[]) {
+          await addRef(slug, row.parent_id, row.path || table_name)
+        }
+      } catch { /* skip */ }
+    }
+  } catch { /* skip */ }
+
+  // ── 2. Search direct FK columns ──
+  // These store: upload fields, hasOne relationships (e.g., hero_image_id, category_id)
+  try {
+    const fkTablesResult = await db.execute(sql`
+      SELECT table_name FROM information_schema.columns
+      WHERE column_name = ${refColumn} AND table_schema = 'public'
+      AND table_name NOT LIKE '%_rels'
+    `)
+
+    for (const { table_name } of (fkTablesResult.rows || []) as { table_name: string }[]) {
+      const collectionTable = collection.replace(/-/g, '_')
+      if (table_name === collectionTable) continue // skip self
+      if (table_name.startsWith('_')) continue // skip version tables
+      const fkSlug = tableToSlug(table_name)
+      if (shouldSkip(fkSlug)) continue
+
+      try {
+        // Tables might be the collection itself or a block/array sub-table
+        // Sub-tables have _parent_id pointing to the parent, main tables have id
+        const hasParentId = await db.execute(
+          sql.raw(`SELECT 1 FROM information_schema.columns WHERE table_name = '${table_name}' AND column_name = '_parent_id' AND table_schema = 'public' LIMIT 1`),
+        )
+
+        if (hasParentId.rows?.length) {
+          // Sub-table (block or array) — trace back to root collection
+          const rows = await db.execute(
+            sql.raw(`SELECT DISTINCT "_parent_id" FROM "${table_name}" WHERE "${refColumn}" IN (${idsStr}) LIMIT 50`),
+          )
+          const sourceSlug = tableToSlug(table_name)
+          for (const row of (rows.rows || []) as { _parent_id: number }[]) {
+            await addRef(sourceSlug, row._parent_id, refColumn)
+          }
+        } else {
+          // Main collection table — id is the document ID
+          const rows = await db.execute(
+            sql.raw(`SELECT "id" FROM "${table_name}" WHERE "${refColumn}" IN (${idsStr}) LIMIT 50`),
+          )
+          const sourceSlug = table_name.replace(/_/g, '-')
+          for (const row of (rows.rows || []) as { id: number }[]) {
+            await addRef(sourceSlug, row.id, refColumn)
+          }
+        }
+      } catch { /* skip */ }
+    }
+  } catch { /* skip */ }
+
+  // ── 3. Search Lexical rich text JSONB ──
+  // Internal links in rich text store: "doc":{"relationTo":"pages","value":123}
+  try {
+    // Find all JSONB columns in _locales tables (where rich text lives)
+    const jsonbResult = await db.execute(sql`
+      SELECT table_name, column_name FROM information_schema.columns
+      WHERE data_type = 'jsonb' AND table_schema = 'public'
+      AND table_name NOT LIKE '\_%'
+    `)
+
+    for (const { table_name, column_name } of (jsonbResult.rows || []) as { table_name: string; column_name: string }[]) {
+      const rtSlug = tableToSlug(table_name)
+      if (shouldSkip(rtSlug)) continue
+      try {
+        // Search for our collection + any of our IDs in the JSONB
+        // Pattern: "relationTo":"pages" near "value":123
+        for (const id of numericIds) {
+          const pattern = `%"relationTo":"${collection}"%"value":${id}%`
+          const rows = await db.execute(
+            sql.raw(`SELECT DISTINCT "_parent_id" FROM "${table_name}" WHERE "${column_name}"::text LIKE '${pattern}' LIMIT 20`),
+          )
+          if (!rows.rows?.length) continue
+          const sourceSlug = tableToSlug(table_name)
+          for (const row of (rows.rows || []) as { _parent_id: number }[]) {
+            await addRef(sourceSlug, row._parent_id, `${column_name} (rich text)`)
+          }
+        }
+      } catch { /* skip */ }
+    }
+  } catch { /* skip */ }
 
   return NextResponse.json({ refs })
 }
