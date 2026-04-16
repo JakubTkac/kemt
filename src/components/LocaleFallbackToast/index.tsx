@@ -1,11 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams, usePathname } from 'next/navigation'
 import { useUiTranslations } from '@/providers/UiTranslationContext'
 import { X } from 'lucide-react'
 
-export function LocaleFallbackToast() {
+function LocaleFallbackToastInner() {
   const searchParams = useSearchParams()
   const pathname = usePathname()
   const t = useUiTranslations()
@@ -45,5 +45,13 @@ export function LocaleFallbackToast() {
         <X className="w-4 h-4" />
       </button>
     </div>
+  )
+}
+
+export function LocaleFallbackToast() {
+  return (
+    <Suspense fallback={null}>
+      <LocaleFallbackToastInner />
+    </Suspense>
   )
 }
