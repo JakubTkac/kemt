@@ -54,7 +54,6 @@ export async function POST(req: NextRequest) {
   const config = payload.config
   const refs: Ref[] = []
   const seenDocs = new Set<string>()
-  const debugErrors: string[] = []
   const numericIds = ids.map(Number).filter(Boolean)
   const idsStr = numericIds.join(',')
 
@@ -219,9 +218,6 @@ export async function POST(req: NextRequest) {
     )
 
     const fkCols = (fkColsResult.rows || []) as { table_name: string; column_name: string }[]
-    debugErrors.push(
-      `Layer 1+2: ${fkCols.length} FK columns reference ${collectionTable}.id: ${fkCols.map((c) => `${c.table_name}.${c.column_name}`).join(', ')}`,
-    )
 
     for (const { table_name, column_name } of fkCols) {
       if (table_name.startsWith('_')) continue // version tables
@@ -261,11 +257,6 @@ export async function POST(req: NextRequest) {
 
       try {
         const rows = await db.execute(sql.raw(q))
-        if (rows.rows?.length) {
-          debugErrors.push(
-            `HIT: ${table_name}.${column_name} → ${rows.rows.length} rows (root=${root})`,
-          )
-        }
         const rootSlug = root.replace(/_/g, '-')
         for (const row of (rows.rows || []) as { doc_id: number; path?: string }[]) {
           // Build a user-friendly field label:
@@ -284,12 +275,12 @@ export async function POST(req: NextRequest) {
           }
           await addRef(rootSlug, row.doc_id, label)
         }
-      } catch (e) {
-        debugErrors.push(`Query error for ${table_name}.${column_name}: ${(e as Error).message}`)
+      } catch {
+        /* skip */
       }
     }
-  } catch (e) {
-    debugErrors.push(`Layer 1+2 schema error: ${(e as Error).message}`)
+  } catch {
+    /* skip */
   }
 
   // ── 3. Search Lexical rich text JSONB ──
@@ -318,9 +309,6 @@ export async function POST(req: NextRequest) {
     for (const block of inlineBlocks) {
       walkFields((block.fields || []) as unknown[] as never[], block.slug)
     }
-    debugErrors.push(
-      `Layer 3 inline matches: ${inlineMatches.map((m) => `${m.blockSlug}.${m.fieldName}`).join(', ') || '(none)'}`,
-    )
 
     const jsonbResult = await db.execute(sql`
       SELECT table_name, column_name FROM information_schema.columns
@@ -328,9 +316,6 @@ export async function POST(req: NextRequest) {
     `)
     const allRows = (jsonbResult.rows || []) as { table_name: string; column_name: string }[]
     const jsonbRows = allRows.filter((r) => !r.table_name.startsWith('_'))
-    debugErrors.push(
-      `Layer 3: ${allRows.length} total JSONB cols, ${jsonbRows.length} after filter`,
-    )
 
     // Build the JSONPath WHERE clause: combine relationship-shape AND inline-block-shape filters
     const idVariants = numericIds
@@ -383,18 +368,15 @@ export async function POST(req: NextRequest) {
         if (!rows.rows?.length) continue
 
         const sourceSlug = rootTable.replace(/_/g, '-')
-        debugErrors.push(`Layer 3 HIT: ${table_name}.${column_name} → ${rows.rows.length} rows`)
         for (const row of (rows.rows || []) as { doc_id: number; hits: number }[]) {
           await addRef(sourceSlug, row.doc_id, `rich text (${column_name})`, Number(row.hits) || 1)
         }
-      } catch (e) {
-        debugErrors.push(
-          `Layer 3 query error for ${table_name}.${column_name}: ${(e as Error).message}`,
-        )
+      } catch {
+        /* skip */
       }
     }
-  } catch (e) {
-    debugErrors.push(`Layer 3 schema query error: ${(e as Error).message}`)
+  } catch {
+    /* skip */
   }
 
   // ── 4. Verify references are not stale ──
@@ -451,10 +433,7 @@ export async function POST(req: NextRequest) {
       }
       docCache.set(cacheKey, doc)
     }
-    if (!doc) {
-      debugErrors.push(`Stale: ${ref.sourceSlug}#${ref.docId} doc missing (${f})`)
-      continue
-    }
+    if (!doc) continue
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let current: any = doc
@@ -479,21 +458,247 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    if (broken) {
-      debugErrors.push(`Stale: ${ref.sourceSlug}#${ref.docId} path="${f}" — path no longer exists`)
-      continue
-    }
-    if (!valueContainsId(current)) {
-      debugErrors.push(
-        `Stale: ${ref.sourceSlug}#${ref.docId} path="${f}" — value=${JSON.stringify(current)?.slice(0, 60)}`,
-      )
-      continue
-    }
+    if (broken || !valueContainsId(current)) continue
     verified.push(ref)
   }
 
-  return NextResponse.json({
-    refs: verified,
-    ...(debugErrors.length > 0 && { debug: debugErrors }),
-  })
+  return NextResponse.json({ refs: verified })
 }
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * ALTERNATIVE: Parallelized + batched implementation
+ *
+ * Faster on Postgres deployments with a generous connection pool. On the
+ * current Plesk setup (Pool max: 3) it's actually SLOWER because the parallel
+ * queries queue waiting for connections. Swap in when prod gets a bigger pool.
+ *
+ * Wins:
+ *   - 1 bulk FK schema query (replaces N+1 per-table getParentTable calls)
+ *   - All FK + JSONB row queries via Promise.all (was sequential)
+ *   - Doc fetches batched per-collection via payload.find({ where: { id: { in: [...] } } })
+ *     instead of sequential findByID for title + verification
+ * ──────────────────────────────────────────────────────────────────────────
+ *
+ * export async function POST(req: NextRequest) {
+ *   const body = await req.json()
+ *   const { collection, ids } = body as { collection: string; ids: (number | string)[] }
+ *   if (!collection || !ids?.length) return NextResponse.json({ refs: [] })
+ *
+ *   const payload = await getPayload({ config: configPromise })
+ *   const db = payload.db?.drizzle
+ *   if (!db) return NextResponse.json({ refs: [] })
+ *
+ *   const config = payload.config
+ *   const numericIds = ids.map(Number).filter(Boolean)
+ *   const idsStr = numericIds.join(',')
+ *   if (!idsStr) return NextResponse.json({ refs: [] })
+ *   const collectionTable = collection.replace(/-/g, '_')
+ *
+ *   const skipSlugs = new Set([
+ *     'search', 'search-results', 'search_results',
+ *     'payload-locked-documents', 'payload_locked_documents',
+ *     'payload-preferences', 'payload_preferences',
+ *     'payload-migrations', 'payload_migrations',
+ *     'redirects', 'forms', 'form-submissions', 'form_submissions',
+ *   ])
+ *   const shouldSkip = (slug: string) => skipSlugs.has(slug) || skipSlugs.has(slug.replace(/-/g, '_'))
+ *
+ *   // Phase 1: Bulk pre-fetch — schema info, JSONB columns, inline blocks (parallel)
+ *   const [allFkResult, jsonbResult, inlineBlocksModule] = await Promise.all([
+ *     db.execute(sql.raw(`SELECT tc.table_name AS src, kcu.column_name AS col, ccu.table_name AS tgt
+ *       FROM information_schema.table_constraints tc
+ *       JOIN information_schema.key_column_usage kcu ON kcu.constraint_name = tc.constraint_name AND kcu.table_schema = tc.table_schema
+ *       JOIN information_schema.constraint_column_usage ccu ON ccu.constraint_name = tc.constraint_name AND ccu.table_schema = tc.table_schema
+ *       WHERE tc.constraint_type = 'FOREIGN KEY' AND tc.table_schema = 'public'`)),
+ *     db.execute(sql`SELECT table_name, column_name FROM information_schema.columns
+ *       WHERE data_type = 'jsonb' AND table_schema = 'public'`),
+ *     import('@/fields/inlineBlocksRegistry'),
+ *   ])
+ *
+ *   const parentTable = new Map<string, string>()
+ *   const parentIdTable = new Map<string, string>()
+ *   const fkColsToCollection: Array<{ table: string; column: string }> = []
+ *   for (const row of allFkResult.rows as { src: string; col: string; tgt: string }[]) {
+ *     if (row.col === '_parent_id') parentTable.set(row.src, row.tgt)
+ *     if (row.col === 'parent_id') parentIdTable.set(row.src, row.tgt)
+ *     if (row.tgt === collectionTable && !['id', '_parent_id', 'parent_id'].includes(row.col)) {
+ *       fkColsToCollection.push({ table: row.src, column: row.col })
+ *     }
+ *   }
+ *
+ *   function walkToRoot(start: string): { chain: string[]; root: string } {
+ *     const chain: string[] = []
+ *     let current = start
+ *     while (chain.length < 10) {
+ *       const parent = parentTable.get(current)
+ *       if (!parent) break
+ *       chain.push(parent); current = parent
+ *     }
+ *     return { chain, root: current }
+ *   }
+ *
+ *   const jsonbRows = (jsonbResult.rows as { table_name: string; column_name: string }[])
+ *     .filter((r) => !r.table_name.startsWith('_'))
+ *
+ *   const inlineMatches: Array<{ blockSlug: string; fieldName: string }> = []
+ *   for (const block of inlineBlocksModule.getRegisteredInlineBlocks() as any[]) {
+ *     for (const field of block.fields || []) {
+ *       if (field.type === 'relationship' || field.type === 'upload') {
+ *         const rt = field.relationTo
+ *         const matches = Array.isArray(rt) ? rt.includes(collection) : rt === collection
+ *         if (matches) inlineMatches.push({ blockSlug: block.slug, fieldName: field.name })
+ *       }
+ *     }
+ *   }
+ *
+ *   interface RawHit { rootSlug: string; docId: number; label: string; count: number; needsPathVerify: boolean }
+ *
+ *   // Phase 2: Run all FK + JSONB queries in parallel
+ *   const fkPromises = fkColsToCollection.map(async ({ table, column }): Promise<RawHit[]> => {
+ *     if (table.startsWith('_')) return []
+ *     const isRels = table.endsWith('_rels')
+ *     let startTable: string, initialJoin = ''
+ *     if (isRels) {
+ *       const target = parentIdTable.get(table)
+ *       if (!target) return []
+ *       startTable = target
+ *       initialJoin = ` JOIN "${table}" r ON r."parent_id" = t0."id"`
+ *     } else { startTable = table }
+ *     const { chain, root } = walkToRoot(startTable)
+ *     if (shouldSkip(root.replace(/_/g, '-'))) return []
+ *     const lastAlias = chain.length > 0 ? `t${chain.length}` : 't0'
+ *     const docIdExpr = `${lastAlias}."id"`
+ *     const selfExclude = root === collectionTable ? ` AND ${docIdExpr} NOT IN (${idsStr})` : ''
+ *     const selectExtra = isRels ? `, r."path" AS path` : ''
+ *     let q = `SELECT DISTINCT ${docIdExpr} AS doc_id${selectExtra} FROM "${startTable}" t0` + initialJoin
+ *     for (let j = 0; j < chain.length; j++) {
+ *       q += ` JOIN "${chain[j]}" t${j + 1} ON t${j + 1}."id" = t${j}."_parent_id"`
+ *     }
+ *     const whereCol = isRels ? `r."${column}"` : `t0."${column}"`
+ *     q += ` WHERE ${whereCol} IN (${idsStr})${selfExclude} LIMIT 50`
+ *     try {
+ *       const result = await db.execute(sql.raw(q))
+ *       const hits: RawHit[] = []
+ *       const rootSlug = root.replace(/_/g, '-')
+ *       for (const row of (result.rows || []) as { doc_id: number; path?: string }[]) {
+ *         let label: string, needsPathVerify = false
+ *         if (isRels && row.path) { label = row.path; needsPathVerify = true }
+ *         else if (table.includes('_blocks_')) {
+ *           label = `block:${table.replace(/^.+_blocks_/, '')}.${column.replace(/_id$/, '')}`
+ *         } else { label = `${table}.${column}` }
+ *         hits.push({ rootSlug, docId: row.doc_id, label, count: 1, needsPathVerify })
+ *       }
+ *       return hits
+ *     } catch { return [] }
+ *   })
+ *
+ *   const idVariants = numericIds.map((id) => `@.value == ${id} || @.value == "${id}"`).join(' || ')
+ *   const relationshipPath = `$.** ? (@.relationTo == "${collection}" && (${idVariants}))`
+ *   const inlineIdChecks = numericIds.flatMap((id) => [String(id), `"${id}"`])
+ *   const inlinePaths = inlineMatches.map(({ blockSlug, fieldName }) => {
+ *     const valueChecks = inlineIdChecks.map((v) =>
+ *       `@.${fieldName} == ${v} || @.${fieldName}[*] == ${v} || @.${fieldName}.value == ${v} || @.${fieldName}[*].value == ${v}`
+ *     ).join(' || ')
+ *     return `$.**.fields ? (@.blockType == "${blockSlug}" && (${valueChecks}))`
+ *   })
+ *   const allJsonPaths = [relationshipPath, ...inlinePaths]
+ *
+ *   const jsonbPromises = jsonbRows.map(async ({ table_name, column_name }): Promise<RawHit[]> => {
+ *     if (shouldSkip(tableToSlug(table_name))) return []
+ *     const { chain, root: rootTable } = walkToRoot(table_name)
+ *     const lastAlias = chain.length > 0 ? `t${chain.length}` : 't0'
+ *     const docIdExpr = `${lastAlias}."id"`
+ *     const hitsExpr = allJsonPaths.map((p) =>
+ *       `jsonb_array_length(jsonb_path_query_array(t0."${column_name}", '${p}'))`
+ *     ).join(' + ')
+ *     let q = `SELECT DISTINCT ${docIdExpr} AS doc_id, (${hitsExpr}) AS hits FROM "${table_name}" t0`
+ *     for (let j = 0; j < chain.length; j++) {
+ *       q += ` JOIN "${chain[j]}" t${j + 1} ON t${j + 1}."id" = t${j}."_parent_id"`
+ *     }
+ *     q += ` WHERE (${hitsExpr}) > 0 LIMIT 30`
+ *     try {
+ *       const result = await db.execute(sql.raw(q))
+ *       const hits: RawHit[] = []
+ *       const rootSlug = rootTable.replace(/_/g, '-')
+ *       for (const row of (result.rows || []) as { doc_id: number; hits: number }[]) {
+ *         hits.push({ rootSlug, docId: row.doc_id, label: `rich text (${column_name})`,
+ *           count: Number(row.hits) || 1, needsPathVerify: false })
+ *       }
+ *       return hits
+ *     } catch { return [] }
+ *   })
+ *
+ *   const allHits = (await Promise.all([...fkPromises, ...jsonbPromises])).flat()
+ *
+ *   // Phase 3: Dedupe summing counts
+ *   const dedupedMap = new Map<string, RawHit>()
+ *   for (const hit of allHits) {
+ *     const key = `${hit.rootSlug}:${hit.docId}:${hit.label}`
+ *     const existing = dedupedMap.get(key)
+ *     if (existing) existing.count += hit.count
+ *     else dedupedMap.set(key, { ...hit })
+ *   }
+ *
+ *   // Phase 4: Batch-fetch docs (one query per collection)
+ *   const idsByCollection = new Map<string, Set<number>>()
+ *   for (const hit of dedupedMap.values()) {
+ *     if (!idsByCollection.has(hit.rootSlug)) idsByCollection.set(hit.rootSlug, new Set())
+ *     idsByCollection.get(hit.rootSlug)!.add(hit.docId)
+ *   }
+ *   const docCache = new Map<string, any>()
+ *   await Promise.all(Array.from(idsByCollection.entries()).map(async ([slug, idSet]) => {
+ *     try {
+ *       const result = await payload.find({
+ *         collection: slug as any,
+ *         where: { id: { in: Array.from(idSet) } },
+ *         depth: 0, limit: idSet.size, pagination: false,
+ *       })
+ *       for (const doc of result.docs) docCache.set(`${slug}:${(doc as any).id}`, doc)
+ *     } catch {}
+ *   }))
+ *
+ *   // Phase 5: Verify + assemble
+ *   function valueContainsId(v: unknown): boolean {
+ *     if (v == null) return false
+ *     if (Array.isArray(v)) return v.some((e) => valueContainsId(e))
+ *     if (typeof v === 'object') {
+ *       const o = v as any
+ *       if (o.value != null && numericIds.includes(Number(o.value))) return true
+ *       if (o.id != null && numericIds.includes(Number(o.id))) return true
+ *       return false
+ *     }
+ *     return numericIds.includes(Number(v))
+ *   }
+ *   const getDocTitle = (doc: unknown, fallback: number): string => {
+ *     if (!doc || typeof doc !== 'object') return `#${fallback}`
+ *     const d = doc as Record<string, unknown>
+ *     return (d.title || d.name || d.filename || d.slug || `#${fallback}`) as string
+ *   }
+ *
+ *   const verified: Ref[] = []
+ *   for (const hit of dedupedMap.values()) {
+ *     const doc = docCache.get(`${hit.rootSlug}:${hit.docId}`)
+ *     if (!doc) continue
+ *     if (hit.needsPathVerify) {
+ *       let current: any = doc, broken = false
+ *       for (const part of hit.label.split('.')) {
+ *         if (current == null) { broken = true; break }
+ *         if (Array.isArray(current)) {
+ *           const idx = parseInt(part, 10)
+ *           if (isNaN(idx) || idx >= current.length) { broken = true; break }
+ *           current = current[idx]
+ *         } else if (typeof current === 'object') current = current[part]
+ *         else { broken = true; break }
+ *       }
+ *       if (broken || !valueContainsId(current)) continue
+ *     }
+ *     verified.push({
+ *       sourceCollection: getCollectionLabel(config, hit.rootSlug),
+ *       sourceSlug: hit.rootSlug, sourceField: hit.label,
+ *       docId: hit.docId, docTitle: getDocTitle(doc, hit.docId), count: hit.count,
+ *     })
+ *   }
+ *
+ *   return NextResponse.json({ refs: verified })
+ * }
+ */
