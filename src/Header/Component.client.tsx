@@ -86,8 +86,18 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
       ? `/${newLocale}${path.slice(currentPrefix.length)}`
       : `/${newLocale}${path}`
 
-    const skToEn: Record<string, string> = { clanky: 'articles', kontakty: 'contacts' }
-    const enToSk: Record<string, string> = { articles: 'clanky', contacts: 'kontakty' }
+    const skToEn: Record<string, string> = {
+      clanky: 'articles',
+      kontakty: 'contacts',
+      predmety: 'subjects',
+      udalosti: 'events',
+    }
+    const enToSk: Record<string, string> = {
+      articles: 'clanky',
+      contacts: 'kontakty',
+      subjects: 'predmety',
+      events: 'udalosti',
+    }
     const mapping = newLocale === 'en' ? skToEn : enToSk
 
     for (const [from, to] of Object.entries(mapping)) {

@@ -10,6 +10,7 @@ import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { generateMeta } from '@/utilities/generateMeta'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { type Locale, locales, defaultLocale } from '@/i18n/config'
+import { redirect } from 'next/navigation'
 import { getServerSideURL } from '@/utilities/getURL'
 import type { ContactTranslation, Media, Subject } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -71,6 +72,38 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
   ])
 
   if (!contact) {
+    // Slug might be from another locale — find and redirect
+    const payload = await getPayload({ config: configPromise })
+    for (const otherLocale of locales) {
+      if (otherLocale === locale) continue
+      const otherResult = await payload.find({
+        collection: 'contacts',
+        limit: 1,
+        locale: otherLocale,
+        fallbackLocale: false,
+        pagination: false,
+        where: { slug: { equals: decodedSlug } },
+      })
+      if (otherResult.docs?.[0]) {
+        const currentLocResult = await payload.find({
+          collection: 'contacts',
+          limit: 1,
+          locale,
+          fallbackLocale: false,
+          pagination: false,
+          select: { slug: true },
+          where: { id: { equals: otherResult.docs[0].id } },
+        })
+        const currentSlug = currentLocResult.docs?.[0]?.slug
+        if (currentSlug) {
+          const pathSegment = contactsPath[locale] || 'kontakty'
+          redirect(`/${locale}/archive/${pathSegment}/${currentSlug}`)
+        } else {
+          const otherPathSegment = contactsPath[otherLocale] || 'kontakty'
+          redirect(`/${otherLocale}/archive/${otherPathSegment}/${decodedSlug}`)
+        }
+      }
+    }
     return <PayloadRedirects url={url} />
   }
 
@@ -295,9 +328,26 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   const meta = await generateMeta({ doc: contact, pathname: `/${locale}/archive/${contactsSegment}/${decodedSlug}` })
 
   const serverUrl = getServerSideURL()
+  const payload = await getPayload({ config: configPromise })
   const languages: Record<string, string> = {}
   for (const loc of locales) {
-    languages[loc] = `${serverUrl}/${loc}/archive/${contactsPath[loc]}/${decodedSlug}`
+    if (loc === locale) {
+      languages[loc] = `${serverUrl}/${loc}/archive/${contactsPath[loc]}/${decodedSlug}`
+    } else {
+      const locResult = await payload.find({
+        collection: 'contacts',
+        limit: 1,
+        locale: loc,
+        fallbackLocale: false,
+        pagination: false,
+        select: { slug: true },
+        where: { id: { equals: contact.id } },
+      })
+      const locSlug = locResult.docs?.[0]?.slug
+      if (locSlug) {
+        languages[loc] = `${serverUrl}/${loc}/archive/${contactsPath[loc]}/${locSlug}`
+      }
+    }
   }
 
   return {

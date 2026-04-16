@@ -4,7 +4,7 @@ import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
 import React, { cache } from 'react'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { generateMeta } from '@/utilities/generateMeta'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -39,10 +39,48 @@ export async function generateStaticParams() {
 
 type Args = { params: Promise<{ slug: string; locale?: Locale }> }
 
+const eventsPath: Record<string, string> = { sk: 'udalosti', en: 'events' }
+
 export default async function EventDetailPage({ params: paramsPromise }: Args) {
   const { slug, locale = defaultLocale } = await paramsPromise
-  const event = await queryEventBySlug({ slug, locale })
-  if (!event) notFound()
+  const decodedSlug = decodeURIComponent(slug)
+  const event = await queryEventBySlug({ slug: decodedSlug, locale })
+
+  if (!event) {
+    // Slug might be from another locale — find and redirect
+    const payload = await getPayload({ config: configPromise })
+    for (const otherLocale of locales) {
+      if (otherLocale === locale) continue
+      const otherResult = await payload.find({
+        collection: 'events',
+        limit: 1,
+        locale: otherLocale,
+        fallbackLocale: false,
+        pagination: false,
+        where: { slug: { equals: decodedSlug } },
+      })
+      if (otherResult.docs?.[0]) {
+        const currentLocResult = await payload.find({
+          collection: 'events',
+          limit: 1,
+          locale,
+          fallbackLocale: false,
+          pagination: false,
+          select: { slug: true },
+          where: { id: { equals: otherResult.docs[0].id } },
+        })
+        const currentSlug = currentLocResult.docs?.[0]?.slug
+        if (currentSlug) {
+          const pathSegment = eventsPath[locale] || 'udalosti'
+          redirect(`/${locale}/archive/${pathSegment}/${currentSlug}`)
+        } else {
+          const otherPathSegment = eventsPath[otherLocale] || 'udalosti'
+          redirect(`/${otherLocale}/archive/${otherPathSegment}/${decodedSlug}`)
+        }
+      }
+    }
+    notFound()
+  }
 
   const t = (await getCachedGlobal('event-translations', 0, locale as Locale)()) as EventTranslation
   const payload = await getPayload({ config: configPromise })
@@ -236,7 +274,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     const languages: Record<string, string> = {}
     for (const loc of locales) {
       const doc = await getPayload({ config: configPromise }).then((p) =>
-        p.findByID({ collection: 'events', id: event.id, locale: loc, select: { slug: true } }),
+        p.findByID({ collection: 'events', id: event.id, locale: loc, fallbackLocale: false, select: { slug: true } }),
       )
       if (doc?.slug) {
         const segment = loc === 'en' ? 'events' : 'udalosti'

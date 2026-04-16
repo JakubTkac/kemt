@@ -78,21 +78,26 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
         collection: 'subjects',
         limit: 1,
         locale: otherLocale,
+        fallbackLocale: false,
         pagination: false,
         where: { slug: { equals: decodedSlug } },
       })
       if (otherResult.docs?.[0]) {
-        const correctResult = await payload.find({
+        const currentLocResult = await payload.find({
           collection: 'subjects',
           limit: 1,
           locale,
+          fallbackLocale: false,
           pagination: false,
           select: { slug: true },
           where: { id: { equals: otherResult.docs[0].id } },
         })
-        const correctSlug = correctResult.docs?.[0]?.slug
-        if (correctSlug && correctSlug !== decodedSlug) {
-          redirect(`/${locale}/archive/${pathSegment}/${correctSlug}`)
+        const currentSlug = currentLocResult.docs?.[0]?.slug
+        if (currentSlug) {
+          redirect(`/${locale}/archive/${pathSegment}/${currentSlug}`)
+        } else {
+          const otherPathSegment = subjectsPath[otherLocale] || 'predmety'
+          redirect(`/${otherLocale}/archive/${otherPathSegment}/${decodedSlug}`)
         }
       }
     }
@@ -456,12 +461,15 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
         collection: 'subjects',
         limit: 1,
         locale: loc,
+        fallbackLocale: false,
         pagination: false,
         select: { slug: true },
         where: { id: { equals: subject.id } },
       })
-      const locSlug = locResult.docs?.[0]?.slug || decodedSlug
-      languages[loc] = `${serverUrl}/${loc}/archive/${subjectsPath[loc]}/${locSlug}`
+      const locSlug = locResult.docs?.[0]?.slug
+      if (locSlug) {
+        languages[loc] = `${serverUrl}/${loc}/archive/${subjectsPath[loc]}/${locSlug}`
+      }
     }
   }
 

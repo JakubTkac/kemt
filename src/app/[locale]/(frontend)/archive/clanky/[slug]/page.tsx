@@ -79,22 +79,30 @@ export default async function ArticleDetailPage({ params: paramsPromise }: Args)
         collection: 'articles',
         limit: 1,
         locale: otherLocale,
+        fallbackLocale: false,
         pagination: false,
         where: { slug: { equals: decodedSlug } },
       })
       if (otherResult.docs?.[0]) {
-        const correctResult = await payload.find({
+        // Found in another locale — check if current locale has its own translation
+        const currentLocResult = await payload.find({
           collection: 'articles',
           limit: 1,
           locale,
+          fallbackLocale: false,
           pagination: false,
           select: { slug: true },
           where: { id: { equals: otherResult.docs[0].id } },
         })
-        const correctSlug = correctResult.docs?.[0]?.slug
-        if (correctSlug && correctSlug !== decodedSlug) {
+        const currentSlug = currentLocResult.docs?.[0]?.slug
+        if (currentSlug) {
+          // Has a real translation in current locale with different slug
           const pathSegment = articlesPath[locale] || 'clanky'
-          redirect(`/${locale}/archive/${pathSegment}/${correctSlug}`)
+          redirect(`/${locale}/archive/${pathSegment}/${currentSlug}`)
+        } else {
+          // No translation in current locale — redirect to the locale that has it
+          const pathSegment = articlesPath[otherLocale] || 'clanky'
+          redirect(`/${otherLocale}/archive/${pathSegment}/${decodedSlug}`)
         }
       }
     }
@@ -200,12 +208,15 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
         collection: 'articles',
         limit: 1,
         locale: loc,
+        fallbackLocale: false,
         pagination: false,
         select: { slug: true },
         where: { id: { equals: article.id } },
       })
-      const locSlug = locResult.docs?.[0]?.slug || decodedSlug
-      languages[loc] = `${serverUrl}/${loc}/archive/${articlesPath[loc]}/${locSlug}`
+      const locSlug = locResult.docs?.[0]?.slug
+      if (locSlug) {
+        languages[loc] = `${serverUrl}/${loc}/archive/${articlesPath[loc]}/${locSlug}`
+      }
     }
   }
 
