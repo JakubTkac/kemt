@@ -141,7 +141,7 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
           />
 
           {/* Event subscription */}
-          <div className="mt-8">
+          <div className="mt-sp-xl pt-sp-lg pb-sp-md border-t border-border">
             <NewsletterSection
               scope="event"
               targetId={event.id}
