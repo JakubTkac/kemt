@@ -7434,6 +7434,23 @@ export interface EmailTemplate {
     [k: string]: unknown;
   } | null;
   eventPublishedCta?: string | null;
+  eventUpdatedSubject: string;
+  eventUpdatedIntro?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  eventUpdatedCta?: string | null;
   articlePublishedSubject: string;
   articlePublishedIntro?: {
     root: {
@@ -7980,6 +7997,9 @@ export interface EmailTemplatesSelect<T extends boolean = true> {
   eventPublishedSubject?: T;
   eventPublishedIntro?: T;
   eventPublishedCta?: T;
+  eventUpdatedSubject?: T;
+  eventUpdatedIntro?: T;
+  eventUpdatedCta?: T;
   articlePublishedSubject?: T;
   articlePublishedIntro?: T;
   articlePublishedCta?: T;

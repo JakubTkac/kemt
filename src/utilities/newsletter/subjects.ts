@@ -4,11 +4,13 @@ import type { Locale } from '@/i18n/config'
 
 export type SubscriptionMatch = { where: Where; scope: string }
 
+export type TemplateKey = 'event' | 'event-updated' | 'article'
+
 export interface SubjectConfig<Doc> {
   collectionSlug: string
   buildMatches: (doc: Doc) => SubscriptionMatch[]
   buildVars: (doc: Doc, locale: Locale, siteUrl: string) => Record<string, string>
-  templateKey: 'event' | 'article'
+  templateKey: TemplateKey
 }
 
 export const NEWSLETTER_SUBJECTS = {
@@ -97,12 +99,19 @@ export const NEWSLETTER_SUBJECTS = {
 
 export type SubjectKey = keyof typeof NEWSLETTER_SUBJECTS
 
-export function getTemplateFields(templateKey: 'event' | 'article', template: EmailTemplate) {
+export function getTemplateFields(templateKey: TemplateKey, template: EmailTemplate) {
   if (templateKey === 'event') {
     return {
       subject: template.eventPublishedSubject,
       intro: template.eventPublishedIntro,
       cta: template.eventPublishedCta,
+    }
+  }
+  if (templateKey === 'event-updated') {
+    return {
+      subject: (template as EmailTemplate & { eventUpdatedSubject?: string }).eventUpdatedSubject,
+      intro: (template as EmailTemplate & { eventUpdatedIntro?: unknown }).eventUpdatedIntro,
+      cta: (template as EmailTemplate & { eventUpdatedCta?: string }).eventUpdatedCta,
     }
   }
   return {

@@ -8,7 +8,14 @@ import {
   findMatchingSubscriptions,
   type SubjectKey,
   type SubjectConfig,
+  type TemplateKey,
 } from './subjects'
+
+const EVENT_CHANGE_FIELDS = ['startDate', 'endDate', 'startTime', 'endTime', 'allDay'] as const
+
+function eventDateTimeChanged(prev: Record<string, unknown>, curr: Record<string, unknown>): boolean {
+  return EVENT_CHANGE_FIELDS.some((f) => prev[f] !== curr[f])
+}
 
 const LOCALES: Locale[] = ['sk', 'en']
 
@@ -17,6 +24,39 @@ const LOCALES: Locale[] = ['sk', 'en']
  * when the doc transitions from non-published to published.
  * Fire-and-forget — never blocks the admin save.
  */
+/**
+ * Events-specific hook: fires `event-updated` template when a published event's
+ * date/time fields change. Does not fire on description/title/layout changes.
+ */
+export function createEventChangeHook(): CollectionAfterChangeHook {
+  return async ({ doc, previousDoc, req, operation }) => {
+    try {
+      if (operation !== 'update') return doc
+      if (doc._status !== 'published' || previousDoc?._status !== 'published') return doc
+      if (!req.payload.email) return doc
+
+      const changed = eventDateTimeChanged(
+        previousDoc as Record<string, unknown>,
+        doc as Record<string, unknown>,
+      )
+      if (!changed) return doc
+
+      void dispatchNewsletter('events', doc, req.payload, 'event-updated').catch((err) => {
+        req.payload.logger.error(
+          { err: err?.message || err, docId: doc.id },
+          '[newsletter] event-updated dispatch failed',
+        )
+      })
+    } catch (err) {
+      req.payload.logger.error(
+        { err: (err as Error)?.message || err, docId: doc.id },
+        '[newsletter] event change hook error',
+      )
+    }
+    return doc
+  }
+}
+
 export function createPublishNewsletterHook<Doc extends { id: number | string; _status?: string }>(
   subjectKey: SubjectKey,
 ): CollectionAfterChangeHook<Doc> {
@@ -24,23 +64,9 @@ export function createPublishNewsletterHook<Doc extends { id: number | string; _
     try {
       const isNowPublished = doc._status === 'published'
       const wasPublished = previousDoc?._status === 'published'
-      req.payload.logger.info(
-        {
-          subjectKey,
-          docId: doc.id,
-          operation,
-          isNowPublished,
-          wasPublished,
-          hasEmail: !!req.payload.email,
-        },
-        '[newsletter] afterChange fired',
-      )
       if (!isNowPublished) return doc
       if (operation === 'update' && wasPublished) return doc
-      if (!req.payload.email) {
-        req.payload.logger.warn('[newsletter] SMTP not configured — publish notification skipped')
-        return doc
-      }
+      if (!req.payload.email) return doc
 
       // Fire-and-forget
       void dispatchNewsletter(subjectKey, doc, req.payload).catch((err) => {
@@ -63,8 +89,10 @@ async function dispatchNewsletter<Doc extends { id: number | string }>(
   subjectKey: SubjectKey,
   doc: Doc,
   payload: import('payload').Payload,
+  templateOverride?: TemplateKey,
 ): Promise<void> {
   const config = NEWSLETTER_SUBJECTS[subjectKey] as unknown as SubjectConfig<Doc>
+  const effectiveTemplateKey: TemplateKey = templateOverride ?? config.templateKey
   const siteUrl = getServerSideURL()
 
   // Preload localized data + templates per locale
@@ -80,10 +108,6 @@ async function dispatchNewsletter<Doc extends { id: number | string }>(
     if (!localizedDoc) continue
 
     const subscriptions = await findMatchingSubscriptions<Doc>(payload, config, localizedDoc, locale)
-    payload.logger.info(
-      { subjectKey, locale, docId: doc.id, matched: subscriptions.length },
-      '[newsletter] matched subscribers',
-    )
     if (subscriptions.length === 0) continue
 
     const [templates, settings] = await Promise.all([
@@ -92,7 +116,7 @@ async function dispatchNewsletter<Doc extends { id: number | string }>(
     ])
 
     const siteName = (settings as { departmentName?: string })?.departmentName || 'KPS'
-    const tpl = getTemplateFields(config.templateKey, templates as Parameters<typeof getTemplateFields>[1])
+    const tpl = getTemplateFields(effectiveTemplateKey, templates as Parameters<typeof getTemplateFields>[1])
     const baseVars = config.buildVars(localizedDoc, locale, siteUrl)
     const unsubLabel =
       (templates as { unsubscribeLabel?: string })?.unsubscribeLabel || 'Unsubscribe'

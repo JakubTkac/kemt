@@ -89,6 +89,39 @@ export const EmailTemplates: GlobalConfig = {
           ],
         },
         {
+          label: { en: 'Event Updated', sk: 'Zmenená udalosť' },
+          description: {
+            en: 'Sent to subscribers of a specific event when its date, time or all-day flag changes.',
+            sk: 'Odoslané odberateľom konkrétnej udalosti pri zmene dátumu, času alebo príznaku celý deň.',
+          },
+          fields: [
+            {
+              name: 'eventUpdatedSubject',
+              type: 'text',
+              required: true,
+              localized: true,
+              label: { en: 'Subject', sk: 'Predmet' },
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Zmena termínu: {{title}}', en: 'Date/time change: {{title}}' })[locale],
+            },
+            {
+              name: 'eventUpdatedIntro',
+              type: 'richText',
+              localized: true,
+              editor: defaultEditor,
+              label: { en: 'Intro content', sk: 'Úvodný text' },
+            },
+            {
+              name: 'eventUpdatedCta',
+              type: 'text',
+              localized: true,
+              label: { en: 'Detail button', sk: 'Tlačidlo detailu' },
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Zobraziť aktualizované detaily', en: 'View updated details' })[locale],
+            },
+          ],
+        },
+        {
           label: { en: 'Article Published', sk: 'Zverejnený článok' },
           description: {
             en: 'Sent to article subscribers (all + category) when an article transitions to published.',
