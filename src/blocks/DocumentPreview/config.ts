@@ -37,6 +37,9 @@ export const DocumentPreview: Block = {
           type: 'upload',
           relationTo: 'media',
           label: { en: 'Preview Image', sk: 'Náhľadový obrázok' },
+          filterOptions: {
+            mimeType: { contains: 'image' },
+          },
           admin: {
             description: {
               en: 'Upload a screenshot/image of the first page. If empty, a generic PDF icon will be shown.',

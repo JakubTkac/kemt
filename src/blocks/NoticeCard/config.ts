@@ -38,6 +38,9 @@ export const NoticeCard: Block = {
           type: 'upload',
           relationTo: 'media',
           label: { en: 'Image', sk: 'Obrázok' },
+          filterOptions: {
+            mimeType: { contains: 'image' },
+          },
           admin: {
             description: {
               en: 'Circular image. If empty, icon will be used instead.',

@@ -15,6 +15,9 @@ export const CompactCard: Block = {
       type: 'upload',
       relationTo: 'media',
       label: { en: 'Image', sk: 'Obrázok' },
+      filterOptions: {
+        mimeType: { contains: 'image' },
+      },
     },
     {
       name: 'title',

@@ -58,6 +58,9 @@ export const LogoGrid: Block = {
           relationTo: 'media',
           label: { en: 'Logo / Icon', sk: 'Logo / Ikona' },
           required: true,
+          filterOptions: {
+            mimeType: { contains: 'image' },
+          },
         },
         {
           name: 'description',

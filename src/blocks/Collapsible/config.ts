@@ -32,6 +32,9 @@ export const Collapsible: Block = {
       type: 'upload',
       relationTo: 'media',
       label: { en: 'Image', sk: 'Obrázok' },
+      filterOptions: {
+        mimeType: { contains: 'image' },
+      },
       admin: {
         description: {
           en: 'Optional image displayed in the header (e.g. flag, icon)',

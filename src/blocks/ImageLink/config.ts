@@ -18,6 +18,9 @@ export const ImageLink: Block = {
       relationTo: 'media',
       label: { en: 'Background Image', sk: 'Obrázok pozadia' },
       required: true,
+      filterOptions: {
+        mimeType: { contains: 'image' },
+      },
     },
     {
       name: 'title',

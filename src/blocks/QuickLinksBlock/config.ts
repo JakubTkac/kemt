@@ -40,6 +40,9 @@ export const QuickLinksBlock: Block = {
       type: 'upload',
       relationTo: 'media',
       label: { en: 'Background Image', sk: 'Obrázok na pozadí' },
+      filterOptions: {
+        mimeType: { contains: 'image' },
+      },
       admin: {
         condition: (_, siblingData) => siblingData?.variant === 'image',
       },

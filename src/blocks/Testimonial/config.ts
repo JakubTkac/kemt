@@ -39,6 +39,9 @@ export const Testimonial: Block = {
           type: 'upload',
           relationTo: 'media',
           label: { en: 'Avatar', sk: 'Fotografia' },
+          filterOptions: {
+            mimeType: { contains: 'image' },
+          },
           admin: {
             description: {
               en: 'Optional photo. A placeholder will be shown if empty.',

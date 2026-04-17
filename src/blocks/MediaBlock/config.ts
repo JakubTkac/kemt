@@ -16,7 +16,7 @@ export const MediaBlock: Block = {
       label: { en: 'Media Type', sk: 'Typ média' },
       defaultValue: 'upload',
       options: [
-        { label: { en: 'Upload (Image / Video)', sk: 'Nahranie (Obrázok / Video)' }, value: 'upload' },
+        { label: { en: 'Upload (Video)', sk: 'Nahranie (Video)' }, value: 'upload' },
         { label: { en: 'Embed (YouTube, Vimeo, ...)', sk: 'Vloženie (YouTube, Vimeo, ...)' }, value: 'embed' },
       ],
     },
@@ -24,6 +24,9 @@ export const MediaBlock: Block = {
       name: 'media',
       type: 'upload',
       relationTo: 'media',
+      filterOptions: {
+        mimeType: { contains: 'video' },
+      },
       admin: {
         condition: (_, siblingData) => !siblingData?.mediaType || siblingData?.mediaType === 'upload',
       },

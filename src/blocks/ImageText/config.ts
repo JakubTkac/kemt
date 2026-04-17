@@ -17,6 +17,9 @@ export const ImageText: Block = {
       relationTo: 'media',
       label: { en: 'Image', sk: 'Obrázok' },
       required: true,
+      filterOptions: {
+        mimeType: { contains: 'image' },
+      },
     },
     {
       name: 'imagePosition',

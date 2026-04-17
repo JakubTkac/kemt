@@ -97,6 +97,9 @@ export const StatsBlock: Block = {
           type: 'upload',
           relationTo: 'media',
           label: { en: 'Icon Image', sk: 'Obrázok ikony' },
+          filterOptions: {
+            mimeType: { contains: 'image' },
+          },
           admin: {
             condition: (_, siblingData) => siblingData?.iconType !== 'icon',
             description: {

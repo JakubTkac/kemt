@@ -37,6 +37,9 @@ export const FeatureCard: Block = {
       relationTo: 'media',
       label: { en: 'Image', sk: 'Obrázok' },
       required: true,
+      filterOptions: {
+        mimeType: { contains: 'image' },
+      },
     },
     {
       name: 'content',

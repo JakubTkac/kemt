@@ -45,6 +45,9 @@ export const LinkCard: Block = {
       type: 'upload',
       relationTo: 'media',
       label: { en: 'Image', sk: 'Obrázok' },
+      filterOptions: {
+        mimeType: { contains: 'image' },
+      },
       admin: {
         description: {
           en: 'Photo for the card. If empty, the card uses a dark background with the icon.',

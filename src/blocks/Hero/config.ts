@@ -83,6 +83,9 @@ export const Hero: Block = {
           type: 'upload',
           relationTo: 'media',
           label: { en: 'Image', sk: 'Obrázok' },
+          filterOptions: {
+            mimeType: { contains: 'image' },
+          },
           admin: {
             condition: (_, siblingData) => siblingData?.mediaType === 'image',
           },
@@ -92,6 +95,9 @@ export const Hero: Block = {
           type: 'upload',
           relationTo: 'media',
           label: { en: 'Video', sk: 'Video' },
+          filterOptions: {
+            mimeType: { contains: 'video' },
+          },
           admin: {
             condition: (_, siblingData) => siblingData?.mediaType === 'video',
           },
