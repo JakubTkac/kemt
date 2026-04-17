@@ -117,12 +117,21 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
     }
   }, [isOpen])
 
-  // Fetch default results on open
+  // Single fetch effect — covers default (empty query) and search (≥2 chars).
+  // Previously we had two effects that both fired on open, doubling the
+  // request and contending for Plesk's pool=3 connections.
   useEffect(() => {
     if (!isOpen) return
+    if (debouncedQuery.length === 1) return // 1-char queries are noise
+
     const controller = new AbortController()
+    const url =
+      debouncedQuery.length >= 2
+        ? `/api/search?q=${encodeURIComponent(debouncedQuery)}&locale=${locale}`
+        : `/api/search?locale=${locale}`
+
     setLoading(true)
-    fetch(`/api/search?locale=${locale}`, { signal: controller.signal })
+    fetch(url, { signal: controller.signal })
       .then((res) => res.json())
       .then((data: SearchResponse) => {
         setResults(data)
@@ -132,43 +141,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
         if (err.name !== 'AbortError') setLoading(false)
       })
     return () => controller.abort()
-  }, [isOpen, locale])
-
-  // Fetch on query change
-  useEffect(() => {
-    if (!debouncedQuery || debouncedQuery.length < 2) {
-      if (isOpen && debouncedQuery === '') {
-        const controller = new AbortController()
-        setLoading(true)
-        fetch(`/api/search?locale=${locale}`, { signal: controller.signal })
-          .then((res) => res.json())
-          .then((data: SearchResponse) => {
-            setResults(data)
-            setLoading(false)
-          })
-          .catch((err) => {
-            if (err.name !== 'AbortError') setLoading(false)
-          })
-        return () => controller.abort()
-      }
-      return
-    }
-
-    const controller = new AbortController()
-    setLoading(true)
-    fetch(`/api/search?q=${encodeURIComponent(debouncedQuery)}&locale=${locale}`, {
-      signal: controller.signal,
-    })
-      .then((res) => res.json())
-      .then((data: SearchResponse) => {
-        setResults(data)
-        setLoading(false)
-      })
-      .catch((err) => {
-        if (err.name !== 'AbortError') setLoading(false)
-      })
-    return () => controller.abort()
-  }, [debouncedQuery, locale, isOpen])
+  }, [isOpen, debouncedQuery, locale])
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {

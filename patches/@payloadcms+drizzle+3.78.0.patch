@@ -1,0 +1,45 @@
+diff --git a/node_modules/@payloadcms/drizzle/dist/queries/operatorMap.js b/node_modules/@payloadcms/drizzle/dist/queries/operatorMap.js
+index 187b546..7ad001e 100644
+--- a/node_modules/@payloadcms/drizzle/dist/queries/operatorMap.js
++++ b/node_modules/@payloadcms/drizzle/dist/queries/operatorMap.js
+@@ -1,7 +1,13 @@
+-import { and, eq, gt, gte, ilike, inArray, isNotNull, isNull, lt, lte, ne, notIlike, notInArray, or } from 'drizzle-orm';
++import { and, eq, gt, gte, inArray, isNotNull, isNull, lt, lte, ne, notInArray, or, sql } from 'drizzle-orm';
++// Diacritics-insensitive ILIKE so admins can type 'poci' and match 'Počítačové'.
++// Requires the PostgreSQL `unaccent` extension to be installed on the target
++// database (superuser only — hosting needs to run `CREATE EXTENSION unaccent`
++// once before deploy).
++const unaccentIlike = (column, value) => sql`unaccent(${column}::text) ILIKE unaccent(${value})`;
++const unaccentNotIlike = (column, value) => sql`unaccent(${column}::text) NOT ILIKE unaccent(${value})`;
+ export const operatorMap = {
+     and,
+-    contains: ilike,
++    contains: unaccentIlike,
+     equals: eq,
+     exists: isNotNull,
+     greater_than: gt,
+@@ -10,9 +16,9 @@ export const operatorMap = {
+     isNull,
+     less_than: lt,
+     less_than_equal: lte,
+-    like: ilike,
++    like: unaccentIlike,
+     not_equals: ne,
+-    not_like: notIlike,
++    not_like: unaccentNotIlike,
+     // TODO: support this
+     // all: all,
+     not_in: notInArray,
+diff --git a/node_modules/@payloadcms/drizzle/dist/queries/sanitizeQueryValue.js b/node_modules/@payloadcms/drizzle/dist/queries/sanitizeQueryValue.js
+index 8630680..0db743c 100644
+--- a/node_modules/@payloadcms/drizzle/dist/queries/sanitizeQueryValue.js
++++ b/node_modules/@payloadcms/drizzle/dist/queries/sanitizeQueryValue.js
+@@ -20,7 +20,7 @@ export const sanitizeQueryValue = ({ adapter, columns, field, isUUID, operator:
+             value: val.value
+         };
+     }
+-    if ((field.type === 'relationship' || field.type === 'upload') && !relationOrPath.endsWith('relationTo') && Array.isArray(formattedValue)) {
++    if ((field.type === 'relationship' || field.type === 'upload') && !relationOrPath.endsWith('relationTo') && Array.isArray(formattedValue) && !('hasMany' in field && field.hasMany)) {
+         const allPossibleIDTypes = [];
+         formattedValue.forEach((val)=>{
+             if (adapter.idType !== 'uuid' && typeof val === 'string') {

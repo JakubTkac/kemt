@@ -95,7 +95,7 @@ export default buildConfig({
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URI || '',
-      max: 3,
+      max: 7,
     },
     push: true, // Enable auto schema push in development
     // push: process.env.NODE_ENV === 'development',

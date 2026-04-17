@@ -1,65 +1,6 @@
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { NextRequest, NextResponse } from 'next/server'
-import { extractTextFromLexical } from '@/utilities/extractTextFromLexical'
-import type { Page } from '@/payload-types'
-
-type LayoutBlock = Page['layout'][0]
-
-/** Extract searchable text from all page layout blocks */
-function extractPageText(layout: LayoutBlock[], maxLen: number): string {
-  if (!layout) return ''
-  const parts: string[] = []
-
-  for (const block of layout) {
-    switch (block.blockType) {
-      case 'content':
-        if (Array.isArray(block.columns)) {
-          for (const col of block.columns) {
-            if (col.richText) parts.push(extractTextFromLexical(col.richText, maxLen))
-          }
-        }
-        break
-      case 'hero':
-        if (Array.isArray(block.slides)) {
-          for (const slide of block.slides) {
-            if (slide.content) parts.push(extractTextFromLexical(slide.content, maxLen))
-          }
-        }
-        break
-      case 'section':
-        if (block.heading) parts.push(block.heading)
-        if (block.content) parts.push(extractTextFromLexical(block.content, maxLen))
-        break
-      case 'collapsible':
-        if (block.title) parts.push(block.title)
-        if (block.content) parts.push(extractTextFromLexical(block.content, maxLen))
-        break
-      case 'cta':
-        if (block.heading) parts.push(block.heading)
-        if (block.description) parts.push(block.description)
-        break
-      case 'heading':
-        if (block.text) parts.push(block.text)
-        break
-      case 'statsBlock':
-        if (block.heading) parts.push(block.heading)
-        if (Array.isArray(block.items)) {
-          for (const item of block.items) {
-            if (item.value) parts.push(item.value)
-            if (item.description) parts.push(item.description)
-          }
-        }
-        break
-      case 'quickLinks':
-        if (block.title) parts.push(block.title)
-        if (block.description) parts.push(block.description)
-        break
-    }
-  }
-
-  return parts.join(' ').trim()
-}
 
 interface SearchResult {
   id: number | string
@@ -104,24 +45,31 @@ export async function GET(req: NextRequest) {
   // Sequential fetches instead of Promise.all — Plesk pool=3 makes parallel
   // 5-query fan-out contend for connections and wait, which is slower than
   // issuing them in order. See feedback_pool_max_3_sequential.md.
-  // Use `depth: 0` + `select` where possible so we only pull fields we need
-  // and skip the 60+ layout-block table joins on contacts/events/subjects.
+  //
+  // We NEVER fetch `layout` — pages/articles have 40+ block tables each and
+  // joining them blew search to 7s+ on Plesk. Search against title and
+  // meta.description only (what editors curate for SEO/discoverability).
+  //
+  // In search mode we pull ALL rows (limit: 0). Since rows are tiny — just
+  // title/slug/meta — there's no layout-table-join cost, so scanning every
+  // doc in JS is fine at the current catalog size.
 
   const pagesResult = await payload.find({
     collection: 'pages',
     locale,
     depth: 0,
-    limit: isSearch ? 30 : 10,
+    limit: isSearch ? 0 : 10,
     pagination: false,
     sort: '-updatedAt',
     where: { _status: { equals: 'published' } },
+    select: { title: true, slug: true, meta: true },
   })
 
   const contactsResult = await payload.find({
     collection: 'contacts',
     locale,
     depth: 0,
-    limit: isSearch ? 500 : 10,
+    limit: isSearch ? 0 : 10,
     pagination: false,
     sort: '-updatedAt',
     select: {
@@ -138,17 +86,18 @@ export async function GET(req: NextRequest) {
     collection: 'articles',
     locale,
     depth: 0,
-    limit: isSearch ? 30 : 10,
+    limit: isSearch ? 0 : 10,
     pagination: false,
     sort: '-updatedAt',
     where: { _status: { equals: 'published' } },
+    select: { title: true, slug: true, meta: true },
   })
 
   const eventsResult = await payload.find({
     collection: 'events',
     locale,
     depth: 0,
-    limit: isSearch ? 500 : 10,
+    limit: isSearch ? 0 : 10,
     pagination: false,
     sort: '-startDate',
     where: { _status: { equals: 'published' } },
@@ -157,6 +106,7 @@ export async function GET(req: NextRequest) {
       slug: true,
       startDate: true,
       endDate: true,
+      meta: true,
     },
   })
 
@@ -164,7 +114,7 @@ export async function GET(req: NextRequest) {
     collection: 'subjects',
     locale,
     depth: 0,
-    limit: isSearch ? 500 : 10,
+    limit: isSearch ? 0 : 10,
     pagination: false,
     sort: '-updatedAt',
     select: {
@@ -177,16 +127,17 @@ export async function GET(req: NextRequest) {
 
   // --- Default mode: return 10 newest per collection ---
   if (!isSearch) {
-    const pages: SearchResult[] = pagesResult.docs.map((page) => {
-      const contentText = page.layout ? extractPageText(page.layout, 300) : ''
-      return {
-        id: page.id,
-        title: page.title,
-        excerpt: contentText.substring(0, 200) || '',
-        slug: page.slug || '',
-        collection: 'pages' as const,
-      }
-    })
+    // Default-mode pages/articles are fetched with `select` (no layout), so
+    // the excerpt comes from meta.description — which is what the author
+    // curated for SEO anyway, and is typically higher quality than raw
+    // block text.
+    const pages: SearchResult[] = pagesResult.docs.map((page) => ({
+      id: page.id,
+      title: page.title,
+      excerpt: page.meta?.description || '',
+      slug: page.slug || '',
+      collection: 'pages' as const,
+    }))
 
     const contacts: SearchResult[] = contactsResult.docs.slice(0, 10).map((contact) => ({
       id: contact.id,
@@ -200,9 +151,7 @@ export async function GET(req: NextRequest) {
     const articles: SearchResult[] = articlesResult.docs.map((article) => ({
       id: article.id,
       title: article.title,
-      excerpt: article.layout
-        ? extractPageText(article.layout as LayoutBlock[], 200).substring(0, 200)
-        : '',
+      excerpt: article.meta?.description || '',
       slug: article.slug || '',
       collection: 'articles' as const,
     }))
@@ -236,14 +185,14 @@ export async function GET(req: NextRequest) {
   const pages: SearchResult[] = []
   for (const page of pagesResult.docs) {
     if (pages.length >= 10) break
-    const contentText = page.layout ? extractPageText(page.layout, 1000) : ''
+    const description = page.meta?.description || ''
     const titleMatch = normalize(page.title).includes(q)
-    const contentMatch = normalize(contentText).includes(q)
-    if (!titleMatch && !contentMatch) continue
+    const descMatch = normalize(description).includes(q)
+    if (!titleMatch && !descMatch) continue
     pages.push({
       id: page.id,
       title: page.title,
-      excerpt: buildExcerpt(contentText, query!, 200),
+      excerpt: buildExcerpt(description, query!, 200),
       slug: page.slug || '',
       collection: 'pages',
     })
@@ -273,16 +222,14 @@ export async function GET(req: NextRequest) {
   const articles: SearchResult[] = []
   for (const article of articlesResult.docs) {
     if (articles.length >= 10) break
-    const contentText = article.layout
-      ? extractPageText(article.layout as LayoutBlock[], 1000)
-      : ''
+    const description = article.meta?.description || ''
     const titleMatch = normalize(article.title).includes(q)
-    const contentMatch = normalize(contentText).includes(q)
-    if (!titleMatch && !contentMatch) continue
+    const descMatch = normalize(description).includes(q)
+    if (!titleMatch && !descMatch) continue
     articles.push({
       id: article.id,
       title: article.title,
-      excerpt: buildExcerpt(contentText, query!, 200),
+      excerpt: buildExcerpt(description, query!, 200),
       slug: article.slug || '',
       collection: 'articles',
     })
@@ -291,7 +238,8 @@ export async function GET(req: NextRequest) {
   const events: SearchResult[] = []
   for (const event of eventsResult.docs) {
     if (events.length >= 10) break
-    if (!normalize(event.title).includes(q)) continue
+    const description = event.meta?.description || ''
+    if (!normalize(event.title).includes(q) && !normalize(description).includes(q)) continue
     events.push({
       id: event.id,
       title: event.title,
