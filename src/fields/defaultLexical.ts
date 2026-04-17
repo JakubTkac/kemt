@@ -5,7 +5,6 @@ import {
   BlocksFeature,
   BoldFeature,
   ChecklistFeature,
-  EXPERIMENTAL_TableFeature,
   FixedToolbarFeature,
   HeadingFeature,
   HorizontalRuleFeature,

@@ -45,7 +45,7 @@ import { TestimonialBlockComponent } from '@/blocks/Testimonial/Component'
 import { HeadingBlockComponent } from '@/blocks/Heading/Component'
 import { TableBlockComponent } from '@/blocks/Table/Component'
 import { BarListBlockComponent } from '@/blocks/BarList/Component'
-import { PageLinksBlockComponent } from '@/blocks/PageLinks/Component'
+import { PageLinksInner } from '@/blocks/PageLinks/Inner'
 import { LogoGridBlockComponent } from '@/blocks/LogoGrid/Component'
 import { EventListBlockComponent } from '@/blocks/EventList/Component'
 import { TimelineBlockComponent } from '@/blocks/Timeline/Component'
@@ -272,7 +272,7 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     statsBlock: ({ node }: any) => <div className="not-prose"><StatsBlock {...node.fields} /></div>,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    pageLinks: ({ node }: any) => <div className="not-prose"><PageLinksBlockComponent {...node.fields} /></div>,
+    pageLinks: ({ node }: any) => <div className="not-prose"><PageLinksInner {...node.fields} /></div>,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     logoGrid: ({ node }: any) => <div className="not-prose"><LogoGridBlockComponent {...node.fields} /></div>,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

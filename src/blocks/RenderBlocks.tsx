@@ -10,6 +10,7 @@ import { ArticleListingBlockComponent } from '@/blocks/ArticleListing/Component'
 import { SubjectReferenceBlockComponent } from '@/blocks/SubjectReference/Component'
 import { SubjectListingBlockComponent } from '@/blocks/SubjectListing/Component'
 import { CalendarViewBlockComponent } from '@/blocks/CalendarView/Component'
+import { PageLinksBlockComponent } from '@/blocks/PageLinks/Component'
 
 // All other blocks are dynamically imported for code splitting
 // Each block loads its own JS chunk only when used on the page
@@ -46,9 +47,7 @@ const blockComponents = {
     import('@/blocks/ContactReference/Component').then((m) => m.ContactReferenceBlockComponent),
   ),
   subjectReference: SubjectReferenceBlockComponent,
-  pageLinks: dynamic(() =>
-    import('@/blocks/PageLinks/Component').then((m) => m.PageLinksBlockComponent),
-  ),
+  pageLinks: PageLinksBlockComponent,
   map: dynamic(() => import('@/blocks/Map/Component').then((m) => m.MapBlockComponent)),
   documentPreview: dynamic(() =>
     import('@/blocks/DocumentPreview/Component').then((m) => m.DocumentPreviewBlockComponent),

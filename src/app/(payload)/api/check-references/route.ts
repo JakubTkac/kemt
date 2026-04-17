@@ -1,4 +1,4 @@
-import { getPayload } from 'payload'
+import { getPayload, type CollectionSlug } from 'payload'
 import configPromise from '@payload-config'
 import { NextRequest, NextResponse } from 'next/server'
 import { sql } from 'drizzle-orm'
@@ -59,9 +59,6 @@ export async function POST(req: NextRequest) {
 
   if (!idsStr) return NextResponse.json({ refs: [] })
 
-  // Column name that references our collection: {slug_with_underscores}_id
-  const refColumn = `${collection.replace(/-/g, '_')}_id`
-
   // Skip auto-generated / internal collections
   const skipSlugs = new Set([
     'search',
@@ -83,9 +80,8 @@ export async function POST(req: NextRequest) {
   // Helper: resolve a parent doc title
   async function resolveTitle(slug: string, parentId: number): Promise<string> {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const doc = await payload.findByID({
-        collection: slug as any,
+        collection: slug as CollectionSlug,
         id: parentId,
         depth: 0,
         select: { title: true, name: true, slug: true, filename: true },
@@ -293,7 +289,6 @@ export async function POST(req: NextRequest) {
   //      block whose schema has a relationship/upload field referencing this collection.
   try {
     // Enumerate inline block fields that reference this collection
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const inlineBlocks = (await import('@/fields/inlineBlocksRegistry')).getRegisteredInlineBlocks()
     const inlineMatches: Array<{ blockSlug: string; fieldName: string }> = []
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -422,9 +417,8 @@ export async function POST(req: NextRequest) {
     let doc = docCache.get(cacheKey)
     if (doc === undefined) {
       try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         doc = await payload.findByID({
-          collection: ref.sourceSlug as any,
+          collection: ref.sourceSlug as CollectionSlug,
           id: ref.docId as number,
           depth: 0,
         })
