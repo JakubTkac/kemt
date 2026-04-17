@@ -42,6 +42,7 @@ export const NewsletterBlock: Block = {
       options: [
         { label: { en: 'All Articles', sk: 'Všetky články' }, value: 'article-all' },
         { label: { en: 'Article Category', sk: 'Kategória článkov' }, value: 'article-category' },
+        { label: { en: 'All Events', sk: 'Všetky udalosti' }, value: 'event-all' },
         { label: { en: 'Specific Event', sk: 'Konkrétna udalosť' }, value: 'event' },
       ],
     },

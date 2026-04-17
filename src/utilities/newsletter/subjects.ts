@@ -8,7 +8,7 @@ export type TemplateKey = 'event' | 'event-updated' | 'article'
 
 export interface SubjectConfig<Doc> {
   collectionSlug: string
-  buildMatches: (doc: Doc) => SubscriptionMatch[]
+  buildMatches: (doc: Doc, templateKey: TemplateKey) => SubscriptionMatch[]
   buildVars: (doc: Doc, locale: Locale, siteUrl: string) => Record<string, string>
   templateKey: TemplateKey
 }
@@ -16,8 +16,9 @@ export interface SubjectConfig<Doc> {
 export const NEWSLETTER_SUBJECTS = {
   events: {
     collectionSlug: 'events',
-    buildMatches: (doc): SubscriptionMatch[] => [
-      {
+    buildMatches: (doc, templateKey): SubscriptionMatch[] => {
+      // Date/time change → only notify per-event subscribers, NOT event-all
+      const perEvent: SubscriptionMatch = {
         scope: 'event',
         where: {
           and: [
@@ -26,8 +27,22 @@ export const NEWSLETTER_SUBJECTS = {
             { status: { equals: 'confirmed' } },
           ],
         } as Where,
-      },
-    ],
+      }
+      if (templateKey === 'event-updated') return [perEvent]
+
+      // First publish → notify per-event first (more specific), then event-all.
+      // Dedup in findMatchingSubscriptions keeps the per-event row's unsubscribe token.
+      const all: SubscriptionMatch = {
+        scope: 'event-all',
+        where: {
+          and: [
+            { scope: { equals: 'event-all' } },
+            { status: { equals: 'confirmed' } },
+          ],
+        } as Where,
+      }
+      return [perEvent, all]
+    },
     buildVars: (doc, locale, siteUrl) => {
       const pathMap: Record<string, string> = { sk: 'udalosti', en: 'events' }
       const segment = pathMap[locale] || 'udalosti'
@@ -53,19 +68,12 @@ export const NEWSLETTER_SUBJECTS = {
 
   articles: {
     collectionSlug: 'articles',
-    buildMatches: (doc): SubscriptionMatch[] => {
+    buildMatches: (doc, _templateKey): SubscriptionMatch[] => {
+      // More-specific matches first (category) — dedup logic in
+      // findMatchingSubscriptions keeps the first-seen email, which preserves
+      // the category-scoped unsubscribe token for users matching both scopes.
       const categoryId = typeof doc.category === 'object' ? doc.category?.id : doc.category
-      const matches: SubscriptionMatch[] = [
-        {
-          scope: 'article-all',
-          where: {
-            and: [
-              { scope: { equals: 'article-all' } },
-              { status: { equals: 'confirmed' } },
-            ],
-          } as Where,
-        },
-      ]
+      const matches: SubscriptionMatch[] = []
       if (categoryId) {
         matches.push({
           scope: 'article-category',
@@ -78,6 +86,15 @@ export const NEWSLETTER_SUBJECTS = {
           } as Where,
         })
       }
+      matches.push({
+        scope: 'article-all',
+        where: {
+          and: [
+            { scope: { equals: 'article-all' } },
+            { status: { equals: 'confirmed' } },
+          ],
+        } as Where,
+      })
       return matches
     },
     buildVars: (doc, locale, siteUrl) => {
@@ -126,9 +143,15 @@ export async function findMatchingSubscriptions<Doc extends { id: number | strin
   config: SubjectConfig<Doc>,
   doc: Doc,
   locale: Locale,
+  templateKey: TemplateKey,
 ) {
-  const matches = config.buildMatches(doc)
-  const allIds = new Set<string | number>()
+  // Iterate matches in the order `buildMatches` returned them. More-specific matches
+  // (e.g. per-category, per-event) MUST come first — that way when the same email
+  // appears in both lists, we keep the specific row's unsubscribe token.
+  // Dedup is by email — a single subscriber gets one email per locale even if they
+  // match multiple overlapping scopes (e.g. article-all + article-category).
+  const matches = config.buildMatches(doc, templateKey)
+  const seenEmails = new Set<string>()
   const results: Array<{ id: number | string; email: string; unsubscribeToken: string; locale: Locale }> = []
 
   for (const m of matches) {
@@ -143,16 +166,16 @@ export async function findMatchingSubscriptions<Doc extends { id: number | strin
       pagination: false,
     })
     for (const d of docs) {
-      if (allIds.has(d.id)) continue
-      allIds.add(d.id)
-      if (d.email && d.unsubscribeToken) {
-        results.push({
-          id: d.id,
-          email: d.email,
-          unsubscribeToken: d.unsubscribeToken,
-          locale: (d.locale || 'sk') as Locale,
-        })
-      }
+      if (!d.email || !d.unsubscribeToken) continue
+      const key = d.email.toLowerCase()
+      if (seenEmails.has(key)) continue
+      seenEmails.add(key)
+      results.push({
+        id: d.id,
+        email: d.email,
+        unsubscribeToken: d.unsubscribeToken,
+        locale: (d.locale || 'sk') as Locale,
+      })
     }
   }
   return results

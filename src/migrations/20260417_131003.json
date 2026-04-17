@@ -50862,6 +50862,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "subscription_key": {
+          "name": "subscription_key",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -50934,6 +50940,21 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "newsletter_subscriptions_subscription_key_idx": {
+          "name": "newsletter_subscriptions_subscription_key_idx",
+          "columns": [
+            {
+              "expression": "subscription_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -60495,6 +60516,30 @@
           "primaryKey": false,
           "notNull": false
         },
+        "newsletter_resent": {
+          "name": "newsletter_resent",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "newsletter_already_subscribed": {
+          "name": "newsletter_already_subscribed",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "newsletter_throttled": {
+          "name": "newsletter_throttled",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "newsletter_rate_limited": {
+          "name": "newsletter_rate_limited",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "newsletter_error": {
           "name": "newsletter_error",
           "type": "varchar",
@@ -60527,6 +60572,24 @@
         },
         "newsletter_unsubscribed_body": {
           "name": "newsletter_unsubscribed_body",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "newsletter_unsub_all_prompt": {
+          "name": "newsletter_unsub_all_prompt",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "newsletter_unsub_all_button": {
+          "name": "newsletter_unsub_all_button",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "newsletter_unsub_all_success": {
+          "name": "newsletter_unsub_all_success",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -61548,6 +61611,24 @@
         },
         "event_published_cta": {
           "name": "event_published_cta",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_updated_subject": {
+          "name": "event_updated_subject",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_updated_intro": {
+          "name": "event_updated_intro",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_updated_cta": {
+          "name": "event_updated_cta",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -63040,6 +63121,7 @@
       "values": [
         "article-all",
         "article-category",
+        "event-all",
         "event"
       ]
     },
@@ -64451,6 +64533,7 @@
       "values": [
         "article-all",
         "article-category",
+        "event-all",
         "event"
       ]
     },
@@ -65565,6 +65648,7 @@
       "values": [
         "article-all",
         "article-category",
+        "event-all",
         "event"
       ]
     },
@@ -66655,6 +66739,7 @@
       "values": [
         "article-all",
         "article-category",
+        "event-all",
         "event"
       ]
     },
@@ -68114,6 +68199,7 @@
       "values": [
         "article-all",
         "article-category",
+        "event-all",
         "event"
       ]
     },
@@ -68310,6 +68396,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "5915230f-3021-4d51-9e4c-af9cd7901d23",
+  "id": "00b97d0a-244c-4975-aeca-4be87e04acb5",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

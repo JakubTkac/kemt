@@ -10,6 +10,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { CalendarViewBlockComponent } from '@/blocks/CalendarView/Component'
 import { draftMode } from 'next/headers'
+import { NewsletterSection } from '@/components/NewsletterSection'
 
 export async function generateStaticParams() {
   return locales.map((locale) => ({ locale }))
@@ -39,37 +40,43 @@ export default async function EventListingPage({ params: paramsPromise }: Args) 
   if (customPage.docs.length > 0) {
     const page = customPage.docs[0]
     return (
-      <div className="container mx-auto px-4">
-        <Breadcrumbs items={breadcrumbs} locale={locale} />
-        <div className="flex w-full flex-col border-b border-border pb-10 gap-7 mt-6">
-          <h1 className="border-l-4 border-primary pl-3 text-3xl leading-tight font-semibold md:text-[39px]">
-            {page.title}
-          </h1>
+      <>
+        <div className="container mx-auto px-4">
+          <Breadcrumbs items={breadcrumbs} locale={locale} />
+          <div className="flex w-full flex-col border-b border-border pb-10 gap-7 mt-6">
+            <h1 className="border-l-4 border-primary pl-3 text-3xl leading-tight font-semibold md:text-[39px]">
+              {page.title}
+            </h1>
+          </div>
+          <RenderBlocks blocks={page.layout} locale={locale} />
         </div>
-        <RenderBlocks blocks={page.layout} locale={locale} />
-      </div>
+        <NewsletterSection scope="event-all" locale={locale} variant="card" />
+      </>
     )
   }
 
   // Default layout: heading + calendar view
   return (
-    <div className="container mx-auto px-4">
-      <Breadcrumbs items={breadcrumbs} locale={locale} />
-      <div className="flex w-full flex-col border-b border-border pb-10 gap-7 mt-6">
-        <h1 className="border-l-4 border-primary pl-3 text-3xl leading-tight font-semibold md:text-[39px]">
-          {t.listingHeading || 'Detailný kalendár udalostí'}
-        </h1>
+    <>
+      <div className="container mx-auto px-4">
+        <Breadcrumbs items={breadcrumbs} locale={locale} />
+        <div className="flex w-full flex-col border-b border-border pb-10 gap-7 mt-6">
+          <h1 className="border-l-4 border-primary pl-3 text-3xl leading-tight font-semibold md:text-[39px]">
+            {t.listingHeading || 'Detailný kalendár udalostí'}
+          </h1>
+        </div>
+        <div className="py-10">
+          <CalendarViewBlockComponent
+            calendars={[]}
+            showSelector={true}
+            showFullscreenButton={false}
+            locale={locale}
+            blockType="calendarView"
+          />
+        </div>
       </div>
-      <div className="py-10">
-        <CalendarViewBlockComponent
-          calendars={[]}
-          showSelector={true}
-          showFullscreenButton={false}
-          locale={locale}
-          blockType="calendarView"
-        />
-      </div>
-    </div>
+      <NewsletterSection scope="event-all" locale={locale} variant="card" />
+    </>
   )
 }
 

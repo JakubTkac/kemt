@@ -6,33 +6,49 @@ import { getServerSideURL } from '@/utilities/getURL'
 import { sendConfirmationEmail } from '@/utilities/newsletter/sendConfirmation'
 import { buildSubscriptionKey } from '@/collections/NewsletterSubscriptions'
 
-type Scope = 'article-all' | 'article-category' | 'event'
+type Scope = 'article-all' | 'article-category' | 'event' | 'event-all'
 
-const ALLOWED_SCOPES: Scope[] = ['article-all', 'article-category', 'event']
+const ALLOWED_SCOPES: Scope[] = ['article-all', 'article-category', 'event', 'event-all']
 const TARGET_COLLECTION: Record<Scope, 'events' | 'article-categories' | null> = {
   event: 'events',
   'article-category': 'article-categories',
   'article-all': null,
+  'event-all': null,
 }
 
-// Basic in-memory per-IP rate limit: 5 subscribes / 10 min
+// In-memory per-IP rate limit: 10 subscribe attempts per 10 minutes
+const RATE_WINDOW_MS = 10 * 60 * 1000
+const RATE_MAX = 10
 const rateLimit = new Map<string, { count: number; resetAt: number }>()
+
 function rateLimited(ip: string): boolean {
   const now = Date.now()
+
+  // Opportunistic cleanup — prune expired entries so the map doesn't grow unbounded
+  if (rateLimit.size > 500) {
+    for (const [k, v] of rateLimit) {
+      if (v.resetAt < now) rateLimit.delete(k)
+    }
+  }
+
   const entry = rateLimit.get(ip)
   if (!entry || entry.resetAt < now) {
-    rateLimit.set(ip, { count: 1, resetAt: now + 10 * 60 * 1000 })
+    rateLimit.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS })
     return false
   }
   entry.count += 1
-  return entry.count > 5
+  return entry.count > RATE_MAX
 }
+
+// Cooldown for resending confirmation email on an existing pending subscription.
+// Blocks accidental/spam re-subscribes from firing extra emails.
+const RESEND_COOLDOWN_MS = 10 * 60 * 1000
 
 function isEmail(s: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) && s.length <= 254
 }
 
-type State = 'created' | 'resent' | 'already-confirmed' | 'invalid'
+type State = 'created' | 'resent' | 'already-confirmed' | 'throttled' | 'rate-limited' | 'invalid'
 
 function respond(state: State): NextResponse {
   return NextResponse.json({ ok: true, state }, { status: 200 })
@@ -45,7 +61,7 @@ export async function POST(req: Request): Promise<NextResponse> {
     'unknown'
 
   if (rateLimited(ip)) {
-    return respond('invalid')
+    return respond('rate-limited')
   }
 
   let body: {
@@ -98,7 +114,15 @@ export async function POST(req: Request): Promise<NextResponse> {
         return respond('already-confirmed')
       }
 
-      // pending or unsubscribed → regenerate confirm token + resend email
+      // Cooldown — prevents the same pending sub from triggering repeat emails
+      if (doc.status === 'pending' && doc.updatedAt) {
+        const lastUpdate = new Date(doc.updatedAt).getTime()
+        if (Date.now() - lastUpdate < RESEND_COOLDOWN_MS) {
+          return respond('throttled')
+        }
+      }
+
+      // pending (outside cooldown) or unsubscribed → regenerate confirm token + resend email
       const confirmToken = randomUUID()
       const unsubscribeToken = doc.unsubscribeToken || randomUUID()
       const updated = await payload.update({
@@ -120,6 +144,10 @@ export async function POST(req: Request): Promise<NextResponse> {
           confirmToken,
           unsubscribeToken,
           locale,
+          scope,
+          target: targetCollection && body.targetId
+            ? { relationTo: targetCollection, value: body.targetId }
+            : null,
         },
         getServerSideURL(),
       )
@@ -154,6 +182,10 @@ export async function POST(req: Request): Promise<NextResponse> {
         confirmToken,
         unsubscribeToken,
         locale,
+        scope,
+        target: targetCollection && body.targetId
+          ? { relationTo: targetCollection, value: body.targetId }
+          : null,
       },
       getServerSideURL(),
     )

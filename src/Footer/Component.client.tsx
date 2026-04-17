@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import type { Footer, Media as MediaType } from '@/payload-types'
 import { Media } from '@/components/Media'
@@ -49,12 +49,21 @@ export const FooterClient: React.FC<FooterClientProps> = ({
   cookieSettingsLabel = 'Nastavenia cookies',
   privacyPolicyLabel = 'Podmienky ochrany súkromia',
 }) => {
-  const { data } = useLivePreview<Footer>({
+  const { data: liveData } = useLivePreview<Footer>({
     initialData,
     serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
     depth: 2,
     ...(locale ? { locale } : {}),
   })
+  // Only trust live-preview data inside an admin iframe. On public pages,
+  // @payloadcms/live-preview uses a module-level cache that can be corrupted
+  // when multiple useLivePreview instances (Header + Footer) share the cache
+  // via unrelated window `message` events — causing data to cross over.
+  const [inPreviewFrame, setInPreviewFrame] = useState(false)
+  useEffect(() => {
+    setInPreviewFrame(typeof window !== 'undefined' && window.self !== window.top)
+  }, [])
+  const data = inPreviewFrame ? liveData : initialData
   const ui = useUiTranslations()
 
   const logo = data?.branding?.logo

@@ -40,7 +40,10 @@ export async function GET(req: Request): Promise<NextResponse> {
       })
     }
 
-    return NextResponse.redirect(`${siteUrl}/${locale}/newsletter/odhlasene`)
+    // Pass the token through so the success page can offer "unsubscribe from all"
+    return NextResponse.redirect(
+      `${siteUrl}/${locale}/newsletter/odhlasene?token=${encodeURIComponent(token)}`,
+    )
   } catch (err) {
     payload.logger.error({ err }, '[newsletter] unsubscribe failed')
     return NextResponse.redirect(`${siteUrl}/sk/newsletter/chyba`)

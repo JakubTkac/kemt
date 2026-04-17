@@ -24,11 +24,20 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
   navigation,
   locale,
 }) => {
-  const { data } = useLivePreview<Header>({
+  const { data: liveData } = useLivePreview<Header>({
     initialData,
     serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
     depth: 2,
   })
+  // Only trust live-preview data inside an admin iframe. On public pages,
+  // @payloadcms/live-preview uses a module-level cache that can be corrupted
+  // when multiple useLivePreview instances (Header + Footer) share the cache
+  // via unrelated window `message` events — causing data to cross over.
+  const [inPreviewFrame, setInPreviewFrame] = useState(false)
+  useEffect(() => {
+    setInPreviewFrame(typeof window !== 'undefined' && window.self !== window.top)
+  }, [])
+  const data = inPreviewFrame ? liveData : initialData
   const ui = useUiTranslations()
 
   const [menuOpen, setMenuOpen] = useState(false)

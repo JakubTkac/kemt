@@ -5,7 +5,7 @@ import { useUiTranslations } from '@/providers/UiTranslationContext'
 import { useWebsiteSettings } from '@/providers/WebsiteSettingsContext'
 import { Loader2 } from 'lucide-react'
 
-export type NewsletterScope = 'article-all' | 'article-category' | 'event'
+export type NewsletterScope = 'article-all' | 'article-category' | 'event' | 'event-all'
 
 interface NewsletterSectionProps {
   scope?: NewsletterScope
@@ -50,6 +50,8 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
     | 'created'
     | 'resent'
     | 'already-confirmed'
+    | 'throttled'
+    | 'rate-limited'
     | 'error'
   const [state, setState] = useState<FormState>('idle')
 
@@ -76,9 +78,15 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
         return
       }
       const s = data.state
-      if (s === 'created' || s === 'resent' || s === 'already-confirmed') {
+      if (
+        s === 'created' ||
+        s === 'resent' ||
+        s === 'already-confirmed' ||
+        s === 'throttled' ||
+        s === 'rate-limited'
+      ) {
         setState(s)
-        setEmail('')
+        if (s !== 'rate-limited') setEmail('')
       } else {
         setState('error')
       }
@@ -111,15 +119,23 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
       ? 'mx-auto max-w-2xl rounded-lg border border-border bg-card p-sp-md md:p-sp-lg'
       : ''
 
-  if (state === 'created' || state === 'resent' || state === 'already-confirmed') {
+  if (
+    state === 'created' ||
+    state === 'resent' ||
+    state === 'already-confirmed' ||
+    state === 'throttled'
+  ) {
     const message =
       state === 'already-confirmed'
         ? ui.newsletterAlreadySubscribed || 'Tento e-mail je už prihlásený na odber.'
-        : state === 'resent'
-          ? ui.newsletterResent ||
-            'Poslali sme vám nový potvrdzovací e-mail. Skontrolujte si schránku.'
-          : ui.newsletterSuccess ||
-            'Skontrolujte si e-mail pre potvrdenie odberu.'
+        : state === 'throttled'
+          ? ui.newsletterThrottled ||
+            'Potvrdzovací e-mail sme vám poslali pred chvíľou. Skontrolujte si schránku.'
+          : state === 'resent'
+            ? ui.newsletterResent ||
+              'Poslali sme vám nový potvrdzovací e-mail. Skontrolujte si schránku.'
+            : ui.newsletterSuccess ||
+              'Skontrolujte si e-mail pre potvrdenie odberu.'
     return (
       <section className={wrapperClass} aria-live="polite">
         <div className={innerClass}>
@@ -230,6 +246,12 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
           {state === 'error' && (
             <p className="text-block-sm text-destructive" role="alert">
               {ui.newsletterError || 'Niečo sa pokazilo. Skúste to prosím neskôr.'}
+            </p>
+          )}
+          {state === 'rate-limited' && (
+            <p className="text-block-sm text-destructive" role="alert">
+              {ui.newsletterRateLimited ||
+                'Prekročili ste povolený počet pokusov. Skúste to prosím neskôr.'}
             </p>
           )}
         </form>

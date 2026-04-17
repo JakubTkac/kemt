@@ -1548,7 +1548,7 @@ export interface Page {
          * Leave empty to use the default description from UI Translations.
          */
         description?: string | null;
-        scope: 'article-all' | 'article-category' | 'event';
+        scope: 'article-all' | 'article-category' | 'event-all' | 'event';
         articleCategory?: (number | null) | ArticleCategory;
         event?: (number | null) | Event;
         id?: string | null;
@@ -2876,7 +2876,7 @@ export interface Article {
              * Leave empty to use the default description from UI Translations.
              */
             description?: string | null;
-            scope: 'article-all' | 'article-category' | 'event';
+            scope: 'article-all' | 'article-category' | 'event-all' | 'event';
             articleCategory?: (number | null) | ArticleCategory;
             event?: (number | null) | Event;
             id?: string | null;
@@ -4703,7 +4703,7 @@ export interface NewsletterSubscription {
   /**
    * What this subscriber wants to be notified about.
    */
-  scope: 'article-all' | 'article-category' | 'event';
+  scope: 'article-all' | 'article-category' | 'event-all' | 'event';
   /**
    * Specific event or article category. Not required for "All Articles".
    */
@@ -7276,12 +7276,17 @@ export interface UiTranslation {
   newsletterSuccess?: string | null;
   newsletterResent?: string | null;
   newsletterAlreadySubscribed?: string | null;
+  newsletterThrottled?: string | null;
+  newsletterRateLimited?: string | null;
   newsletterError?: string | null;
   newsletterSubmitting?: string | null;
   newsletterConfirmedTitle?: string | null;
   newsletterConfirmedBody?: string | null;
   newsletterUnsubscribedTitle?: string | null;
   newsletterUnsubscribedBody?: string | null;
+  newsletterUnsubAllPrompt?: string | null;
+  newsletterUnsubAllButton?: string | null;
+  newsletterUnsubAllSuccess?: string | null;
   newsletterErrorTitle?: string | null;
   newsletterErrorBody?: string | null;
   updatedAt?: string | null;
@@ -7899,12 +7904,17 @@ export interface UiTranslationsSelect<T extends boolean = true> {
   newsletterSuccess?: T;
   newsletterResent?: T;
   newsletterAlreadySubscribed?: T;
+  newsletterThrottled?: T;
+  newsletterRateLimited?: T;
   newsletterError?: T;
   newsletterSubmitting?: T;
   newsletterConfirmedTitle?: T;
   newsletterConfirmedBody?: T;
   newsletterUnsubscribedTitle?: T;
   newsletterUnsubscribedBody?: T;
+  newsletterUnsubAllPrompt?: T;
+  newsletterUnsubAllButton?: T;
+  newsletterUnsubAllSuccess?: T;
   newsletterErrorTitle?: T;
   newsletterErrorBody?: T;
   updatedAt?: T;
@@ -8920,7 +8930,7 @@ export interface NewsletterBlock {
    * Leave empty to use the default description from UI Translations.
    */
   description?: string | null;
-  scope: 'article-all' | 'article-category' | 'event';
+  scope: 'article-all' | 'article-category' | 'event-all' | 'event';
   articleCategory?: (number | null) | ArticleCategory;
   event?: (number | null) | Event;
   id?: string | null;

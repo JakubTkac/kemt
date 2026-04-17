@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 import type { Locale } from '@/i18n/config'
 import { renderEmail, interpolate } from './renderEmail'
+import { resolveScopeLabel } from './scopeLabel'
 
 /**
  * Sends a double opt-in confirmation email to a pending subscription.
@@ -8,7 +9,15 @@ import { renderEmail, interpolate } from './renderEmail'
  */
 export async function sendConfirmationEmail(
   payload: Payload,
-  subscription: { id: number | string; email: string; confirmToken: string; unsubscribeToken: string; locale: Locale },
+  subscription: {
+    id: number | string
+    email: string
+    confirmToken: string
+    unsubscribeToken: string
+    locale: Locale
+    scope: string
+    target?: { relationTo?: string; value?: string | number | null } | null
+  },
   siteUrl: string,
 ): Promise<void> {
   try {
@@ -17,16 +26,24 @@ export async function sendConfirmationEmail(
       return
     }
 
-    const [templates, settings] = await Promise.all([
+    const [templates, settings, scopeInfo] = await Promise.all([
       payload.findGlobal({ slug: 'email-templates', locale: subscription.locale, depth: 0 }),
       payload.findGlobal({ slug: 'website-settings', locale: subscription.locale, depth: 0 }),
+      resolveScopeLabel(payload, subscription.scope, subscription.target ?? null, subscription.locale),
     ])
 
     const confirmUrl = `${siteUrl}/api/newsletter/confirm?token=${subscription.confirmToken}`
     const unsubscribeUrl = `${siteUrl}/api/newsletter/unsubscribe?token=${subscription.unsubscribeToken}`
     const siteName = (settings as { departmentName?: string })?.departmentName || 'KPS'
 
-    const vars = { confirmUrl, unsubscribeUrl, siteName, email: subscription.email }
+    const vars = {
+      confirmUrl,
+      unsubscribeUrl,
+      siteName,
+      email: subscription.email,
+      scopeLabel: scopeInfo.scopeLabel,
+      scopeType: scopeInfo.scopeType,
+    }
 
     const subject = interpolate(
       (templates as { confirmationSubject?: string })?.confirmationSubject || 'Confirm your subscription',

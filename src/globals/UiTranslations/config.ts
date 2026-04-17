@@ -797,6 +797,20 @@ export const UiTranslations: GlobalConfig = {
               label: { en: 'Already subscribed message', sk: 'Správa už prihlásený' },
             },
             {
+              name: 'newsletterThrottled',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Potvrdzovací e-mail sme vám poslali pred chvíľou. Skontrolujte si schránku, prípadne priečinok spam.', en: 'We sent you a confirmation email a moment ago. Please check your inbox (and spam folder).' })[locale],
+              label: { en: 'Throttled / cooldown message', sk: 'Správa o obmedzení frekvencie' },
+            },
+            {
+              name: 'newsletterRateLimited',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Prekročili ste povolený počet pokusov. Skúste to prosím neskôr.', en: 'Too many attempts. Please try again later.' })[locale],
+              label: { en: 'Rate-limit message', sk: 'Správa o rate-limite' },
+            },
+            {
               name: 'newsletterError',
               type: 'text',
               localized: true,
@@ -837,6 +851,27 @@ export const UiTranslations: GlobalConfig = {
               localized: true,
               defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Boli ste úspešne odhlásení z odberu.', en: 'You have been successfully unsubscribed.' })[locale],
               label: { en: 'Unsubscribed page body', sk: 'Text stránky odhlásené' },
+            },
+            {
+              name: 'newsletterUnsubAllPrompt',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Chcete odhlásiť aj všetky ostatné odbery s touto e-mailovou adresou?', en: 'Would you also like to unsubscribe from all other newsletters tied to this email?' })[locale],
+              label: { en: 'Unsubscribe-all prompt', sk: 'Výzva odhlásiť všetky' },
+            },
+            {
+              name: 'newsletterUnsubAllButton',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Odhlásiť všetky odbery', en: 'Unsubscribe from all' })[locale],
+              label: { en: 'Unsubscribe-all button', sk: 'Tlačidlo odhlásiť všetky' },
+            },
+            {
+              name: 'newsletterUnsubAllSuccess',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Odhlásili sme vás zo všetkých odberov.', en: 'You have been unsubscribed from all newsletters.' })[locale],
+              label: { en: 'Unsubscribe-all success', sk: 'Úspešné odhlásenie všetkých' },
             },
             {
               name: 'newsletterErrorTitle',

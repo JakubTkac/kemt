@@ -107,7 +107,13 @@ async function dispatchNewsletter<Doc extends { id: number | string }>(
 
     if (!localizedDoc) continue
 
-    const subscriptions = await findMatchingSubscriptions<Doc>(payload, config, localizedDoc, locale)
+    const subscriptions = await findMatchingSubscriptions<Doc>(
+      payload,
+      config,
+      localizedDoc,
+      locale,
+      effectiveTemplateKey,
+    )
     if (subscriptions.length === 0) continue
 
     const [templates, settings] = await Promise.all([
