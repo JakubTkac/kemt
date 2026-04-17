@@ -6,6 +6,7 @@ import { ArticleCard } from '@/components/ArticleCard'
 import { ArticlesPagination } from '@/components/ArticlesPagination'
 import { Search, X, Rss, CalendarDays, Loader2 } from 'lucide-react'
 import { useUiTranslations } from '@/providers/UiTranslationContext'
+import { toSlug } from '@/utilities/toSlug'
 
 interface ArticleListingClientProps {
   heading: string
@@ -192,10 +193,10 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
     categorySlug && rssUrl ? `${rssUrl}_${categorySlug}` : rssUrl || null
 
   return (
-    <section className="container mx-auto px-px-sm">
+    <section className="container mx-auto px-px-sm" aria-label={heading || 'Articles'}>
       {/* Heading with RSS */}
       <div className="flex items-center gap-sp-sm mb-sp-md">
-        <h1 className="text-3xl lg:text-4xl font-bold text-foreground">{heading}</h1>
+        <h1 id={heading ? toSlug(heading) : undefined} className="text-3xl lg:text-4xl font-bold text-foreground">{heading}</h1>
         {rssUrl && (
           <a href={rssUrl} target="_blank" rel="noopener noreferrer" aria-label={ui.rssFeedAriaLabel || 'RSS Feed'}>
             <Rss className="w-6 h-6 text-foreground" aria-hidden="true" />

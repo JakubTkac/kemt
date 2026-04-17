@@ -95,14 +95,21 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
   const inputRef = useRef<HTMLInputElement>(null)
 
   const debouncedQuery = useDebounce(query, 200)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const openerRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
     if (isOpen) {
+      // Remember who opened the overlay so we can restore focus on close
+      openerRef.current = document.activeElement as HTMLElement | null
       const timer = setTimeout(() => inputRef.current?.focus(), 50)
       return () => clearTimeout(timer)
     } else {
       setQuery('')
       setResults(null)
+      // Restore focus to the opener (header search button)
+      openerRef.current?.focus?.()
+      openerRef.current = null
     }
   }, [isOpen])
 
@@ -161,7 +168,26 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') {
+        onClose()
+        return
+      }
+      // Focus trap — keep Tab within the dialog
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        )
+        if (focusables.length === 0) return
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
     },
     [onClose],
   )
@@ -189,6 +215,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
 
   return (
     <div
+      ref={dialogRef}
       id="search-panel"
       role="dialog"
       aria-modal="true"
@@ -325,7 +352,7 @@ function ResultGroup({
   phonePrefix?: string
 }) {
   return (
-    <section>
+    <section aria-label={heading}>
       <h2 style={{ fontSize: 16, fontWeight: 700, color: 'white', marginBottom: 10 }}>
         {heading}
       </h2>

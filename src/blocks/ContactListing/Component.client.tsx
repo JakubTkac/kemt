@@ -6,6 +6,7 @@ import type { Contact, ContactCategory } from '@/payload-types'
 import { ContactCard } from '@/components/ContactCard'
 import { Search, X } from 'lucide-react'
 import { useUiTranslations } from '@/providers/UiTranslationContext'
+import { toSlug } from '@/utilities/toSlug'
 
 interface ContactListingClientProps {
   heading: string
@@ -159,10 +160,10 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
   }
 
   return (
-    <section className="container mx-auto px-px-sm">
+    <section className="container mx-auto px-px-sm" aria-label={heading || ui.contactCategoriesAriaLabel || 'Contacts'}>
       {/* Heading + search */}
       <div className="flex flex-col gap-sp-xl sm:flex-row sm:items-end sm:justify-between">
-        <h2 className="text-2xl lg:text-3xl font-bold text-foreground sr-only sm:not-sr-only">
+        <h2 id={heading ? toSlug(heading) : undefined} className="text-2xl lg:text-3xl font-bold text-foreground sr-only sm:not-sr-only">
           {heading}
         </h2>
 

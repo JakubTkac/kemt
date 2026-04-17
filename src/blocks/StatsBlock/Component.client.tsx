@@ -10,6 +10,7 @@ import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
 import { DotNav } from '@/components/DotNav'
 import { getBlockVariant, type BlockVariant } from '@/utilities/blockStyles'
 import { useUiTranslations } from '@/providers/UiTranslationContext'
+import { toSlug } from '@/utilities/toSlug'
 
 interface StatsBlockClientProps {
   block: StatsBlockType
@@ -174,10 +175,12 @@ export const StatsBlockClient: React.FC<StatsBlockClientProps> = ({ block }) => 
 
   const sectionBg = isOutline ? v.bg : (bgOnly || 'bg-secondary')
 
+  const sectionId = heading ? toSlug(heading) : undefined
+
   if (isContained) {
     return (
       <div className="container mx-auto px-px-sm">
-        <section className={`relative ${sectionBg}`} aria-label={heading || ui.statisticsAriaLabel || 'Statistics'}>
+        <section id={sectionId} className={`relative ${sectionBg}`} aria-label={heading || ui.statisticsAriaLabel || 'Statistics'}>
           <div className="px-px-sm">
             {innerContent}
           </div>
@@ -188,7 +191,7 @@ export const StatsBlockClient: React.FC<StatsBlockClientProps> = ({ block }) => 
   }
 
   return (
-    <section className={`relative ${sectionBg}`} aria-label={heading || ui.statisticsAriaLabel || 'Statistics'}>
+    <section id={sectionId} className={`relative ${sectionBg}`} aria-label={heading || ui.statisticsAriaLabel || 'Statistics'}>
       <div className="container mx-auto px-px-sm">
         {innerContent}
       </div>

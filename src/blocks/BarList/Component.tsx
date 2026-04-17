@@ -5,7 +5,7 @@ export const BarListBlockComponent: React.FC<BarListBlock> = ({ items }) => {
   if (!items || items.length === 0) return null
 
   return (
-    <div className="container mx-auto px-px-sm">
+    <figure className="container mx-auto px-px-sm m-0">
       <ul className="flex flex-col gap-sp list-none m-0 p-0">
         {items.map((item, i) => {
           const lightness = item.lightness ?? 50
@@ -29,6 +29,6 @@ export const BarListBlockComponent: React.FC<BarListBlock> = ({ items }) => {
           )
         })}
       </ul>
-    </div>
+    </figure>
   )
 }

@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import type { Article, Media, ArticleCategory } from '@/payload-types'
 import { extractTextFromBlocks } from '@/utilities/extractTextFromBlocks'
+import { useWebsiteSettings } from '@/providers/WebsiteSettingsContext'
 
 const articlesPath: Record<string, string> = {
   sk: 'clanky',
@@ -28,6 +29,8 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
   const params = useParams()
   const locale = (params?.locale as string) || 'sk'
   const pathSegment = articlesPath[locale] || 'clanky'
+  const settings = useWebsiteSettings()
+  const placeholder = settings?.departmentName || 'KPS'
   const image = article.heroImage as Media | undefined
   const _category = article.category as ArticleCategory | undefined
 
@@ -52,7 +55,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center bg-card">
-              <span className="text-muted-foreground/30 text-4xl font-bold">FEI</span>
+              <span className="text-muted-foreground text-4xl font-bold" aria-hidden="true">{placeholder}</span>
             </div>
           )}
         </div>

@@ -6,6 +6,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react'
 import type { CollapsibleBlock, Media } from '@/payload-types'
 import RichText from '@/components/RichText'
 import { getBlockVariant } from '@/utilities/blockStyles'
+import { toSlug } from '@/utilities/toSlug'
 
 type Props = CollapsibleBlock & { className?: string }
 
@@ -45,7 +46,7 @@ export const CollapsibleBlockComponent: React.FC<Props> = ({
   const v = getBlockVariant(style)
 
   return (
-    <div className={className}>
+    <div id={toSlug(title)} className={className}>
       <button
         type="button"
         onClick={() => setOpen(!open)}

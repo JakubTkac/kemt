@@ -37,7 +37,7 @@ export const CompactCardBlockComponent: React.FC<CompactCardBlock & { locale?: s
         </div>
       )}
       <div className="flex flex-col justify-center gap-1 md:gap-3">
-        <p className="text-block-lg font-semibold text-foreground md:text-block-xl">{title}</p>
+        <h3 className="text-block-lg font-semibold text-foreground md:text-block-xl">{title}</h3>
         {description && (
           <p className="text-block-sm font-normal text-foreground md:text-block-base">{description}</p>
         )}

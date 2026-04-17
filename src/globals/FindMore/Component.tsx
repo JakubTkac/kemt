@@ -7,10 +7,12 @@ export const FindMoreComponent: React.FC<{ data: FindMore }> = ({ data }) => {
 
   if (!columns || columns.length === 0) return null
 
+  const headingId = 'find-more-heading'
+
   return (
-    <div className="container mx-auto px-4 pb-10">
+    <aside aria-labelledby={headingId} className="container mx-auto px-4 pb-10">
       <div className="border-t border-border grid w-full grid-cols-1 gap-6 pt-14 pb-6 md:grid-cols-[auto_1fr] md:pr-14">
-        <h2 className="text-base font-semibold md:text-3xl">{heading}</h2>
+        <h2 id={headingId} className="text-base font-semibold md:text-3xl">{heading}</h2>
         <div className="flex justify-end gap-10">
           {columns.map((col, colIndex) => (
             <div key={col.id || colIndex} className="flex flex-col gap-2 md:gap-4">
@@ -26,6 +28,6 @@ export const FindMoreComponent: React.FC<{ data: FindMore }> = ({ data }) => {
           ))}
         </div>
       </div>
-    </div>
+    </aside>
   )
 }

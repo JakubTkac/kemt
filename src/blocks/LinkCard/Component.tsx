@@ -49,7 +49,7 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
       <>
         <div className={`flex h-full flex-1 min-w-0 flex-col justify-between px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}>
           <div className="flex flex-col gap-1">
-            <span className={`text-block-sm font-semibold sm:text-block-lg ${v.title}`}>{title}</span>
+            <h3 className={`m-0 text-block-sm font-semibold sm:text-block-lg ${v.title}`}>{title}</h3>
             {description && (
               <span className={`line-clamp-2 text-block-xs sm:text-block-sm ${v.text} opacity-60`}>
                 {description}
@@ -99,7 +99,7 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
     <>
       <div className={`flex h-full flex-1 min-w-0 flex-col justify-between px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}>
         <div className="flex flex-col gap-1">
-          <span className={`text-block-sm font-semibold sm:text-block-lg ${v.title}`}>{title}</span>
+          <h3 className={`m-0 text-block-sm font-semibold sm:text-block-lg ${v.title}`}>{title}</h3>
           {description && (
             <span className={`line-clamp-2 text-block-xs sm:text-block-sm ${v.text} opacity-60`}>
               {description}

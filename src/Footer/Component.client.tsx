@@ -62,7 +62,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({
 
   return (
     <Tooltip.Provider delayDuration={300}>
-      <footer role="contentinfo" className="bg-secondary text-foreground">
+      <footer id="site-footer" role="contentinfo" className="bg-secondary text-foreground">
         {/* Top Accent Border */}
         <Separator.Root decorative className="h-1 bg-primary" />
 
@@ -140,6 +140,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({
               <div className="py-8">
                 <NavigationMenu.Root
                   orientation="vertical"
+                  aria-label={ui.siteMenuAriaLabel || 'Site navigation'}
                   className="grid grid-cols-2 md:grid-cols-4 gap-8"
                 >
                   {data.columns.map((column, index) => (

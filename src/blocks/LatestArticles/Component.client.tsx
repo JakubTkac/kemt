@@ -10,6 +10,8 @@ import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
 import { DotNav } from '@/components/DotNav'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { getButtonVariant, getBlockVariant } from '@/utilities/blockStyles'
+import { toSlug } from '@/utilities/toSlug'
+import { useWebsiteSettings } from '@/providers/WebsiteSettingsContext'
 
 interface LatestArticlesClientProps {
   heading: string
@@ -36,6 +38,8 @@ const articlesPath: Record<string, string> = {
 }
 
 function ArticleCard({ article, locale, cardStyle }: { article: Article; locale?: string; cardStyle?: string }) {
+  const settings = useWebsiteSettings()
+  const placeholder = settings?.departmentName || 'KPS'
   const image = article.heroImage as Media | undefined
   const categoryTitle = typeof article.category === 'object' ? article.category.title : null
   const pathSegment = articlesPath[locale || 'sk'] || 'clanky'
@@ -59,8 +63,8 @@ function ArticleCard({ article, locale, cardStyle }: { article: Article; locale?
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-6xl font-bold opacity-30" aria-hidden="true">
-                FEI
+              <span className="text-6xl font-bold text-muted-foreground" aria-hidden="true">
+                {placeholder}
               </span>
             </div>
           )}
@@ -105,11 +109,13 @@ export const LatestArticlesClient: React.FC<LatestArticlesClientProps> = ({
   const [activeMobile, setActiveMobile] = useState(0)
   const btnClass = `items-center gap-2 px-px-sm py-py-xs rounded text-block-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${getButtonVariant(buttonStyle)}`
 
+  const headingId = heading ? toSlug(heading) : 'latest-articles-heading'
+
   return (
-    <section className="container mx-auto px-px-sm" aria-labelledby="latest-articles-heading">
+    <section className="container mx-auto px-px-sm" aria-labelledby={headingId}>
       {/* Header row — desktop: inline, mobile: stacked */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-sp-sm mb-sp-lg">
-        <h2 id="latest-articles-heading" className="text-2xl lg:text-3xl font-bold text-foreground">
+        <h2 id={headingId} className="text-2xl lg:text-3xl font-bold text-foreground">
           {heading}
         </h2>
         {viewAllUrl && viewAllLabel && (

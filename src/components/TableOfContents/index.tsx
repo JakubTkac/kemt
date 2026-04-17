@@ -15,25 +15,34 @@ interface TableOfContentsProps {
 }
 
 export const TableOfContents: React.FC<TableOfContentsProps> = ({ blocks, ariaLabel }) => {
-  const entries: TocEntry[] = blocks
-    .flatMap((block) => {
-      if (block.blockType === 'section' && block.heading) {
-        return [{ heading: block.heading as string, id: toSlug(block.heading as string) }]
+  // Block types whose `heading` field marks a page section (goes into TOC).
+  const HEADING_BLOCKS = new Set([
+    'section',
+    'cta',
+    'eventList',
+    'statsBlock',
+    'articleListing',
+    'contactListing',
+    'latestArticles',
+  ])
+
+  const entries: TocEntry[] = blocks.flatMap((block) => {
+    const b = block as typeof block & {
+      heading?: string
+      text?: string
+      level?: string
+    }
+    if (HEADING_BLOCKS.has(block.blockType) && b.heading) {
+      return [{ heading: b.heading, id: toSlug(b.heading) }]
+    }
+    if (block.blockType === 'heading' && b.text) {
+      const level = b.level || 'h2'
+      if (level === 'h1' || level === 'h2') {
+        return [{ heading: b.text, id: toSlug(b.text) }]
       }
-      if (block.blockType === 'heading' && block.text) {
-        const level = (block.level as string) || 'h2'
-        if (level === 'h1' || level === 'h2') {
-          return [{ heading: block.text as string, id: toSlug(block.text as string) }]
-        }
-      }
-      if (block.blockType === 'cta' && block.heading) {
-        return [{ heading: block.heading as string, id: toSlug(block.heading as string) }]
-      }
-      if (block.blockType === 'eventList' && block.heading) {
-        return [{ heading: block.heading as string, id: toSlug(block.heading as string) }]
-      }
-      return []
-    })
+    }
+    return []
+  })
 
   const [activeId, setActiveId] = useState<string | null>(null)
 

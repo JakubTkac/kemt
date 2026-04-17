@@ -230,10 +230,12 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
         : 'bg-white text-foreground border-border hover:bg-secondary'
     }`
 
+  const listingHeading = t.listingHeading || 'Predmety'
+
   return (
-    <section className="container mx-auto px-4">
+    <section className="container mx-auto px-4" aria-label={listingHeading}>
       <h1 className="text-3xl lg:text-4xl font-bold text-foreground mb-6">
-        {t.listingHeading || 'Predmety'}
+        {listingHeading}
       </h1>
 
       {/* Filters */}
