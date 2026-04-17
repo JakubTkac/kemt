@@ -125,8 +125,11 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
         <div {...slideProps}>
           <div className={`container mx-auto ${pad || 'px-px-sm'}`}>
             <div className={`xl:flex ${h}`}>
-              {/* Text — full width on mobile/tablet, half on desktop */}
-              <div className="xl:w-1/2 xl:flex xl:flex-col xl:justify-between xl:py-16 xl:pr-12">
+              {/* Text — full width on mobile/tablet, half on desktop.
+                  Uses the same mediaPad as the image column so the text gets
+                  matching breathing room on all sides (no more content stuck
+                  to the column's left edge). */}
+              <div className={`xl:w-1/2 xl:flex xl:flex-col xl:justify-between box-border ${mediaPad}`}>
                 {/* Mobile dot nav */}
                 <div className="md:hidden pt-4">
                   <DotNav

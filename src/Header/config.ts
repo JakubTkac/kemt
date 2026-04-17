@@ -1,5 +1,6 @@
 import type { GlobalConfig } from 'payload'
 import { revalidateHeader } from './hooks/revalidateHeader'
+import { link } from '@/fields/link'
 
 export const Header: GlobalConfig = {
   slug: 'header',
@@ -52,25 +53,14 @@ export const Header: GlobalConfig = {
         },
       ],
     },
-    {
-      type: 'group',
-      name: 'studyLink',
-      label: { en: 'Study Link (External)', sk: 'Odkaz na štúdium (externý)' },
-      fields: [
-        {
-          name: 'label',
-          type: 'text',
-          defaultValue: 'Študuj na FEI',
-          localized: true,
-          required: true,
-        },
-        {
-          name: 'url',
-          type: 'text',
-          required: true,
-        },
-      ],
-    },
+    link({
+      appearances: false,
+      defaultType: 'custom',
+      overrides: {
+        name: 'studyLink',
+        label: { en: 'Study Link', sk: 'Odkaz na štúdium' },
+      },
+    }),
     {
       name: 'searchLabel',
       type: 'text',

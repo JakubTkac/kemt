@@ -5,6 +5,7 @@ export const collectionRoutes: Partial<Record<CollectionSlug, string>> = {
   articles: '/archive/clanky',
   contacts: '/archive/kontakty',
   subjects: '/archive/predmety',
+  events: '/archive/udalosti',
 }
 
 export type LinkableCollection = keyof typeof collectionRoutes

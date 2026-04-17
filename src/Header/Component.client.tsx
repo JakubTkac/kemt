@@ -12,6 +12,7 @@ import { useLivePreview } from '@payloadcms/live-preview-react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
 import { useUiTranslations } from '@/providers/UiTranslationContext'
+import { resolveCMSLink } from '@/utilities/resolveCMSLink'
 
 interface HeaderClientProps {
   data: Header
@@ -175,29 +176,39 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
           {/* Nav Items */}
           <div className="flex items-center gap-1">
             {/* Study Link */}
-            {data?.studyLink?.url && (
-              <>
-                <a
-                  href={data.studyLink.url}
-                  className="hidden md:flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-foreground/10 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                  <span>{data.studyLink.label}</span>
-                  <VisuallyHidden.Root>{ui.externalLinkAriaLabel || '(opens in new tab)'}</VisuallyHidden.Root>
-                </a>
-                <a
-                  href={data.studyLink.url}
-                  className="md:hidden flex items-center justify-center w-10 h-10 text-primary-foreground hover:bg-primary-foreground/10 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${data.studyLink.label || ''} ${ui.externalLinkAriaLabel || '(opens in new tab)'}`.trim()}
-                >
-                  <ExternalLink className="w-5 h-5" aria-hidden="true" />
-                </a>
-              </>
-            )}
+            {(() => {
+              const href = resolveCMSLink(data?.studyLink)
+              if (!href) return null
+              const label = data?.studyLink?.label
+              const newTab = data?.studyLink?.newTab ?? data?.studyLink?.type === 'custom'
+              const newTabProps = newTab
+                ? { target: '_blank', rel: 'noopener noreferrer' }
+                : {}
+              const externalAria = newTab ? ui.externalLinkAriaLabel || '(opens in new tab)' : ''
+              return (
+                <>
+                  <a
+                    href={href}
+                    className="hidden md:flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-foreground/10 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                    {...newTabProps}
+                  >
+                    <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                    <span>{label}</span>
+                    {newTab && (
+                      <VisuallyHidden.Root>{externalAria}</VisuallyHidden.Root>
+                    )}
+                  </a>
+                  <a
+                    href={href}
+                    className="md:hidden flex items-center justify-center w-10 h-10 text-primary-foreground hover:bg-primary-foreground/10 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                    {...newTabProps}
+                    aria-label={`${label || ''}${newTab ? ' ' + externalAria : ''}`.trim()}
+                  >
+                    <ExternalLink className="w-5 h-5" aria-hidden="true" />
+                  </a>
+                </>
+              )
+            })()}
 
             {/* Search Toggle */}
             <button

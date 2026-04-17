@@ -165,9 +165,13 @@ function parseManagementPage(html: string): ScrapedContact[] {
 function parseListingPage(html: string, category: string): ScrapedContact[] {
   const contacts: ScrapedContact[] = []
 
-  // Each contact is in a div.row with hr separator
-  // Pattern: <div class="justify-content-center mb-5 mt-5 row">...</div> followed by <hr.../>
-  const rowRegex = /<div class="justify-content-center mb-5 mt-5 row">([\s\S]*?)(?=<hr|<\/section>)/g
+  // Each contact is in a <div> whose class attribute contains, in any order,
+  // `justify-content-center`, `mb-5`, `mt-5`, `row`. The KPS theme sometimes
+  // adds flexbox utility classes in front (`align-content-center
+  // align-items-start d-flex flex-row flex-wrap ...`), so we can't match a
+  // fixed class string — use lookaheads to require all four tokens.
+  const rowRegex =
+    /<div\s+class="(?=[^"]*\bjustify-content-center\b)(?=[^"]*\bmb-5\b)(?=[^"]*\bmt-5\b)(?=[^"]*\brow\b)[^"]*">([\s\S]*?)(?=<hr|<\/section>)/g
   let match: RegExpExecArray | null
 
   while ((match = rowRegex.exec(html)) !== null) {

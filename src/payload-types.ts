@@ -6993,8 +6993,31 @@ export interface Header {
     textShort?: string | null;
   };
   studyLink: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'articles';
+          value: number | Article;
+        } | null)
+      | ({
+          relationTo: 'contacts';
+          value: number | Contact;
+        } | null)
+      | ({
+          relationTo: 'events';
+          value: number | Event;
+        } | null)
+      | ({
+          relationTo: 'subjects';
+          value: number | Subject;
+        } | null);
+    url?: string | null;
     label: string;
-    url: string;
   };
   searchLabel?: string | null;
   closeSearchLabel?: string | null;
@@ -7020,21 +7043,86 @@ export interface Footer {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Mix link columns with text columns. Link columns show a title + list of links. Text columns contain sections (rows), each with one or more cells of rich text — used for ADDRESS / CONTACT / BILLING blocks. The browser lays them out adaptively; you don't choose widths.
+   */
   columns?:
     | {
-        title: string;
         type: 'links' | 'text';
+        /**
+         * Heading shown above the list of links (e.g. "UNIVERSITY").
+         */
+        title?: string | null;
         links?:
           | {
-              label: string;
-              url: string;
+              link: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'articles';
+                      value: number | Article;
+                    } | null)
+                  | ({
+                      relationTo: 'contacts';
+                      value: number | Contact;
+                    } | null)
+                  | ({
+                      relationTo: 'events';
+                      value: number | Event;
+                    } | null)
+                  | ({
+                      relationTo: 'subjects';
+                      value: number | Subject;
+                    } | null);
+                url?: string | null;
+                label: string;
+              };
               id?: string | null;
             }[]
           | null;
         /**
-         * Use line breaks to separate sections
+         * Each section is a row inside this text column. A section with two cells is rendered side by side (e.g. CENTRAL OFFICE + RECTOR'S OFFICE).
          */
-        content?: string | null;
+        sections?:
+          | {
+              /**
+               * Add 1–3 cells. One cell fills the section; two or three share its width evenly.
+               */
+              cells?:
+                | {
+                    /**
+                     * Optional label (e.g. "ADDRESS").
+                     */
+                    title?: string | null;
+                    /**
+                     * Rich text — use links for phone (tel:+421...), email (mailto:...), or internal pages.
+                     */
+                    content?: {
+                      root: {
+                        type: string;
+                        children: {
+                          type: any;
+                          version: number;
+                          [k: string]: unknown;
+                        }[];
+                        direction: ('ltr' | 'rtl') | null;
+                        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                        indent: number;
+                        version: number;
+                      };
+                      [k: string]: unknown;
+                    } | null;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
         id?: string | null;
       }[]
     | null;
@@ -7042,8 +7130,33 @@ export interface Footer {
     copyright?: string | null;
     links?:
       | {
-          label: string;
-          url: string;
+          link: {
+            type?: ('reference' | 'custom') | null;
+            newTab?: boolean | null;
+            reference?:
+              | ({
+                  relationTo: 'pages';
+                  value: number | Page;
+                } | null)
+              | ({
+                  relationTo: 'articles';
+                  value: number | Article;
+                } | null)
+              | ({
+                  relationTo: 'contacts';
+                  value: number | Contact;
+                } | null)
+              | ({
+                  relationTo: 'events';
+                  value: number | Event;
+                } | null)
+              | ({
+                  relationTo: 'subjects';
+                  value: number | Subject;
+                } | null);
+            url?: string | null;
+            label: string;
+          };
           id?: string | null;
         }[]
       | null;
@@ -8025,8 +8138,11 @@ export interface HeaderSelect<T extends boolean = true> {
   studyLink?:
     | T
     | {
-        label?: T;
+        type?: T;
+        newTab?: T;
+        reference?: T;
         url?: T;
+        label?: T;
       };
   searchLabel?: T;
   closeSearchLabel?: T;
@@ -8057,16 +8173,34 @@ export interface FooterSelect<T extends boolean = true> {
   columns?:
     | T
     | {
-        title?: T;
         type?: T;
+        title?: T;
         links?:
           | T
           | {
-              label?: T;
-              url?: T;
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
               id?: T;
             };
-        content?: T;
+        sections?:
+          | T
+          | {
+              cells?:
+                | T
+                | {
+                    title?: T;
+                    content?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
         id?: T;
       };
   bottom?:
@@ -8076,8 +8210,15 @@ export interface FooterSelect<T extends boolean = true> {
         links?:
           | T
           | {
-              label?: T;
-              url?: T;
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
               id?: T;
             };
       };
