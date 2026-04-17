@@ -11,10 +11,16 @@ import * as Tooltip from '@radix-ui/react-tooltip'
 import * as NavigationMenu from '@radix-ui/react-navigation-menu'
 import { reopenCookieConsent } from '@/components/CookieConsent'
 import { useUiTranslations } from '@/providers/UiTranslationContext'
+import { resolveCMSLink } from '@/utilities/resolveCMSLink'
+import type { FooterColumnsContent } from './Component'
 
 interface FooterClientProps {
   data: Footer
   locale?: string
+  // Nested: columnsContent[columnIdx][sectionIdx][cellIdx] — server-rendered
+  // rich-text for each cell of each section of each text column. Mirrors the
+  // footer.columns schema 1:1.
+  columnsContent?: FooterColumnsContent
   privacyPolicyUrl?: string
   cookieSettingsLabel?: string
   privacyPolicyLabel?: string
@@ -45,6 +51,7 @@ const SocialIcon = ({ platform }: { platform: string }) => {
 export const FooterClient: React.FC<FooterClientProps> = ({
   data: initialData,
   locale,
+  columnsContent,
   privacyPolicyUrl,
   cookieSettingsLabel = 'Nastavenia cookies',
   privacyPolicyLabel = 'Podmienky ochrany súkromia',
@@ -143,48 +150,89 @@ export const FooterClient: React.FC<FooterClientProps> = ({
 
           <Separator.Root decorative className="h-0.5 bg-neutral-800" />
 
-          {/* Middle Section - Link Columns */}
+          {/* Middle Section — link and text columns.
+              Adaptive layout: the `footer-columns` container uses
+              flex-wrap with `flex: 1 1 220px` on each column, so columns
+              fill the available row and wrap when they can't fit at
+              ≥220px. No admin-picked widths. */}
           {data?.columns && data.columns.length > 0 && (
             <>
               <div className="py-8">
                 <NavigationMenu.Root
                   orientation="vertical"
                   aria-label={ui.siteMenuAriaLabel || 'Site navigation'}
-                  className="grid grid-cols-2 md:grid-cols-4 gap-8"
+                  className="footer-columns"
                 >
-                  {data.columns.map((column, index) => (
-                    <div key={index} role="group" aria-labelledby={`footer-col-${index}`}>
-                      <h3
-                        id={`footer-col-${index}`}
-                        className="text-xs font-bold uppercase tracking-wider mb-4"
+                  {data.columns.map((column, index) => {
+                    const headingId = column.title ? `footer-col-${index}` : undefined
+                    return (
+                      <div
+                        key={index}
+                        role="group"
+                        aria-labelledby={headingId}
+                        className="footer-column min-w-0"
                       >
-                        {column.title}
-                      </h3>
+                        {column.type === 'links' && (
+                          <>
+                            {column.title && (
+                              <h3
+                                id={headingId}
+                                className="text-xs font-bold uppercase tracking-wider mb-4"
+                              >
+                                {column.title}
+                              </h3>
+                            )}
+                            {column.links && (
+                              <NavigationMenu.List className="list-none space-y-2">
+                                {column.links.map((row, linkIndex) => {
+                                  const href = resolveCMSLink(row.link)
+                                  if (!href) return null
+                                  const newTabProps = row.link?.newTab
+                                    ? { target: '_blank', rel: 'noopener noreferrer' }
+                                    : {}
+                                  return (
+                                    <NavigationMenu.Item key={linkIndex}>
+                                      <NavigationMenu.Link asChild>
+                                        <Link
+                                          href={href}
+                                          {...newTabProps}
+                                          className="text-sm hover:underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
+                                        >
+                                          {row.link?.label}
+                                        </Link>
+                                      </NavigationMenu.Link>
+                                    </NavigationMenu.Item>
+                                  )
+                                })}
+                              </NavigationMenu.List>
+                            )}
+                          </>
+                        )}
 
-                      {column.type === 'links' && column.links && (
-                        <NavigationMenu.List className="list-none space-y-2">
-                          {column.links.map((link, linkIndex) =>
-                            link.url ? (
-                              <NavigationMenu.Item key={linkIndex}>
-                                <NavigationMenu.Link asChild>
-                                  <Link
-                                    href={link.url}
-                                    className="text-sm hover:underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
-                                  >
-                                    {link.label}
-                                  </Link>
-                                </NavigationMenu.Link>
-                              </NavigationMenu.Item>
-                            ) : null,
-                          )}
-                        </NavigationMenu.List>
-                      )}
-
-                      {column.type === 'text' && column.content && (
-                        <p className="text-sm whitespace-pre-line">{column.content}</p>
-                      )}
-                    </div>
-                  ))}
+                        {column.type === 'text' && column.sections && (
+                          <div className="flex flex-col gap-sp-md">
+                            {column.sections.map((section, sectionIdx) => (
+                              <div
+                                key={section.id ?? sectionIdx}
+                                className="footer-section"
+                              >
+                                {(section.cells ?? []).map((cell, cellIdx) => (
+                                  <div key={cell.id ?? cellIdx} className="min-w-0">
+                                    {cell.title && (
+                                      <h3 className="text-xs font-bold uppercase tracking-wider mb-2">
+                                        {cell.title}
+                                      </h3>
+                                    )}
+                                    {columnsContent?.[index]?.[sectionIdx]?.[cellIdx]}
+                                  </div>
+                                ))}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
                 </NavigationMenu.Root>
               </div>
 
@@ -197,17 +245,23 @@ export const FooterClient: React.FC<FooterClientProps> = ({
             <p className="text-sm text-muted-foreground">{data?.bottom?.copyright}</p>
 
             <nav aria-label={ui.legalLinksAriaLabel || 'Legal links'} className="flex flex-wrap gap-4 md:gap-6">
-              {data?.bottom?.links?.map((link, index) =>
-                link.url ? (
+              {data?.bottom?.links?.map((row, index) => {
+                const href = resolveCMSLink(row.link)
+                if (!href) return null
+                const newTabProps = row.link?.newTab
+                  ? { target: '_blank', rel: 'noopener noreferrer' }
+                  : {}
+                return (
                   <Link
                     key={index}
-                    href={link.url}
+                    href={href}
+                    {...newTabProps}
                     className="text-sm underline hover:no-underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
                   >
-                    {link.label}
+                    {row.link?.label}
                   </Link>
-                ) : null,
-              )}
+                )
+              })}
               <button
                 type="button"
                 onClick={reopenCookieConsent}

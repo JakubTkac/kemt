@@ -79,77 +79,101 @@ interface SearchResponse {
   subjects: SearchResult[]
 }
 
+// Strip diacritics + lowercase so `poci` matches `Počítačové`. Mirrors what
+// the Drizzle unaccent patch does server-side, but entirely in JS — needed
+// because the patched ILIKE path 500s on Plesk (unaccent extension missing)
+// and because JS normalization is faster than round-tripping to Postgres for
+// small collections (<500 rows).
+function normalize(s: string | null | undefined): string {
+  if (!s) return ''
+  return s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+}
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
   const query = searchParams.get('q')?.trim()
   const locale = (searchParams.get('locale') as 'sk' | 'en') || 'sk'
 
   const payload = await getPayload({ config: configPromise })
-  const isSearch = query && query.length >= 2
+  const isSearch = !!query && query.length >= 2
+  const q = normalize(query)
 
-  const [pagesResult, contactsResult, articlesResult, eventsResult, subjectsResult] = await Promise.all([
-    payload.find({
-      collection: 'pages',
-      locale,
-      limit: isSearch ? 50 : 10,
-      pagination: false,
-      sort: '-updatedAt',
-      where: { _status: { equals: 'published' } },
-    }),
-    payload.find({
-      collection: 'contacts',
-      locale,
-      limit: 10,
-      pagination: false,
-      sort: '-updatedAt',
-      ...(isSearch
-        ? {
-            where: {
-              or: [
-                { firstName: { like: query } },
-                { lastName: { like: query } },
-                { email: { like: query } },
-                { phone: { like: query } },
-              ],
-            },
-          }
-        : {}),
-    }),
-    payload.find({
-      collection: 'articles',
-      locale,
-      limit: isSearch ? 50 : 10,
-      pagination: false,
-      sort: '-updatedAt',
-      where: { _status: { equals: 'published' } },
-    }),
-    payload.find({
-      collection: 'events',
-      locale,
-      limit: isSearch ? 50 : 10,
-      pagination: false,
-      sort: '-startDate',
-      where: { _status: { equals: 'published' } },
-    }),
-    payload.find({
-      collection: 'subjects',
-      locale,
-      limit: 10,
-      pagination: false,
-      sort: '-updatedAt',
-      ...(isSearch
-        ? {
-            where: {
-              or: [
-                { name: { like: query } },
-                { code: { like: query } },
-                { abbreviation: { like: query } },
-              ],
-            },
-          }
-        : {}),
-    }),
-  ])
+  // Sequential fetches instead of Promise.all — Plesk pool=3 makes parallel
+  // 5-query fan-out contend for connections and wait, which is slower than
+  // issuing them in order. See feedback_pool_max_3_sequential.md.
+  // Use `depth: 0` + `select` where possible so we only pull fields we need
+  // and skip the 60+ layout-block table joins on contacts/events/subjects.
+
+  const pagesResult = await payload.find({
+    collection: 'pages',
+    locale,
+    depth: 0,
+    limit: isSearch ? 30 : 10,
+    pagination: false,
+    sort: '-updatedAt',
+    where: { _status: { equals: 'published' } },
+  })
+
+  const contactsResult = await payload.find({
+    collection: 'contacts',
+    locale,
+    depth: 0,
+    limit: isSearch ? 500 : 10,
+    pagination: false,
+    sort: '-updatedAt',
+    select: {
+      firstName: true,
+      lastName: true,
+      fullName: true,
+      email: true,
+      phone: true,
+      slug: true,
+    },
+  })
+
+  const articlesResult = await payload.find({
+    collection: 'articles',
+    locale,
+    depth: 0,
+    limit: isSearch ? 30 : 10,
+    pagination: false,
+    sort: '-updatedAt',
+    where: { _status: { equals: 'published' } },
+  })
+
+  const eventsResult = await payload.find({
+    collection: 'events',
+    locale,
+    depth: 0,
+    limit: isSearch ? 500 : 10,
+    pagination: false,
+    sort: '-startDate',
+    where: { _status: { equals: 'published' } },
+    select: {
+      title: true,
+      slug: true,
+      startDate: true,
+      endDate: true,
+    },
+  })
+
+  const subjectsResult = await payload.find({
+    collection: 'subjects',
+    locale,
+    depth: 0,
+    limit: isSearch ? 500 : 10,
+    pagination: false,
+    sort: '-updatedAt',
+    select: {
+      name: true,
+      code: true,
+      abbreviation: true,
+      slug: true,
+    },
+  })
 
   // --- Default mode: return 10 newest per collection ---
   if (!isSearch) {
@@ -202,61 +226,72 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ pages, contacts, articles, events, subjects })
   }
 
-  // --- Search mode ---
-  const lowerQuery = query.toLowerCase()
+  // --- Search mode — JS filter with diacritic normalization ---
+  // We deliberately do NOT use `where.like` for contacts/subjects/events
+  // because the Drizzle unaccent patch rewrites ILIKE to use the `unaccent()`
+  // SQL function, which errors on hosts where the PostgreSQL extension isn't
+  // installed (currently Plesk prod). Doing the match in JS keeps search
+  // alive regardless of the extension's status.
 
-  // Process pages — extract text from layout blocks and check for match
   const pages: SearchResult[] = []
   for (const page of pagesResult.docs) {
     if (pages.length >= 10) break
     const contentText = page.layout ? extractPageText(page.layout, 1000) : ''
-    const titleMatch = page.title.toLowerCase().includes(lowerQuery)
-    const contentMatch = contentText.toLowerCase().includes(lowerQuery)
+    const titleMatch = normalize(page.title).includes(q)
+    const contentMatch = normalize(contentText).includes(q)
     if (!titleMatch && !contentMatch) continue
     pages.push({
       id: page.id,
       title: page.title,
-      excerpt: buildExcerpt(contentText, query, 200),
+      excerpt: buildExcerpt(contentText, query!, 200),
       slug: page.slug || '',
       collection: 'pages',
     })
   }
 
-  // Process contacts
-  const contacts: SearchResult[] = contactsResult.docs.map((contact) => ({
-    id: contact.id,
-    title: contact.fullName || `${contact.firstName} ${contact.lastName}`,
-    email: contact.email || undefined,
-    phone: contact.phone || undefined,
-    slug: contact.slug || '',
-    collection: 'contacts' as const,
-  }))
+  const contacts: SearchResult[] = []
+  for (const contact of contactsResult.docs) {
+    if (contacts.length >= 10) break
+    const fullName = contact.fullName || `${contact.firstName || ''} ${contact.lastName || ''}`
+    if (
+      !normalize(fullName).includes(q) &&
+      !normalize(contact.email).includes(q) &&
+      !normalize(contact.phone).includes(q)
+    ) {
+      continue
+    }
+    contacts.push({
+      id: contact.id,
+      title: fullName,
+      email: contact.email || undefined,
+      phone: contact.phone || undefined,
+      slug: contact.slug || '',
+      collection: 'contacts',
+    })
+  }
 
-  // Process articles — extract text from layout blocks
   const articles: SearchResult[] = []
   for (const article of articlesResult.docs) {
     if (articles.length >= 10) break
     const contentText = article.layout
       ? extractPageText(article.layout as LayoutBlock[], 1000)
       : ''
-    const titleMatch = article.title.toLowerCase().includes(lowerQuery)
-    const contentMatch = contentText.toLowerCase().includes(lowerQuery)
+    const titleMatch = normalize(article.title).includes(q)
+    const contentMatch = normalize(contentText).includes(q)
     if (!titleMatch && !contentMatch) continue
     articles.push({
       id: article.id,
       title: article.title,
-      excerpt: buildExcerpt(contentText, query, 200),
+      excerpt: buildExcerpt(contentText, query!, 200),
       slug: article.slug || '',
       collection: 'articles',
     })
   }
 
-  // Process events — match by title only (date strings aren't user-text-searchable)
   const events: SearchResult[] = []
   for (const event of eventsResult.docs) {
     if (events.length >= 10) break
-    const titleMatch = event.title.toLowerCase().includes(lowerQuery)
-    if (!titleMatch) continue
+    if (!normalize(event.title).includes(q)) continue
     events.push({
       id: event.id,
       title: event.title,
@@ -266,14 +301,24 @@ export async function GET(req: NextRequest) {
     })
   }
 
-  // Process subjects
-  const subjects: SearchResult[] = subjectsResult.docs.slice(0, 10).map((subject) => ({
-    id: subject.id,
-    title: `${subject.code} - ${subject.name}`,
-    excerpt: subject.abbreviation || undefined,
-    slug: subject.slug || '',
-    collection: 'subjects' as const,
-  }))
+  const subjects: SearchResult[] = []
+  for (const subject of subjectsResult.docs) {
+    if (subjects.length >= 10) break
+    if (
+      !normalize(subject.name).includes(q) &&
+      !normalize(subject.code).includes(q) &&
+      !normalize(subject.abbreviation).includes(q)
+    ) {
+      continue
+    }
+    subjects.push({
+      id: subject.id,
+      title: `${subject.code} - ${subject.name}`,
+      excerpt: subject.abbreviation || undefined,
+      slug: subject.slug || '',
+      collection: 'subjects',
+    })
+  }
 
   const response: SearchResponse = { pages, contacts, articles, events, subjects }
   return NextResponse.json(response)
@@ -295,8 +340,8 @@ function formatEventDateRange(
 function buildExcerpt(text: string, query: string, maxLen: number): string {
   if (!text) return ''
 
-  const lowerText = text.toLowerCase()
-  const lowerQuery = query.toLowerCase()
+  const lowerText = normalize(text)
+  const lowerQuery = normalize(query)
   const matchIndex = lowerText.indexOf(lowerQuery)
 
   if (matchIndex === -1) {
