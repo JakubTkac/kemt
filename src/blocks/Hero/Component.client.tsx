@@ -126,10 +126,12 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
           <div className={`container mx-auto ${pad || 'px-px-sm'}`}>
             <div className={`xl:flex ${h}`}>
               {/* Text — full width on mobile/tablet, half on desktop.
-                  Uses the same mediaPad as the image column so the text gets
-                  matching breathing room on all sides (no more content stuck
-                  to the column's left edge). */}
-              <div className={`xl:w-1/2 xl:flex xl:flex-col xl:justify-between box-border ${mediaPad}`}>
+                  `xl:py-16 xl:pr-12` is ALWAYS on: the vertical padding is
+                  what keeps the heading away from the header and the
+                  pagination away from the footer regardless of the admin's
+                  `padding` option. mediaPad layers extra breathing room on
+                  top when the admin picks sm/default/lg. */}
+              <div className={`xl:w-1/2 xl:flex xl:flex-col xl:justify-between box-border xl:py-16 xl:pr-12 ${mediaPad}`}>
                 {/* Mobile dot nav */}
                 <div className="md:hidden pt-4">
                   <DotNav
