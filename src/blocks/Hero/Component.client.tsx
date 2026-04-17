@@ -9,6 +9,7 @@ import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
 import { DotNav } from '@/components/DotNav'
 import { getMediaAlt } from '@/utilities/getMediaUrl'
 import { getBlockVariant } from '@/utilities/blockStyles'
+import { useUiTranslations } from '@/providers/UiTranslationContext'
 
 const paddings = {
   none: '',
@@ -33,6 +34,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
   const [videoPaused, setVideoPaused] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
   const total = slides?.length || 0
+  const t = useUiTranslations()
 
   const v = getBlockVariant(style)
   const pad = paddings[padding as keyof typeof paddings] ?? paddings.none
@@ -70,11 +72,11 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
   const renderArrows = () => {
     if (total <= 1) return null
     return (
-      <nav aria-label="Slide navigation" className="flex items-center gap-sp-xs">
+      <nav aria-label={t.slideNavigationAriaLabel || 'Slide navigation'} className="flex items-center gap-sp-xs">
         <button
           onClick={prev}
           className={`w-10 h-10 border rounded flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 border-current ${v.text} hover:bg-current/10`}
-          aria-label="Previous slide"
+          aria-label={t.previousSlideAriaLabel || 'Previous slide'}
         >
           <ArrowLeft className="w-5 h-5" aria-hidden="true" />
         </button>
@@ -87,7 +89,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
         <button
           onClick={next}
           className={`w-10 h-10 border rounded flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 border-current ${v.text} hover:bg-current/10`}
-          aria-label="Next slide"
+          aria-label={t.nextSlideAriaLabel || 'Next slide'}
         >
           <ArrowRight className="w-5 h-5" aria-hidden="true" />
         </button>
@@ -102,7 +104,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
   }
 
   return (
-    <section className={width === 'contained' ? 'container mx-auto px-px-sm' : ''} aria-roledescription="carousel" aria-label="Hero banner">
+    <section className={width === 'contained' ? 'container mx-auto px-px-sm' : ''} aria-roledescription="carousel" aria-label={t.heroBannerAriaLabel || 'Hero banner'}>
       <div className={v.card}>
         <VisuallyHidden.Root aria-live="polite" aria-atomic="true">
           Slide {current + 1} of {total}
@@ -120,7 +122,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                     active={current}
                     onSelect={goTo}
                     variant="inverted"
-                    ariaLabel="Slide navigation"
+                    ariaLabel={t.slideNavigationAriaLabel || 'Slide navigation'}
                     className="pb-4"
                   />
                 </div>
@@ -161,7 +163,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                     <button
                       onClick={toggleVideo}
                       className="absolute bottom-4 right-4 z-10 w-10 h-10 bg-primary-foreground/60 text-surface rounded-full flex items-center justify-center hover:bg-primary-foreground/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface focus-visible:ring-offset-2"
-                      aria-label={videoPaused ? 'Play video' : 'Pause video'}
+                      aria-label={videoPaused ? t.playVideoAriaLabel || 'Play video' : t.pauseVideoAriaLabel || 'Pause video'}
                     >
                       {videoPaused ? (
                         <Play className="w-5 h-5" aria-hidden="true" />

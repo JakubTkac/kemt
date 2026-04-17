@@ -31,63 +31,65 @@ export function ArticleReferenceCard({ article, locale }: { article: Article; lo
     : null
 
   return (
-    <Link
-      href={href}
-      className="group block w-full no-underline"
-    >
-      {/* Hero image */}
-      <div className="relative aspect-2/1 w-full bg-white overflow-hidden">
-        {imgSrc ? (
-          <Image
-            src={imgSrc}
-            alt={image?.alt || article.title}
-            fill
-            className="object-cover object-center"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center bg-primary">
-            <span className="text-primary-foreground/50 text-block-xl font-bold">FEI</span>
-          </div>
-        )}
-      </div>
-
-      {/* Content */}
-      <div className="flex h-full flex-col justify-between gap-sp px-px py-py">
-        <div className="flex flex-col items-start gap-2">
-          <span className="text-block-sm sm:text-block-lg font-semibold text-foreground leading-tight line-clamp-2">
-            {article.title}
-          </span>
-          {excerpt && (
-            <span className="text-block-base text-foreground line-clamp-3 sm:line-clamp-4">
-              {excerpt}
-            </span>
-          )}
-        </div>
-
-        {/* Footer: categories + date */}
-        <div className="flex w-full items-center justify-between leading-4 text-block-xs">
-          <div className="flex items-center gap-2 align-middle w-full">
-            {category?.title && (
-              <span className="text-foreground text-block-xs font-medium">
-                {category.title}
-              </span>
-            )}
-          </div>
-          {article.publishedAt && (
-            <div className="flex items-center justify-end gap-2 align-middle w-full flex-wrap">
-              <span className="px-2">|</span>
-              <span className="text-block-xs font-medium">
-                {formatDate(article.publishedAt, locale)}
-              </span>
+    <article>
+      <Link
+        href={href}
+        className="group block w-full no-underline"
+      >
+        {/* Hero image */}
+        <div className="relative aspect-2/1 w-full bg-white overflow-hidden">
+          {imgSrc ? (
+            <Image
+              src={imgSrc}
+              alt={image?.alt || article.title}
+              fill
+              className="object-cover object-center"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center bg-primary">
+              <span className="text-primary-foreground/50 text-block-xl font-bold">FEI</span>
             </div>
           )}
         </div>
-      </div>
 
-      {/* Bottom gold bar */}
-      <div className="h-1 w-full bg-primary" />
-    </Link>
+        {/* Content */}
+        <div className="flex h-full flex-col justify-between gap-sp px-px py-py">
+          <div className="flex flex-col items-start gap-2">
+            <h3 className="text-block-sm sm:text-block-lg font-semibold text-foreground leading-tight line-clamp-2">
+              {article.title}
+            </h3>
+            {excerpt && (
+              <span className="text-block-base text-foreground line-clamp-3 sm:line-clamp-4">
+                {excerpt}
+              </span>
+            )}
+          </div>
+
+          {/* Footer: categories + date */}
+          <div className="flex w-full items-center justify-between leading-4 text-block-xs">
+            <div className="flex items-center gap-2 align-middle w-full">
+              {category?.title && (
+                <span className="text-foreground text-block-xs font-medium">
+                  {category.title}
+                </span>
+              )}
+            </div>
+            {article.publishedAt && (
+              <div className="flex items-center justify-end gap-2 align-middle w-full flex-wrap">
+                <span className="px-2" aria-hidden="true">|</span>
+                <time dateTime={article.publishedAt} className="text-block-xs font-medium">
+                  {formatDate(article.publishedAt, locale)}
+                </time>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Bottom gold bar */}
+        <div className="h-1 w-full bg-primary" />
+      </Link>
+    </article>
   )
 }
 

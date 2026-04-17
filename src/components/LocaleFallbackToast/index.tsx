@@ -40,9 +40,9 @@ function LocaleFallbackToastInner() {
       <button
         onClick={() => setVisible(false)}
         className="shrink-0 p-1 rounded hover:bg-background/20 transition-colors"
-        aria-label="Close"
+        aria-label={t.closeAriaLabel || 'Close'}
       >
-        <X className="w-4 h-4" />
+        <X className="w-4 h-4" aria-hidden="true" />
       </button>
     </div>
   )

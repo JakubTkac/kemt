@@ -17,7 +17,7 @@ import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { resolveNavigationContext } from '@/utilities/resolveNavigation'
-import type { MainNavigation, FindMore } from '@/payload-types'
+import type { MainNavigation, FindMore, UiTranslation } from '@/payload-types'
 import { FindMoreComponent } from '@/globals/FindMore/Component'
 import type { NavItem } from '@/utilities/resolveNavUrl'
 
@@ -90,6 +90,13 @@ export default async function Page({ params: paramsPromise }: Args) {
     findMoreData = (await getCachedGlobal('find-more', 1, locale)()) as FindMore
   }
 
+  // Fetch UI translations once when TOC is shown (component is client-only)
+  let tocAriaLabel: string | undefined
+  if (page.showTableOfContents) {
+    const ui = (await getCachedGlobal('ui-translations', 0, locale)()) as UiTranslation
+    tocAriaLabel = ui?.tableOfContentsAriaLabel || undefined
+  }
+
   const isHomePage = page.pageType === 'home'
   const showBreadcrumbs = page.showBreadcrumbs && navContext?.breadcrumbs
   const showSideNav = page.showSideNav && navContext
@@ -100,7 +107,7 @@ export default async function Page({ params: paramsPromise }: Args) {
   const hasSidebar = showSideNav || showTableOfContents
 
   return (
-    <article>
+    <>
       <PayloadRedirects disableNotFound url={url} />
 
       {draft && <LivePreviewListener />}
@@ -109,7 +116,7 @@ export default async function Page({ params: paramsPromise }: Args) {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8 lg:gap-12">
             <aside className="lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:self-start py-6">
-              {showTableOfContents && <TableOfContents blocks={layout} />}
+              {showTableOfContents && <TableOfContents blocks={layout} ariaLabel={tocAriaLabel} />}
               {showSideNav && (
                 <SideNav
                   parent={navContext!.parent}
@@ -163,7 +170,7 @@ export default async function Page({ params: paramsPromise }: Args) {
       )}
 
       {showFindMore && <FindMoreComponent data={findMoreData!} />}
-    </article>
+    </>
   )
 }
 

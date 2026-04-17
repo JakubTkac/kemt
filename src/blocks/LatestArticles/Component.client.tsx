@@ -42,52 +42,54 @@ function ArticleCard({ article, locale, cardStyle }: { article: Article; locale?
   const v = getBlockVariant(cardStyle || 'secondary')
   const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
   return (
-    <Link
-      href={`/archive/${pathSegment}/${article.slug}`}
-      className={`flex h-full flex-col overflow-hidden border-b-[length:var(--bar-xl)] ${v.accent} ${bgOnly || 'bg-card'} ${v.text} hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${cardStyle === 'outline' ? 'border-x border-t border-secondary' : cardStyle === 'outlinePrimary' ? 'border-x border-t border-primary' : ''}`}
-    >
-      {/* Image — 2:1 aspect ratio */}
-      <div className={`relative aspect-[2/1] overflow-hidden ${bgOnly || 'bg-secondary'}`}>
-        {image?.url ? (
-          <Image
-            src={getMediaUrl(image.sizes?.medium?.url || image.url, image.updatedAt)}
-            alt={image.alt || article.title}
-            fill
-            className="object-cover object-center"
-            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-6xl font-bold opacity-30" aria-hidden="true">
-              FEI
-            </span>
-          </div>
-        )}
-      </div>
+    <article className="h-full">
+      <Link
+        href={`/archive/${pathSegment}/${article.slug}`}
+        className={`flex h-full flex-col overflow-hidden border-b-[length:var(--bar-xl)] ${v.accent} ${bgOnly || 'bg-card'} ${v.text} hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${cardStyle === 'outline' ? 'border-x border-t border-secondary' : cardStyle === 'outlinePrimary' ? 'border-x border-t border-primary' : ''}`}
+      >
+        {/* Image — 2:1 aspect ratio */}
+        <div className={`relative aspect-[2/1] overflow-hidden ${bgOnly || 'bg-secondary'}`}>
+          {image?.url ? (
+            <Image
+              src={getMediaUrl(image.sizes?.medium?.url || image.url, image.updatedAt)}
+              alt={image.alt || article.title}
+              fill
+              className="object-cover object-center"
+              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span className="text-6xl font-bold opacity-30" aria-hidden="true">
+                FEI
+              </span>
+            </div>
+          )}
+        </div>
 
-      {/* Content */}
-      <div className="flex flex-1 flex-col justify-between gap-sp px-px py-py-md">
-        <h3 className="text-block-base font-semibold leading-snug line-clamp-3">{article.title}</h3>
+        {/* Content */}
+        <div className="flex flex-1 flex-col justify-between gap-sp px-px py-py-md">
+          <h3 className="text-block-base font-semibold leading-snug line-clamp-3">{article.title}</h3>
 
-        <div>
-          <Separator.Root decorative className="w-full h-[1px] bg-border mb-3" />
+          <div>
+            <Separator.Root decorative className="w-full h-[1px] bg-border mb-3" />
 
-          <div className="flex items-center justify-between text-block-sm opacity-60" style={{ color: 'inherit' }}>
-            {categoryTitle && <span>{categoryTitle}</span>}
-            {article.publishedAt && (
-              <div className="flex items-center gap-2 ml-auto">
-                <Separator.Root
-                  decorative
-                  orientation="vertical"
-                  className={`w-0.5 h-4 ${v.accent.replace('border-', 'bg-')}`}
-                />
-                <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
-              </div>
-            )}
+            <div className="flex items-center justify-between text-block-sm opacity-60" style={{ color: 'inherit' }}>
+              {categoryTitle && <span>{categoryTitle}</span>}
+              {article.publishedAt && (
+                <div className="flex items-center gap-2 ml-auto">
+                  <Separator.Root
+                    decorative
+                    orientation="vertical"
+                    className={`w-0.5 h-4 ${v.accent.replace('border-', 'bg-')}`}
+                  />
+                  <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    </Link>
+      </Link>
+    </article>
   )
 }
 

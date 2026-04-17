@@ -5,6 +5,7 @@ import type { Article, ArticleCategory } from '@/payload-types'
 import { ArticleCard } from '@/components/ArticleCard'
 import { ArticlesPagination } from '@/components/ArticlesPagination'
 import { Search, X, Rss, CalendarDays, Loader2 } from 'lucide-react'
+import { useUiTranslations } from '@/providers/UiTranslationContext'
 
 interface ArticleListingClientProps {
   heading: string
@@ -12,7 +13,10 @@ interface ArticleListingClientProps {
   dateFromLabel?: string
   dateToLabel?: string
   datePublishedLabel?: string
+  categoriesLabel?: string
   noResultsLabel?: string
+  pageLabel?: string
+  paginationAriaLabel?: string
   rssUrl?: string
   articles: Article[]
   categories: ArticleCategory[]
@@ -78,7 +82,10 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
   dateFromLabel = 'od',
   dateToLabel = 'do',
   datePublishedLabel = 'Dátum publikovania',
+  categoriesLabel = 'Kategórie',
   noResultsLabel = 'Žiadne články.',
+  pageLabel,
+  paginationAriaLabel,
   rssUrl,
   articles: initialArticles,
   categories,
@@ -102,6 +109,7 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
   const [activeDateFrom, setActiveDateFrom] = useState(initialDateFrom)
   const [activeDateTo, setActiveDateTo] = useState(initialDateTo)
   const [loading, setLoading] = useState(false)
+  const ui = useUiTranslations()
 
   // Get category ID from slug
   const getCategoryId = useCallback(
@@ -189,18 +197,26 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
       <div className="flex items-center gap-sp-sm mb-sp-md">
         <h1 className="text-3xl lg:text-4xl font-bold text-foreground">{heading}</h1>
         {rssUrl && (
-          <a href={rssUrl} target="_blank" rel="noopener noreferrer" aria-label="RSS Feed">
-            <Rss className="w-6 h-6 text-foreground" />
+          <a href={rssUrl} target="_blank" rel="noopener noreferrer" aria-label={ui.rssFeedAriaLabel || 'RSS Feed'}>
+            <Rss className="w-6 h-6 text-foreground" aria-hidden="true" />
           </a>
         )}
       </div>
 
       {/* Filter bar */}
-      <div className="flex w-full flex-col border-b pb-section gap-sp-md">
+      <div
+        className="flex w-full flex-col border-b pb-section gap-sp-md"
+        role="search"
+        aria-label={searchPlaceholder}
+      >
         <div className="flex flex-wrap items-end justify-between gap-sp-xl">
           {/* Search */}
           <form onSubmit={handleSearchSubmit} className="flex flex-1 min-w-[200px] max-w-md">
+            <label htmlFor="article-search" className="sr-only">
+              {searchPlaceholder}
+            </label>
             <input
+              id="article-search"
               type="search"
               placeholder={searchPlaceholder}
               value={searchValue}
@@ -210,24 +226,31 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
             <button
               type="submit"
               className="h-14 w-14 flex items-center justify-center bg-foreground text-background flex-shrink-0"
-              aria-label="Search"
+              aria-label={searchPlaceholder}
             >
-              <Search className="w-5 h-5" />
+              <Search className="w-5 h-5" aria-hidden="true" />
             </button>
           </form>
 
           {/* Date range */}
-          <div className="flex flex-wrap items-center gap-2 md:flex-nowrap lg:w-auto">
+          <div
+            className="flex flex-wrap items-center gap-2 md:flex-nowrap lg:w-auto"
+            role="group"
+            aria-label={datePublishedLabel}
+          >
             <div className="flex w-full items-center justify-center gap-2 lg:w-auto">
-              <CalendarDays className="w-5 h-5 text-foreground flex-shrink-0" />
+              <CalendarDays className="w-5 h-5 text-foreground flex-shrink-0" aria-hidden="true" />
               <span className="text-block-base text-foreground whitespace-nowrap">
                 {datePublishedLabel}
               </span>
             </div>
 
             <div className="flex items-center bg-secondary px-px-sm py-py-sm gap-2">
-              <span className="text-base font-bold">{dateFromLabel}</span>
+              <label htmlFor="date-from" className="text-base font-bold">
+                {dateFromLabel}
+              </label>
               <input
+                id="date-from"
                 type="date"
                 value={dateFromValue}
                 onChange={(e) => {
@@ -239,8 +262,11 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
             </div>
 
             <div className="flex items-center bg-secondary px-px-sm py-py-sm gap-2">
-              <span className="text-base font-bold">{dateToLabel}</span>
+              <label htmlFor="date-to" className="text-base font-bold">
+                {dateToLabel}
+              </label>
               <input
+                id="date-to"
                 type="date"
                 value={dateToValue}
                 onChange={(e) => {
@@ -255,7 +281,11 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
       </div>
 
       {/* Category pills */}
-      <div className="flex flex-wrap items-center gap-2 mt-sp-xl mb-sp-md">
+      <div
+        className="flex flex-wrap items-center gap-2 mt-sp-xl mb-sp-md"
+        role="group"
+        aria-label={categoriesLabel}
+      >
         {categories.map((cat) => {
           const isActive = categorySlug === cat.slug
           return (
@@ -263,6 +293,7 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
               <button
                 type="button"
                 onClick={() => toggleCategory(cat.slug || '')}
+                aria-pressed={isActive}
                 className={`flex items-center gap-2 px-px-sm py-py-xs text-block-base transition-all border ${
                   isActive
                     ? 'bg-foreground text-background border-foreground'
@@ -270,14 +301,14 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
                 }`}
               >
                 <span>{cat.title}</span>
-                {isActive && <X className="w-4 h-4" />}
+                {isActive && <X className="w-4 h-4" aria-hidden="true" />}
               </button>
               {isActive && activeRssUrl && (
                 <a
                   href={activeRssUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`RSS feed for ${cat.title}`}
+                  aria-label={`${ui.rssFeedForAriaLabel || 'RSS feed for'} ${cat.title}`}
                 >
                   <Rss className="w-6 h-6 text-foreground" />
                 </a>
@@ -306,7 +337,13 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
       </div>
 
       {/* Pagination */}
-      <ArticlesPagination currentPage={page} totalPages={totalPages} onPageChange={handlePageChange} />
+      <ArticlesPagination
+        currentPage={page}
+        totalPages={totalPages}
+        onPageChange={handlePageChange}
+        pageLabel={pageLabel}
+        navAriaLabel={paginationAriaLabel}
+      />
     </section>
   )
 }

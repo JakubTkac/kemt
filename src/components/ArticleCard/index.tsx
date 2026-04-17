@@ -35,41 +35,43 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
     article.meta?.description || extractTextFromBlocks(article.layout as Record<string, unknown>[])
 
   return (
-    <Link
-      href={`/archive/${pathSegment}/${article.slug}`}
-      className="flex h-full cursor-pointer flex-col items-stretch justify-start bg-white md:flex-row hover:shadow-md transition-shadow"
-    >
-      {/* Image — left 40% */}
-      <div className="relative aspect-[16/10] md:aspect-auto md:w-[40%] bg-muted overflow-hidden flex-shrink-0">
-        {image?.url ? (
-          <Image
-            src={image.url}
-            alt={image.alt || article.title}
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, 40vw"
-          />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center bg-card">
-            <span className="text-muted-foreground/30 text-4xl font-bold">FEI</span>
-          </div>
-        )}
-      </div>
-
-      {/* Content — right 60% */}
-      <div className="flex h-auto w-full grow flex-col justify-between gap-5 p-4 lg:p-8 bg-white">
-        <div className="flex flex-col gap-2">
-          <h3 className="text-lg font-bold text-foreground line-clamp-2">{article.title}</h3>
-          {description && (
-            <p className="text-muted-foreground text-sm line-clamp-3">{description}</p>
+    <article className="h-full">
+      <Link
+        href={`/archive/${pathSegment}/${article.slug}`}
+        className="flex h-full cursor-pointer flex-col items-stretch justify-start bg-white md:flex-row hover:shadow-md transition-shadow"
+      >
+        {/* Image — left 40% */}
+        <div className="relative aspect-[16/10] md:aspect-auto md:w-[40%] bg-muted overflow-hidden flex-shrink-0">
+          {image?.url ? (
+            <Image
+              src={image.url}
+              alt={image.alt || article.title}
+              fill
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, 40vw"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center bg-card">
+              <span className="text-muted-foreground/30 text-4xl font-bold">FEI</span>
+            </div>
           )}
         </div>
-        {article.publishedAt && (
-          <time dateTime={article.publishedAt} className="text-muted-foreground text-sm">
-            {formatDate(article.publishedAt)}
-          </time>
-        )}
-      </div>
-    </Link>
+
+        {/* Content — right 60% */}
+        <div className="flex h-auto w-full grow flex-col justify-between gap-5 p-4 lg:p-8 bg-white">
+          <div className="flex flex-col gap-2">
+            <h3 className="text-lg font-bold text-foreground line-clamp-2">{article.title}</h3>
+            {description && (
+              <p className="text-muted-foreground text-sm line-clamp-3">{description}</p>
+            )}
+          </div>
+          {article.publishedAt && (
+            <time dateTime={article.publishedAt} className="text-muted-foreground text-sm">
+              {formatDate(article.publishedAt)}
+            </time>
+          )}
+        </div>
+      </Link>
+    </article>
   )
 }

@@ -1,7 +1,16 @@
+'use client'
+
 import React from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import type { NavItem } from '@/utilities/resolveNavUrl'
 import { resolveNavItemUrl, localizeHref } from '@/utilities/resolveNavUrl'
+
+function normalizePath(p: string): string {
+  return p
+    .replace(/^\/(sk|en)(?=\/|$)/, '')
+    .replace(/\/$/, '') || '/'
+}
 
 const ArrowIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg
@@ -46,6 +55,8 @@ interface ChildPagesProps {
 }
 
 export const ChildPages: React.FC<ChildPagesProps> = ({ items, locale }) => {
+  const currentPath = normalizePath(usePathname() || '/')
+
   if (!items || items.length === 0) return null
 
   return (
@@ -57,6 +68,7 @@ export const ChildPages: React.FC<ChildPagesProps> = ({ items, locale }) => {
         const isExternal = child.type === 'custom' && child.newTab
         const localizedHref = child.type === 'reference' ? localizeHref(href, locale) : href
         const Icon = isExternal ? ExternalLinkIcon : ArrowIcon
+        const isActive = !isExternal && normalizePath(localizedHref) === currentPath
 
         return (
           <Link
@@ -64,6 +76,7 @@ export const ChildPages: React.FC<ChildPagesProps> = ({ items, locale }) => {
             href={localizedHref}
             target={isExternal ? '_blank' : undefined}
             rel={isExternal ? 'noopener noreferrer' : undefined}
+            aria-current={isActive ? 'page' : undefined}
             className="group flex items-center justify-between border-l-4 border-primary bg-secondary px-5 py-4 text-foreground no-underline transition-colors hover:bg-border"
           >
             <h3 className="text-lg font-semibold">{child.label}</h3>

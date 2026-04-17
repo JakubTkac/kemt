@@ -10,6 +10,7 @@ import * as Separator from '@radix-ui/react-separator'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import * as NavigationMenu from '@radix-ui/react-navigation-menu'
 import { reopenCookieConsent } from '@/components/CookieConsent'
+import { useUiTranslations } from '@/providers/UiTranslationContext'
 
 interface FooterClientProps {
   data: Footer
@@ -54,6 +55,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({
     depth: 2,
     ...(locale ? { locale } : {}),
   })
+  const ui = useUiTranslations()
 
   const logo = data?.branding?.logo
   const logoMedia = typeof logo === 'object' && logo !== null ? (logo as MediaType) : null
@@ -69,7 +71,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({
           <div className="py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <Link
               href="/"
-              aria-label={data?.branding?.title || 'Home'}
+              aria-label={data?.branding?.title || ui.homeAriaLabel || 'Home'}
               className="flex items-center gap-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {logoMedia?.url && (
@@ -91,7 +93,11 @@ export const FooterClient: React.FC<FooterClientProps> = ({
 
             {/* Social Icons */}
             {data?.socialLinks && data.socialLinks.length > 0 && (
-              <ul role="list" aria-label="Social media links" className="flex items-center gap-2">
+              <ul
+                role="list"
+                aria-label={ui.socialMediaLinksAriaLabel || 'Social media links'}
+                className="flex items-center gap-2"
+              >
                 {data.socialLinks.map((social, index) => {
                   const label = PLATFORM_LABELS[social.platform || ''] || 'Social link'
                   if (!social.url) return null
@@ -180,7 +186,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({
           <div className="py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <p className="text-sm text-muted-foreground">{data?.bottom?.copyright}</p>
 
-            <nav aria-label="Legal links" className="flex flex-wrap gap-4 md:gap-6">
+            <nav aria-label={ui.legalLinksAriaLabel || 'Legal links'} className="flex flex-wrap gap-4 md:gap-6">
               {data?.bottom?.links?.map((link, index) =>
                 link.url ? (
                   <Link

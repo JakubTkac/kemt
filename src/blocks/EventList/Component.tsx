@@ -93,9 +93,12 @@ export const EventListBlockComponent: React.FC<EventListBlock & { locale?: strin
                 <div className="flex gap-sp-lg bg-secondary px-px py-py sm:pr-px-xl sm:pl-px-lg">
                   {/* Date */}
                   <div className="flex w-element-lg shrink-0 items-center justify-center border-r border-black/20 py-2 pr-px">
-                    <span className="text-block-md font-semibold sm:text-block-lg">
+                    <time
+                      dateTime={event.date}
+                      className="text-block-md font-semibold sm:text-block-lg"
+                    >
                       {formatDay(event.date)}
-                    </span>
+                    </time>
                   </div>
 
                   {/* Title + description */}

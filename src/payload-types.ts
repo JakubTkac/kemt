@@ -6675,6 +6675,10 @@ export interface ArticleTranslation {
    * Message shown when no articles match the filters
    */
   noResults?: string | null;
+  /**
+   * Accessible label for the category filter group (used by screen readers)
+   */
+  categoriesLabel?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -7062,6 +7066,14 @@ export interface UiTranslation {
    */
   paginationNext?: string | null;
   /**
+   * Accessible prefix for individual page-number buttons (e.g. "Page 3"). Used by screen readers.
+   */
+  paginationPage?: string | null;
+  /**
+   * Accessible label for the <nav> wrapper around pagination controls
+   */
+  paginationAriaLabel?: string | null;
+  /**
    * Toast message shown when content is not available in the requested language
    */
   localeFallbackMessage?: string | null;
@@ -7095,6 +7107,45 @@ export interface UiTranslation {
   cookieMarketingDescription?: string | null;
   cookieSettingsLabel?: string | null;
   privacyPolicyLabel?: string | null;
+  closeAriaLabel?: string | null;
+  previousAriaLabel?: string | null;
+  nextAriaLabel?: string | null;
+  homeAriaLabel?: string | null;
+  searchAriaLabel?: string | null;
+  mainMenuAriaLabel?: string | null;
+  siteMenuAriaLabel?: string | null;
+  menuAriaLabel?: string | null;
+  closeMenuAriaLabel?: string | null;
+  sectionNavigationAriaLabel?: string | null;
+  breadcrumbAriaLabel?: string | null;
+  tableOfContentsAriaLabel?: string | null;
+  legalLinksAriaLabel?: string | null;
+  socialMediaLinksAriaLabel?: string | null;
+  changeLanguageAriaLabel?: string | null;
+  externalLinkAriaLabel?: string | null;
+  previousImageAriaLabel?: string | null;
+  nextImageAriaLabel?: string | null;
+  previousSlideAriaLabel?: string | null;
+  nextSlideAriaLabel?: string | null;
+  slideNavigationAriaLabel?: string | null;
+  imageGalleryAriaLabel?: string | null;
+  heroBannerAriaLabel?: string | null;
+  /**
+   * Used as prefix in dot navigation aria-label, e.g. "Go to item 3"
+   */
+  goToItemAriaLabel?: string | null;
+  playVideoAriaLabel?: string | null;
+  pauseVideoAriaLabel?: string | null;
+  previousMonthAriaLabel?: string | null;
+  nextMonthAriaLabel?: string | null;
+  pageLinksAriaLabel?: string | null;
+  rssFeedAriaLabel?: string | null;
+  /**
+   * Used as prefix, e.g. "RSS feed for News"
+   */
+  rssFeedForAriaLabel?: string | null;
+  statisticsAriaLabel?: string | null;
+  contactCategoriesAriaLabel?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -7417,6 +7468,7 @@ export interface ArticleTranslationsSelect<T extends boolean = true> {
   dateFromLabel?: T;
   dateToLabel?: T;
   noResults?: T;
+  categoriesLabel?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -7545,6 +7597,8 @@ export interface UiTranslationsSelect<T extends boolean = true> {
   copiedLabel?: T;
   paginationPrevious?: T;
   paginationNext?: T;
+  paginationPage?: T;
+  paginationAriaLabel?: T;
   localeFallbackMessage?: T;
   formLoading?: T;
   formError?: T;
@@ -7564,6 +7618,39 @@ export interface UiTranslationsSelect<T extends boolean = true> {
   cookieMarketingDescription?: T;
   cookieSettingsLabel?: T;
   privacyPolicyLabel?: T;
+  closeAriaLabel?: T;
+  previousAriaLabel?: T;
+  nextAriaLabel?: T;
+  homeAriaLabel?: T;
+  searchAriaLabel?: T;
+  mainMenuAriaLabel?: T;
+  siteMenuAriaLabel?: T;
+  menuAriaLabel?: T;
+  closeMenuAriaLabel?: T;
+  sectionNavigationAriaLabel?: T;
+  breadcrumbAriaLabel?: T;
+  tableOfContentsAriaLabel?: T;
+  legalLinksAriaLabel?: T;
+  socialMediaLinksAriaLabel?: T;
+  changeLanguageAriaLabel?: T;
+  externalLinkAriaLabel?: T;
+  previousImageAriaLabel?: T;
+  nextImageAriaLabel?: T;
+  previousSlideAriaLabel?: T;
+  nextSlideAriaLabel?: T;
+  slideNavigationAriaLabel?: T;
+  imageGalleryAriaLabel?: T;
+  heroBannerAriaLabel?: T;
+  goToItemAriaLabel?: T;
+  playVideoAriaLabel?: T;
+  pauseVideoAriaLabel?: T;
+  previousMonthAriaLabel?: T;
+  nextMonthAriaLabel?: T;
+  pageLinksAriaLabel?: T;
+  rssFeedAriaLabel?: T;
+  rssFeedForAriaLabel?: T;
+  statisticsAriaLabel?: T;
+  contactCategoriesAriaLabel?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -7746,6 +7833,41 @@ export interface ArticleReferenceBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'articleReference';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BannerBlock".
+ */
+export interface BannerBlock {
+  style:
+    | 'info'
+    | 'warning'
+    | 'error'
+    | 'success'
+    | 'dark'
+    | 'primary'
+    | 'primaryLight'
+    | 'secondary'
+    | 'outline'
+    | 'outlinePrimary';
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'banner';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -7935,6 +8057,48 @@ export interface EventListBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeatureCardBlock".
+ */
+export interface FeatureCardBlock {
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  imagePosition?: ('left' | 'right') | null;
+  image: number | Media;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  enableLink?: boolean | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'articles';
+          value: number | Article;
+        } | null);
+    url?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'featureCard';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "FileLinkBlock".
  */
 export interface FileLinkBlock {
@@ -8001,6 +8165,32 @@ export interface FileLinkBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'fileLink';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FormBlock".
+ */
+export interface FormBlock {
+  form: number | Form;
+  enableIntro?: boolean | null;
+  introContent?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'formBlock';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -8085,6 +8275,78 @@ export interface IconBlockBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IconCardBlock".
+ */
+export interface IconCardBlock {
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  icon:
+    | 'users'
+    | 'user'
+    | 'handshake'
+    | 'heart'
+    | 'accessibility'
+    | 'graduationCap'
+    | 'bookOpen'
+    | 'flask'
+    | 'microscope'
+    | 'brain'
+    | 'atom'
+    | 'library'
+    | 'monitor'
+    | 'code'
+    | 'server'
+    | 'wifi'
+    | 'cpu'
+    | 'database'
+    | 'shield'
+    | 'mail'
+    | 'phone'
+    | 'messageCircle'
+    | 'megaphone'
+    | 'globe'
+    | 'trophy'
+    | 'award'
+    | 'star'
+    | 'target'
+    | 'trendingUp'
+    | 'chartBar'
+    | 'calendar'
+    | 'clock'
+    | 'mapPin'
+    | 'building'
+    | 'briefcase'
+    | 'lightbulb'
+    | 'palette'
+    | 'puzzle'
+    | 'settings'
+    | 'link'
+    | 'externalLink'
+    | 'download'
+    | 'file'
+    | 'image'
+    | 'camera'
+    | 'video';
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'iconCard';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ImageBlock".
  */
 export interface ImageBlock {
@@ -8126,6 +8388,44 @@ export interface ImageLinkBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'imageLink';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageTextBlock".
+ */
+export interface ImageTextBlock {
+  image: number | Media;
+  imagePosition?: ('left' | 'right') | null;
+  /**
+   * Minimum width of the image column in percent (10-80%).
+   */
+  imageMinWidth?: number | null;
+  /**
+   * Fixed width. Leave empty for auto.
+   */
+  imageWidth?: number | null;
+  /**
+   * Fixed height. Leave empty for auto.
+   */
+  imageHeight?: number | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageText';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -8327,6 +8627,110 @@ export interface MediaBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'mediaBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "NoticeCardBlock".
+ */
+export interface NoticeCardBlock {
+  variant?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  cards?:
+    | {
+        /**
+         * Circular image. If empty, icon will be used instead.
+         */
+        image?: (number | null) | Media;
+        /**
+         * Icon shown in gold circle when no image is set.
+         */
+        icon?:
+          | (
+              | 'users'
+              | 'user'
+              | 'handshake'
+              | 'heart'
+              | 'accessibility'
+              | 'graduationCap'
+              | 'bookOpen'
+              | 'flask'
+              | 'microscope'
+              | 'brain'
+              | 'atom'
+              | 'library'
+              | 'monitor'
+              | 'code'
+              | 'server'
+              | 'wifi'
+              | 'cpu'
+              | 'database'
+              | 'shield'
+              | 'mail'
+              | 'phone'
+              | 'messageCircle'
+              | 'megaphone'
+              | 'globe'
+              | 'trophy'
+              | 'award'
+              | 'star'
+              | 'target'
+              | 'trendingUp'
+              | 'chartBar'
+              | 'calendar'
+              | 'clock'
+              | 'mapPin'
+              | 'building'
+              | 'briefcase'
+              | 'lightbulb'
+              | 'palette'
+              | 'puzzle'
+              | 'settings'
+              | 'link'
+              | 'externalLink'
+              | 'download'
+              | 'file'
+              | 'image'
+              | 'camera'
+              | 'video'
+            )
+          | null;
+        title: string;
+        content?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        enableLink?: boolean | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null);
+          url?: string | null;
+          label: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'noticeCard';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -8555,323 +8959,6 @@ export interface TimelineBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'timeline';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FormBlock".
- */
-export interface FormBlock {
-  form: number | Form;
-  enableIntro?: boolean | null;
-  introContent?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'formBlock';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "BannerBlock".
- */
-export interface BannerBlock {
-  style:
-    | 'info'
-    | 'warning'
-    | 'error'
-    | 'success'
-    | 'dark'
-    | 'primary'
-    | 'primaryLight'
-    | 'secondary'
-    | 'outline'
-    | 'outlinePrimary';
-  content: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'banner';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "IconCardBlock".
- */
-export interface IconCardBlock {
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  icon:
-    | 'users'
-    | 'user'
-    | 'handshake'
-    | 'heart'
-    | 'accessibility'
-    | 'graduationCap'
-    | 'bookOpen'
-    | 'flask'
-    | 'microscope'
-    | 'brain'
-    | 'atom'
-    | 'library'
-    | 'monitor'
-    | 'code'
-    | 'server'
-    | 'wifi'
-    | 'cpu'
-    | 'database'
-    | 'shield'
-    | 'mail'
-    | 'phone'
-    | 'messageCircle'
-    | 'megaphone'
-    | 'globe'
-    | 'trophy'
-    | 'award'
-    | 'star'
-    | 'target'
-    | 'trendingUp'
-    | 'chartBar'
-    | 'calendar'
-    | 'clock'
-    | 'mapPin'
-    | 'building'
-    | 'briefcase'
-    | 'lightbulb'
-    | 'palette'
-    | 'puzzle'
-    | 'settings'
-    | 'link'
-    | 'externalLink'
-    | 'download'
-    | 'file'
-    | 'image'
-    | 'camera'
-    | 'video';
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'iconCard';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ImageTextBlock".
- */
-export interface ImageTextBlock {
-  image: number | Media;
-  imagePosition?: ('left' | 'right') | null;
-  /**
-   * Minimum width of the image column in percent (10-80%).
-   */
-  imageMinWidth?: number | null;
-  /**
-   * Fixed width. Leave empty for auto.
-   */
-  imageWidth?: number | null;
-  /**
-   * Fixed height. Leave empty for auto.
-   */
-  imageHeight?: number | null;
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'imageText';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FeatureCardBlock".
- */
-export interface FeatureCardBlock {
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  imagePosition?: ('left' | 'right') | null;
-  image: number | Media;
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  enableLink?: boolean | null;
-  link?: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'articles';
-          value: number | Article;
-        } | null);
-    url?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'featureCard';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "NoticeCardBlock".
- */
-export interface NoticeCardBlock {
-  variant?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  cards?:
-    | {
-        /**
-         * Circular image. If empty, icon will be used instead.
-         */
-        image?: (number | null) | Media;
-        /**
-         * Icon shown in gold circle when no image is set.
-         */
-        icon?:
-          | (
-              | 'users'
-              | 'user'
-              | 'handshake'
-              | 'heart'
-              | 'accessibility'
-              | 'graduationCap'
-              | 'bookOpen'
-              | 'flask'
-              | 'microscope'
-              | 'brain'
-              | 'atom'
-              | 'library'
-              | 'monitor'
-              | 'code'
-              | 'server'
-              | 'wifi'
-              | 'cpu'
-              | 'database'
-              | 'shield'
-              | 'mail'
-              | 'phone'
-              | 'messageCircle'
-              | 'megaphone'
-              | 'globe'
-              | 'trophy'
-              | 'award'
-              | 'star'
-              | 'target'
-              | 'trendingUp'
-              | 'chartBar'
-              | 'calendar'
-              | 'clock'
-              | 'mapPin'
-              | 'building'
-              | 'briefcase'
-              | 'lightbulb'
-              | 'palette'
-              | 'puzzle'
-              | 'settings'
-              | 'link'
-              | 'externalLink'
-              | 'download'
-              | 'file'
-              | 'image'
-              | 'camera'
-              | 'video'
-            )
-          | null;
-        title: string;
-        content?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        enableLink?: boolean | null;
-        link?: {
-          type?: ('reference' | 'custom') | null;
-          newTab?: boolean | null;
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'articles';
-                value: number | Article;
-              } | null);
-          url?: string | null;
-          label: string;
-        };
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'noticeCard';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

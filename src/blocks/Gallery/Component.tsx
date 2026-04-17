@@ -133,6 +133,7 @@ interface CarouselProps {
 const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
   const [, setCurrent] = useState(0)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const t = useUiTranslations()
 
   // Drag state
   const isDragging = useRef(false)
@@ -255,10 +256,30 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
     clickTarget.current = index
   }, [])
 
+  // Keyboard nav on the carousel: arrow keys scroll left/right
+  const handleCarouselKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault()
+        scroll('left')
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault()
+        scroll('right')
+      }
+    },
+    [scroll],
+  )
+
   if (total === 0) return null
 
   return (
-    <div className="relative">
+    <div
+      className="relative"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={t.imageGalleryAriaLabel || 'Image gallery'}
+      onKeyDown={handleCarouselKeyDown}
+    >
       <div
         ref={scrollRef}
         className="flex gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden cursor-grab select-none"
@@ -267,26 +288,37 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerUp}
       >
-        {looped.map((media, index) => (
-          <div
-            key={`${media.id}-${index}`}
-            role="button"
-            tabIndex={0}
-            aria-label={media.alt || `Image ${(index % total) + 1}`}
-            aria-hidden={index < total || index >= total * 2 ? 'true' : undefined}
-            className="relative aspect-[4/3] h-[220px] shrink-0 cursor-pointer sm:h-[280px] md:h-[320px] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
-            onPointerDown={() => handleImagePointerDown(index)}
-          >
-            <Image
-              src={getMediaUrl(media.sizes?.medium?.url || media.url, media.updatedAt)}
-              alt={getMediaAlt(media)}
-              fill
-              className="object-cover"
-              sizes="(max-width: 640px) 80vw, (max-width: 768px) 50vw, 33vw"
-              draggable={false}
-            />
-          </div>
-        ))}
+        {looped.map((media, index) => {
+          const realIdx = index % total
+          const isClone = index < total || index >= total * 2
+          return (
+            <div
+              key={`${media.id}-${index}`}
+              role="button"
+              tabIndex={isClone ? -1 : 0}
+              aria-label={media.alt || `Image ${realIdx + 1} of ${total}`}
+              aria-roledescription="slide"
+              aria-hidden={isClone ? 'true' : undefined}
+              className="relative aspect-[4/3] h-[220px] shrink-0 cursor-pointer sm:h-[280px] md:h-[320px] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+              onPointerDown={() => handleImagePointerDown(index)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  onImageClick(realIdx)
+                }
+              }}
+            >
+              <Image
+                src={getMediaUrl(media.sizes?.medium?.url || media.url, media.updatedAt)}
+                alt={getMediaAlt(media)}
+                fill
+                className="object-cover"
+                sizes="(max-width: 640px) 80vw, (max-width: 768px) 50vw, 33vw"
+                draggable={false}
+              />
+            </div>
+          )
+        })}
       </div>
 
       {/* Left arrow — always visible for infinite scroll */}
@@ -294,9 +326,9 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
         type="button"
         onClick={() => scroll('left')}
         className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white transition-colors hover:bg-black/70"
-        aria-label="Previous image"
+        aria-label={t.previousImageAriaLabel || 'Previous image'}
       >
-        <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
+        <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
           <path d="M15 6L9 12L15 18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
@@ -306,9 +338,9 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
         type="button"
         onClick={() => scroll('right')}
         className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white transition-colors hover:bg-black/70"
-        aria-label="Next image"
+        aria-label={t.nextImageAriaLabel || 'Next image'}
       >
-        <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
+        <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
           <path d="M9 6L15 12L9 18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
@@ -327,6 +359,7 @@ interface LightboxProps {
 
 const Lightbox: React.FC<LightboxProps> = ({ images, index, onClose, onNavigate }) => {
   const current = images[index]
+  const t = useUiTranslations()
 
   const handlePrev = useCallback(() => {
     onNavigate(index > 0 ? index - 1 : images.length - 1)
@@ -364,14 +397,14 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, onClose, onNavigate 
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Image lightbox"
+      aria-label={t.imageGalleryAriaLabel || 'Image lightbox'}
     >
       {/* Close button */}
       <button
         type="button"
         onClick={onClose}
         className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center text-white/80 hover:text-white text-block-xl transition-colors"
-        aria-label="Close"
+        aria-label={t.closeAriaLabel || 'Close'}
       >
         &times;
       </button>
@@ -382,7 +415,7 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, onClose, onNavigate 
           type="button"
           onClick={(e) => { e.stopPropagation(); handlePrev() }}
           className="absolute left-4 z-10 w-12 h-12 flex items-center justify-center text-white/70 hover:text-white text-block-xl transition-colors"
-          aria-label="Previous image"
+          aria-label={t.previousImageAriaLabel || 'Previous image'}
         >
           &#8249;
         </button>
@@ -415,7 +448,7 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, onClose, onNavigate 
           type="button"
           onClick={(e) => { e.stopPropagation(); handleNext() }}
           className="absolute right-4 z-10 w-12 h-12 flex items-center justify-center text-white/70 hover:text-white text-block-xl transition-colors"
-          aria-label="Next image"
+          aria-label={t.nextImageAriaLabel || 'Next image'}
         >
           &#8250;
         </button>

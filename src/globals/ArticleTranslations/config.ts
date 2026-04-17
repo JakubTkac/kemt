@@ -114,6 +114,19 @@ export const ArticleTranslations: GlobalConfig = {
                 },
               },
             },
+            {
+              name: 'categoriesLabel',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Kategórie', en: 'Categories' })[locale],
+              label: { en: 'Categories label', sk: 'Popis kategórií' },
+              admin: {
+                description: {
+                  en: 'Accessible label for the category filter group (used by screen readers)',
+                  sk: 'Prístupný popis pre skupinu filtrov kategórií (používaný čítačkami obrazovky)',
+                },
+              },
+            },
           ],
         },
       ],

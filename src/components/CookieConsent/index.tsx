@@ -114,7 +114,12 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
   )
 
   return (
-    <div className="fixed bottom-0 left-1/2 -translate-x-1/2 z-[9999] w-full max-w-[1017px] mb-4 px-4" role="dialog" aria-label={t.cookieTitle || 'Cookie consent'}>
+    <div
+      className="fixed bottom-0 left-1/2 -translate-x-1/2 z-[9999] w-full max-w-[1017px] mb-4 px-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.cookieTitle || 'Cookie consent'}
+    >
       <div className="bg-foreground text-background px-6 py-6 sm:px-8 lg:px-14 xl:px-20 shadow-2xl">
         {/* Description */}
         <p className="text-[16px] leading-[24px] text-background mb-4 text-left">

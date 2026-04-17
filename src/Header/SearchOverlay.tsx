@@ -192,7 +192,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
       id="search-panel"
       role="dialog"
       aria-modal="true"
-      aria-label="Search"
+      aria-label={t.searchAriaLabel || searchLabel || 'Search'}
       className="fixed inset-x-0 bottom-0 overflow-y-auto"
       style={{
         top: 'var(--header-height)',
@@ -247,56 +247,58 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
           )}
         </form>
 
-        {/* Results */}
-        {hasResults ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 30 }}>
-            {results!.pages.length > 0 && (
-              <ResultGroup
-                heading={labels.pages}
-                results={results!.pages}
-                query={isSearching ? debouncedQuery : ''}
-                locale={locale}
-                onNavigate={navigateTo}
-              />
-            )}
-            {results!.articles.length > 0 && (
-              <ResultGroup
-                heading={labels.articles}
-                results={results!.articles}
-                query={isSearching ? debouncedQuery : ''}
-                locale={locale}
-                onNavigate={navigateTo}
-              />
-            )}
-            {results!.contacts.length > 0 && (
-              <ResultGroup
-                heading={labels.contacts}
-                results={results!.contacts}
-                query={isSearching ? debouncedQuery : ''}
-                locale={locale}
-                onNavigate={navigateTo}
-                emailPrefix={emailPrefix}
-                phonePrefix={phonePrefix}
-              />
-            )}
-            {results!.subjects?.length > 0 && (
-              <ResultGroup
-                heading={labels.subjects}
-                results={results!.subjects}
-                query={isSearching ? debouncedQuery : ''}
-                locale={locale}
-                onNavigate={navigateTo}
-              />
-            )}
-          </div>
-        ) : (
-          !loading &&
-          isSearching && (
-            <p style={{ color: 'rgba(255,255,255,0.6)', padding: '32px 0' }}>
-              {noResultsMsg}
-            </p>
-          )
-        )}
+        {/* Results — aria-live announces updates as user types */}
+        <div aria-live="polite" aria-busy={loading} aria-atomic="false">
+          {hasResults ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 30 }}>
+              {results!.pages.length > 0 && (
+                <ResultGroup
+                  heading={labels.pages}
+                  results={results!.pages}
+                  query={isSearching ? debouncedQuery : ''}
+                  locale={locale}
+                  onNavigate={navigateTo}
+                />
+              )}
+              {results!.articles.length > 0 && (
+                <ResultGroup
+                  heading={labels.articles}
+                  results={results!.articles}
+                  query={isSearching ? debouncedQuery : ''}
+                  locale={locale}
+                  onNavigate={navigateTo}
+                />
+              )}
+              {results!.contacts.length > 0 && (
+                <ResultGroup
+                  heading={labels.contacts}
+                  results={results!.contacts}
+                  query={isSearching ? debouncedQuery : ''}
+                  locale={locale}
+                  onNavigate={navigateTo}
+                  emailPrefix={emailPrefix}
+                  phonePrefix={phonePrefix}
+                />
+              )}
+              {results!.subjects?.length > 0 && (
+                <ResultGroup
+                  heading={labels.subjects}
+                  results={results!.subjects}
+                  query={isSearching ? debouncedQuery : ''}
+                  locale={locale}
+                  onNavigate={navigateTo}
+                />
+              )}
+            </div>
+          ) : (
+            !loading &&
+            isSearching && (
+              <p style={{ color: 'rgba(255,255,255,0.6)', padding: '32px 0' }}>
+                {noResultsMsg}
+              </p>
+            )
+          )}
+        </div>
 
         {/* Bottom spacing */}
         <div style={{ height: 48 }} />

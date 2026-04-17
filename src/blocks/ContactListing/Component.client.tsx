@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import type { Contact, ContactCategory } from '@/payload-types'
 import { ContactCard } from '@/components/ContactCard'
 import { Search, X } from 'lucide-react'
+import { useUiTranslations } from '@/providers/UiTranslationContext'
 
 interface ContactListingClientProps {
   heading: string
@@ -31,6 +32,7 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
 }) => {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const ui = useUiTranslations()
 
   // Read initial category from URL
   const categoryParam = searchParams.get('category')
@@ -175,15 +177,15 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
           <button
             type="button"
             className="absolute top-0 right-0 h-14 w-14 flex items-center justify-center bg-foreground text-background rounded-r"
-            aria-label="Search"
+            aria-label={searchPlaceholder || ui.searchAriaLabel || 'Search'}
           >
-            <Search className="w-5 h-5" />
+            <Search className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {/* Mobile: horizontal scrollable categories */}
-      <nav aria-label="Contact categories" className="sm:hidden mt-sp-md">
+      <nav aria-label={ui.contactCategoriesAriaLabel || 'Contact categories'} className="sm:hidden mt-sp-md">
         <ul className="flex flex-row gap-sp overflow-auto pb-2">
           {categories.map((cat) => (
             <MobileCategoryButton key={cat.id} id={cat.id} label={cat.title} />
@@ -195,7 +197,7 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-[280px_1fr] gap-sp-lg lg:gap-sp-xl mt-sp-md sm:mt-sp-xl">
         {/* Desktop sidebar */}
         <aside className="hidden sm:block">
-          <nav aria-label="Contact categories">
+          <nav aria-label={ui.contactCategoriesAriaLabel || 'Contact categories'}>
             <div className="flex flex-col border-b border-border">
               {categories.map((cat) => (
                 <CategoryButton key={cat.id} id={cat.id} label={cat.title} />

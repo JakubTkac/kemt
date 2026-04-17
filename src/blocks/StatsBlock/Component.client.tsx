@@ -9,6 +9,7 @@ import * as Separator from '@radix-ui/react-separator'
 import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
 import { DotNav } from '@/components/DotNav'
 import { getBlockVariant, type BlockVariant } from '@/utilities/blockStyles'
+import { useUiTranslations } from '@/providers/UiTranslationContext'
 
 interface StatsBlockClientProps {
   block: StatsBlockType
@@ -74,6 +75,7 @@ export const StatsBlockClient: React.FC<StatsBlockClientProps> = ({ block }) => 
   const isContained = width === 'contained'
   const isOutline = style === 'outline' || style === 'outlinePrimary'
   const circle = circleStyles[style || 'secondary'] || circleStyles.secondary
+  const ui = useUiTranslations()
 
   const alignmentClass =
     alignment === 'center' ? 'justify-center' :
@@ -175,7 +177,7 @@ export const StatsBlockClient: React.FC<StatsBlockClientProps> = ({ block }) => 
   if (isContained) {
     return (
       <div className="container mx-auto px-px-sm">
-        <section className={`relative ${sectionBg}`} aria-label={heading || 'Statistics'}>
+        <section className={`relative ${sectionBg}`} aria-label={heading || ui.statisticsAriaLabel || 'Statistics'}>
           <div className="px-px-sm">
             {innerContent}
           </div>
@@ -186,7 +188,7 @@ export const StatsBlockClient: React.FC<StatsBlockClientProps> = ({ block }) => 
   }
 
   return (
-    <section className={`relative ${sectionBg}`} aria-label={heading || 'Statistics'}>
+    <section className={`relative ${sectionBg}`} aria-label={heading || ui.statisticsAriaLabel || 'Statistics'}>
       <div className="container mx-auto px-px-sm">
         {innerContent}
       </div>

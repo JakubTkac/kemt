@@ -2,11 +2,21 @@
 
 import React from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { ArrowRight, Plus, Minus } from 'lucide-react'
 import type { Header, MainNavigation } from '@/payload-types'
 import * as Accordion from '@radix-ui/react-accordion'
 import * as Separator from '@radix-ui/react-separator'
 import { type NavItem, resolveNavItemUrl, getNavChildren } from '@/utilities/resolveNavUrl'
+import { useUiTranslations } from '@/providers/UiTranslationContext'
+
+// Strip locale prefix and trailing slash so /sk/o-nas matches "/o-nas"
+function normalizePath(p: string): string {
+  return p
+    .replace(/^\/(sk|en)(?=\/|$)/, '')
+    .replace(/\/$/, '')
+    || '/'
+}
 
 interface MenuProps {
   data: Header
@@ -16,6 +26,10 @@ interface MenuProps {
 }
 
 export const Menu: React.FC<MenuProps> = ({ navigation, isOpen, onClose }) => {
+  const rawPathname = usePathname() || '/'
+  const currentPath = normalizePath(rawPathname)
+  const ui = useUiTranslations()
+
   if (!isOpen) return null
 
   const items = (navigation?.items as NavItem[]) || []
@@ -35,15 +49,15 @@ export const Menu: React.FC<MenuProps> = ({ navigation, isOpen, onClose }) => {
         id="main-menu-panel"
         role="dialog"
         aria-modal="true"
-        aria-label="Main menu"
+        aria-label={ui.mainMenuAriaLabel || 'Main menu'}
         className="fixed right-0 bottom-0 w-full md:w-[28rem] bg-primary overflow-y-auto"
         style={{
           top: 'var(--header-height)',
           zIndex: 'var(--z-menu-panel)' as string,
         }}
       >
-        <nav aria-label="Site menu" className="p-6">
-          <NavLevel items={items} onClose={onClose} level={1} />
+        <nav aria-label={ui.siteMenuAriaLabel || 'Site menu'} className="p-6">
+          <NavLevel items={items} onClose={onClose} level={1} currentPath={currentPath} />
         </nav>
       </div>
     </>
@@ -54,10 +68,12 @@ function NavLevel({
   items,
   onClose,
   level,
+  currentPath,
 }: {
   items: NavItem[]
   onClose: () => void
   level: number
+  currentPath: string
 }) {
   const paddingLeft = level > 1 ? 'pl-4' : ''
 
@@ -67,6 +83,7 @@ function NavLevel({
         const href = resolveNavItemUrl(item)
         const itemChildren = getNavChildren(item)
         const hasChildren = itemChildren.length > 0
+        const isActive = href ? normalizePath(href) === currentPath : false
 
         if (!hasChildren) {
           return (
@@ -74,6 +91,7 @@ function NavLevel({
               {href ? (
                 <Link
                   href={href}
+                  aria-current={isActive ? 'page' : undefined}
                   className="group flex items-center justify-between w-full py-4 text-primary-foreground transition-all duration-200 hover:bg-surface/80 hover:scale-[0.98] px-3 -mx-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                   onClick={onClose}
                   {...(item.type === 'custom' && item.newTab
@@ -119,6 +137,7 @@ function NavLevel({
                 {href && (
                   <Link
                     href={href}
+                    aria-current={isActive ? 'page' : undefined}
                     className="block py-2 pl-4 text-primary-foreground/80 hover:text-primary-foreground text-sm transition-all duration-200 border-b border-transparent hover:border-primary-foreground rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                     onClick={onClose}
                   >
@@ -129,6 +148,7 @@ function NavLevel({
                   items={itemChildren}
                   onClose={onClose}
                   level={level + 1}
+                  currentPath={currentPath}
                 />
               </div>
             </Accordion.Content>

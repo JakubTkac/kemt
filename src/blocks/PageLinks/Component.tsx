@@ -1,9 +1,10 @@
 import React from 'react'
 import Link from 'next/link'
-import type { PageLinksBlock as PageLinksBlockProps } from '@/payload-types'
+import type { PageLinksBlock as PageLinksBlockProps, UiTranslation } from '@/payload-types'
 import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
 import { Icon } from '@/components/Icon'
 import { getBlockVariant } from '@/utilities/blockStyles'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 
 const sizeClasses = {
   xs: {
@@ -32,10 +33,11 @@ const sizeClasses = {
   },
 } as const
 
-export const PageLinksBlockComponent: React.FC<PageLinksBlockProps> = ({
+export const PageLinksBlockComponent: React.FC<PageLinksBlockProps & { locale?: string }> = async ({
   items,
   size,
   style = 'secondary',
+  locale,
 }) => {
   if (!items || items.length === 0) return null
 
@@ -45,9 +47,10 @@ export const PageLinksBlockComponent: React.FC<PageLinksBlockProps> = ({
     .split(' ')
     .filter((c: string) => !c.startsWith('border'))
     .join(' ')
+  const ui = (await getCachedGlobal('ui-translations', 0, locale as 'sk' | 'en' | undefined)()) as UiTranslation
 
   return (
-    <nav aria-label="Page links" className="container mx-auto px-px-sm">
+    <nav aria-label={ui?.pageLinksAriaLabel || 'Page links'} className="container mx-auto px-px-sm">
       <ul className={`flex flex-col ${s.gap} list-none m-0 p-0`}>
         {items.map((item) => {
           const { label, icon = 'link', link } = item

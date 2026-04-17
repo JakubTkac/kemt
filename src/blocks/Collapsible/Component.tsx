@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useId, useState } from 'react'
 import NextImage from 'next/image'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import type { CollapsibleBlock, Media } from '@/payload-types'
@@ -35,6 +35,7 @@ export const CollapsibleBlockComponent: React.FC<Props> = ({
   className,
 }) => {
   const [open, setOpen] = useState(false)
+  const panelId = useId()
   const media = image as Media | undefined
 
   if (!title) return null
@@ -50,6 +51,7 @@ export const CollapsibleBlockComponent: React.FC<Props> = ({
         onClick={() => setOpen(!open)}
         className={`flex w-full items-center justify-between px-px py-py text-block-base font-medium cursor-pointer transition-colors ${h.bg} ${h.text} ${h.hover}`}
         aria-expanded={open}
+        aria-controls={panelId}
       >
         <span className="flex items-center gap-sp-xs text-left min-w-0">
           {media?.url && (
@@ -68,13 +70,13 @@ export const CollapsibleBlockComponent: React.FC<Props> = ({
           <span>{title}</span>
         </span>
         {open ? (
-          <ChevronUp className="w-5 h-5 shrink-0" />
+          <ChevronUp className="w-5 h-5 shrink-0" aria-hidden="true" />
         ) : (
-          <ChevronDown className="w-5 h-5 shrink-0" />
+          <ChevronDown className="w-5 h-5 shrink-0" aria-hidden="true" />
         )}
       </button>
       {open && content && (
-        <div className={`px-px-lg py-py-lg ${b}`} style={v.linkStyle}>
+        <div id={panelId} role="region" className={`px-px-lg py-py-lg ${b}`} style={v.linkStyle}>
           <RichText data={content} enableGutter={false} enableProse={false} />
         </div>
       )}

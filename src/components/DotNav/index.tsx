@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { useUiTranslations } from '@/providers/UiTranslationContext'
 
 interface DotNavProps {
   total: number
@@ -21,10 +22,11 @@ export const DotNav: React.FC<DotNavProps> = ({
   total,
   active,
   onSelect,
-  ariaLabel = 'Navigation',
+  ariaLabel,
   variant = 'default',
   className = '',
 }) => {
+  const t = useUiTranslations()
   if (total <= 1) return null
 
   const activeClass = variant === 'inverted' ? 'bg-primary-foreground' : 'bg-primary'
@@ -34,15 +36,17 @@ export const DotNav: React.FC<DotNavProps> = ({
       ? 'bg-primary-foreground/30 hover:bg-primary-foreground/50'
       : 'bg-foreground hover:bg-foreground/80'
 
+  const goToPrefix = t.goToItemAriaLabel || 'Go to item'
+
   return (
-    <nav aria-label={ariaLabel} className={`flex items-center ${className}`}>
+    <nav aria-label={ariaLabel || t.slideNavigationAriaLabel || 'Navigation'} className={`flex items-center ${className}`}>
       {Array.from({ length: total }, (_, i) => (
         <button
           key={i}
           onClick={() => onSelect(i)}
           className="relative min-w-[24px] min-h-[24px] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-          aria-label={`Go to item ${i + 1}`}
-          aria-current={i === active ? 'true' : undefined}
+          aria-label={`${goToPrefix} ${i + 1}`}
+          aria-current={i === active ? 'step' : undefined}
         >
           <span
             className={`block w-3 h-3 rounded-sm transition-colors ${

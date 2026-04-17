@@ -1,7 +1,7 @@
 import React from 'react'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import type { ArticleListingBlock, ArticleTranslation } from '@/payload-types'
+import type { ArticleListingBlock, ArticleTranslation, UiTranslation } from '@/payload-types'
 import { ArticleListingClient } from './Component.client'
 import type { Locale } from '@/i18n/config'
 import type { Where } from 'payload'
@@ -26,7 +26,10 @@ export const ArticleListingBlockComponent: React.FC<Props> = async (props) => {
     searchParams,
   } = props
 
-  const t = await (await getCachedGlobal('article-translations', 0, locale))() as ArticleTranslation
+  const [t, ui] = await Promise.all([
+    (await getCachedGlobal('article-translations', 0, locale))() as Promise<ArticleTranslation>,
+    (await getCachedGlobal('ui-translations', 0, locale))() as Promise<UiTranslation>,
+  ])
   const payload = await getPayload({ config: configPromise })
   const currentPage = Math.max(1, parseInt(searchParams?.page || '1', 10))
   const categorySlug = searchParams?.category || null
@@ -98,7 +101,10 @@ export const ArticleListingBlockComponent: React.FC<Props> = async (props) => {
       dateFromLabel={dateFromLabel || t.dateFromLabel || 'od'}
       dateToLabel={dateToLabel || t.dateToLabel || 'do'}
       datePublishedLabel={datePublishedLabel || t.datePublishedLabel || 'Dátum publikovania'}
+      categoriesLabel={t.categoriesLabel || 'Kategórie'}
       noResultsLabel={noResultsLabel || t.noResults || 'Žiadne články.'}
+      pageLabel={ui.paginationPage || 'Strana'}
+      paginationAriaLabel={ui.paginationAriaLabel || 'Stránkovanie'}
       rssUrl={rssUrl ?? undefined}
       articles={articlesResult.docs}
       categories={categoriesResult.docs}

@@ -204,7 +204,7 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
                 {t.contactDetailsHeading || 'Kontaktné údaje'}
               </h2>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-5">
+              <address className="not-italic grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-5">
                 {contact.phone && (
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">
@@ -239,7 +239,7 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
                     <span className="text-sm text-foreground">{contact.office}</span>
                   </div>
                 )}
-              </div>
+              </address>
             </div>
           )}
 

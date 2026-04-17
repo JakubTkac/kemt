@@ -3,7 +3,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import type { Locale } from '@/i18n/config'
 import type { Where } from 'payload'
-import type { SubjectTranslation } from '@/payload-types'
+import type { SubjectTranslation, UiTranslation } from '@/payload-types'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { SubjectListingClient } from './SubjectListingClient'
 
@@ -76,7 +76,7 @@ export const SubjectListingServer: React.FC<Props> = async ({ locale, searchPara
       ? conditions[0]
       : {}
 
-  const [subjectsResult, programsResult, completionTypesResult, subjectTypesResult, obligationTypesResult, translations] =
+  const [subjectsResult, programsResult, completionTypesResult, subjectTypesResult, obligationTypesResult, translations, ui] =
     await Promise.all([
       payload.find({
         collection: 'subjects',
@@ -116,6 +116,7 @@ export const SubjectListingServer: React.FC<Props> = async ({ locale, searchPara
         locale,
       }),
       getCachedGlobal('subject-translations', 0, locale)() as Promise<SubjectTranslation>,
+      getCachedGlobal('ui-translations', 0, locale)() as Promise<UiTranslation>,
     ])
 
   return (
@@ -137,6 +138,8 @@ export const SubjectListingServer: React.FC<Props> = async ({ locale, searchPara
       activeObligation={obligation}
       activeProfile={profile}
       translations={translations}
+      pageLabel={ui?.paginationPage || undefined}
+      paginationAriaLabel={ui?.paginationAriaLabel || undefined}
       locale={locale}
     />
   )

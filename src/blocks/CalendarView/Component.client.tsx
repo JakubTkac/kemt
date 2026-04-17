@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import type { Calendar, Event } from '@/payload-types'
 import { getEventColor } from './colors'
+import { useUiTranslations } from '@/providers/UiTranslationContext'
 
 function isSameDay(a: Date, b: Date) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
@@ -53,6 +54,7 @@ export const CalendarViewClient: React.FC<Props> = ({
   translations: t,
   locale,
 }) => {
+  const ui = useUiTranslations()
   const [currentDate, setCurrentDate] = useState(() => new Date())
   const [activeCalendarIds, setActiveCalendarIds] = useState<Set<number>>(
     () => new Set(selectedCalendarIds.length > 0 ? selectedCalendarIds : calendars.map((c) => c.id)),
@@ -225,11 +227,11 @@ export const CalendarViewClient: React.FC<Props> = ({
             {t.today}
           </button>
           <div className="flex rounded bg-dark">
-            <button type="button" onClick={goPrev} className="flex h-9 w-9 items-center justify-center text-white hover:bg-dark-deep transition-colors rounded-l" aria-label="Previous month">
-              <ChevronLeft className="w-5 h-5" />
+            <button type="button" onClick={goPrev} className="flex h-9 w-9 items-center justify-center text-white hover:bg-dark-deep transition-colors rounded-l" aria-label={ui.previousMonthAriaLabel || 'Previous month'}>
+              <ChevronLeft className="w-5 h-5" aria-hidden="true" />
             </button>
-            <button type="button" onClick={goNext} className="flex h-9 w-9 items-center justify-center text-white hover:bg-dark-deep transition-colors rounded-r" aria-label="Next month">
-              <ChevronRight className="w-5 h-5" />
+            <button type="button" onClick={goNext} className="flex h-9 w-9 items-center justify-center text-white hover:bg-dark-deep transition-colors rounded-r" aria-label={ui.nextMonthAriaLabel || 'Next month'}>
+              <ChevronRight className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -261,6 +263,7 @@ export const CalendarViewClient: React.FC<Props> = ({
                   return (
                     <div
                       key={di}
+                      aria-current={isToday ? 'date' : undefined}
                       className={`border-r border-border last:border-r-0 px-1 pt-1 md:px-2 md:pt-1.5 text-right text-xs md:text-sm ${
                         isCurrentMonth ? 'text-foreground' : 'text-muted-foreground bg-secondary/30'
                       } ${isToday ? 'font-bold text-primary' : ''}`}

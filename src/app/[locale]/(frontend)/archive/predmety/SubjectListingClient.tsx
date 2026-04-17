@@ -31,6 +31,8 @@ interface SubjectListingClientProps {
   activeObligation: string | null
   activeProfile: string | null
   translations?: SubjectTranslation
+  pageLabel?: string
+  paginationAriaLabel?: string
   locale?: string
 }
 
@@ -91,6 +93,8 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
   activeObligation: initialObligation,
   activeProfile: initialProfile,
   translations,
+  pageLabel,
+  paginationAriaLabel,
   locale = 'sk',
 }) => {
   const t = translations || ({} as SubjectTranslation)
@@ -411,6 +415,8 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
         currentPage={page}
         totalPages={totalPages}
         onPageChange={handlePageChange}
+        pageLabel={pageLabel}
+        navAriaLabel={paginationAriaLabel}
       />
     </section>
   )

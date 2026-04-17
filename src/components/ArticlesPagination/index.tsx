@@ -6,12 +6,16 @@ interface ArticlesPaginationProps {
   currentPage: number
   totalPages: number
   onPageChange?: (page: number) => void
+  pageLabel?: string
+  navAriaLabel?: string
 }
 
 export const ArticlesPagination: React.FC<ArticlesPaginationProps> = ({
   currentPage,
   totalPages,
   onPageChange,
+  pageLabel = 'Page',
+  navAriaLabel = 'Pagination',
 }) => {
   if (totalPages <= 1) return null
 
@@ -24,7 +28,7 @@ export const ArticlesPagination: React.FC<ArticlesPaginationProps> = ({
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
 
   return (
-    <nav aria-label="Pagination">
+    <nav aria-label={navAriaLabel}>
       <div className="flex justify-end overflow-x-auto py-6">
         <div className="flex gap-1">
           {pages.map((page) => (
@@ -32,6 +36,7 @@ export const ArticlesPagination: React.FC<ArticlesPaginationProps> = ({
               key={page}
               type="button"
               onClick={() => goToPage(page)}
+              aria-label={`${pageLabel} ${page}`}
               aria-current={page === currentPage ? 'page' : undefined}
               className={`flex-shrink-0 w-12 h-12 flex items-center justify-center text-base font-medium transition-colors ${
                 page === currentPage

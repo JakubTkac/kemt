@@ -11,6 +11,7 @@ import { locales } from '@/i18n/config'
 import { useLivePreview } from '@payloadcms/live-preview-react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
+import { useUiTranslations } from '@/providers/UiTranslationContext'
 
 interface HeaderClientProps {
   data: Header
@@ -28,6 +29,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
     serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
     depth: 2,
   })
+  const ui = useUiTranslations()
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -117,14 +119,14 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
           <div className="absolute inset-0 bg-black/40 z-[1]" aria-hidden="true" />
         )}
         <nav
-          aria-label="Main navigation"
+          aria-label={ui.mainMenuAriaLabel || 'Main navigation'}
           className="container mx-auto px-4 flex items-center justify-between"
           style={{ height: 'var(--header-height)' }}
         >
           {/* Logo */}
           <Link
             href="/"
-            aria-label="Home"
+            aria-label={ui.homeAriaLabel || 'Home'}
             className="flex items-center gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
           >
             {desktopLogo?.url && (
@@ -174,14 +176,14 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                 >
                   <ExternalLink className="w-4 h-4" aria-hidden="true" />
                   <span>{data.studyLink.label}</span>
-                  <VisuallyHidden.Root>(opens in new tab)</VisuallyHidden.Root>
+                  <VisuallyHidden.Root>{ui.externalLinkAriaLabel || '(opens in new tab)'}</VisuallyHidden.Root>
                 </a>
                 <a
                   href={data.studyLink.url}
                   className="md:hidden flex items-center justify-center w-10 h-10 text-primary-foreground hover:bg-primary-foreground/10 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`${data.studyLink.label || 'External link'} (opens in new tab)`}
+                  aria-label={`${data.studyLink.label || ''} ${ui.externalLinkAriaLabel || '(opens in new tab)'}`.trim()}
                 >
                   <ExternalLink className="w-5 h-5" aria-hidden="true" />
                 </a>
@@ -207,8 +209,8 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
               aria-controls="search-panel"
               aria-label={
                 searchOpen
-                  ? data?.closeSearchLabel || 'Zatvoriť vyhľadávanie'
-                  : data?.searchLabel || 'Hľadať'
+                  ? data?.closeSearchLabel || ui.closeAriaLabel || 'Close'
+                  : data?.searchLabel || ui.searchAriaLabel || 'Search'
               }
             >
               {searchOpen ? (
@@ -230,7 +232,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
             <DropdownMenu.Root>
               <DropdownMenu.Trigger
                 className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-foreground/10 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
-                aria-label="Change language"
+                aria-label={ui.changeLanguageAriaLabel || 'Change language'}
               >
                 <Globe className="w-4 h-4" aria-hidden="true" />
                 <span className="hidden md:inline">{currentLocale.toUpperCase()}</span>
@@ -247,6 +249,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                   {locales.map((lang) => (
                     <DropdownMenu.Item
                       key={lang}
+                      aria-current={lang === locale ? 'page' : undefined}
                       className={`block w-full text-left px-4 py-2 text-sm cursor-pointer outline-none hover:bg-secondary focus:bg-secondary ${
                         lang === locale ? 'font-bold text-primary' : 'text-surface-foreground'
                       }`}
@@ -277,7 +280,9 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
               aria-expanded={menuOpen}
               aria-controls="main-menu-panel"
               aria-label={
-                menuOpen ? data?.closeMenuLabel || 'Close menu' : data?.menuLabel || 'Menu'
+                menuOpen
+                  ? data?.closeMenuLabel || ui.closeMenuAriaLabel || 'Close menu'
+                  : data?.menuLabel || ui.menuAriaLabel || 'Menu'
               }
             >
               {menuOpen ? (

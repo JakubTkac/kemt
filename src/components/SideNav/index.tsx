@@ -4,6 +4,8 @@ import { ArrowLeft } from 'lucide-react'
 import { cn } from '@/utilities/ui'
 import type { NavItem } from '@/utilities/resolveNavUrl'
 import { resolveNavItemUrl, localizeHref } from '@/utilities/resolveNavUrl'
+import { getCachedGlobal } from '@/utilities/getGlobals'
+import type { UiTranslation } from '@/payload-types'
 
 interface SideNavProps {
   parent: NavItem | null
@@ -12,12 +14,13 @@ interface SideNavProps {
   locale: string
 }
 
-export const SideNav: React.FC<SideNavProps> = ({ parent, siblings, current, locale }) => {
+export const SideNav: React.FC<SideNavProps> = async ({ parent, siblings, current, locale }) => {
   const currentPageId =
     current?.page && typeof current.page === 'object' ? current.page.id : current?.page
+  const ui = (await getCachedGlobal('ui-translations', 0, locale as 'sk' | 'en')()) as UiTranslation
 
   return (
-    <nav aria-label="Section navigation" className="flex flex-col gap-3 w-full">
+    <nav aria-label={ui?.sectionNavigationAriaLabel || 'Section navigation'} className="flex flex-col gap-3 w-full">
       {/* Back to parent */}
       {parent && (() => {
         const parentHref = resolveNavItemUrl(parent)

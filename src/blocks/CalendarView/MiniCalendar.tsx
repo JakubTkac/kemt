@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import type { Event } from '@/payload-types'
 import { getEventColor } from './colors'
+import { useUiTranslations } from '@/providers/UiTranslationContext'
 
 function parseDate(d: string) {
   const dateStr = d.includes('T') ? d.split('T')[0] : d
@@ -34,6 +35,7 @@ export const MiniCalendar: React.FC<Props> = ({
   eventPlural,
   locale,
 }) => {
+  const ui = useUiTranslations()
   const [currentDate, setCurrentDate] = useState(() => new Date())
   const [popup, setPopup] = useState<{ date: Date; events: Event[] } | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -97,11 +99,11 @@ export const MiniCalendar: React.FC<Props> = ({
             {todayLabel}
           </button>
           <div className="flex rounded bg-dark">
-            <button type="button" onClick={goPrev} className="flex h-7 w-7 items-center justify-center text-white rounded-l" aria-label="Previous">
-              <ChevronLeft className="w-4 h-4" />
+            <button type="button" onClick={goPrev} className="flex h-7 w-7 items-center justify-center text-white rounded-l" aria-label={ui.previousMonthAriaLabel || ui.previousAriaLabel || 'Previous'}>
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
-            <button type="button" onClick={goNext} className="flex h-7 w-7 items-center justify-center text-white rounded-r" aria-label="Next">
-              <ChevronRight className="w-4 h-4" />
+            <button type="button" onClick={goNext} className="flex h-7 w-7 items-center justify-center text-white rounded-r" aria-label={ui.nextMonthAriaLabel || ui.nextAriaLabel || 'Next'}>
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -128,6 +130,7 @@ export const MiniCalendar: React.FC<Props> = ({
                 return (
                   <td
                     key={di}
+                    aria-current={isToday ? 'date' : undefined}
                     className={`border border-border px-1 py-1 text-center align-top ${
                       isCurrentMonth ? '' : 'text-muted-foreground'
                     } ${isToday ? 'bg-primary/10 font-bold' : ''}`}
