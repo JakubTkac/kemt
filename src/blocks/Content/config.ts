@@ -55,6 +55,18 @@ export const Content: Block = {
   admin: { group: { en: 'Layout', sk: 'Rozloženie' } },
   fields: [
     {
+      name: 'heading',
+      type: 'text',
+      label: { en: 'Heading', sk: 'Nadpis' },
+      localized: true,
+      admin: {
+        description: {
+          en: 'Optional heading shown above the columns. Creates an anchor for side navigation.',
+          sk: 'Voliteľný nadpis zobrazený nad stĺpcami. Vytvorí kotvu pre bočnú navigáciu.',
+        },
+      },
+    },
+    {
       name: 'style',
       type: 'select',
       label: { en: 'Style', sk: 'Štýl' },

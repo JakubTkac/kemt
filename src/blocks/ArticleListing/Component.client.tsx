@@ -78,29 +78,6 @@ async function fetchArticles(params: {
   return res.json()
 }
 
-// Date helpers — dd/mm/yyyy (UI) ↔ yyyy-mm-dd (ISO / API)
-function formatDMY(iso: string | null | undefined): string {
-  if (!iso) return ''
-  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/)
-  if (!m) return ''
-  return `${m[3]}/${m[2]}/${m[1]}`
-}
-
-function parseDMY(input: string): string | null {
-  const m = input.match(/^(\d{2})\/(\d{2})\/(\d{4})$/)
-  if (!m) return null
-  const [, dd, mm, yyyy] = m
-  const day = Number(dd)
-  const month = Number(mm)
-  const year = Number(yyyy)
-  if (month < 1 || month > 12 || day < 1 || day > 31) return null
-  const d = new Date(Date.UTC(year, month - 1, day))
-  if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) {
-    return null
-  }
-  return `${yyyy}-${mm}-${dd}`
-}
-
 export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
   heading,
   searchPlaceholder = 'Hľadať články',
@@ -129,8 +106,8 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
   const [categorySlug, setCategorySlug] = useState(initialCategorySlug)
   const [searchValue, setSearchValue] = useState(initialSearch || '')
   const [activeSearch, setActiveSearch] = useState(initialSearch)
-  const [dateFromInput, setDateFromInput] = useState(formatDMY(initialDateFrom))
-  const [dateToInput, setDateToInput] = useState(formatDMY(initialDateTo))
+  const [dateFromValue, setDateFromValue] = useState(initialDateFrom || '')
+  const [dateToValue, setDateToValue] = useState(initialDateTo || '')
   const [activeDateFrom, setActiveDateFrom] = useState(initialDateFrom)
   const [activeDateTo, setActiveDateTo] = useState(initialDateTo)
   const [loading, setLoading] = useState(false)
@@ -213,24 +190,14 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
     })
   }
 
-  const handleDateFromInput = (val: string) => {
-    setDateFromInput(val)
-    if (val === '') {
-      commitDateRange(null, activeDateTo)
-      return
-    }
-    const iso = parseDMY(val)
-    if (iso) commitDateRange(iso, activeDateTo)
+  const handleDateFromChange = (val: string) => {
+    setDateFromValue(val)
+    commitDateRange(val || null, activeDateTo)
   }
 
-  const handleDateToInput = (val: string) => {
-    setDateToInput(val)
-    if (val === '') {
-      commitDateRange(activeDateFrom, null)
-      return
-    }
-    const iso = parseDMY(val)
-    if (iso) commitDateRange(activeDateFrom, iso)
+  const handleDateToChange = (val: string) => {
+    setDateToValue(val)
+    commitDateRange(activeDateFrom, val || null)
   }
 
   const handlePageChange = (newPage: number) => {
@@ -296,36 +263,35 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
               </span>
             </div>
 
-            <span id="date-format-hint" className="sr-only">
-              {locale === 'en'
-                ? 'Format: day/month/year, e.g. 17/04/2026'
-                : 'Formát: deň/mesiac/rok, napríklad 17/04/2026'}
-            </span>
-
             <label
               htmlFor="date-from"
-              className="flex items-center bg-secondary px-px-sm py-py-sm gap-2 cursor-text focus-within:ring-2 focus-within:ring-ring"
+              className="flex items-center bg-secondary px-px-sm py-py-sm gap-2 cursor-pointer focus-within:ring-2 focus-within:ring-ring"
+              onClick={(e) => {
+                const target = e.target as HTMLElement
+                if (target.tagName === 'INPUT' || target.closest('button')) return
+                const input = document.getElementById('date-from') as HTMLInputElement | null
+                input?.showPicker?.()
+              }}
             >
               <span className="text-base font-bold" aria-hidden="true">
                 {dateFromLabel}
               </span>
               <input
                 id="date-from"
-                type="text"
-                inputMode="numeric"
-                placeholder="dd/mm/yyyy"
-                pattern="\d{2}/\d{2}/\d{4}"
-                maxLength={10}
-                value={dateFromInput}
-                onChange={(e) => handleDateFromInput(e.target.value)}
+                type="date"
+                lang={locale === 'en' ? 'en-GB' : 'sk-SK'}
+                value={dateFromValue}
+                onChange={(e) => handleDateFromChange(e.target.value)}
                 aria-label={`${datePublishedLabel} — ${dateFromLabel}`}
-                aria-describedby="date-format-hint"
-                className="min-w-0 w-[9ch] bg-transparent text-block-base placeholder:text-muted-foreground focus:outline-none"
+                className="date-dmy min-w-0 bg-transparent text-block-base focus:outline-none"
               />
-              {dateFromInput && (
+              {dateFromValue && (
                 <button
                   type="button"
-                  onClick={() => handleDateFromInput('')}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleDateFromChange('')
+                  }}
                   aria-label={`${ui.closeAriaLabel || 'Clear'} — ${dateFromLabel}`}
                   className="flex items-center justify-center w-5 h-5 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
@@ -336,28 +302,33 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
 
             <label
               htmlFor="date-to"
-              className="flex items-center bg-secondary px-px-sm py-py-sm gap-2 cursor-text focus-within:ring-2 focus-within:ring-ring"
+              className="flex items-center bg-secondary px-px-sm py-py-sm gap-2 cursor-pointer focus-within:ring-2 focus-within:ring-ring"
+              onClick={(e) => {
+                const target = e.target as HTMLElement
+                if (target.tagName === 'INPUT' || target.closest('button')) return
+                const input = document.getElementById('date-to') as HTMLInputElement | null
+                input?.showPicker?.()
+              }}
             >
               <span className="text-base font-bold" aria-hidden="true">
                 {dateToLabel}
               </span>
               <input
                 id="date-to"
-                type="text"
-                inputMode="numeric"
-                placeholder="dd/mm/yyyy"
-                pattern="\d{2}/\d{2}/\d{4}"
-                maxLength={10}
-                value={dateToInput}
-                onChange={(e) => handleDateToInput(e.target.value)}
+                type="date"
+                lang={locale === 'en' ? 'en-GB' : 'sk-SK'}
+                value={dateToValue}
+                onChange={(e) => handleDateToChange(e.target.value)}
                 aria-label={`${datePublishedLabel} — ${dateToLabel}`}
-                aria-describedby="date-format-hint"
-                className="min-w-0 w-[9ch] bg-transparent text-block-base placeholder:text-muted-foreground focus:outline-none"
+                className="date-dmy min-w-0 bg-transparent text-block-base focus:outline-none"
               />
-              {dateToInput && (
+              {dateToValue && (
                 <button
                   type="button"
-                  onClick={() => handleDateToInput('')}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleDateToChange('')
+                  }}
                   aria-label={`${ui.closeAriaLabel || 'Clear'} — ${dateToLabel}`}
                   className="flex items-center justify-center w-5 h-5 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >

@@ -270,6 +270,10 @@ export interface Page {
         blockType: 'cta';
       }
     | {
+        /**
+         * Optional heading shown above the columns. Creates an anchor for side navigation.
+         */
+        heading?: string | null;
         style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
         padding?: ('none' | 'sm' | 'default' | 'lg') | null;
         columnGap?: ('tight' | 'default' | 'wide') | null;
@@ -299,10 +303,13 @@ export interface Page {
         blockType: 'content';
       }
     | {
+        /**
+         * Optional heading shown above the columns. Creates an anchor for side navigation.
+         */
+        heading?: string | null;
         style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
         padding?: ('none' | 'sm' | 'default' | 'lg') | null;
-        columnGap?: ('tight' | 'default' | 'wide') | null;
-        rowGap?: ('tight' | 'default' | 'wide') | null;
+        rowGap?: ('none' | 'tight' | 'default' | 'wide') | null;
         /**
          * Add columns with custom widths. Columns flow left-to-right and wrap when the row total exceeds 100%.
          */
@@ -312,6 +319,7 @@ export interface Page {
                * Column width as percent of the container (5–100). Columns auto-wrap to a new row when the running total exceeds 100%.
                */
               width: number;
+              padding?: ('none' | 'sm' | 'default' | 'lg') | null;
               richText?: {
                 root: {
                   type: string;
@@ -1963,6 +1971,10 @@ export interface Article {
   layout?:
     | (
         | {
+            /**
+             * Optional heading shown above the columns. Creates an anchor for side navigation.
+             */
+            heading?: string | null;
             style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
             padding?: ('none' | 'sm' | 'default' | 'lg') | null;
             columnGap?: ('tight' | 'default' | 'wide') | null;
@@ -3212,10 +3224,13 @@ export interface Article {
  * via the `definition` "FlexContentBlock".
  */
 export interface FlexContentBlock {
+  /**
+   * Optional heading shown above the columns. Creates an anchor for side navigation.
+   */
+  heading?: string | null;
   style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   padding?: ('none' | 'sm' | 'default' | 'lg') | null;
-  columnGap?: ('tight' | 'default' | 'wide') | null;
-  rowGap?: ('tight' | 'default' | 'wide') | null;
+  rowGap?: ('none' | 'tight' | 'default' | 'wide') | null;
   /**
    * Add columns with custom widths. Columns flow left-to-right and wrap when the row total exceeds 100%.
    */
@@ -3225,6 +3240,7 @@ export interface FlexContentBlock {
          * Column width as percent of the container (5–100). Columns auto-wrap to a new row when the running total exceeds 100%.
          */
         width: number;
+        padding?: ('none' | 'sm' | 'default' | 'lg') | null;
         richText?: {
           root: {
             type: string;
@@ -3270,6 +3286,10 @@ export interface Contact {
   layout?:
     | (
         | {
+            /**
+             * Optional heading shown above the columns. Creates an anchor for side navigation.
+             */
+            heading?: string | null;
             style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
             padding?: ('none' | 'sm' | 'default' | 'lg') | null;
             columnGap?: ('tight' | 'default' | 'wide') | null;
@@ -4615,6 +4635,10 @@ export interface StudyProgram {
  * via the `definition` "ContentBlock".
  */
 export interface ContentBlock {
+  /**
+   * Optional heading shown above the columns. Creates an anchor for side navigation.
+   */
+  heading?: string | null;
   style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   padding?: ('none' | 'sm' | 'default' | 'lg') | null;
   columnGap?: ('tight' | 'default' | 'wide') | null;
@@ -5565,6 +5589,7 @@ export interface CallToActionBlockSelect<T extends boolean = true> {
  * via the `definition` "ContentBlock_select".
  */
 export interface ContentBlockSelect<T extends boolean = true> {
+  heading?: T;
   style?: T;
   padding?: T;
   columnGap?: T;
@@ -5583,14 +5608,15 @@ export interface ContentBlockSelect<T extends boolean = true> {
  * via the `definition` "FlexContentBlock_select".
  */
 export interface FlexContentBlockSelect<T extends boolean = true> {
+  heading?: T;
   style?: T;
   padding?: T;
-  columnGap?: T;
   rowGap?: T;
   columns?:
     | T
     | {
         width?: T;
+        padding?: T;
         richText?: T;
         id?: T;
       };

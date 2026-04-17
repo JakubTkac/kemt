@@ -42,7 +42,7 @@ export function ArticleReferenceCard({
     <article>
       <Link
         href={href}
-        className="group block w-full no-underline"
+        className="group block w-full no-underline bg-white hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         {/* Hero image */}
         <div className="relative aspect-2/1 w-full bg-white overflow-hidden">
@@ -51,7 +51,7 @@ export function ArticleReferenceCard({
               src={imgSrc}
               alt={image?.alt || article.title}
               fill
-              className="object-cover object-center"
+              className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
           ) : (
@@ -66,7 +66,7 @@ export function ArticleReferenceCard({
         {/* Content */}
         <div className="flex h-full flex-col justify-between gap-sp px-px py-py">
           <div className="flex flex-col items-start gap-2">
-            <h3 className="text-block-sm sm:text-block-lg font-semibold text-foreground leading-tight line-clamp-2">
+            <h3 className="text-block-sm sm:text-block-lg font-semibold text-foreground leading-tight line-clamp-2 group-hover:underline underline-offset-4 decoration-primary decoration-2">
               {article.title}
             </h3>
             {excerpt && (
@@ -96,8 +96,8 @@ export function ArticleReferenceCard({
           </div>
         </div>
 
-        {/* Bottom gold bar */}
-        <div className="h-1 w-full bg-primary" />
+        {/* Bottom gold bar — grows taller on hover */}
+        <div className="h-1 w-full bg-primary transition-all group-hover:h-2" />
       </Link>
     </article>
   )

@@ -43,7 +43,7 @@ function LocaleFallbackToastInner({ messages, closeLabels }: LocaleFallbackToast
       role="status"
       aria-live="polite"
       lang={requestedLocale}
-      className="fixed bottom-6 left-1/2 -translate-x-1/2 max-w-lg w-[calc(100%-2rem)] bg-dark-deep text-white border-2 border-primary px-5 py-3 rounded-lg shadow-lg flex items-center gap-3 animate-in slide-in-from-bottom-4 fade-in duration-300"
+      className="fixed bottom-6 left-1/2 -translate-x-1/2 max-w-lg w-[calc(100%-2rem)] bg-dark-deep text-white border-bw-thick border-primary px-5 py-3 rounded-lg shadow-lg flex items-center gap-3 animate-in slide-in-from-bottom-4 fade-in duration-300"
       style={{ zIndex: 'var(--z-toast)' as string }}
     >
       <p className="text-sm flex-1">{message}</p>

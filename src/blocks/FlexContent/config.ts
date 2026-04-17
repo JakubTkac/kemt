@@ -5,20 +5,39 @@ import { styleOptions } from '@/utilities/blockStyles'
 
 const columnFields: Field[] = [
   {
-    name: 'width',
-    type: 'number',
-    required: true,
-    defaultValue: 50,
-    min: 5,
-    max: 100,
-    label: { en: 'Width (%)', sk: 'Šírka (%)' },
-    admin: {
-      description: {
-        en: 'Column width as percent of the container (5–100). Columns auto-wrap to a new row when the running total exceeds 100%.',
-        sk: 'Šírka stĺpca v percentách (5–100). Keď súčet šírok prekročí 100 %, ďalší stĺpec sa zalomí na nový riadok.',
+    type: 'row',
+    fields: [
+      {
+        name: 'width',
+        type: 'number',
+        required: true,
+        defaultValue: 50,
+        min: 5,
+        max: 100,
+        label: { en: 'Width (%)', sk: 'Šírka (%)' },
+        admin: {
+          description: {
+            en: 'Column width as percent of the container (5–100). Columns auto-wrap to a new row when the running total exceeds 100%.',
+            sk: 'Šírka stĺpca v percentách (5–100). Keď súčet šírok prekročí 100 %, ďalší stĺpec sa zalomí na nový riadok.',
+          },
+          step: 1,
+          width: '50%',
+        },
       },
-      step: 1,
-    },
+      {
+        name: 'padding',
+        type: 'select',
+        label: { en: 'Column Padding', sk: 'Odsadenie stĺpca' },
+        defaultValue: 'sm',
+        options: [
+          { label: { en: 'None', sk: 'Žiadne' }, value: 'none' },
+          { label: { en: 'Small', sk: 'Malé' }, value: 'sm' },
+          { label: { en: 'Default', sk: 'Predvolené' }, value: 'default' },
+          { label: { en: 'Large', sk: 'Veľké' }, value: 'lg' },
+        ],
+        admin: { width: '50%' },
+      },
+    ],
   },
   {
     name: 'richText',
@@ -42,6 +61,18 @@ export const FlexContent: Block = {
   },
   fields: [
     {
+      name: 'heading',
+      type: 'text',
+      label: { en: 'Heading', sk: 'Nadpis' },
+      localized: true,
+      admin: {
+        description: {
+          en: 'Optional heading shown above the columns. Creates an anchor for side navigation.',
+          sk: 'Voliteľný nadpis zobrazený nad stĺpcami. Vytvorí kotvu pre bočnú navigáciu.',
+        },
+      },
+    },
+    {
       name: 'style',
       type: 'select',
       label: { en: 'Style', sk: 'Štýl' },
@@ -61,22 +92,12 @@ export const FlexContent: Block = {
       ],
     },
     {
-      name: 'columnGap',
-      type: 'select',
-      label: { en: 'Column Gap', sk: 'Medzera stĺpcov' },
-      defaultValue: 'default',
-      options: [
-        { label: { en: 'Tight', sk: 'Tesná' }, value: 'tight' },
-        { label: { en: 'Default', sk: 'Predvolená' }, value: 'default' },
-        { label: { en: 'Wide', sk: 'Široká' }, value: 'wide' },
-      ],
-    },
-    {
       name: 'rowGap',
       type: 'select',
       label: { en: 'Row Gap', sk: 'Medzera riadkov' },
       defaultValue: 'default',
       options: [
+        { label: { en: 'None', sk: 'Žiadna' }, value: 'none' },
         { label: { en: 'Tight', sk: 'Tesná' }, value: 'tight' },
         { label: { en: 'Default', sk: 'Predvolená' }, value: 'default' },
         { label: { en: 'Wide', sk: 'Široká' }, value: 'wide' },

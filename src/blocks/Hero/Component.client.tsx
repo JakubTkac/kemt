@@ -18,6 +18,17 @@ const paddings = {
   lg: 'px-section-lg py-section-lg',
 }
 
+// Padding applied INSIDE the media column so the image/video has visible
+// breathing room around it regardless of the outer container padding.
+// `fill`-positioned images would ignore parent padding, so we apply it to
+// a wrapper around the image and let the inner positioned box shrink.
+const mediaPaddings = {
+  none: '',
+  sm: 'p-sp-sm md:p-sp-md',
+  default: 'p-sp-md md:p-sp-lg',
+  lg: 'p-sp-lg md:p-sp-xl',
+}
+
 const heights = {
   compact: 'xl:h-[24rem]',
   default: 'xl:h-[32rem]',
@@ -38,6 +49,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
 
   const v = getBlockVariant(style)
   const pad = paddings[padding as keyof typeof paddings] ?? paddings.none
+  const mediaPad = mediaPaddings[padding as keyof typeof mediaPaddings] ?? mediaPaddings.none
   const h = heights[height as keyof typeof heights] || heights.default
 
   const goTo = useCallback(
@@ -144,45 +156,51 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                 </div>
               </div>
 
-              {/* Media — rendered ONCE, responsive sizing via CSS */}
-              <div className="relative w-full aspect-[16/9] md:aspect-[2/1] xl:aspect-auto xl:w-1/2 overflow-hidden order-first xl:order-last">
-                {isVideo && media?.url ? (
-                  <>
-                    <video
-                      ref={videoRef}
-                      src={media.url}
-                      className="h-full w-full object-cover"
-                      autoPlay={slide.videoAutoplay ?? true}
-                      muted
-                      loop
-                      playsInline
-                      aria-label={media.alt || 'Hero video'}
-                    >
-                      <track kind="captions" srcLang="sk" label="Slovenčina" default />
-                    </video>
-                    <button
-                      type="button"
-                      onClick={toggleVideo}
-                      aria-pressed={videoPaused}
-                      aria-label={
-                        videoPaused
-                          ? t.playVideoAriaLabel || 'Play video'
-                          : t.pauseVideoAriaLabel || 'Pause video'
-                      }
-                      className="absolute inset-0 w-full h-full cursor-pointer bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-foreground"
-                    />
-                  </>
-                ) : media?.url ? (
-                  <NextImage
-                    src={media.url}
-                    alt={getMediaAlt(media)}
-                    fill
-                    className="object-cover"
-                    priority
-                    fetchPriority="high"
-                    sizes="(min-width: 1280px) 50vw, 100vw"
-                  />
-                ) : null}
+              {/* Media — rendered ONCE, responsive sizing via CSS.
+                  Outer box sets the column size, inner padded wrapper creates
+                  visible gold margin around the image/video. */}
+              <div className="w-full aspect-[16/9] md:aspect-[2/1] xl:aspect-auto xl:w-1/2 order-first xl:order-last">
+                <div className={`h-full w-full box-border ${mediaPad}`}>
+                  <div className="relative h-full w-full overflow-hidden">
+                    {isVideo && media?.url ? (
+                      <>
+                        <video
+                          ref={videoRef}
+                          src={media.url}
+                          className="h-full w-full object-cover"
+                          autoPlay={slide.videoAutoplay ?? true}
+                          muted
+                          loop
+                          playsInline
+                          aria-label={media.alt || 'Hero video'}
+                        >
+                          <track kind="captions" srcLang="sk" label="Slovenčina" default />
+                        </video>
+                        <button
+                          type="button"
+                          onClick={toggleVideo}
+                          aria-pressed={videoPaused}
+                          aria-label={
+                            videoPaused
+                              ? t.playVideoAriaLabel || 'Play video'
+                              : t.pauseVideoAriaLabel || 'Pause video'
+                          }
+                          className="absolute inset-0 w-full h-full cursor-pointer bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-foreground"
+                        />
+                      </>
+                    ) : media?.url ? (
+                      <NextImage
+                        src={media.url}
+                        alt={getMediaAlt(media)}
+                        fill
+                        className="object-cover"
+                        priority
+                        fetchPriority="high"
+                        sizes="(min-width: 1280px) 50vw, 100vw"
+                      />
+                    ) : null}
+                  </div>
+                </div>
               </div>
             </div>
           </div>

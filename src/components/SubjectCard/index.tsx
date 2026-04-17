@@ -51,9 +51,9 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, className, cr
   return (
     <Link
       href={`/archive/${pathSegment}/${subject.slug}`}
-      className={cn('block group', className)}
+      className={cn('block group h-full', className)}
     >
-      <div className="bg-white p-4 sm:px-6 sm:py-5 hover:shadow-md transition-shadow">
+      <div className="h-full bg-white p-4 sm:px-6 sm:py-5 hover:shadow-md transition-shadow">
         {/* Top: name (left) + abbreviation (right) */}
         <div className="flex items-start justify-between gap-3 mb-3">
           <h3 className="font-bold text-foreground leading-tight">{subject.name}</h3>

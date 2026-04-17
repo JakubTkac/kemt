@@ -37,7 +37,8 @@ export const LatestArticles: Block = {
       type: 'text',
       label: { en: 'View All Button Label', sk: 'Popis tlačidla "Zobraziť všetky"' },
       localized: true,
-      defaultValue: 'Všetky články',
+      defaultValue: ({ locale }: { locale: string }) =>
+        ({ sk: 'Všetky články', en: 'All articles' })[locale] || 'Všetky články',
     },
     {
       name: 'category',

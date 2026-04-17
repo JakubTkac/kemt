@@ -250,7 +250,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
 
               <DropdownMenu.Portal>
                 <DropdownMenu.Content
-                  className="bg-surface text-surface-foreground rounded shadow-lg border border-border overflow-hidden py-1 min-w-[112px]"
+                  className="bg-surface text-surface-foreground rounded shadow-lg border border-border overflow-hidden min-w-[112px]"
                   style={{ zIndex: 'var(--z-dropdown)' as string }}
                   sideOffset={4}
                   align="end"
