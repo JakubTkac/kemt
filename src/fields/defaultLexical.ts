@@ -79,6 +79,7 @@ export const defaultLexical = lexicalEditor({
           {
             name: 'url',
             type: 'text',
+            defaultValue: '',
             admin: {
               condition: (_data, siblingData) => siblingData?.linkType !== 'internal',
             },

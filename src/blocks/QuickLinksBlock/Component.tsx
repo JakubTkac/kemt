@@ -6,16 +6,28 @@ import Image from 'next/image'
 import type { QuickLinksBlock as QuickLinksBlockType, Media } from '@/payload-types'
 import { ArrowRight } from 'lucide-react'
 import { getBlockVariant } from '@/utilities/blockStyles'
+import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
 
 export const QuickLinksBlock: React.FC<QuickLinksBlockType & { locale?: string }> = ({
   title,
-  url,
+  link,
   variant,
   image,
   description,
   style = 'secondary',
 }) => {
-  if (!title || !url) return null
+  if (!title) return null
+
+  const href =
+    link?.type === 'reference' &&
+    typeof link.reference?.value === 'object' &&
+    link.reference.value.slug
+      ? getCollectionUrl(link.reference.relationTo as LinkableCollection, link.reference.value.slug)
+      : link?.url || undefined
+
+  if (!href) return null
+
+  const newTabProps = link?.newTab ? { target: '_blank' as const, rel: 'noopener noreferrer' } : {}
 
   if (variant === 'text') {
     const v = getBlockVariant(style)
@@ -23,7 +35,8 @@ export const QuickLinksBlock: React.FC<QuickLinksBlockType & { locale?: string }
 
     return (
       <Link
-        href={url}
+        href={href}
+        {...newTabProps}
         className={`group relative flex flex-col overflow-hidden h-full min-h-[200px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${bgOnly || 'bg-card'} ${v.text} ${style === 'outline' ? 'border-2 border-secondary' : style === 'outlinePrimary' ? 'border-2 border-primary' : ''}`}
       >
         <div className="px-px-md py-py-md">
@@ -55,7 +68,8 @@ export const QuickLinksBlock: React.FC<QuickLinksBlockType & { locale?: string }
 
   return (
     <Link
-      href={url}
+      href={href}
+      {...newTabProps}
       className="group relative block h-[130px] overflow-hidden sm:h-[160px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
     >
       {media?.url ? (

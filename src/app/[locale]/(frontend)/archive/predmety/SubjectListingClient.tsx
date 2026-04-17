@@ -11,7 +11,7 @@ import type {
 } from '@/payload-types'
 import { SubjectCard } from '@/components/SubjectCard'
 import { ArticlesPagination } from '@/components/ArticlesPagination'
-import { Search, X, Loader2 } from 'lucide-react'
+import { Search, X, Loader2, ChevronDown } from 'lucide-react'
 
 interface SubjectListingClientProps {
   subjects: Subject[]
@@ -259,129 +259,149 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
         </form>
 
         {/* Dropdowns row */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-          <select
-            value={activeProgram || ''}
-            onChange={(e) => updateFilter('program', e.target.value || null)}
-            className="h-14 bg-secondary px-4 text-base"
-          >
-            <option value="">
-              {t.programFilter || 'Študijný program'}: {t.allOption || 'Všetky'}
-            </option>
-            {programs.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="relative">
+            <select
+              value={activeProgram || ''}
+              onChange={(e) => updateFilter('program', e.target.value || null)}
+              className="h-14 w-full appearance-none bg-secondary px-4 pr-12 text-base cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <option value="">
+                {t.programFilter || 'Študijný program'}: {t.allOption || 'Všetky'}
               </option>
-            ))}
-          </select>
+              {programs.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.title}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground" aria-hidden="true" />
+          </div>
 
-          <select
-            value={activeCompletion || ''}
-            onChange={(e) => updateFilter('completion', e.target.value || null)}
-            className="h-14 bg-secondary px-4 text-base"
-          >
-            <option value="">
-              {t.completionTypeFilter || 'Typ ukončenia'}: {t.allOption || 'Všetky'}
-            </option>
-            {completionTypes.map((ct) => (
-              <option key={ct.id} value={ct.id}>
-                {ct.title}
+          <div className="relative">
+            <select
+              value={activeCompletion || ''}
+              onChange={(e) => updateFilter('completion', e.target.value || null)}
+              className="h-14 w-full appearance-none bg-secondary px-4 pr-12 text-base cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <option value="">
+                {t.completionTypeFilter || 'Typ ukončenia'}: {t.allOption || 'Všetky'}
               </option>
-            ))}
-          </select>
+              {completionTypes.map((ct) => (
+                <option key={ct.id} value={ct.id}>
+                  {ct.title}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground" aria-hidden="true" />
+          </div>
 
-          <select
-            value={activeType || ''}
-            onChange={(e) => updateFilter('type', e.target.value || null)}
-            className="h-14 bg-secondary px-4 text-base"
-          >
-            <option value="">
-              {t.subjectTypeFilter || 'Typ predmetu'}: {t.allOption || 'Všetky'}
-            </option>
-            {subjectTypes.map((st) => (
-              <option key={st.id} value={st.id}>
-                {st.title}
+          <div className="relative">
+            <select
+              value={activeType || ''}
+              onChange={(e) => updateFilter('type', e.target.value || null)}
+              className="h-14 w-full appearance-none bg-secondary px-4 pr-12 text-base cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <option value="">
+                {t.subjectTypeFilter || 'Typ predmetu'}: {t.allOption || 'Všetky'}
               </option>
-            ))}
-          </select>
+              {subjectTypes.map((st) => (
+                <option key={st.id} value={st.id}>
+                  {st.title}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground" aria-hidden="true" />
+          </div>
 
-          <select
-            value={activeObligation || ''}
-            onChange={(e) => updateFilter('obligation', e.target.value || null)}
-            className="h-14 bg-secondary px-4 text-base"
-          >
-            <option value="">
-              {t.obligationTypeFilter || 'Typ povinnosti'}: {t.allOption || 'Všetky'}
-            </option>
-            {obligationTypes.map((ot) => (
-              <option key={ot.id} value={ot.id}>
-                {ot.title}
+          <div className="relative">
+            <select
+              value={activeObligation || ''}
+              onChange={(e) => updateFilter('obligation', e.target.value || null)}
+              className="h-14 w-full appearance-none bg-secondary px-4 pr-12 text-base cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <option value="">
+                {t.obligationTypeFilter || 'Typ povinnosti'}: {t.allOption || 'Všetky'}
               </option>
-            ))}
-          </select>
+              {obligationTypes.map((ot) => (
+                <option key={ot.id} value={ot.id}>
+                  {ot.title}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground" aria-hidden="true" />
+          </div>
         </div>
 
-        {/* Pills row */}
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-foreground mr-2">
-            {t.semesterFilter || 'Semester'}:
-          </span>
-          {(['ZS', 'LS', 'ZS_LS'] as const).map((sem) => (
-            <button
-              key={sem}
-              type="button"
-              onClick={() => togglePill('semester', sem, activeSemester)}
-              className={pillClass(activeSemester === sem)}
-            >
-              <span>{semesters[sem]}</span>
-              {activeSemester === sem && <X className="w-3 h-3" />}
-            </button>
-          ))}
+        {/* Pills row — each group is an atomic flex unit so the label wraps with its pills */}
+        <div className="flex flex-wrap gap-x-6 gap-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-medium text-foreground mr-1">
+              {t.semesterFilter || 'Semester'}:
+            </span>
+            {(['ZS', 'LS', 'ZS_LS'] as const).map((sem) => (
+              <button
+                key={sem}
+                type="button"
+                onClick={() => togglePill('semester', sem, activeSemester)}
+                className={pillClass(activeSemester === sem)}
+              >
+                <span>{semesters[sem]}</span>
+                {activeSemester === sem && <X className="w-3 h-3" />}
+              </button>
+            ))}
+          </div>
 
-          <span className="text-sm font-medium text-foreground ml-4 mr-2">
-            {t.degreeFilter || 'Stupeň'}:
-          </span>
-          {(['1', '2', '3'] as const).map((deg) => (
-            <button
-              key={deg}
-              type="button"
-              onClick={() => togglePill('degree', deg, activeDegree)}
-              className={pillClass(activeDegree === deg)}
-            >
-              <span>{degrees[deg]}</span>
-              {activeDegree === deg && <X className="w-3 h-3" />}
-            </button>
-          ))}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-medium text-foreground mr-1">
+              {t.degreeFilter || 'Stupeň'}:
+            </span>
+            {(['1', '2', '3'] as const).map((deg) => (
+              <button
+                key={deg}
+                type="button"
+                onClick={() => togglePill('degree', deg, activeDegree)}
+                className={pillClass(activeDegree === deg)}
+              >
+                <span>{degrees[deg]}</span>
+                {activeDegree === deg && <X className="w-3 h-3" />}
+              </button>
+            ))}
+          </div>
 
-          <span className="text-sm font-medium text-foreground ml-4 mr-2">
-            {t.yearFilter || 'Ročník'}:
-          </span>
-          {(['1', '2', '3', ...(activeDegree === '3' ? ['4'] : [])] as const).map((yr) => (
-            <button
-              key={yr}
-              type="button"
-              onClick={() => togglePill('year', yr, activeYear)}
-              className={pillClass(activeYear === yr)}
-            >
-              <span>{years[yr]}</span>
-              {activeYear === yr && <X className="w-3 h-3" />}
-            </button>
-          ))}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-medium text-foreground mr-1">
+              {t.yearFilter || 'Ročník'}:
+            </span>
+            {(['1', '2', '3', ...(activeDegree === '3' ? ['4'] : [])] as const).map((yr) => (
+              <button
+                key={yr}
+                type="button"
+                onClick={() => togglePill('year', yr, activeYear)}
+                className={pillClass(activeYear === yr)}
+              >
+                <span>{years[yr]}</span>
+                {activeYear === yr && <X className="w-3 h-3" />}
+              </button>
+            ))}
+          </div>
 
-          <span className="text-sm font-medium text-foreground ml-4 mr-2">
-            {t.profileFilter || 'Profilový predmet'}:
-          </span>
-          {(['PP', 'DPP'] as const).map((pr) => (
-            <button
-              key={pr}
-              type="button"
-              onClick={() => togglePill('profile', pr, activeProfile)}
-              className={pillClass(activeProfile === pr)}
-            >
-              <span>{profiles[pr]}</span>
-              {activeProfile === pr && <X className="w-3 h-3" />}
-            </button>
-          ))}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-medium text-foreground mr-1">
+              {t.profileFilter || 'Profilový predmet'}:
+            </span>
+            {(['PP', 'DPP'] as const).map((pr) => (
+              <button
+                key={pr}
+                type="button"
+                onClick={() => togglePill('profile', pr, activeProfile)}
+                className={pillClass(activeProfile === pr)}
+              >
+                <span>{profiles[pr]}</span>
+                {activeProfile === pr && <X className="w-3 h-3" />}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

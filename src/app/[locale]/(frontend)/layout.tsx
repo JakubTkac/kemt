@@ -19,7 +19,7 @@ import { Providers } from '@/providers'
 // import { ThemeToggle } from '@/components/ThemeToggle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
-import { type Locale, defaultLocale } from '@/i18n/config'
+import { type Locale, defaultLocale, locales } from '@/i18n/config'
 import { CookieConsent } from '@/components/CookieConsent'
 import { LocaleFallbackToast } from '@/components/LocaleFallbackToast'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -45,6 +45,27 @@ export default async function RootLayout({ children, params }: LayoutProps) {
   const wsPromise = (await getCachedGlobal('website-settings', 0, currentLocale))() as Promise<WebsiteSetting>
   const websiteSettings = await wsPromise
   const gaId = websiteSettings?.googleAnalyticsId
+
+  // Fetch UI translations in every locale so the fallback toast can render its
+  // message in the locale the user originally requested (not the page's locale).
+  const allUiTranslations = await Promise.all(
+    locales.map(async (loc) => {
+      const ui = (await getCachedGlobal('ui-translations', 0, loc))() as Promise<UiTranslation>
+      return [loc, await ui] as const
+    }),
+  )
+  const fallbackMessages = Object.fromEntries(
+    allUiTranslations.map(([loc, ui]) => [
+      loc,
+      ui.localeFallbackMessage ||
+        (loc === 'sk'
+          ? 'Tento obsah nie je dostupný v zvolenom jazyku. Zobrazuje sa v pôvodnom jazyku.'
+          : 'This content is not available in the selected language. Showing in the original language.'),
+    ]),
+  ) as Record<Locale, string>
+  const fallbackCloseLabels = Object.fromEntries(
+    allUiTranslations.map(([loc, ui]) => [loc, ui.closeAriaLabel || (loc === 'sk' ? 'Zavrieť' : 'Close')]),
+  ) as Record<Locale, string>
 
   return (
     <html
@@ -115,7 +136,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
           <Header locale={currentLocale} />
           <main id="main-content">{children}</main>
           <Footer locale={currentLocale} />
-          <LocaleFallbackToast />
+          <LocaleFallbackToast messages={fallbackMessages} closeLabels={fallbackCloseLabels} />
           <CookieConsent translations={t} />
           <GoogleAnalytics gaId={gaId} />
           {/*<ThemeToggle />*/}

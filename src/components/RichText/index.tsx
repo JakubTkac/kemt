@@ -55,7 +55,7 @@ import { ImageLinkBlockComponent } from '@/blocks/ImageLink/Component'
 import { CompactCardBlockComponent } from '@/blocks/CompactCard/Component'
 import { MapBlockComponent } from '@/blocks/Map/Component'
 import { DocumentPreviewBlockComponent } from '@/blocks/DocumentPreview/Component'
-import { ArticleReferenceBlockComponent } from '@/blocks/ArticleReference/Component'
+import { ArticleReferenceBlockInner } from '@/blocks/ArticleReference/Inner'
 import { ImageTextBlockComponent } from '@/blocks/ImageText/Component'
 import { StatsBlock } from '@/blocks/StatsBlock/Component'
 import type { Contact, Subject } from '@/payload-types'
@@ -292,7 +292,7 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     documentPreview: ({ node }: any) => <div className="not-prose"><DocumentPreviewBlockComponent {...node.fields} /></div>,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    articleReference: ({ node }: any) => <div className="not-prose"><ArticleReferenceBlockComponent {...node.fields} /></div>,
+    articleReference: ({ node }: any) => <div className="not-prose"><ArticleReferenceBlockInner {...node.fields} /></div>,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     imageText: ({ node }: any) => <div className="not-prose"><ImageTextBlockComponent {...node.fields} /></div>,
   },

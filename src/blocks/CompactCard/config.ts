@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { link } from '@/fields/link'
 
 export const CompactCard: Block = {
   slug: 'compactCard',
@@ -32,39 +33,9 @@ export const CompactCard: Block = {
       label: { en: 'Description', sk: 'Popis' },
       localized: true,
     },
-    {
-      name: 'link',
-      type: 'group',
-      label: { en: 'Link', sk: 'Odkaz' },
-      fields: [
-        {
-          name: 'type',
-          type: 'select',
-          defaultValue: 'custom',
-          options: [
-            { label: { en: 'Internal Page', sk: 'Interná stránka' }, value: 'reference' },
-            { label: { en: 'Custom URL', sk: 'Vlastná URL' }, value: 'custom' },
-          ],
-        },
-        {
-          name: 'reference',
-          type: 'relationship',
-          relationTo: ['pages', 'articles'],
-          label: { en: 'Page', sk: 'Stránka' },
-          admin: { condition: (_, siblingData) => siblingData?.type === 'reference' },
-        },
-        {
-          name: 'url',
-          type: 'text',
-          label: { en: 'URL', sk: 'URL' },
-          admin: { condition: (_, siblingData) => !siblingData?.type || siblingData?.type === 'custom' },
-        },
-        {
-          name: 'newTab',
-          type: 'checkbox',
-          label: { en: 'Open in new tab', sk: 'Otvoriť v novom okne' },
-        },
-      ],
-    },
+    link({
+      disableLabel: true,
+      appearances: false,
+    }),
   ],
 }

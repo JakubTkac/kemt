@@ -107,6 +107,7 @@ const config = {
         'element-md': '5rem' /* 80px */,
         'element-lg': '6.25rem' /* 100px */,
         'element-xl': '10rem' /* 160px */,
+        'element-2xl': '16rem' /* 256px */,
 
         /* ── Accent border indent ── */
         'accent-indent': '0.75rem' /* 12px */,

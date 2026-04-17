@@ -1,46 +1,56 @@
 'use client'
 
 import { Suspense, useEffect, useState } from 'react'
-import { useSearchParams, usePathname } from 'next/navigation'
-import { useUiTranslations } from '@/providers/UiTranslationContext'
+import { useSearchParams } from 'next/navigation'
 import { X } from 'lucide-react'
+import { locales, type Locale } from '@/i18n/config'
 
-function LocaleFallbackToastInner() {
+interface LocaleFallbackToastProps {
+  /** Message text per locale — picked based on `?localeFallback=<locale>` URL param. */
+  messages: Record<Locale, string>
+  /** Close button aria-label per locale. */
+  closeLabels: Record<Locale, string>
+}
+
+const isLocale = (v: string | null): v is Locale =>
+  v != null && (locales as readonly string[]).includes(v)
+
+function LocaleFallbackToastInner({ messages, closeLabels }: LocaleFallbackToastProps) {
   const searchParams = useSearchParams()
-  const pathname = usePathname()
-  const t = useUiTranslations()
-  const [visible, setVisible] = useState(false)
+  const [requestedLocale, setRequestedLocale] = useState<Locale | null>(null)
 
   useEffect(() => {
-    if (searchParams.get('localeFallback') === '1') {
-      setVisible(true)
+    const param = searchParams.get('localeFallback')
+    if (!isLocale(param)) return
 
-      // Clean up URL without triggering navigation
-      const url = new URL(window.location.href)
-      url.searchParams.delete('localeFallback')
-      window.history.replaceState({}, '', url.pathname + url.search)
+    setRequestedLocale(param)
 
-      const timer = setTimeout(() => setVisible(false), 6000)
-      return () => clearTimeout(timer)
-    }
-  }, [searchParams, pathname])
+    const url = new URL(window.location.href)
+    url.searchParams.delete('localeFallback')
+    window.history.replaceState({}, '', url.pathname + url.search)
 
-  if (!visible) return null
+    const timer = setTimeout(() => setRequestedLocale(null), 60_000)
+    return () => clearTimeout(timer)
+  }, [searchParams])
 
-  const message = t.localeFallbackMessage || 'This content is not available in the selected language.'
+  if (!requestedLocale) return null
+
+  const message = messages[requestedLocale]
+  const closeLabel = closeLabels[requestedLocale]
 
   return (
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-6 left-1/2 -translate-x-1/2 max-w-lg w-[calc(100%-2rem)] bg-foreground text-background px-5 py-3 rounded-lg shadow-lg flex items-center gap-3 animate-in slide-in-from-bottom-4 fade-in duration-300"
+      lang={requestedLocale}
+      className="fixed bottom-6 left-1/2 -translate-x-1/2 max-w-lg w-[calc(100%-2rem)] bg-dark-deep text-white border-2 border-primary px-5 py-3 rounded-lg shadow-lg flex items-center gap-3 animate-in slide-in-from-bottom-4 fade-in duration-300"
       style={{ zIndex: 'var(--z-toast)' as string }}
     >
       <p className="text-sm flex-1">{message}</p>
       <button
-        onClick={() => setVisible(false)}
-        className="shrink-0 p-1 rounded hover:bg-background/20 transition-colors"
-        aria-label={t.closeAriaLabel || 'Close'}
+        onClick={() => setRequestedLocale(null)}
+        className="shrink-0 p-1 rounded hover:bg-white/10 transition-colors"
+        aria-label={closeLabel}
       >
         <X className="w-4 h-4" aria-hidden="true" />
       </button>
@@ -48,10 +58,10 @@ function LocaleFallbackToastInner() {
   )
 }
 
-export function LocaleFallbackToast() {
+export function LocaleFallbackToast(props: LocaleFallbackToastProps) {
   return (
     <Suspense fallback={null}>
-      <LocaleFallbackToastInner />
+      <LocaleFallbackToastInner {...props} />
     </Suspense>
   )
 }

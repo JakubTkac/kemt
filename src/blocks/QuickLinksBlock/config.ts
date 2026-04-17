@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { link } from '@/fields/link'
 import { styleOptionsNoNone } from '@/utilities/blockStyles'
 
 export const QuickLinksBlock: Block = {
@@ -18,12 +19,10 @@ export const QuickLinksBlock: Block = {
       localized: true,
       label: { en: 'Title', sk: 'Názov' },
     },
-    {
-      name: 'url',
-      type: 'text',
-      required: true,
-      label: 'URL',
-    },
+    link({
+      disableLabel: true,
+      appearances: false,
+    }),
     {
       name: 'variant',
       type: 'select',

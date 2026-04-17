@@ -7,6 +7,7 @@ import React, { cache } from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { generateMeta } from '@/utilities/generateMeta'
+import { getArchiveListingMeta } from '@/utilities/getArchiveListingMeta'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { ContactListingBlockComponent } from '@/blocks/ContactListing/Component'
 import { type Locale, defaultLocale } from '@/i18n/config'
@@ -62,20 +63,25 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     getCachedGlobal('contact-translations', 0, locale)() as Promise<ContactTranslation>,
   ])
   const serverUrl = getServerSideURL()
-
-  const meta = page ? await generateMeta({ doc: page }) : {
-    title: t.listingHeading || 'Kontakty',
+  const pathname = locale === 'en' ? '/en/archive/contacts' : '/sk/archive/kontakty'
+  const languages = {
+    sk: `${serverUrl}/sk/archive/kontakty`,
+    en: `${serverUrl}/en/archive/contacts`,
   }
 
-  meta.alternates = {
-    ...meta.alternates,
-    languages: {
-      sk: `${serverUrl}/sk/archive/kontakty`,
-      en: `${serverUrl}/en/archive/contacts`,
-    },
+  if (page) {
+    const meta = await generateMeta({ doc: page, pathname })
+    meta.alternates = { ...meta.alternates, languages }
+    return meta
   }
 
-  return meta
+  return getArchiveListingMeta({
+    archiveKey: 'contacts',
+    locale,
+    pathname,
+    fallbackTitle: t.listingHeading || 'Kontakty',
+    languages,
+  })
 }
 
 const queryContactIndexPage = cache(async ({ locale }: { locale?: Locale }) => {

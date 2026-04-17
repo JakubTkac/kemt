@@ -167,22 +167,30 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
           {heading}
         </h2>
 
-        <div className="relative w-full sm:max-w-md">
+        <form
+          role="search"
+          onSubmit={(e) => e.preventDefault()}
+          className="flex w-full sm:max-w-md"
+        >
+          <label htmlFor="contact-search" className="sr-only">
+            {searchPlaceholder}
+          </label>
           <input
+            id="contact-search"
             type="search"
             placeholder={searchPlaceholder}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-14 rounded border-0 bg-card px-px-sm pr-14 text-block-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex-1 h-14 bg-secondary px-px-sm text-block-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <button
-            type="button"
-            className="absolute top-0 right-0 h-14 w-14 flex items-center justify-center bg-foreground text-background rounded-r"
+            type="submit"
+            className="h-14 w-14 flex items-center justify-center bg-foreground text-background flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label={searchPlaceholder || ui.searchAriaLabel || 'Search'}
           >
             <Search className="w-5 h-5" aria-hidden="true" />
           </button>
-        </div>
+        </form>
       </div>
 
       {/* Mobile: horizontal scrollable categories */}

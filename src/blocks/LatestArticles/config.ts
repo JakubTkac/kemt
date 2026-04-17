@@ -40,21 +40,14 @@ export const LatestArticles: Block = {
       defaultValue: 'Všetky články',
     },
     {
-      name: 'viewAllUrl',
-      type: 'text',
-      label: { en: 'View All URL', sk: 'URL pre "Zobraziť všetky"' },
-      defaultValue: '/archive/clanky',
-    },
-    {
       name: 'category',
       type: 'relationship',
       relationTo: 'article-categories',
       label: { en: 'Article Category', sk: 'Kategória článku' },
-      required: true,
       admin: {
         description: {
-          en: 'Show latest articles from this category',
-          sk: 'Zobraziť najnovšie články z tejto kategórie',
+          en: 'Optional. If empty, shows the newest articles from all categories.',
+          sk: 'Voliteľné. Ak je prázdne, zobrazia sa najnovšie články zo všetkých kategórií.',
         },
       },
     },
@@ -64,7 +57,6 @@ export const LatestArticles: Block = {
       label: { en: 'Number of articles', sk: 'Počet článkov' },
       defaultValue: 3,
       min: 1,
-      max: 6,
     },
   ],
 }

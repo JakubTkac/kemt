@@ -242,6 +242,18 @@ export interface Page {
                   | ({
                       relationTo: 'articles';
                       value: number | Article;
+                    } | null)
+                  | ({
+                      relationTo: 'contacts';
+                      value: number | Contact;
+                    } | null)
+                  | ({
+                      relationTo: 'events';
+                      value: number | Event;
+                    } | null)
+                  | ({
+                      relationTo: 'subjects';
+                      value: number | Subject;
                     } | null);
                 url?: string | null;
                 label: string;
@@ -285,6 +297,42 @@ export interface Page {
         id?: string | null;
         blockName?: string | null;
         blockType: 'content';
+      }
+    | {
+        style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+        padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+        columnGap?: ('tight' | 'default' | 'wide') | null;
+        rowGap?: ('tight' | 'default' | 'wide') | null;
+        /**
+         * Add columns with custom widths. Columns flow left-to-right and wrap when the row total exceeds 100%.
+         */
+        columns?:
+          | {
+              /**
+               * Column width as percent of the container (5–100). Columns auto-wrap to a new row when the running total exceeds 100%.
+               */
+              width: number;
+              richText?: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              } | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'flexContent';
       }
     | {
         image: number | Media;
@@ -344,11 +392,10 @@ export interface Page {
         buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
         heading: string;
         viewAllLabel?: string | null;
-        viewAllUrl?: string | null;
         /**
-         * Show latest articles from this category
+         * Optional. If empty, shows the newest articles from all categories.
          */
-        category: number | ArticleCategory;
+        category?: (number | null) | ArticleCategory;
         limit?: number | null;
         id?: string | null;
         blockName?: string | null;
@@ -435,7 +482,32 @@ export interface Page {
       }
     | {
         title: string;
-        url: string;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'articles';
+                value: number | Article;
+              } | null)
+            | ({
+                relationTo: 'contacts';
+                value: number | Contact;
+              } | null)
+            | ({
+                relationTo: 'events';
+                value: number | Event;
+              } | null)
+            | ({
+                relationTo: 'subjects';
+                value: number | Subject;
+              } | null);
+          url?: string | null;
+        };
         variant: 'image' | 'text';
         image?: (number | null) | Media;
         style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
@@ -782,6 +854,18 @@ export interface Page {
             | ({
                 relationTo: 'articles';
                 value: number | Article;
+              } | null)
+            | ({
+                relationTo: 'contacts';
+                value: number | Contact;
+              } | null)
+            | ({
+                relationTo: 'events';
+                value: number | Event;
+              } | null)
+            | ({
+                relationTo: 'subjects';
+                value: number | Subject;
               } | null);
           url?: string | null;
         };
@@ -887,6 +971,18 @@ export interface Page {
                   | ({
                       relationTo: 'articles';
                       value: number | Article;
+                    } | null)
+                  | ({
+                      relationTo: 'contacts';
+                      value: number | Contact;
+                    } | null)
+                  | ({
+                      relationTo: 'events';
+                      value: number | Event;
+                    } | null)
+                  | ({
+                      relationTo: 'subjects';
+                      value: number | Subject;
                     } | null);
                 url?: string | null;
               };
@@ -992,6 +1088,18 @@ export interface Page {
             | ({
                 relationTo: 'articles';
                 value: number | Article;
+              } | null)
+            | ({
+                relationTo: 'contacts';
+                value: number | Contact;
+              } | null)
+            | ({
+                relationTo: 'events';
+                value: number | Event;
+              } | null)
+            | ({
+                relationTo: 'subjects';
+                value: number | Subject;
               } | null);
           url?: string | null;
         };
@@ -1022,6 +1130,18 @@ export interface Page {
                   | ({
                       relationTo: 'articles';
                       value: number | Article;
+                    } | null)
+                  | ({
+                      relationTo: 'contacts';
+                      value: number | Contact;
+                    } | null)
+                  | ({
+                      relationTo: 'events';
+                      value: number | Event;
+                    } | null)
+                  | ({
+                      relationTo: 'subjects';
+                      value: number | Subject;
                     } | null);
                 url?: string | null;
               };
@@ -1054,10 +1174,15 @@ export interface Page {
         items?:
           | {
               /**
+               * Internal contacts pull name, subtitle, photo from the Contacts collection and link to the contact detail page.
+               */
+              source: 'external' | 'internal';
+              contact?: (number | null) | Contact;
+              /**
                * Optional photo. A placeholder will be shown if empty.
                */
               avatar?: (number | null) | Media;
-              name: string;
+              name?: string | null;
               subtitle?: string | null;
               quote?: string | null;
               id?: string | null;
@@ -1187,6 +1312,18 @@ export interface Page {
                   | ({
                       relationTo: 'articles';
                       value: number | Article;
+                    } | null)
+                  | ({
+                      relationTo: 'contacts';
+                      value: number | Contact;
+                    } | null)
+                  | ({
+                      relationTo: 'events';
+                      value: number | Event;
+                    } | null)
+                  | ({
+                      relationTo: 'subjects';
+                      value: number | Subject;
                     } | null);
                 url?: string | null;
                 label: string;
@@ -1273,6 +1410,18 @@ export interface Page {
             | ({
                 relationTo: 'articles';
                 value: number | Article;
+              } | null)
+            | ({
+                relationTo: 'contacts';
+                value: number | Contact;
+              } | null)
+            | ({
+                relationTo: 'events';
+                value: number | Event;
+              } | null)
+            | ({
+                relationTo: 'subjects';
+                value: number | Subject;
               } | null);
           url?: string | null;
         };
@@ -1371,6 +1520,18 @@ export interface Page {
                   | ({
                       relationTo: 'articles';
                       value: number | Article;
+                    } | null)
+                  | ({
+                      relationTo: 'contacts';
+                      value: number | Contact;
+                    } | null)
+                  | ({
+                      relationTo: 'events';
+                      value: number | Event;
+                    } | null)
+                  | ({
+                      relationTo: 'subjects';
+                      value: number | Subject;
                     } | null);
                 url?: string | null;
               };
@@ -1395,6 +1556,18 @@ export interface Page {
             | ({
                 relationTo: 'articles';
                 value: number | Article;
+              } | null)
+            | ({
+                relationTo: 'contacts';
+                value: number | Contact;
+              } | null)
+            | ({
+                relationTo: 'events';
+                value: number | Event;
+              } | null)
+            | ({
+                relationTo: 'subjects';
+                value: number | Subject;
               } | null);
           url?: string | null;
         };
@@ -1408,6 +1581,7 @@ export interface Page {
         description?: string | null;
         link?: {
           type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
           reference?:
             | ({
                 relationTo: 'pages';
@@ -1416,9 +1590,20 @@ export interface Page {
             | ({
                 relationTo: 'articles';
                 value: number | Article;
+              } | null)
+            | ({
+                relationTo: 'contacts';
+                value: number | Contact;
+              } | null)
+            | ({
+                relationTo: 'events';
+                value: number | Event;
+              } | null)
+            | ({
+                relationTo: 'subjects';
+                value: number | Subject;
               } | null);
           url?: string | null;
-          newTab?: boolean | null;
         };
         id?: string | null;
         blockName?: string | null;
@@ -1806,6 +1991,7 @@ export interface Article {
             blockName?: string | null;
             blockType: 'content';
           }
+        | FlexContentBlock
         | {
             text: string;
             level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
@@ -2197,6 +2383,18 @@ export interface Article {
                       | ({
                           relationTo: 'articles';
                           value: number | Article;
+                        } | null)
+                      | ({
+                          relationTo: 'contacts';
+                          value: number | Contact;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'subjects';
+                          value: number | Subject;
                         } | null);
                     url?: string | null;
                     label: string;
@@ -2228,6 +2426,18 @@ export interface Article {
                 | ({
                     relationTo: 'articles';
                     value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
                   } | null);
               url?: string | null;
             };
@@ -2333,6 +2543,18 @@ export interface Article {
                       | ({
                           relationTo: 'articles';
                           value: number | Article;
+                        } | null)
+                      | ({
+                          relationTo: 'contacts';
+                          value: number | Contact;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'subjects';
+                          value: number | Subject;
                         } | null);
                     url?: string | null;
                   };
@@ -2438,6 +2660,18 @@ export interface Article {
                 | ({
                     relationTo: 'articles';
                     value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
                   } | null);
               url?: string | null;
             };
@@ -2468,6 +2702,18 @@ export interface Article {
                       | ({
                           relationTo: 'articles';
                           value: number | Article;
+                        } | null)
+                      | ({
+                          relationTo: 'contacts';
+                          value: number | Contact;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'subjects';
+                          value: number | Subject;
                         } | null);
                     url?: string | null;
                   };
@@ -2500,10 +2746,15 @@ export interface Article {
             items?:
               | {
                   /**
+                   * Internal contacts pull name, subtitle, photo from the Contacts collection and link to the contact detail page.
+                   */
+                  source: 'external' | 'internal';
+                  contact?: (number | null) | Contact;
+                  /**
                    * Optional photo. A placeholder will be shown if empty.
                    */
                   avatar?: (number | null) | Media;
-                  name: string;
+                  name?: string | null;
                   subtitle?: string | null;
                   quote?: string | null;
                   id?: string | null;
@@ -2605,6 +2856,18 @@ export interface Article {
                       | ({
                           relationTo: 'articles';
                           value: number | Article;
+                        } | null)
+                      | ({
+                          relationTo: 'contacts';
+                          value: number | Contact;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'subjects';
+                          value: number | Subject;
                         } | null);
                     url?: string | null;
                     label: string;
@@ -2691,6 +2954,18 @@ export interface Article {
                 | ({
                     relationTo: 'articles';
                     value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
                   } | null);
               url?: string | null;
             };
@@ -2789,6 +3064,18 @@ export interface Article {
                       | ({
                           relationTo: 'articles';
                           value: number | Article;
+                        } | null)
+                      | ({
+                          relationTo: 'contacts';
+                          value: number | Contact;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'subjects';
+                          value: number | Subject;
                         } | null);
                     url?: string | null;
                   };
@@ -2813,6 +3100,18 @@ export interface Article {
                 | ({
                     relationTo: 'articles';
                     value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
                   } | null);
               url?: string | null;
             };
@@ -2907,6 +3206,46 @@ export interface Article {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FlexContentBlock".
+ */
+export interface FlexContentBlock {
+  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+  columnGap?: ('tight' | 'default' | 'wide') | null;
+  rowGap?: ('tight' | 'default' | 'wide') | null;
+  /**
+   * Add columns with custom widths. Columns flow left-to-right and wrap when the row total exceeds 100%.
+   */
+  columns?:
+    | {
+        /**
+         * Column width as percent of the container (5–100). Columns auto-wrap to a new row when the running total exceeds 100%.
+         */
+        width: number;
+        richText?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'flexContent';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3322,6 +3661,18 @@ export interface Contact {
                 | ({
                     relationTo: 'articles';
                     value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
                   } | null);
               url?: string | null;
             };
@@ -3427,6 +3778,18 @@ export interface Contact {
                       | ({
                           relationTo: 'articles';
                           value: number | Article;
+                        } | null)
+                      | ({
+                          relationTo: 'contacts';
+                          value: number | Contact;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'subjects';
+                          value: number | Subject;
                         } | null);
                     url?: string | null;
                   };
@@ -3956,6 +4319,18 @@ export interface Subject {
                 | ({
                     relationTo: 'articles';
                     value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
                   } | null);
               url?: string | null;
             };
@@ -4061,6 +4436,18 @@ export interface Subject {
                       | ({
                           relationTo: 'articles';
                           value: number | Article;
+                        } | null)
+                      | ({
+                          relationTo: 'contacts';
+                          value: number | Contact;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'subjects';
+                          value: number | Subject;
                         } | null);
                     url?: string | null;
                   };
@@ -4278,6 +4665,73 @@ export interface GalleryBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  title: string;
+  calendar: number | Calendar;
+  color?: ('primary' | 'dark' | 'lightGray' | 'red' | 'blue' | 'green' | 'purple' | 'pink' | 'custom') | null;
+  customColor?: string | null;
+  startDate: string;
+  /**
+   * Leave empty for single-day events.
+   */
+  endDate?: string | null;
+  allDay?: boolean | null;
+  startTime?: string | null;
+  endTime?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Link this event to an article.
+   */
+  relatedArticle?: (number | null) | Article;
+  relatedContacts?: (number | Contact)[] | null;
+  relatedSubjects?: (number | Subject)[] | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  publishedAt?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "calendars".
+ */
+export interface Calendar {
+  id: number;
+  title: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact-categories".
  */
 export interface ContactCategory {
@@ -4344,16 +4798,6 @@ export interface CalendarViewBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "calendars".
- */
-export interface Calendar {
-  id: number;
-  title: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "article-categories".
  */
 export interface ArticleCategory {
@@ -4366,63 +4810,6 @@ export interface ArticleCategory {
   slug: string;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "events".
- */
-export interface Event {
-  id: number;
-  title: string;
-  calendar: number | Calendar;
-  color?: ('primary' | 'dark' | 'lightGray' | 'red' | 'blue' | 'green' | 'purple' | 'pink' | 'custom') | null;
-  customColor?: string | null;
-  startDate: string;
-  /**
-   * Leave empty for single-day events.
-   */
-  endDate?: string | null;
-  allDay?: boolean | null;
-  startTime?: string | null;
-  endTime?: string | null;
-  description?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Link this event to an article.
-   */
-  relatedArticle?: (number | null) | Article;
-  relatedContacts?: (number | Contact)[] | null;
-  relatedSubjects?: (number | Subject)[] | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-  };
-  publishedAt?: string | null;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5050,6 +5437,7 @@ export interface PagesSelect<T extends boolean = true> {
         heading?: T | HeadingBlockSelect<T>;
         cta?: T | CallToActionBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
+        flexContent?: T | FlexContentBlockSelect<T>;
         image?: T | ImageBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
@@ -5192,6 +5580,25 @@ export interface ContentBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FlexContentBlock_select".
+ */
+export interface FlexContentBlockSelect<T extends boolean = true> {
+  style?: T;
+  padding?: T;
+  columnGap?: T;
+  rowGap?: T;
+  columns?:
+    | T
+    | {
+        width?: T;
+        richText?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ImageBlock_select".
  */
 export interface ImageBlockSelect<T extends boolean = true> {
@@ -5235,7 +5642,6 @@ export interface LatestArticlesBlockSelect<T extends boolean = true> {
   buttonStyle?: T;
   heading?: T;
   viewAllLabel?: T;
-  viewAllUrl?: T;
   category?: T;
   limit?: T;
   id?: T;
@@ -5270,7 +5676,14 @@ export interface StatsBlockSelect<T extends boolean = true> {
  */
 export interface QuickLinksBlockSelect<T extends boolean = true> {
   title?: T;
-  url?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+      };
   variant?: T;
   image?: T;
   style?: T;
@@ -5628,6 +6041,8 @@ export interface TestimonialBlockSelect<T extends boolean = true> {
   items?:
     | T
     | {
+        source?: T;
+        contact?: T;
         avatar?: T;
         name?: T;
         subtitle?: T;
@@ -5769,9 +6184,9 @@ export interface CompactCardBlockSelect<T extends boolean = true> {
     | T
     | {
         type?: T;
+        newTab?: T;
         reference?: T;
         url?: T;
-        newTab?: T;
       };
   id?: T;
   blockName?: T;
@@ -5980,6 +6395,7 @@ export interface ArticlesSelect<T extends boolean = true> {
     | T
     | {
         content?: T | ContentBlockSelect<T>;
+        flexContent?: T | FlexContentBlockSelect<T>;
         heading?: T | HeadingBlockSelect<T>;
         image?: T | ImageBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
@@ -7148,6 +7564,10 @@ export interface UiTranslation {
    */
   searchGroupSubjects?: string | null;
   /**
+   * Label for events group in search results
+   */
+  searchGroupEvents?: string | null;
+  /**
    * Prefix before email address in search results
    */
   searchEmailPrefix?: string | null;
@@ -7314,6 +7734,18 @@ export interface FindMore {
                   | ({
                       relationTo: 'articles';
                       value: number | Article;
+                    } | null)
+                  | ({
+                      relationTo: 'contacts';
+                      value: number | Contact;
+                    } | null)
+                  | ({
+                      relationTo: 'events';
+                      value: number | Event;
+                    } | null)
+                  | ({
+                      relationTo: 'subjects';
+                      value: number | Subject;
                     } | null);
                 url?: string | null;
                 label: string;
@@ -7361,6 +7793,62 @@ export interface WebsiteSetting {
    * Google Analytics 4 Measurement ID. Leave empty to disable.
    */
   googleAnalyticsId?: string | null;
+  archiveArticles?: {
+    /**
+     * Shown in browser tab and search results. Leave empty to use listing heading.
+     */
+    metaTitle?: string | null;
+    /**
+     * Short summary for search results and social share cards (max ~160 chars).
+     */
+    metaDescription?: string | null;
+    /**
+     * Social share image (1200x630 recommended). Falls back to default OG image.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  archiveContacts?: {
+    /**
+     * Shown in browser tab and search results. Leave empty to use listing heading.
+     */
+    metaTitle?: string | null;
+    /**
+     * Short summary for search results and social share cards (max ~160 chars).
+     */
+    metaDescription?: string | null;
+    /**
+     * Social share image (1200x630 recommended). Falls back to default OG image.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  archiveSubjects?: {
+    /**
+     * Shown in browser tab and search results. Leave empty to use listing heading.
+     */
+    metaTitle?: string | null;
+    /**
+     * Short summary for search results and social share cards (max ~160 chars).
+     */
+    metaDescription?: string | null;
+    /**
+     * Social share image (1200x630 recommended). Falls back to default OG image.
+     */
+    ogImage?: (number | null) | Media;
+  };
+  archiveEvents?: {
+    /**
+     * Shown in browser tab and search results. Leave empty to use listing heading.
+     */
+    metaTitle?: string | null;
+    /**
+     * Short summary for search results and social share cards (max ~160 chars).
+     */
+    metaDescription?: string | null;
+    /**
+     * Social share image (1200x630 recommended). Falls back to default OG image.
+     */
+    ogImage?: (number | null) | Media;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -7829,6 +8317,7 @@ export interface UiTranslationsSelect<T extends boolean = true> {
   searchGroupContacts?: T;
   searchGroupArticles?: T;
   searchGroupSubjects?: T;
+  searchGroupEvents?: T;
   searchEmailPrefix?: T;
   searchPhonePrefix?: T;
   galleryShowMore?: T;
@@ -7962,6 +8451,34 @@ export interface WebsiteSettingsSelect<T extends boolean = true> {
   privacyPolicyUrl?: T;
   metaDescription?: T;
   googleAnalyticsId?: T;
+  archiveArticles?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        ogImage?: T;
+      };
+  archiveContacts?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        ogImage?: T;
+      };
+  archiveSubjects?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        ogImage?: T;
+      };
+  archiveEvents?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        ogImage?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -8198,6 +8715,18 @@ export interface ButtonLinkBlock {
       | ({
           relationTo: 'articles';
           value: number | Article;
+        } | null)
+      | ({
+          relationTo: 'contacts';
+          value: number | Contact;
+        } | null)
+      | ({
+          relationTo: 'events';
+          value: number | Event;
+        } | null)
+      | ({
+          relationTo: 'subjects';
+          value: number | Subject;
         } | null);
     url?: string | null;
   };
@@ -8229,6 +8758,18 @@ export interface CallToActionBlock {
             | ({
                 relationTo: 'articles';
                 value: number | Article;
+              } | null)
+            | ({
+                relationTo: 'contacts';
+                value: number | Contact;
+              } | null)
+            | ({
+                relationTo: 'events';
+                value: number | Event;
+              } | null)
+            | ({
+                relationTo: 'subjects';
+                value: number | Subject;
               } | null);
           url?: string | null;
           label: string;
@@ -8254,6 +8795,7 @@ export interface CompactCardBlock {
   description?: string | null;
   link?: {
     type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
     reference?:
       | ({
           relationTo: 'pages';
@@ -8262,9 +8804,20 @@ export interface CompactCardBlock {
       | ({
           relationTo: 'articles';
           value: number | Article;
+        } | null)
+      | ({
+          relationTo: 'contacts';
+          value: number | Contact;
+        } | null)
+      | ({
+          relationTo: 'events';
+          value: number | Event;
+        } | null)
+      | ({
+          relationTo: 'subjects';
+          value: number | Subject;
         } | null);
     url?: string | null;
-    newTab?: boolean | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -8334,6 +8887,18 @@ export interface EventListBlock {
             | ({
                 relationTo: 'articles';
                 value: number | Article;
+              } | null)
+            | ({
+                relationTo: 'contacts';
+                value: number | Contact;
+              } | null)
+            | ({
+                relationTo: 'events';
+                value: number | Event;
+              } | null)
+            | ({
+                relationTo: 'subjects';
+                value: number | Subject;
               } | null);
           url?: string | null;
         };
@@ -8379,6 +8944,18 @@ export interface FeatureCardBlock {
       | ({
           relationTo: 'articles';
           value: number | Article;
+        } | null)
+      | ({
+          relationTo: 'contacts';
+          value: number | Contact;
+        } | null)
+      | ({
+          relationTo: 'events';
+          value: number | Event;
+        } | null)
+      | ({
+          relationTo: 'subjects';
+          value: number | Subject;
         } | null);
     url?: string | null;
   };
@@ -8671,6 +9248,18 @@ export interface ImageLinkBlock {
       | ({
           relationTo: 'articles';
           value: number | Article;
+        } | null)
+      | ({
+          relationTo: 'contacts';
+          value: number | Contact;
+        } | null)
+      | ({
+          relationTo: 'events';
+          value: number | Event;
+        } | null)
+      | ({
+          relationTo: 'subjects';
+          value: number | Subject;
         } | null);
     url?: string | null;
   };
@@ -8725,11 +9314,10 @@ export interface LatestArticlesBlock {
   buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   heading: string;
   viewAllLabel?: string | null;
-  viewAllUrl?: string | null;
   /**
-   * Show latest articles from this category
+   * Optional. If empty, shows the newest articles from all categories.
    */
-  category: number | ArticleCategory;
+  category?: (number | null) | ArticleCategory;
   limit?: number | null;
   id?: string | null;
   blockName?: string | null;
@@ -8814,6 +9402,18 @@ export interface LinkCardBlock {
       | ({
           relationTo: 'articles';
           value: number | Article;
+        } | null)
+      | ({
+          relationTo: 'contacts';
+          value: number | Contact;
+        } | null)
+      | ({
+          relationTo: 'events';
+          value: number | Event;
+        } | null)
+      | ({
+          relationTo: 'subjects';
+          value: number | Subject;
         } | null);
     url?: string | null;
   };
@@ -8848,6 +9448,18 @@ export interface LogoGridBlock {
             | ({
                 relationTo: 'articles';
                 value: number | Article;
+              } | null)
+            | ({
+                relationTo: 'contacts';
+                value: number | Contact;
+              } | null)
+            | ({
+                relationTo: 'events';
+                value: number | Event;
+              } | null)
+            | ({
+                relationTo: 'subjects';
+                value: number | Subject;
               } | null);
           url?: string | null;
         };
@@ -9030,6 +9642,18 @@ export interface NoticeCardBlock {
             | ({
                 relationTo: 'articles';
                 value: number | Article;
+              } | null)
+            | ({
+                relationTo: 'contacts';
+                value: number | Contact;
+              } | null)
+            | ({
+                relationTo: 'events';
+                value: number | Event;
+              } | null)
+            | ({
+                relationTo: 'subjects';
+                value: number | Subject;
               } | null);
           url?: string | null;
           label: string;
@@ -9112,6 +9736,18 @@ export interface PageLinksBlock {
             | ({
                 relationTo: 'articles';
                 value: number | Article;
+              } | null)
+            | ({
+                relationTo: 'contacts';
+                value: number | Contact;
+              } | null)
+            | ({
+                relationTo: 'events';
+                value: number | Event;
+              } | null)
+            | ({
+                relationTo: 'subjects';
+                value: number | Subject;
               } | null);
           url?: string | null;
         };
@@ -9128,7 +9764,32 @@ export interface PageLinksBlock {
  */
 export interface QuickLinksBlock {
   title: string;
-  url: string;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'articles';
+          value: number | Article;
+        } | null)
+      | ({
+          relationTo: 'contacts';
+          value: number | Contact;
+        } | null)
+      | ({
+          relationTo: 'events';
+          value: number | Event;
+        } | null)
+      | ({
+          relationTo: 'subjects';
+          value: number | Subject;
+        } | null);
+    url?: string | null;
+  };
   variant: 'image' | 'text';
   image?: (number | null) | Media;
   style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
@@ -9240,10 +9901,15 @@ export interface TestimonialBlock {
   items?:
     | {
         /**
+         * Internal contacts pull name, subtitle, photo from the Contacts collection and link to the contact detail page.
+         */
+        source: 'external' | 'internal';
+        contact?: (number | null) | Contact;
+        /**
          * Optional photo. A placeholder will be shown if empty.
          */
         avatar?: (number | null) | Media;
-        name: string;
+        name?: string | null;
         subtitle?: string | null;
         quote?: string | null;
         id?: string | null;

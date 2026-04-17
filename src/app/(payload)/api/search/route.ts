@@ -68,13 +68,14 @@ interface SearchResult {
   email?: string
   phone?: string
   slug: string
-  collection: 'pages' | 'contacts' | 'articles' | 'subjects'
+  collection: 'pages' | 'contacts' | 'articles' | 'subjects' | 'events'
 }
 
 interface SearchResponse {
   pages: SearchResult[]
   contacts: SearchResult[]
   articles: SearchResult[]
+  events: SearchResult[]
   subjects: SearchResult[]
 }
 
@@ -86,7 +87,7 @@ export async function GET(req: NextRequest) {
   const payload = await getPayload({ config: configPromise })
   const isSearch = query && query.length >= 2
 
-  const [pagesResult, contactsResult, articlesResult, subjectsResult] = await Promise.all([
+  const [pagesResult, contactsResult, articlesResult, eventsResult, subjectsResult] = await Promise.all([
     payload.find({
       collection: 'pages',
       locale,
@@ -120,6 +121,14 @@ export async function GET(req: NextRequest) {
       limit: isSearch ? 50 : 10,
       pagination: false,
       sort: '-updatedAt',
+      where: { _status: { equals: 'published' } },
+    }),
+    payload.find({
+      collection: 'events',
+      locale,
+      limit: isSearch ? 50 : 10,
+      pagination: false,
+      sort: '-startDate',
       where: { _status: { equals: 'published' } },
     }),
     payload.find({
@@ -174,6 +183,14 @@ export async function GET(req: NextRequest) {
       collection: 'articles' as const,
     }))
 
+    const events: SearchResult[] = eventsResult.docs.slice(0, 10).map((event) => ({
+      id: event.id,
+      title: event.title,
+      excerpt: formatEventDateRange(event.startDate, event.endDate, locale),
+      slug: event.slug || '',
+      collection: 'events' as const,
+    }))
+
     const subjects: SearchResult[] = subjectsResult.docs.slice(0, 10).map((subject) => ({
       id: subject.id,
       title: `${subject.code} - ${subject.name}`,
@@ -182,7 +199,7 @@ export async function GET(req: NextRequest) {
       collection: 'subjects' as const,
     }))
 
-    return NextResponse.json({ pages, contacts, articles, subjects })
+    return NextResponse.json({ pages, contacts, articles, events, subjects })
   }
 
   // --- Search mode ---
@@ -234,6 +251,21 @@ export async function GET(req: NextRequest) {
     })
   }
 
+  // Process events — match by title only (date strings aren't user-text-searchable)
+  const events: SearchResult[] = []
+  for (const event of eventsResult.docs) {
+    if (events.length >= 10) break
+    const titleMatch = event.title.toLowerCase().includes(lowerQuery)
+    if (!titleMatch) continue
+    events.push({
+      id: event.id,
+      title: event.title,
+      excerpt: formatEventDateRange(event.startDate, event.endDate, locale),
+      slug: event.slug || '',
+      collection: 'events',
+    })
+  }
+
   // Process subjects
   const subjects: SearchResult[] = subjectsResult.docs.slice(0, 10).map((subject) => ({
     id: subject.id,
@@ -243,8 +275,21 @@ export async function GET(req: NextRequest) {
     collection: 'subjects' as const,
   }))
 
-  const response: SearchResponse = { pages, contacts, articles, subjects }
+  const response: SearchResponse = { pages, contacts, articles, events, subjects }
   return NextResponse.json(response)
+}
+
+function formatEventDateRange(
+  start: string | null | undefined,
+  end: string | null | undefined,
+  locale: 'sk' | 'en',
+): string {
+  if (!start) return ''
+  const fmt = (d: string) => new Date(d).toLocaleDateString(locale === 'en' ? 'en-GB' : 'sk-SK')
+  const s = fmt(start)
+  if (!end) return s
+  const e = fmt(end)
+  return s === e ? s : `${s} – ${e}`
 }
 
 function buildExcerpt(text: string, query: string, maxLen: number): string {

@@ -6,6 +6,8 @@ import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import type { EventTranslation } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
+import { generateMeta } from '@/utilities/generateMeta'
+import { getArchiveListingMeta } from '@/utilities/getArchiveListingMeta'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { CalendarViewBlockComponent } from '@/blocks/CalendarView/Component'
@@ -82,17 +84,39 @@ export default async function EventListingPage({ params: paramsPromise }: Args) 
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { locale = defaultLocale } = await paramsPromise
-  const t = (await getCachedGlobal('event-translations', 0, locale as Locale)()) as EventTranslation
   const serverUrl = getServerSideURL()
+  const payload = await getPayload({ config: configPromise })
+
+  const [customPage, t] = await Promise.all([
+    payload.find({
+      collection: 'pages',
+      where: { pageType: { equals: 'eventIndex' } },
+      limit: 1,
+      locale,
+      depth: 2,
+    }),
+    getCachedGlobal('event-translations', 0, locale as Locale)() as Promise<EventTranslation>,
+  ])
 
   const languages: Record<string, string> = {}
   for (const loc of locales) {
     const seg = loc === 'en' ? 'events' : 'udalosti'
     languages[loc] = `${serverUrl}/${loc}/archive/${seg}`
   }
+  const pathname = locale === 'en' ? '/en/archive/events' : '/sk/archive/udalosti'
 
-  return {
-    title: t.listingHeading || 'Detailný kalendár udalostí',
-    alternates: { languages },
+  const page = customPage.docs[0]
+  if (page) {
+    const meta = await generateMeta({ doc: page, pathname })
+    meta.alternates = { ...meta.alternates, languages }
+    return meta
   }
+
+  return getArchiveListingMeta({
+    archiveKey: 'events',
+    locale,
+    pathname,
+    fallbackTitle: t.listingHeading || 'Detailný kalendár udalostí',
+    languages,
+  })
 }

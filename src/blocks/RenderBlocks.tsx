@@ -16,6 +16,9 @@ import { PageLinksBlockComponent } from '@/blocks/PageLinks/Component'
 // Each block loads its own JS chunk only when used on the page
 const blockComponents = {
   content: dynamic(() => import('@/blocks/Content/Component').then((m) => m.ContentBlock)),
+  flexContent: dynamic(() =>
+    import('@/blocks/FlexContent/Component').then((m) => m.FlexContentBlockComponent),
+  ),
   image: dynamic(() => import('@/blocks/Image/Component').then((m) => m.ImageBlockComponent)),
   buttonLink: dynamic(() =>
     import('@/blocks/ButtonLink/Component').then((m) => m.ButtonLinkBlockComponent),

@@ -3,7 +3,7 @@
 import React, { useState, useCallback, useRef } from 'react'
 import NextImage from 'next/image'
 import type { HeroBlock, Media } from '@/payload-types'
-import { ArrowLeft, ArrowRight, Play, Pause } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import RichText from '@/components/RichText'
 import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
 import { DotNav } from '@/components/DotNav'
@@ -13,9 +13,9 @@ import { useUiTranslations } from '@/providers/UiTranslationContext'
 
 const paddings = {
   none: '',
-  sm: 'px-px-sm py-6',
-  default: 'px-px-sm py-12',
-  lg: 'px-px-lg py-20',
+  sm: 'px-px-md py-py-md',
+  default: 'px-section py-section',
+  lg: 'px-section-lg py-section-lg',
 }
 
 const heights = {
@@ -161,16 +161,16 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                       <track kind="captions" srcLang="sk" label="Slovenčina" default />
                     </video>
                     <button
+                      type="button"
                       onClick={toggleVideo}
-                      className="absolute bottom-4 right-4 z-10 w-10 h-10 bg-primary-foreground/60 text-surface rounded-full flex items-center justify-center hover:bg-primary-foreground/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface focus-visible:ring-offset-2"
-                      aria-label={videoPaused ? t.playVideoAriaLabel || 'Play video' : t.pauseVideoAriaLabel || 'Pause video'}
-                    >
-                      {videoPaused ? (
-                        <Play className="w-5 h-5" aria-hidden="true" />
-                      ) : (
-                        <Pause className="w-5 h-5" aria-hidden="true" />
-                      )}
-                    </button>
+                      aria-pressed={videoPaused}
+                      aria-label={
+                        videoPaused
+                          ? t.playVideoAriaLabel || 'Play video'
+                          : t.pauseVideoAriaLabel || 'Pause video'
+                      }
+                      className="absolute inset-0 w-full h-full cursor-pointer bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-foreground"
+                    />
                   </>
                 ) : media?.url ? (
                   <NextImage

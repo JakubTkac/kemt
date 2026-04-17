@@ -6,6 +6,8 @@ import { draftMode } from 'next/headers'
 import React, { cache } from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { generateMeta } from '@/utilities/generateMeta'
+import { getArchiveListingMeta } from '@/utilities/getArchiveListingMeta'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { SubjectListingServer } from './SubjectListingServer'
 import { type Locale, defaultLocale } from '@/i18n/config'
@@ -52,17 +54,29 @@ export default async function SubjectsIndexPage({
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { locale = defaultLocale } = await paramsPromise
   const serverUrl = getServerSideURL()
-  const t = (await getCachedGlobal('subject-translations', 0, locale)()) as SubjectTranslation
-
-  return {
-    title: t.listingHeading || 'Predmety',
-    alternates: {
-      languages: {
-        sk: `${serverUrl}/sk/archive/predmety`,
-        en: `${serverUrl}/en/archive/predmety`,
-      },
-    },
+  const [page, t] = await Promise.all([
+    querySubjectIndexPage({ locale }),
+    getCachedGlobal('subject-translations', 0, locale)() as Promise<SubjectTranslation>,
+  ])
+  const pathname = `/${locale}/archive/predmety`
+  const languages = {
+    sk: `${serverUrl}/sk/archive/predmety`,
+    en: `${serverUrl}/en/archive/predmety`,
   }
+
+  if (page) {
+    const meta = await generateMeta({ doc: page, pathname })
+    meta.alternates = { ...meta.alternates, languages }
+    return meta
+  }
+
+  return getArchiveListingMeta({
+    archiveKey: 'subjects',
+    locale,
+    pathname,
+    fallbackTitle: t.listingHeading || 'Predmety',
+    languages,
+  })
 }
 
 const querySubjectIndexPage = cache(async ({ locale }: { locale?: Locale }) => {

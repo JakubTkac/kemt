@@ -7,6 +7,7 @@ import React, { cache } from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { generateMeta } from '@/utilities/generateMeta'
+import { getArchiveListingMeta } from '@/utilities/getArchiveListingMeta'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { ArticleListingBlockComponent } from '@/blocks/ArticleListing/Component'
 import { type Locale, defaultLocale } from '@/i18n/config'
@@ -70,22 +71,25 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     (await getCachedGlobal('article-translations', 0, locale))() as Promise<ArticleTranslation>,
   ])
   const serverUrl = getServerSideURL()
-
-  const meta = page
-    ? await generateMeta({ doc: page })
-    : {
-        title: t.listingHeading || 'Články',
-      }
-
-  meta.alternates = {
-    ...meta.alternates,
-    languages: {
-      sk: `${serverUrl}/sk/archive/clanky`,
-      en: `${serverUrl}/en/archive/articles`,
-    },
+  const pathname = locale === 'en' ? '/en/archive/articles' : '/sk/archive/clanky'
+  const languages = {
+    sk: `${serverUrl}/sk/archive/clanky`,
+    en: `${serverUrl}/en/archive/articles`,
   }
 
-  return meta
+  if (page) {
+    const meta = await generateMeta({ doc: page, pathname })
+    meta.alternates = { ...meta.alternates, languages }
+    return meta
+  }
+
+  return getArchiveListingMeta({
+    archiveKey: 'articles',
+    locale,
+    pathname,
+    fallbackTitle: t.listingHeading || 'Články',
+    languages,
+  })
 }
 
 const queryArticleIndexPage = cache(async ({ locale }: { locale?: Locale }) => {

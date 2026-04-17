@@ -78,7 +78,7 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
           redirect(`/${locale}/archive/${pathSegment}/${currentSlug}`)
         } else {
           const otherPathSegment = eventsPath[otherLocale] || 'udalosti'
-          redirect(`/${otherLocale}/archive/${otherPathSegment}/${decodedSlug}?localeFallback=1`)
+          redirect(`/${otherLocale}/archive/${otherPathSegment}/${decodedSlug}?localeFallback=${locale}`)
         }
       }
     }

@@ -323,3 +323,11 @@ input.date-dmy::-webkit-datetime-edit-text {
     scroll-behavior: auto !important;
   }
 }
+
+/* FlexContent block — collapse percent-width columns to single full-width stack on mobile */
+@media (max-width: 48rem) {
+  .flex-content-row > * {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+  }
+}

@@ -1,4 +1,4 @@
-import type { Block } from 'payload'
+import type { Block, Field } from 'payload'
 import resolveConfig from 'tailwindcss/resolveConfig'
 import tailwindConfig from '../../tailwind.config.mjs'
 import {
@@ -94,6 +94,7 @@ const tw = {
 const DEFAULT_INLINE_EXCLUDE_SLUGS = [
   'hero', // Page-level layout only
   'content', // Column layout wrapper
+  'flexContent', // Percent-width column layout wrapper
   'section', // Layout wrapper with heading
   'gallery', // Complex layout block
   'container', // Layout wrapper
@@ -216,7 +217,19 @@ export function createBlockEditor(options?: BlockEditorOptions) {
     HorizontalRuleFeature(),
     RelationshipFeature(),
     // EXPERIMENTAL_TableFeature(), // disabled — breaks other features silently
-    LinkFeature({ enabledCollections: linkableCollections }),
+    LinkFeature({
+      enabledCollections: linkableCollections,
+      fields: ({ defaultFields }) => {
+        // Override the built-in `url` field so its defaultValue is empty string
+        // instead of the hardcoded "https://" baked into @payloadcms/richtext-lexical.
+        return defaultFields.map((field) => {
+          if ('name' in field && field.name === 'url') {
+            return { ...field, defaultValue: '' } as Field
+          }
+          return field as Field
+        })
+      },
+    }),
     FixedToolbarFeature(),
     InlineToolbarFeature(),
   ]

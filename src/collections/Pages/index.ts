@@ -4,6 +4,7 @@ import { authenticated } from '../../access/authenticated'
 import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
 import { CallToAction } from '../../blocks/CallToAction/config'
 import { Content } from '../../blocks/Content/config'
+import { FlexContent } from '../../blocks/FlexContent/config'
 import { FormBlock } from '../../blocks/Form/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { Hero } from '../../blocks/Hero/config'
@@ -122,6 +123,7 @@ export const Pages: CollectionConfig<'pages'> = {
                 Heading,
                 CallToAction,
                 Content,
+                FlexContent,
                 Image,
                 MediaBlock,
                 FormBlock,

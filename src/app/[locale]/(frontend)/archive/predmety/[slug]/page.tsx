@@ -97,7 +97,7 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
           redirect(`/${locale}/archive/${pathSegment}/${currentSlug}`)
         } else {
           const otherPathSegment = subjectsPath[otherLocale] || 'predmety'
-          redirect(`/${otherLocale}/archive/${otherPathSegment}/${decodedSlug}?localeFallback=1`)
+          redirect(`/${otherLocale}/archive/${otherPathSegment}/${decodedSlug}?localeFallback=${locale}`)
         }
       }
     }

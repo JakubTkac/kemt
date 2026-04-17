@@ -1,4 +1,54 @@
-import type { GlobalConfig } from 'payload'
+import type { Field, GlobalConfig } from 'payload'
+
+type ArchiveSeoGroup = {
+  name: string
+  en: string
+  sk: string
+}
+
+const archiveSeoGroup = ({ name, en, sk }: ArchiveSeoGroup): Field => ({
+  name,
+  type: 'group',
+  label: { en, sk },
+  fields: [
+    {
+      name: 'metaTitle',
+      type: 'text',
+      label: { en: 'Meta title', sk: 'Meta titulok' },
+      localized: true,
+      admin: {
+        description: {
+          en: 'Shown in browser tab and search results. Leave empty to use listing heading.',
+          sk: 'Zobrazí sa v záložke prehliadača a vo výsledkoch vyhľadávania. Nechajte prázdne pre použitie nadpisu výpisu.',
+        },
+      },
+    },
+    {
+      name: 'metaDescription',
+      type: 'textarea',
+      label: { en: 'Meta description', sk: 'Meta popis' },
+      localized: true,
+      admin: {
+        description: {
+          en: 'Short summary for search results and social share cards (max ~160 chars).',
+          sk: 'Krátky popis pre výsledky vyhľadávania a sociálne siete (max ~160 znakov).',
+        },
+      },
+    },
+    {
+      name: 'ogImage',
+      type: 'upload',
+      relationTo: 'media',
+      label: { en: 'OG image', sk: 'OG obrázok' },
+      admin: {
+        description: {
+          en: 'Social share image (1200x630 recommended). Falls back to default OG image.',
+          sk: 'Obrázok pre zdieľanie na sociálnych sieťach (odporúčané 1200x630). Ak nie je nastavený, použije sa predvolený OG obrázok.',
+        },
+      },
+    },
+  ],
+})
 
 export const WebsiteSettings: GlobalConfig = {
   slug: 'website-settings',
@@ -106,6 +156,19 @@ export const WebsiteSettings: GlobalConfig = {
                 },
               },
             },
+          ],
+        },
+        {
+          label: { en: 'Archive Listings SEO', sk: 'SEO archívnych výpisov' },
+          description: {
+            en: 'SEO metadata for archive listing pages (/archive/articles, /archive/contacts, …). Used only when no custom Page with a matching pageType exists.',
+            sk: 'SEO metadáta pre archívne výpisy (/archive/clanky, /archive/kontakty, …). Použijú sa len ak neexistuje vlastná stránka s daným typom.',
+          },
+          fields: [
+            archiveSeoGroup({ name: 'archiveArticles', en: 'Articles listing', sk: 'Výpis článkov' }),
+            archiveSeoGroup({ name: 'archiveContacts', en: 'Contacts listing', sk: 'Výpis kontaktov' }),
+            archiveSeoGroup({ name: 'archiveSubjects', en: 'Subjects listing', sk: 'Výpis predmetov' }),
+            archiveSeoGroup({ name: 'archiveEvents', en: 'Events listing', sk: 'Výpis udalostí' }),
           ],
         },
       ],

@@ -128,6 +128,19 @@ export const UiTranslations: GlobalConfig = {
               },
             },
             {
+              name: 'searchGroupEvents',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Udalosti', en: 'Events' })[locale],
+              label: { en: 'Events group label', sk: 'Popis skupiny udalostí' },
+              admin: {
+                description: {
+                  en: 'Label for events group in search results',
+                  sk: 'Popis skupiny udalostí vo výsledkoch vyhľadávania',
+                },
+              },
+            },
+            {
               name: 'searchEmailPrefix',
               type: 'text',
               localized: true,

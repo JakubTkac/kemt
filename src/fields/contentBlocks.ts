@@ -19,6 +19,7 @@ import { DocumentPreview } from '@/blocks/DocumentPreview/config'
 import { EventList } from '@/blocks/EventList/config'
 import { FeatureCard } from '@/blocks/FeatureCard/config'
 import { FileLink } from '@/blocks/FileLink/config'
+import { FlexContent } from '@/blocks/FlexContent/config'
 import { FormBlock } from '@/blocks/Form/config'
 import { Gallery } from '@/blocks/Gallery/config'
 import { Heading } from '@/blocks/Heading/config'
@@ -66,6 +67,7 @@ registerInlineBlocks([
   EventList,
   FeatureCard,
   FileLink,
+  FlexContent,
   FormBlock,
   Gallery,
   Heading,
@@ -97,6 +99,7 @@ registerInlineBlocks([
 
 export const articleBlocks: Block[] = [
   Content,
+  FlexContent,
   Heading,
   Image,
   MediaBlock,

@@ -35,6 +35,33 @@ export const Testimonial: Block = {
       minRows: 1,
       fields: [
         {
+          name: 'source',
+          type: 'select',
+          label: { en: 'Source', sk: 'Zdroj' },
+          defaultValue: 'external',
+          required: true,
+          options: [
+            { label: { en: 'External person', sk: 'Externá osoba' }, value: 'external' },
+            { label: { en: 'Internal contact', sk: 'Interný kontakt' }, value: 'internal' },
+          ],
+          admin: {
+            description: {
+              en: 'Internal contacts pull name, subtitle, photo from the Contacts collection and link to the contact detail page.',
+              sk: 'Pre interné kontakty sa meno, pozícia a fotografia načítajú z kolekcie Kontakty a celá karta odkazuje na detail kontaktu.',
+            },
+          },
+        },
+        {
+          name: 'contact',
+          type: 'relationship',
+          relationTo: 'contacts',
+          label: { en: 'Contact', sk: 'Kontakt' },
+          required: true,
+          admin: {
+            condition: (_, siblingData) => siblingData?.source === 'internal',
+          },
+        },
+        {
           name: 'avatar',
           type: 'upload',
           relationTo: 'media',
@@ -43,6 +70,7 @@ export const Testimonial: Block = {
             mimeType: { contains: 'image' },
           },
           admin: {
+            condition: (_, siblingData) => siblingData?.source !== 'internal',
             description: {
               en: 'Optional photo. A placeholder will be shown if empty.',
               sk: 'Voliteľná fotografia. Ak je prázdna, zobrazí sa zástupný obrázok.',
@@ -55,12 +83,18 @@ export const Testimonial: Block = {
           label: { en: 'Name', sk: 'Meno' },
           required: true,
           localized: true,
+          admin: {
+            condition: (_, siblingData) => siblingData?.source !== 'internal',
+          },
         },
         {
           name: 'subtitle',
           type: 'text',
           label: { en: 'Position / Company', sk: 'Pozícia / Firma' },
           localized: true,
+          admin: {
+            condition: (_, siblingData) => siblingData?.source !== 'internal',
+          },
         },
         {
           name: 'quote',

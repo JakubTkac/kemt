@@ -4,7 +4,7 @@ import Link from 'next/link'
 import React, { useState, useEffect } from 'react'
 import type { Header, MainNavigation, Media as MediaType } from '@/payload-types'
 import { Media } from '@/components/Media'
-import { ExternalLink, Search, Globe, Menu as MenuIcon, ChevronDown, X } from 'lucide-react'
+import { ExternalLink, Search, Globe, Menu as MenuIcon, ChevronDown, X, Check } from 'lucide-react'
 import { Menu as MenuPanel } from './Menu'
 import { SearchOverlay } from './SearchOverlay'
 import { locales } from '@/i18n/config'
@@ -250,23 +250,29 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
 
               <DropdownMenu.Portal>
                 <DropdownMenu.Content
-                  className="bg-surface text-surface-foreground rounded shadow-lg py-1 min-w-[80px]"
+                  className="bg-surface text-surface-foreground rounded shadow-lg border border-border overflow-hidden py-1 min-w-[112px]"
                   style={{ zIndex: 'var(--z-dropdown)' as string }}
                   sideOffset={4}
                   align="end"
                 >
-                  {locales.map((lang) => (
-                    <DropdownMenu.Item
-                      key={lang}
-                      aria-current={lang === locale ? 'page' : undefined}
-                      className={`block w-full text-left px-4 py-2 text-sm cursor-pointer outline-none hover:bg-secondary focus:bg-secondary ${
-                        lang === locale ? 'font-bold text-primary' : 'text-surface-foreground'
-                      }`}
-                      onSelect={() => switchLocale(lang)}
-                    >
-                      {lang.toUpperCase()}
-                    </DropdownMenu.Item>
-                  ))}
+                  {locales.map((lang) => {
+                    const isActive = lang === locale
+                    return (
+                      <DropdownMenu.Item
+                        key={lang}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`flex items-center justify-between gap-3 w-full px-4 py-2 text-sm cursor-pointer outline-none transition-colors ${
+                          isActive
+                            ? 'bg-primary text-primary-foreground font-semibold'
+                            : 'text-surface-foreground hover:bg-secondary focus:bg-secondary'
+                        }`}
+                        onSelect={() => switchLocale(lang)}
+                      >
+                        <span>{lang.toUpperCase()}</span>
+                        {isActive && <Check className="w-4 h-4" aria-hidden="true" />}
+                      </DropdownMenu.Item>
+                    )
+                  })}
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
             </DropdownMenu.Root>

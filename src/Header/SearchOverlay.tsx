@@ -12,13 +12,14 @@ interface SearchResult {
   email?: string
   phone?: string
   slug: string
-  collection: 'pages' | 'contacts' | 'articles' | 'subjects'
+  collection: 'pages' | 'contacts' | 'articles' | 'subjects' | 'events'
 }
 
 interface SearchResponse {
   pages: SearchResult[]
   contacts: SearchResult[]
   articles: SearchResult[]
+  events: SearchResult[]
   subjects: SearchResult[]
 }
 
@@ -41,6 +42,8 @@ function getResultUrl(result: SearchResult, locale: string): string {
       return `/${locale}/archive/kontakty/${result.slug}`
     case 'subjects':
       return `/${locale}/archive/predmety/${result.slug}`
+    case 'events':
+      return `/${locale}/archive/udalosti/${result.slug}`
   }
 }
 
@@ -84,6 +87,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
     pages: t.searchGroupPages || 'Stránky',
     contacts: t.searchGroupContacts || 'Kontakt',
     articles: t.searchGroupArticles || 'Články',
+    events: t.searchGroupEvents || 'Udalosti',
     subjects: t.searchGroupSubjects || 'Predmety',
   }
   const emailPrefix = t.searchEmailPrefix || 'Email: '
@@ -210,7 +214,11 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
 
   const hasResults =
     results &&
-    (results.pages.length > 0 || results.contacts.length > 0 || results.articles.length > 0 || results.subjects?.length > 0)
+    (results.pages.length > 0 ||
+      results.contacts.length > 0 ||
+      results.articles.length > 0 ||
+      results.events?.length > 0 ||
+      results.subjects?.length > 0)
   const isSearching = debouncedQuery && debouncedQuery.length >= 2
 
   return (
@@ -291,6 +299,15 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                 <ResultGroup
                   heading={labels.articles}
                   results={results!.articles}
+                  query={isSearching ? debouncedQuery : ''}
+                  locale={locale}
+                  onNavigate={navigateTo}
+                />
+              )}
+              {results!.events?.length > 0 && (
+                <ResultGroup
+                  heading={labels.events}
+                  results={results!.events}
                   query={isSearching ? debouncedQuery : ''}
                   locale={locale}
                   onNavigate={navigateTo}

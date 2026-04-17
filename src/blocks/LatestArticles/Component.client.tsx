@@ -63,7 +63,7 @@ function ArticleCard({ article, locale, cardStyle }: { article: Article; locale?
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-6xl font-bold text-muted-foreground" aria-hidden="true">
+              <span className={`text-6xl font-bold ${v.title}`} aria-hidden="true">
                 {placeholder}
               </span>
             </div>

@@ -41,7 +41,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
     <article className="h-full">
       <Link
         href={`/archive/${pathSegment}/${article.slug}`}
-        className="flex h-full cursor-pointer flex-col items-stretch justify-start bg-white md:flex-row hover:shadow-md transition-shadow"
+        className="flex h-full cursor-pointer flex-col items-stretch justify-start bg-white md:min-h-element-2xl md:flex-row hover:shadow-md transition-shadow"
       >
         {/* Image — left 40% */}
         <div className="relative aspect-[16/10] md:aspect-auto md:w-[40%] bg-muted overflow-hidden flex-shrink-0">
@@ -54,8 +54,8 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
               sizes="(max-width: 768px) 100vw, 40vw"
             />
           ) : (
-            <div className="absolute inset-0 flex items-center justify-center bg-card">
-              <span className="text-muted-foreground text-4xl font-bold" aria-hidden="true">{placeholder}</span>
+            <div className="absolute inset-0 flex items-center justify-center bg-primary">
+              <span className="text-primary-foreground text-4xl font-bold" aria-hidden="true">{placeholder}</span>
             </div>
           )}
         </div>
