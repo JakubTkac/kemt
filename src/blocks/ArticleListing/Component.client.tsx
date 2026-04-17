@@ -7,6 +7,7 @@ import { ArticlesPagination } from '@/components/ArticlesPagination'
 import { Search, X, Rss, CalendarDays, Loader2 } from 'lucide-react'
 import { useUiTranslations } from '@/providers/UiTranslationContext'
 import { toSlug } from '@/utilities/toSlug'
+import { NewsletterSection } from '@/components/NewsletterSection'
 
 interface ArticleListingClientProps {
   heading: string
@@ -345,6 +346,24 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
         pageLabel={pageLabel}
         navAriaLabel={paginationAriaLabel}
       />
+
+      {/* Newsletter signup — after pagination, before footer */}
+      {(() => {
+        const activeCategory = categorySlug
+          ? categories.find((c) => c.slug === categorySlug)
+          : null
+        return (
+          <div className="mt-sp-xl">
+            <NewsletterSection
+              scope="article-all"
+              locale={locale}
+              variant="card"
+              categoryId={activeCategory?.id}
+              categoryName={activeCategory?.title}
+            />
+          </div>
+        )
+      })()}
     </section>
   )
 }

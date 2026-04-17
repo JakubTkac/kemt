@@ -33,6 +33,7 @@ import { LinkCard } from '@/blocks/LinkCard/config'
 import { LogoGrid } from '@/blocks/LogoGrid/config'
 import { Map } from '@/blocks/Map/config'
 import { MediaBlock } from '@/blocks/MediaBlock/config'
+import { NewsletterBlock } from '@/blocks/NewsletterBlock/config'
 import { NoticeCard } from '@/blocks/NoticeCard/config'
 import { PageLinks } from '@/blocks/PageLinks/config'
 import { QuickLinksBlock } from '@/blocks/QuickLinksBlock/config'
@@ -79,6 +80,7 @@ registerInlineBlocks([
   LogoGrid,
   Map,
   MediaBlock,
+  NewsletterBlock,
   NoticeCard,
   PageLinks,
   QuickLinksBlock,
@@ -124,6 +126,7 @@ export const articleBlocks: Block[] = [
   ImageText,
   Timeline,
   CalendarView,
+  NewsletterBlock,
 ]
 
 export const contactBlocks: Block[] = [

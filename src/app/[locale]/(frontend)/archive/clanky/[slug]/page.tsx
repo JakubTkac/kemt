@@ -18,6 +18,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs'
 import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
 import { redirect } from 'next/navigation'
 import { getCachedGlobal } from '@/utilities/getGlobals'
+import { NewsletterSection } from '@/components/NewsletterSection'
 
 const articlesPath: Record<string, string> = {
   sk: 'clanky',
@@ -180,6 +181,16 @@ export default async function ArticleDetailPage({ params: paramsPromise }: Args)
           <RenderBlocks blocks={article.layout} article={article} locale={locale} />
         )}
       </div>
+
+      {article.showNewsletterSection !== false && (
+        <NewsletterSection
+          scope="article-all"
+          locale={locale}
+          variant="card"
+          categoryId={typeof category === 'object' ? category?.id : (category ?? undefined)}
+          categoryName={category?.title || undefined}
+        />
+      )}
     </article>
   )
 }

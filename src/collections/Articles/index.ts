@@ -8,6 +8,7 @@ import { populateMeta } from '../../hooks/populateMeta'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { articleBlocks } from '../../fields/contentBlocks'
 import { revalidateArticle, revalidateArticleDelete } from './hooks/revalidateArticle'
+import { createPublishNewsletterHook } from '@/utilities/newsletter/createPublishHook'
 
 import {
   MetaDescriptionField,
@@ -137,6 +138,19 @@ export const Articles: CollectionConfig = {
       },
     },
     {
+      name: 'showNewsletterSection',
+      type: 'checkbox',
+      defaultValue: true,
+      label: { en: 'Show newsletter signup', sk: 'Zobraziť prihlásenie na odber' },
+      admin: {
+        position: 'sidebar',
+        description: {
+          en: 'Show the newsletter subscription form at the bottom of this article page.',
+          sk: 'Zobraziť prihlásenie na odber noviniek na konci detailu tohto článku.',
+        },
+      },
+    },
+    {
       name: 'publishedAt',
       type: 'date',
       required: true,
@@ -152,7 +166,7 @@ export const Articles: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [populatePublishedAt, populateMeta, ensureUniqueSlug('articles')],
-    afterChange: [revalidateArticle],
+    afterChange: [revalidateArticle, createPublishNewsletterHook('articles')],
     afterDelete: [revalidateArticleDelete],
   },
   versions: {

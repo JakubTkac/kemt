@@ -7,6 +7,7 @@ import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { populateMeta } from '../../hooks/populateMeta'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { revalidateEvent, revalidateEventDelete } from './hooks/revalidateEvent'
+import { createPublishNewsletterHook } from '@/utilities/newsletter/createPublishHook'
 
 import {
   MetaDescriptionField,
@@ -73,7 +74,7 @@ export const Events: CollectionConfig = {
   },
   hooks: {
     beforeChange: [populateMeta, ensureUniqueSlug('events'), populatePublishedAt],
-    afterChange: [revalidateEvent],
+    afterChange: [revalidateEvent, createPublishNewsletterHook('events')],
     afterDelete: [revalidateEventDelete],
   },
   fields: [

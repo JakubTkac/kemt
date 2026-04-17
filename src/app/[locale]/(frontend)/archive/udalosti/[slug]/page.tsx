@@ -18,6 +18,7 @@ import { ArticleReferenceCard } from '@/blocks/ArticleReference/Component'
 import type { Subject, Article } from '@/payload-types'
 import { EventIcsButton } from './IcsButton'
 import { CalendarDays } from 'lucide-react'
+import { NewsletterSection } from '@/components/NewsletterSection'
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
@@ -139,21 +140,19 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
             locale={locale}
           />
 
-          {/* Notifications placeholder */}
+          {/* Event subscription */}
           <div className="mt-8">
-            <h4 className="text-base font-bold mb-1">{t.notificationsHeading || 'Notifikácie'}</h4>
-            <p className="text-sm text-muted-foreground mb-3">
-              {t.notificationsDescription || 'Prihláste sa na odber udalosti a dostávajte upozornenia o zmenách.'}
-            </p>
-            <input
-              type="email"
-              placeholder={t.emailPlaceholder || 'Zadajte e-mail'}
-              className="w-full border border-border px-3 py-2 text-sm mb-2"
-              disabled
+            <NewsletterSection
+              scope="event"
+              targetId={event.id}
+              locale={locale}
+              variant="compact"
+              heading={t.notificationsHeading || 'Notifikácie'}
+              description={
+                t.notificationsDescription ||
+                'Prihláste sa na odber udalosti a dostávajte upozornenia o zmenách.'
+              }
             />
-            <button type="button" className="border border-foreground px-4 py-2 text-sm font-medium" disabled>
-              {t.subscribeButton || 'Odoberať udalosť'}
-            </button>
           </div>
         </aside>
 

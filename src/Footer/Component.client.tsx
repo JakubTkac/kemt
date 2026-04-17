@@ -209,6 +209,8 @@ export const FooterClient: React.FC<FooterClientProps> = ({
               {privacyPolicyUrl && (
                 <Link
                   href={privacyPolicyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-sm underline hover:no-underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
                 >
                   {privacyPolicyLabel}

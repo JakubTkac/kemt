@@ -34,6 +34,9 @@ import { EventTranslations } from './globals/EventTranslations/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
+import { emailAdapter } from './utilities/email'
+import { NewsletterSubscriptions } from './collections/NewsletterSubscriptions'
+import { EmailTemplates } from './globals/EmailTemplates/config'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -112,6 +115,7 @@ export default buildConfig({
     Subjects,
     Calendars,
     Events,
+    NewsletterSubscriptions,
   ],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [
@@ -126,7 +130,9 @@ export default buildConfig({
     FindMore,
     WebsiteSettings,
     EventTranslations,
+    EmailTemplates,
   ],
+  ...(emailAdapter ? { email: emailAdapter } : {}),
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,

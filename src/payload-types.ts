@@ -81,6 +81,7 @@ export interface Config {
     subjects: Subject;
     calendars: Calendar;
     events: Event;
+    'newsletter-subscriptions': NewsletterSubscription;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -112,6 +113,7 @@ export interface Config {
     subjects: SubjectsSelect<false> | SubjectsSelect<true>;
     calendars: CalendarsSelect<false> | CalendarsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
+    'newsletter-subscriptions': NewsletterSubscriptionsSelect<false> | NewsletterSubscriptionsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -139,6 +141,7 @@ export interface Config {
     'find-more': FindMore;
     'website-settings': WebsiteSetting;
     'event-translations': EventTranslation;
+    'email-templates': EmailTemplate;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
@@ -152,6 +155,7 @@ export interface Config {
     'find-more': FindMoreSelect<false> | FindMoreSelect<true>;
     'website-settings': WebsiteSettingsSelect<false> | WebsiteSettingsSelect<true>;
     'event-translations': EventTranslationsSelect<false> | EventTranslationsSelect<true>;
+    'email-templates': EmailTemplatesSelect<false> | EmailTemplatesSelect<true>;
   };
   locale: 'sk' | 'en';
   widgets: {
@@ -1535,6 +1539,22 @@ export interface Page {
         blockName?: string | null;
         blockType: 'iconBlock';
       }
+    | {
+        /**
+         * Leave empty to use the default heading from UI Translations.
+         */
+        heading?: string | null;
+        /**
+         * Leave empty to use the default description from UI Translations.
+         */
+        description?: string | null;
+        scope: 'article-all' | 'article-category' | 'event';
+        articleCategory?: (number | null) | ArticleCategory;
+        event?: (number | null) | Event;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'newsletter';
+      }
   )[];
   meta?: {
     title?: string | null;
@@ -2847,6 +2867,22 @@ export interface Article {
             blockType: 'timeline';
           }
         | CalendarViewBlock
+        | {
+            /**
+             * Leave empty to use the default heading from UI Translations.
+             */
+            heading?: string | null;
+            /**
+             * Leave empty to use the default description from UI Translations.
+             */
+            description?: string | null;
+            scope: 'article-all' | 'article-category' | 'event';
+            articleCategory?: (number | null) | ArticleCategory;
+            event?: (number | null) | Event;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'newsletter';
+          }
       )[]
     | null;
   meta?: {
@@ -2858,6 +2894,10 @@ export interface Article {
     description?: string | null;
   };
   category: number | ArticleCategory;
+  /**
+   * Show the newsletter subscription form at the bottom of this article page.
+   */
+  showNewsletterSection?: boolean | null;
   publishedAt: string;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
@@ -4329,6 +4369,63 @@ export interface ArticleCategory {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  title: string;
+  calendar: number | Calendar;
+  color?: ('primary' | 'dark' | 'lightGray' | 'red' | 'blue' | 'green' | 'purple' | 'pink' | 'custom') | null;
+  customColor?: string | null;
+  startDate: string;
+  /**
+   * Leave empty for single-day events.
+   */
+  endDate?: string | null;
+  allDay?: boolean | null;
+  startTime?: string | null;
+  endTime?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Link this event to an article.
+   */
+  relatedArticle?: (number | null) | Article;
+  relatedContacts?: (number | Contact)[] | null;
+  relatedSubjects?: (number | Subject)[] | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  publishedAt?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "forms".
  */
 export interface Form {
@@ -4595,60 +4692,40 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "events".
+ * via the `definition` "newsletter-subscriptions".
  */
-export interface Event {
+export interface NewsletterSubscription {
   id: number;
-  title: string;
-  calendar: number | Calendar;
-  color?: ('primary' | 'dark' | 'lightGray' | 'red' | 'blue' | 'green' | 'purple' | 'pink' | 'custom') | null;
-  customColor?: string | null;
-  startDate: string;
   /**
-   * Leave empty for single-day events.
+   * Subscriber email address.
    */
-  endDate?: string | null;
-  allDay?: boolean | null;
-  startTime?: string | null;
-  endTime?: string | null;
-  description?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
+  email: string;
   /**
-   * Link this event to an article.
+   * What this subscriber wants to be notified about.
    */
-  relatedArticle?: (number | null) | Article;
-  relatedContacts?: (number | Contact)[] | null;
-  relatedSubjects?: (number | Subject)[] | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-  };
-  publishedAt?: string | null;
+  scope: 'article-all' | 'article-category' | 'event';
   /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   * Specific event or article category. Not required for "All Articles".
    */
-  generateSlug?: boolean | null;
-  slug: string;
+  target?:
+    | ({
+        relationTo: 'events';
+        value: number | Event;
+      } | null)
+    | ({
+        relationTo: 'article-categories';
+        value: number | ArticleCategory;
+      } | null);
+  locale: 'sk' | 'en';
+  status: 'pending' | 'confirmed' | 'unsubscribed';
+  confirmToken?: string | null;
+  unsubscribeToken?: string | null;
+  confirmedAt?: string | null;
+  unsubscribedAt?: string | null;
+  consentIp?: string | null;
+  consentUserAgent?: string | null;
   updatedAt: string;
   createdAt: string;
-  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4894,6 +4971,10 @@ export interface PayloadLockedDocument {
         value: number | Event;
       } | null)
     | ({
+        relationTo: 'newsletter-subscriptions';
+        value: number | NewsletterSubscription;
+      } | null)
+    | ({
         relationTo: 'redirects';
         value: number | Redirect;
       } | null)
@@ -5005,6 +5086,7 @@ export interface PagesSelect<T extends boolean = true> {
         timeline?: T | TimelineBlockSelect<T>;
         calendarView?: T | CalendarViewBlockSelect<T>;
         iconBlock?: T | IconBlockBlockSelect<T>;
+        newsletter?: T | NewsletterBlockSelect<T>;
       };
   meta?:
     | T
@@ -5747,6 +5829,19 @@ export interface IconBlockBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "NewsletterBlock_select".
+ */
+export interface NewsletterBlockSelect<T extends boolean = true> {
+  heading?: T;
+  description?: T;
+  scope?: T;
+  articleCategory?: T;
+  event?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
@@ -5913,6 +6008,7 @@ export interface ArticlesSelect<T extends boolean = true> {
         imageText?: T | ImageTextBlockSelect<T>;
         timeline?: T | TimelineBlockSelect<T>;
         calendarView?: T | CalendarViewBlockSelect<T>;
+        newsletter?: T | NewsletterBlockSelect<T>;
       };
   meta?:
     | T
@@ -5922,6 +6018,7 @@ export interface ArticlesSelect<T extends boolean = true> {
         description?: T;
       };
   category?: T;
+  showNewsletterSection?: T;
   publishedAt?: T;
   generateSlug?: T;
   slug?: T;
@@ -6152,6 +6249,25 @@ export interface EventsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-subscriptions_select".
+ */
+export interface NewsletterSubscriptionsSelect<T extends boolean = true> {
+  email?: T;
+  scope?: T;
+  target?: T;
+  locale?: T;
+  status?: T;
+  confirmToken?: T;
+  unsubscribeToken?: T;
+  confirmedAt?: T;
+  unsubscribedAt?: T;
+  consentIp?: T;
+  consentUserAgent?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -7146,6 +7262,24 @@ export interface UiTranslation {
   rssFeedForAriaLabel?: string | null;
   statisticsAriaLabel?: string | null;
   contactCategoriesAriaLabel?: string | null;
+  newsletterHeading?: string | null;
+  newsletterDescription?: string | null;
+  newsletterEmailPlaceholder?: string | null;
+  newsletterEmailLabel?: string | null;
+  newsletterSubmit?: string | null;
+  newsletterScopeAll?: string | null;
+  newsletterScopeCategory?: string | null;
+  newsletterConsentLabel?: string | null;
+  newsletterPrivacyLinkLabel?: string | null;
+  newsletterSuccess?: string | null;
+  newsletterError?: string | null;
+  newsletterSubmitting?: string | null;
+  newsletterConfirmedTitle?: string | null;
+  newsletterConfirmedBody?: string | null;
+  newsletterUnsubscribedTitle?: string | null;
+  newsletterUnsubscribedBody?: string | null;
+  newsletterErrorTitle?: string | null;
+  newsletterErrorBody?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -7251,6 +7385,87 @@ export interface EventTranslation {
   listingHeading?: string | null;
   searchPlaceholder?: string | null;
   noResults?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Editable copy for newsletter emails. Supports placeholders: {{title}}, {{url}}, {{unsubscribeUrl}}, {{confirmUrl}}, {{dateRange}}, {{categoryName}}, {{siteName}}.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "email-templates".
+ */
+export interface EmailTemplate {
+  id: number;
+  confirmationSubject: string;
+  confirmationIntro?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  confirmationCta?: string | null;
+  eventPublishedSubject: string;
+  eventPublishedIntro?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  eventPublishedCta?: string | null;
+  articlePublishedSubject: string;
+  articlePublishedIntro?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  articlePublishedCta?: string | null;
+  /**
+   * Short disclaimer / signature shown at the bottom of every email.
+   */
+  footerText?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  unsubscribeLabel?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -7651,6 +7866,24 @@ export interface UiTranslationsSelect<T extends boolean = true> {
   rssFeedForAriaLabel?: T;
   statisticsAriaLabel?: T;
   contactCategoriesAriaLabel?: T;
+  newsletterHeading?: T;
+  newsletterDescription?: T;
+  newsletterEmailPlaceholder?: T;
+  newsletterEmailLabel?: T;
+  newsletterSubmit?: T;
+  newsletterScopeAll?: T;
+  newsletterScopeCategory?: T;
+  newsletterConsentLabel?: T;
+  newsletterPrivacyLinkLabel?: T;
+  newsletterSuccess?: T;
+  newsletterError?: T;
+  newsletterSubmitting?: T;
+  newsletterConfirmedTitle?: T;
+  newsletterConfirmedBody?: T;
+  newsletterUnsubscribedTitle?: T;
+  newsletterUnsubscribedBody?: T;
+  newsletterErrorTitle?: T;
+  newsletterErrorBody?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -7726,6 +7959,26 @@ export interface EventTranslationsSelect<T extends boolean = true> {
   listingHeading?: T;
   searchPlaceholder?: T;
   noResults?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "email-templates_select".
+ */
+export interface EmailTemplatesSelect<T extends boolean = true> {
+  confirmationSubject?: T;
+  confirmationIntro?: T;
+  confirmationCta?: T;
+  eventPublishedSubject?: T;
+  eventPublishedIntro?: T;
+  eventPublishedCta?: T;
+  articlePublishedSubject?: T;
+  articlePublishedIntro?: T;
+  articlePublishedCta?: T;
+  footerText?: T;
+  unsubscribeLabel?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -8627,6 +8880,26 @@ export interface MediaBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'mediaBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "NewsletterBlock".
+ */
+export interface NewsletterBlock {
+  /**
+   * Leave empty to use the default heading from UI Translations.
+   */
+  heading?: string | null;
+  /**
+   * Leave empty to use the default description from UI Translations.
+   */
+  description?: string | null;
+  scope: 'article-all' | 'article-category' | 'event';
+  articleCategory?: (number | null) | ArticleCategory;
+  event?: (number | null) | Event;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'newsletter';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
