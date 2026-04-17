@@ -780,7 +780,21 @@ export const UiTranslations: GlobalConfig = {
               type: 'text',
               localized: true,
               defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Skontrolujte si e-mail — pre dokončenie odberu je potrebné kliknúť na potvrdzovací odkaz.', en: 'Check your email — click the confirmation link to complete your subscription.' })[locale],
-              label: { en: 'Success message', sk: 'Správa o úspechu' },
+              label: { en: 'Success message (new)', sk: 'Správa o úspechu (nová registrácia)' },
+            },
+            {
+              name: 'newsletterResent',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Poslali sme vám nový potvrdzovací e-mail. Skontrolujte si schránku.', en: 'We sent you a new confirmation email. Please check your inbox.' })[locale],
+              label: { en: 'Success message (resent)', sk: 'Správa o úspechu (opätovné odoslanie)' },
+            },
+            {
+              name: 'newsletterAlreadySubscribed',
+              type: 'text',
+              localized: true,
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Tento e-mail je už prihlásený na odber.', en: 'This email is already subscribed.' })[locale],
+              label: { en: 'Already subscribed message', sk: 'Správa už prihlásený' },
             },
             {
               name: 'newsletterError',

@@ -1,5 +1,25 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, FieldHook } from 'payload'
 import { authenticated } from '../../access/authenticated'
+
+/** Builds a deterministic dedup key from (email, scope, locale, targetId). */
+const buildSubscriptionKey = (data: {
+  email?: string | null
+  scope?: string | null
+  locale?: string | null
+  target?: { value?: string | number | null } | null
+}): string => {
+  const email = (data.email || '').trim().toLowerCase()
+  const scope = data.scope || ''
+  const locale = data.locale || ''
+  const targetId =
+    data.target && typeof data.target === 'object' && data.target.value != null
+      ? String(data.target.value)
+      : ''
+  return `${email}|${scope}|${locale}|${targetId}`
+}
+
+const computeKey: FieldHook = ({ data }) =>
+  buildSubscriptionKey((data ?? {}) as Parameters<typeof buildSubscriptionKey>[0])
 
 export const NewsletterSubscriptions: CollectionConfig = {
   slug: 'newsletter-subscriptions',
@@ -121,6 +141,18 @@ export const NewsletterSubscriptions: CollectionConfig = {
       type: 'textarea',
       admin: { readOnly: true, position: 'sidebar' },
     },
+    {
+      name: 'subscriptionKey',
+      type: 'text',
+      unique: true,
+      index: true,
+      admin: { hidden: true },
+      hooks: {
+        beforeValidate: [computeKey],
+      },
+    },
   ],
   timestamps: true,
 }
+
+export { buildSubscriptionKey }

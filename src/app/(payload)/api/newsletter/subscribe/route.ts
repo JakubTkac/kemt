@@ -4,6 +4,7 @@ import configPromise from '@payload-config'
 import { randomUUID } from 'crypto'
 import { getServerSideURL } from '@/utilities/getURL'
 import { sendConfirmationEmail } from '@/utilities/newsletter/sendConfirmation'
+import { buildSubscriptionKey } from '@/collections/NewsletterSubscriptions'
 
 type Scope = 'article-all' | 'article-category' | 'event'
 
@@ -31,6 +32,12 @@ function isEmail(s: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) && s.length <= 254
 }
 
+type State = 'created' | 'resent' | 'already-confirmed' | 'invalid'
+
+function respond(state: State): NextResponse {
+  return NextResponse.json({ ok: true, state }, { status: 200 })
+}
+
 export async function POST(req: Request): Promise<NextResponse> {
   const ip =
     req.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
@@ -38,7 +45,7 @@ export async function POST(req: Request): Promise<NextResponse> {
     'unknown'
 
   if (rateLimited(ip)) {
-    return NextResponse.json({ ok: true }, { status: 200 })
+    return respond('invalid')
   }
 
   let body: {
@@ -51,72 +58,72 @@ export async function POST(req: Request): Promise<NextResponse> {
   try {
     body = await req.json()
   } catch {
-    return NextResponse.json({ ok: true }, { status: 200 })
+    return respond('invalid')
   }
 
   const email = (body.email || '').trim().toLowerCase()
   const scope = body.scope as Scope
   const locale = body.locale === 'en' ? 'en' : 'sk'
 
-  // Validate — but always return ok to avoid email enumeration
   if (!isEmail(email) || !ALLOWED_SCOPES.includes(scope) || !body.consent) {
-    return NextResponse.json({ ok: true }, { status: 200 })
+    return respond('invalid')
   }
 
   const targetCollection = TARGET_COLLECTION[scope]
   if (targetCollection && !body.targetId) {
-    return NextResponse.json({ ok: true }, { status: 200 })
+    return respond('invalid')
   }
+
+  const subscriptionKey = buildSubscriptionKey({
+    email,
+    scope,
+    locale,
+    target: body.targetId ? { value: body.targetId } : null,
+  })
 
   const payload = await getPayload({ config: configPromise })
 
   try {
-    // Check for existing subscription (same email + scope + target)
     const existing = await payload.find({
       collection: 'newsletter-subscriptions',
-      where: {
-        and: [
-          { email: { equals: email } },
-          { scope: { equals: scope } },
-          ...(body.targetId ? [{ 'target.value': { equals: body.targetId } }] : []),
-        ],
-      },
+      where: { subscriptionKey: { equals: subscriptionKey } },
       limit: 1,
       depth: 0,
     })
 
     if (existing.docs.length > 0) {
       const doc = existing.docs[0]
-      // If unsubscribed, reset to pending and resend confirmation
-      if (doc.status === 'unsubscribed' || doc.status === 'pending') {
-        const confirmToken = randomUUID()
-        const unsubscribeToken = doc.unsubscribeToken || randomUUID()
-        const updated = await payload.update({
-          collection: 'newsletter-subscriptions',
-          id: doc.id,
-          data: {
-            status: 'pending',
-            confirmToken,
-            unsubscribeToken,
-            locale,
-            consentIp: ip,
-            consentUserAgent: req.headers.get('user-agent') || '',
-          },
-        })
-        void sendConfirmationEmail(
-          payload,
-          {
-            id: updated.id,
-            email: updated.email!,
-            confirmToken,
-            unsubscribeToken,
-            locale,
-          },
-          getServerSideURL(),
-        )
+
+      if (doc.status === 'confirmed') {
+        return respond('already-confirmed')
       }
-      // Already confirmed → silent success (no re-spam)
-      return NextResponse.json({ ok: true }, { status: 200 })
+
+      // pending or unsubscribed → regenerate confirm token + resend email
+      const confirmToken = randomUUID()
+      const unsubscribeToken = doc.unsubscribeToken || randomUUID()
+      const updated = await payload.update({
+        collection: 'newsletter-subscriptions',
+        id: doc.id,
+        data: {
+          status: 'pending',
+          confirmToken,
+          unsubscribeToken,
+          consentIp: ip,
+          consentUserAgent: req.headers.get('user-agent') || '',
+        },
+      })
+      void sendConfirmationEmail(
+        payload,
+        {
+          id: updated.id,
+          email: updated.email!,
+          confirmToken,
+          unsubscribeToken,
+          locale,
+        },
+        getServerSideURL(),
+      )
+      return respond('resent')
     }
 
     const confirmToken = randomUUID()
@@ -151,9 +158,9 @@ export async function POST(req: Request): Promise<NextResponse> {
       getServerSideURL(),
     )
 
-    return NextResponse.json({ ok: true }, { status: 200 })
+    return respond('created')
   } catch (err) {
     payload.logger.error({ err }, '[newsletter] subscribe failed')
-    return NextResponse.json({ ok: true }, { status: 200 })
+    return respond('invalid')
   }
 }

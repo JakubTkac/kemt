@@ -44,7 +44,14 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
   const [scope, setScope] = useState<NewsletterScope>(initialScope)
   const [email, setEmail] = useState('')
   const [consent, setConsent] = useState(false)
-  const [state, setState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
+  type FormState =
+    | 'idle'
+    | 'submitting'
+    | 'created'
+    | 'resent'
+    | 'already-confirmed'
+    | 'error'
+  const [state, setState] = useState<FormState>('idle')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -63,8 +70,18 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
           consent: true,
         }),
       })
-      setState(res.ok ? 'success' : 'error')
-      if (res.ok) setEmail('')
+      const data = (await res.json().catch(() => ({}))) as { state?: string }
+      if (!res.ok || data.state === 'invalid') {
+        setState('error')
+        return
+      }
+      const s = data.state
+      if (s === 'created' || s === 'resent' || s === 'already-confirmed') {
+        setState(s)
+        setEmail('')
+      } else {
+        setState('error')
+      }
     } catch {
       setState('error')
     }
@@ -94,13 +111,19 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
       ? 'mx-auto max-w-2xl rounded-lg border border-border bg-card p-sp-md md:p-sp-lg'
       : ''
 
-  if (state === 'success') {
+  if (state === 'created' || state === 'resent' || state === 'already-confirmed') {
+    const message =
+      state === 'already-confirmed'
+        ? ui.newsletterAlreadySubscribed || 'Tento e-mail je už prihlásený na odber.'
+        : state === 'resent'
+          ? ui.newsletterResent ||
+            'Poslali sme vám nový potvrdzovací e-mail. Skontrolujte si schránku.'
+          : ui.newsletterSuccess ||
+            'Skontrolujte si e-mail pre potvrdenie odberu.'
     return (
       <section className={wrapperClass} aria-live="polite">
         <div className={innerClass}>
-          <p className="text-block-base text-foreground">
-            {ui.newsletterSuccess || 'Skontrolujte si e-mail pre potvrdenie odberu.'}
-          </p>
+          <p className="text-block-base text-foreground">{message}</p>
         </div>
       </section>
     )

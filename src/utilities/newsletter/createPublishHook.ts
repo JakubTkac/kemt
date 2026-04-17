@@ -22,18 +22,38 @@ export function createPublishNewsletterHook<Doc extends { id: number | string; _
 ): CollectionAfterChangeHook<Doc> {
   return async ({ doc, previousDoc, req, operation }) => {
     try {
-      if (!req.payload.email) return doc
       const isNowPublished = doc._status === 'published'
       const wasPublished = previousDoc?._status === 'published'
+      req.payload.logger.info(
+        {
+          subjectKey,
+          docId: doc.id,
+          operation,
+          isNowPublished,
+          wasPublished,
+          hasEmail: !!req.payload.email,
+        },
+        '[newsletter] afterChange fired',
+      )
       if (!isNowPublished) return doc
       if (operation === 'update' && wasPublished) return doc
+      if (!req.payload.email) {
+        req.payload.logger.warn('[newsletter] SMTP not configured — publish notification skipped')
+        return doc
+      }
 
       // Fire-and-forget
       void dispatchNewsletter(subjectKey, doc, req.payload).catch((err) => {
-        req.payload.logger.error({ err, subjectKey, docId: doc.id }, '[newsletter] dispatch failed')
+        req.payload.logger.error(
+          { err: err?.message || err, subjectKey, docId: doc.id },
+          '[newsletter] dispatch failed',
+        )
       })
     } catch (err) {
-      req.payload.logger.error({ err, subjectKey, docId: doc.id }, '[newsletter] hook error')
+      req.payload.logger.error(
+        { err: (err as Error)?.message || err, subjectKey, docId: doc.id },
+        '[newsletter] hook error',
+      )
     }
     return doc
   }
@@ -60,6 +80,10 @@ async function dispatchNewsletter<Doc extends { id: number | string }>(
     if (!localizedDoc) continue
 
     const subscriptions = await findMatchingSubscriptions<Doc>(payload, config, localizedDoc, locale)
+    payload.logger.info(
+      { subjectKey, locale, docId: doc.id, matched: subscriptions.length },
+      '[newsletter] matched subscribers',
+    )
     if (subscriptions.length === 0) continue
 
     const [templates, settings] = await Promise.all([

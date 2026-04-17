@@ -4724,6 +4724,7 @@ export interface NewsletterSubscription {
   unsubscribedAt?: string | null;
   consentIp?: string | null;
   consentUserAgent?: string | null;
+  subscriptionKey?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -6266,6 +6267,7 @@ export interface NewsletterSubscriptionsSelect<T extends boolean = true> {
   unsubscribedAt?: T;
   consentIp?: T;
   consentUserAgent?: T;
+  subscriptionKey?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -7272,6 +7274,8 @@ export interface UiTranslation {
   newsletterConsentLabel?: string | null;
   newsletterPrivacyLinkLabel?: string | null;
   newsletterSuccess?: string | null;
+  newsletterResent?: string | null;
+  newsletterAlreadySubscribed?: string | null;
   newsletterError?: string | null;
   newsletterSubmitting?: string | null;
   newsletterConfirmedTitle?: string | null;
@@ -7876,6 +7880,8 @@ export interface UiTranslationsSelect<T extends boolean = true> {
   newsletterConsentLabel?: T;
   newsletterPrivacyLinkLabel?: T;
   newsletterSuccess?: T;
+  newsletterResent?: T;
+  newsletterAlreadySubscribed?: T;
   newsletterError?: T;
   newsletterSubmitting?: T;
   newsletterConfirmedTitle?: T;
