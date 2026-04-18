@@ -61,11 +61,11 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
         </div>
 
         {/* Content — right 60% */}
-        <div className="flex h-auto w-full grow flex-col justify-between gap-5 p-4 lg:p-8 bg-white">
-          <div className="flex flex-col gap-2">
-            <h3 className="text-lg font-bold text-foreground line-clamp-2">{article.title}</h3>
+        <div className="flex h-auto w-full grow flex-col justify-between gap-3 bg-white p-3 sm:p-4 lg:gap-4 lg:p-5">
+          <div className="flex flex-col gap-2 min-w-0">
+            <h3 className="text-lg font-bold text-foreground line-clamp-2 break-words">{article.title}</h3>
             {description && (
-              <p className="text-muted-foreground text-sm line-clamp-3">{description}</p>
+              <p className="text-muted-foreground text-sm line-clamp-3 break-words">{description}</p>
             )}
           </div>
           {article.publishedAt && (

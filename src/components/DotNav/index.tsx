@@ -39,12 +39,15 @@ export const DotNav: React.FC<DotNavProps> = ({
   const goToPrefix = t.goToItemAriaLabel || 'Go to item'
 
   return (
-    <nav aria-label={ariaLabel || t.slideNavigationAriaLabel || 'Navigation'} className={`flex flex-wrap items-center ${className}`}>
+    <nav
+      aria-label={ariaLabel || t.slideNavigationAriaLabel || 'Navigation'}
+      className={`flex items-center overflow-x-auto ${className}`}
+    >
       {Array.from({ length: total }, (_, i) => (
         <button
           key={i}
           onClick={() => onSelect(i)}
-          className="relative min-w-[24px] min-h-[24px] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="relative flex min-h-[24px] min-w-[24px] shrink-0 items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           aria-label={`${goToPrefix} ${i + 1}`}
           aria-current={i === active ? 'step' : undefined}
         >

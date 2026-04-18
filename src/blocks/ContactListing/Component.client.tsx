@@ -181,7 +181,7 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
             placeholder={searchPlaceholder}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="flex-1 h-14 bg-secondary px-px-sm text-block-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-14 min-w-0 flex-1 bg-secondary px-px-sm text-block-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <button
             type="submit"

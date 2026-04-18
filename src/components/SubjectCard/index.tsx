@@ -54,11 +54,11 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, className, cr
       className={cn('block group h-full', className)}
     >
       <div className="h-full bg-white p-4 sm:px-6 sm:py-5 hover:shadow-md transition-shadow">
-        {/* Top: name (left) + abbreviation (right) */}
-        <div className="flex items-start justify-between gap-3 mb-3">
-          <h3 className="font-bold text-foreground leading-tight">{subject.name}</h3>
+        {/* Top: name (left) + abbreviation (right) — wraps so abbr drops under name on narrow viewports */}
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+          <h3 className="min-w-0 break-words font-bold text-foreground leading-tight">{subject.name}</h3>
           {subject.abbreviation && (
-            <span className="text-sm text-muted-foreground flex-shrink-0">
+            <span className="break-all text-sm text-muted-foreground">
               {subject.abbreviation}
             </span>
           )}

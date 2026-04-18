@@ -229,7 +229,7 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
       >
         <div className="flex flex-wrap items-end justify-between gap-sp-xl">
           {/* Search */}
-          <form onSubmit={handleSearchSubmit} className="flex flex-1 min-w-[200px] max-w-md">
+          <form onSubmit={handleSearchSubmit} className="flex w-full min-w-0 flex-1 max-w-md">
             <label htmlFor="article-search" className="sr-only">
               {searchPlaceholder}
             </label>
@@ -239,7 +239,7 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
               placeholder={searchPlaceholder}
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              className="flex-1 h-14 bg-secondary px-px-sm text-block-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-14 min-w-0 flex-1 bg-secondary px-px-sm text-block-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <button
               type="submit"
@@ -379,14 +379,14 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
       </div>
 
       {/* Articles list */}
-      <div className={`bg-secondary flex h-fit w-full flex-col gap-sp-md py-py-md transition-opacity ${loading ? 'opacity-50' : ''}`}>
+      <div className={`bg-secondary flex h-fit w-full flex-col gap-sp-sm py-py-xs sm:gap-sp-md sm:py-py-md transition-opacity ${loading ? 'opacity-50' : ''}`}>
         {loading && (
           <div className="flex justify-center py-py">
             <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
           </div>
         )}
         {articles.length > 0 ? (
-          <div className="flex flex-col gap-sp py-py-lg px-px-lg">
+          <div className="flex flex-col gap-sp py-py-xs px-px-xs sm:py-py sm:px-px lg:px-px-lg lg:py-py-lg">
             {articles.map((article) => (
               <ArticleCard key={article.id} article={article} />
             ))}

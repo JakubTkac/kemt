@@ -29,7 +29,8 @@ export const ArticlesPagination: React.FC<ArticlesPaginationProps> = ({
 
   return (
     <nav aria-label={navAriaLabel}>
-      <div className="flex justify-end overflow-x-auto py-6">
+      {/* Scrolls horizontally inside its own container; mobile starts from page 1 (scroll → for more), desktop keeps the right-aligned design when buttons fit. */}
+      <div className="flex justify-start overflow-x-auto py-6 md:justify-end">
         <div className="flex gap-1">
           {pages.map((page) => (
             <button
@@ -38,7 +39,7 @@ export const ArticlesPagination: React.FC<ArticlesPaginationProps> = ({
               onClick={() => goToPage(page)}
               aria-label={`${pageLabel} ${page}`}
               aria-current={page === currentPage ? 'page' : undefined}
-              className={`flex-shrink-0 w-12 h-12 flex items-center justify-center text-base font-medium transition-colors ${
+              className={`flex h-12 w-12 shrink-0 items-center justify-center text-base font-medium transition-colors ${
                 page === currentPage
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-white text-foreground border border-border hover:bg-secondary'

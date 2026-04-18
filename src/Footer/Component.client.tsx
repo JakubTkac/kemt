@@ -112,7 +112,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({
               <ul
                 role="list"
                 aria-label={ui.socialMediaLinksAriaLabel || 'Social media links'}
-                className="flex items-center gap-2"
+                className="flex flex-wrap items-center gap-2"
               >
                 {data.socialLinks.map((social, index) => {
                   const label = PLATFORM_LABELS[social.platform || ''] || 'Social link'

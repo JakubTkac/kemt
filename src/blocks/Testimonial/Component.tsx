@@ -6,28 +6,32 @@ import { User } from 'lucide-react'
 import { getBlockVariant } from '@/utilities/blockStyles'
 import { getCollectionUrl } from '@/utilities/getCollectionUrl'
 
-// All sizes resolved from project tokens: `element-*` (avatars), `size-icon-*` / `size-element-*` (User icon), `text-block-*` (text)
+// Avatar uses `aspect-square w-element-X max-w-[N%]`:
+// - On wide parents the size token caps the width.
+// - On narrow parents the percentage caps it instead, so the avatar shrinks
+//   proportionally with the column and never starves the text panel of space.
+// `aspect-square` keeps the circle round at any width.
 const sizeClasses = {
   xs: {
-    avatar: 'h-element-xs w-element-xs min-w-element-xs md:h-element-sm md:w-element-sm md:min-w-element-sm',
+    avatar: 'aspect-square w-element-sm max-w-[20%]',
     name: 'text-block-sm font-bold md:text-block-base',
     subtitle: 'text-block-xs opacity-80',
     icon: 'size-icon-sm md:size-icon-lg',
   },
   sm: {
-    avatar: 'h-element-sm w-element-sm min-w-element-sm md:h-element md:w-element md:min-w-element',
+    avatar: 'aspect-square w-element max-w-[25%]',
     name: 'text-block-base font-bold md:text-block-lg',
     subtitle: 'text-block-xs opacity-80 md:text-block-sm',
     icon: 'size-icon md:size-element-xs',
   },
   md: {
-    avatar: 'h-element w-element min-w-element md:h-element-lg md:w-element-lg md:min-w-element-lg',
+    avatar: 'aspect-square w-element-lg max-w-[30%]',
     name: 'text-block-base font-bold md:text-block-xl',
     subtitle: 'text-block-xs opacity-80 md:text-block-sm',
     icon: 'size-icon-lg md:size-element-xs',
   },
   lg: {
-    avatar: 'h-element-lg w-element-lg min-w-element-lg md:h-element-xl md:w-element-xl md:min-w-element-xl',
+    avatar: 'aspect-square w-element-xl max-w-[35%]',
     name: 'text-block-lg font-bold md:text-block-2xl',
     subtitle: 'text-block-sm opacity-80 md:text-block-base',
     icon: 'size-element-xs md:size-element-sm',

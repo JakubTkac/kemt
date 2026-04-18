@@ -40,7 +40,7 @@ export function SubjectReferenceCard({
 
   const card = (
     <div className="group flex w-full min-w-0 items-center gap-sp align-middle">
-      <div className="relative w-element-md h-element-md flex-shrink-0 flex items-center justify-center bg-primary/15 text-foreground">
+      <div className="relative flex aspect-square w-element-md max-w-[25%] items-center justify-center bg-primary/15 text-foreground">
         <span className="text-block-sm font-bold leading-tight text-center px-1">{abbr}</span>
         {href && (
           <div className="absolute inset-0 flex items-center justify-center bg-primary opacity-0 group-hover:opacity-90 transition-opacity">

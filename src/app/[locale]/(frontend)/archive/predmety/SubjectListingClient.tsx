@@ -247,7 +247,7 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
             placeholder={t.searchPlaceholder || 'Hľadať...'}
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
-            className="flex-1 h-14 bg-secondary px-4 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-14 min-w-0 flex-1 bg-secondary px-4 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <button
             type="submit"

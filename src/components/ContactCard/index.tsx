@@ -46,18 +46,18 @@ export const ContactCard: React.FC<ContactCardProps> = ({
       )}
     >
       {/* Photo + name/subtitle */}
-      <div className="flex w-full min-w-0 items-center gap-5 align-middle">
-        <div className="relative w-20 h-20 rounded-full overflow-hidden bg-muted flex-shrink-0">
+      <div className="flex w-full min-w-0 items-center gap-4 align-middle sm:gap-5">
+        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-muted min-[400px]:h-16 min-[400px]:w-16 sm:h-20 sm:w-20">
           {photo?.url ? (
             <Image
               src={photo.url}
               alt={fullName}
               fill
               className="object-cover"
-              sizes="80px"
+              sizes="(min-width: 640px) 80px, (min-width: 400px) 64px, 56px"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xl font-semibold">
+            <div className="flex h-full w-full items-center justify-center text-lg font-semibold text-muted-foreground sm:text-xl">
               {contact.firstName?.[0] || ''}
               {contact.lastName?.[0] || ''}
             </div>
@@ -65,9 +65,9 @@ export const ContactCard: React.FC<ContactCardProps> = ({
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="break-words font-bold text-foreground leading-tight">{fullName}</span>
+          <span className="break-words text-base font-bold text-foreground leading-tight sm:text-lg">{fullName}</span>
           {contact.subtitle && (
-            <span className="text-sm text-muted-foreground leading-tight">{contact.subtitle}</span>
+            <span className="break-words text-sm text-muted-foreground leading-tight">{contact.subtitle}</span>
           )}
         </div>
       </div>

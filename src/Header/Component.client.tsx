@@ -130,7 +130,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
         )}
         <nav
           aria-label={ui.mainMenuAriaLabel || 'Main navigation'}
-          className="container mx-auto px-4 flex items-center justify-between"
+          className="container mx-auto px-4 flex items-center justify-between gap-2"
           style={{ height: 'var(--header-height)' }}
         >
           {/* Logo */}
@@ -151,12 +151,14 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
               </div>
             )}
             {mobileLogo?.url && (
-              <div className="md:hidden shrink-0 relative h-10 w-28">
+              // Progressive shrink so logo stays visible even on tiny phones.
+              // < 360px: 24×48, 360–640px: 32×80, sm+: 40×112
+              <div className="md:hidden shrink-0 relative h-6 w-12 min-[360px]:h-8 min-[360px]:w-20 sm:h-10 sm:w-28">
                 <Media
                   resource={mobileLogo}
                   imgClassName="object-contain object-left"
                   fill
-                  size="160px"
+                  size="112px"
                   priority
                 />
               </div>
@@ -167,7 +169,8 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
               </span>
             )}
             {data?.logo?.textShort && (
-              <span className="lg:hidden font-medium text-primary-foreground">
+              // Hide the text label on the smallest screens so the icon logo alone fits with the button row
+              <span className="hidden sm:block lg:hidden font-medium text-primary-foreground">
                 {data.logo.textShort}
               </span>
             )}

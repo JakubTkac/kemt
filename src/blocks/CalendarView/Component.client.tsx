@@ -367,16 +367,24 @@ export const CalendarViewClient: React.FC<Props> = ({
         })}
       </div>
 
-      {/* Inline popup for day events */}
-      {popup && (
-        <div
-          ref={popupRef}
-          className="absolute z-50 bg-surface border border-border rounded-lg shadow-xl p-3 w-72"
-          style={{
-            left: Math.min(popup.cellRef.left - (calendarRef.current?.getBoundingClientRect().left || 0), (calendarRef.current?.offsetWidth || 400) - 288),
-            top: popup.cellRef.bottom - (calendarRef.current?.getBoundingClientRect().top || 0) + 4,
-          }}
-        >
+      {/* Inline popup for day events — width capped to calendar (max 288px); left clamped so it never overflows either side */}
+      {popup && (() => {
+        const calendarWidth = calendarRef.current?.offsetWidth || 400
+        const calendarLeft = calendarRef.current?.getBoundingClientRect().left || 0
+        const popupWidth = Math.min(288, calendarWidth - 8) // 8px breathing room
+        const rawLeft = popup.cellRef.left - calendarLeft
+        const maxLeft = Math.max(0, calendarWidth - popupWidth)
+        const clampedLeft = Math.max(0, Math.min(rawLeft, maxLeft))
+        return (
+          <div
+            ref={popupRef}
+            className="absolute z-50 rounded-lg border border-border bg-surface p-3 shadow-xl"
+            style={{
+              left: clampedLeft,
+              top: popup.cellRef.bottom - (calendarRef.current?.getBoundingClientRect().top || 0) + 4,
+              width: popupWidth,
+            }}
+          >
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-sm font-semibold">
               {popup.date.getDate()}. {t.monthNames[popup.date.getMonth()]} {popup.date.getFullYear()}
@@ -421,7 +429,8 @@ export const CalendarViewClient: React.FC<Props> = ({
             })}
           </div>
         </div>
-      )}
+        )
+      })()}
     </div>
   )
 }
