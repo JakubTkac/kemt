@@ -73,10 +73,10 @@ export const PageLinksInner: React.FC<PageLinksBlockProps & { ariaLabel?: string
             <li key={item.id || label}>
               <Link
                 href={href}
-                className={`group flex items-center justify-between border-l-[length:var(--bar)] ${v.accent} ${bgOnly || 'bg-surface'} ${s.padding} ${v.text} no-underline transition-opacity hover:opacity-85 ${style === 'outline' ? 'border-y border-r border-secondary' : style === 'outlinePrimary' ? 'border-y border-r border-primary' : ''}`}
+                className={`group flex items-center justify-between gap-2 border-l-[length:var(--bar)] ${v.accent} ${bgOnly || 'bg-surface'} ${s.padding} ${v.text} no-underline transition-opacity hover:opacity-85 ${style === 'outline' ? 'border-y border-r border-secondary' : style === 'outlinePrimary' ? 'border-y border-r border-primary' : ''}`}
                 {...newTabProps}
               >
-                <span className={s.text}>{label}</span>
+                <span className={`${s.text} min-w-0 flex-1 break-words`}>{label}</span>
                 <Icon
                   name={icon || 'link'}
                   className={`${s.icon} shrink-0 transition-transform duration-500 group-hover:translate-x-1.5`}

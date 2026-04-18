@@ -39,7 +39,7 @@ export const DotNav: React.FC<DotNavProps> = ({
   const goToPrefix = t.goToItemAriaLabel || 'Go to item'
 
   return (
-    <nav aria-label={ariaLabel || t.slideNavigationAriaLabel || 'Navigation'} className={`flex items-center ${className}`}>
+    <nav aria-label={ariaLabel || t.slideNavigationAriaLabel || 'Navigation'} className={`flex flex-wrap items-center ${className}`}>
       {Array.from({ length: total }, (_, i) => (
         <button
           key={i}

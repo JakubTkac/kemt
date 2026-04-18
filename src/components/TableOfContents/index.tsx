@@ -88,7 +88,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ blocks, ariaLa
               {index + 1}
             </span>
             <span
-              className={`flex flex-1 items-center px-5 py-3 transition-colors ${
+              className={`flex min-w-0 flex-1 items-center break-words px-5 py-3 transition-colors ${
                 isActive ? 'bg-border' : 'bg-secondary group-hover:bg-border'
               }`}
             >

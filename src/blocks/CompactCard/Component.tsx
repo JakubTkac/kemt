@@ -89,12 +89,12 @@ export const CompactCardBlockComponent: React.FC<CompactCardBlock & { locale?: s
             />
           </div>
         ))}
-      <div className="flex flex-col justify-center gap-1 md:gap-3">
-        <h3 className={`${s.title} text-foreground transition-colors duration-200 group-hover:text-primary`}>
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 md:gap-3">
+        <h3 className={`${s.title} break-words text-foreground transition-colors duration-200 group-hover:text-primary`}>
           {title}
         </h3>
         {description && (
-          <p className={`${s.desc} font-normal text-foreground`}>{description}</p>
+          <p className={`${s.desc} break-words font-normal text-foreground`}>{description}</p>
         )}
       </div>
     </div>

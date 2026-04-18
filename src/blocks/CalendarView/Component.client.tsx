@@ -217,20 +217,20 @@ export const CalendarViewClient: React.FC<Props> = ({
         </button>
       )}
 
-      {/* Month header */}
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-2xl font-bold">
+      {/* Month header — wraps on narrow viewports so the title and controls stack instead of overflowing */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="min-w-0 text-xl font-bold sm:text-2xl">
           {t.monthNames[month]} {year}
         </h2>
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={goToday} className="rounded bg-dark px-4 py-2 text-sm font-medium text-white hover:bg-dark-deep transition-colors">
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={goToday} className="rounded bg-dark px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-dark-deep sm:px-4 sm:py-2">
             {t.today}
           </button>
           <div className="flex rounded bg-dark">
-            <button type="button" onClick={goPrev} className="flex h-9 w-9 items-center justify-center text-white hover:bg-dark-deep transition-colors rounded-l" aria-label={ui.previousMonthAriaLabel || 'Previous month'}>
+            <button type="button" onClick={goPrev} className="flex h-9 w-9 items-center justify-center rounded-l text-white transition-colors hover:bg-dark-deep" aria-label={ui.previousMonthAriaLabel || 'Previous month'}>
               <ChevronLeft className="w-5 h-5" aria-hidden="true" />
             </button>
-            <button type="button" onClick={goNext} className="flex h-9 w-9 items-center justify-center text-white hover:bg-dark-deep transition-colors rounded-r" aria-label={ui.nextMonthAriaLabel || 'Next month'}>
+            <button type="button" onClick={goNext} className="flex h-9 w-9 items-center justify-center rounded-r text-white transition-colors hover:bg-dark-deep" aria-label={ui.nextMonthAriaLabel || 'Next month'}>
               <ChevronRight className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>

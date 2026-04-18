@@ -78,10 +78,10 @@ export const TestimonialBlockComponent: React.FC<TestimonialBlock> = ({ items, s
                   <User className={`${s.icon} ${v.iconColor}`} />
                 )}
               </div>
-              <div className="flex min-w-0 flex-col gap-1">
-                <h3 className={`${s.name} ${v.title}`}>{displayName}</h3>
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <h3 className={`${s.name} break-words ${v.title}`}>{displayName}</h3>
                 {displaySubtitle && (
-                  <p className={s.subtitle}>{displaySubtitle}</p>
+                  <p className={`${s.subtitle} break-words`}>{displaySubtitle}</p>
                 )}
               </div>
             </>

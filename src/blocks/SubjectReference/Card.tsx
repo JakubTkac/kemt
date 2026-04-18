@@ -56,9 +56,9 @@ export function SubjectReferenceCard({
           </div>
         )}
       </div>
-      <div className="flex min-w-0 flex-col gap-1">
-        <span className="text-block-base font-bold text-foreground leading-tight">{subject.name}</span>
-        {meta && <span className="text-block-sm text-muted-foreground">{meta}</span>}
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="break-words text-block-base font-bold text-foreground leading-tight">{subject.name}</span>
+        {meta && <span className="break-words text-block-sm text-muted-foreground">{meta}</span>}
       </div>
     </div>
   )

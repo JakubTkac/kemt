@@ -64,8 +64,8 @@ export const ContactCard: React.FC<ContactCardProps> = ({
           )}
         </div>
 
-        <div className="flex flex-col gap-1 min-w-0">
-          <span className="font-bold text-foreground leading-tight">{fullName}</span>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="break-words font-bold text-foreground leading-tight">{fullName}</span>
           {contact.subtitle && (
             <span className="text-sm text-muted-foreground leading-tight">{contact.subtitle}</span>
           )}
