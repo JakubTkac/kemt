@@ -9,12 +9,10 @@ interface HeaderProps {
 }
 
 export async function Header({ locale }: HeaderProps) {
-  const headerData = (await getCachedGlobal('header', 1, locale)()) as HeaderType
-  const navigationData = (await getCachedGlobal(
-    'main-navigation',
-    1,
-    locale,
-  )()) as MainNavigation
+  const [headerData, navigationData] = await Promise.all([
+    getCachedGlobal('header', 1, locale)() as Promise<HeaderType>,
+    getCachedGlobal('main-navigation', 1, locale)() as Promise<MainNavigation>,
+  ])
 
   return <HeaderClient data={headerData} navigation={navigationData} locale={locale} />
 }
