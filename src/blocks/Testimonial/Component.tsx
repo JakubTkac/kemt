@@ -5,6 +5,7 @@ import type { TestimonialBlock, Media, Contact } from '@/payload-types'
 import { User } from 'lucide-react'
 import { getBlockVariant } from '@/utilities/blockStyles'
 import { getCollectionUrl } from '@/utilities/getCollectionUrl'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 // Avatar uses `aspect-square w-element-X max-w-[N%]`:
 // - On wide parents the size token caps the width.
@@ -71,7 +72,7 @@ export const TestimonialBlockComponent: React.FC<TestimonialBlock> = ({ items, s
               <div className={`relative flex items-center justify-center overflow-hidden rounded-full ${s.avatar} ${v.iconCircle}`}>
                 {avatarMedia?.url ? (
                   <NextImage
-                    src={avatarMedia.url}
+                    src={getMediaUrl(avatarMedia.url, avatarMedia.updatedAt)}
                     alt={avatarMedia.alt || displayName}
                     width={200}
                     height={200}

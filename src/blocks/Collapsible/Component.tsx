@@ -6,6 +6,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react'
 import type { CollapsibleBlock, Media } from '@/payload-types'
 import RichText from '@/components/RichText'
 import { getBlockVariant } from '@/utilities/blockStyles'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { toSlug } from '@/utilities/toSlug'
 
 type Props = CollapsibleBlock & { className?: string }
@@ -58,7 +59,7 @@ export const CollapsibleBlockComponent: React.FC<Props> = ({
           {media?.url && (
             <span className="shrink-0 w-8 h-8 relative">
               <NextImage
-                src={media.url}
+                src={getMediaUrl(media.url, media.updatedAt)}
                 alt={media.alt || title}
                 width={32}
                 height={32}

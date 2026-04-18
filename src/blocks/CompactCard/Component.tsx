@@ -3,6 +3,7 @@ import NextImage from 'next/image'
 import Link from 'next/link'
 import type { CompactCardBlock, Media } from '@/payload-types'
 import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 // `sizes` string mirrors the rendered px width per breakpoint so Next.js picks a properly scaled srcset variant
 const compactSizes: Record<string, { img: string; title: string; desc: string; sizes: string }> = {
@@ -70,7 +71,7 @@ export const CompactCardBlockComponent: React.FC<CompactCardBlock & { locale?: s
         (isOriginal ? (
           // Natural size — image height dictates row height (capped to a sensible max so the row stays compact)
           <NextImage
-            src={media.url}
+            src={getMediaUrl(media.url, media.updatedAt)}
             alt={media.alt || title}
             width={media.width || 200}
             height={media.height || 200}
@@ -80,7 +81,7 @@ export const CompactCardBlockComponent: React.FC<CompactCardBlock & { locale?: s
         ) : (
           <div className={`relative ${s.img} shrink-0 overflow-hidden`}>
             <NextImage
-              src={media.url}
+              src={getMediaUrl(media.url, media.updatedAt)}
               alt={media.alt || title}
               fill
               className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"

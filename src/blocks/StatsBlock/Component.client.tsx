@@ -3,7 +3,7 @@
 import React, { useState, useCallback } from 'react'
 import Image from 'next/image'
 import type { StatsBlock as StatsBlockType, Media } from '@/payload-types'
-import { getMediaAlt } from '@/utilities/getMediaUrl'
+import { getMediaAlt, getMediaUrl } from '@/utilities/getMediaUrl'
 import { Icon } from '@/components/Icon'
 import * as Separator from '@radix-ui/react-separator'
 import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
@@ -48,7 +48,7 @@ function StatItem({
           <Icon name={iconName} className={`h-6 w-6 ${circle.icon}`} />
         ) : iconImage?.url ? (
           <Image
-            src={iconImage.url}
+            src={getMediaUrl(iconImage.url, iconImage.updatedAt)}
             alt={getMediaAlt(iconImage)}
             width={28}
             height={28}

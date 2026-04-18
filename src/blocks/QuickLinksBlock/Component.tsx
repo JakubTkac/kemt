@@ -7,6 +7,7 @@ import type { QuickLinksBlock as QuickLinksBlockType, Media } from '@/payload-ty
 import { ArrowRight } from 'lucide-react'
 import { getBlockVariant } from '@/utilities/blockStyles'
 import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 // Image variant: fixed-height wrappers (image cropped via object-cover); heights from `element-*` tokens
 const imageSizeClasses: Record<string, string> = {
@@ -100,7 +101,7 @@ export const QuickLinksBlock: React.FC<QuickLinksBlockType & { locale?: string }
     >
       {media?.url ? (
         <Image
-          src={media.url}
+          src={getMediaUrl(media.url, media.updatedAt)}
           alt={media.alt || title || ''}
           width={w}
           height={h}

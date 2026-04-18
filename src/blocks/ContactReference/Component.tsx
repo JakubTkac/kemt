@@ -2,6 +2,7 @@ import React from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import type { Contact, Media } from '@/payload-types'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 const contactsPath: Record<string, string> = {
   sk: 'kontakty',
@@ -29,7 +30,7 @@ export function ContactReferenceCard({
       <div className="relative w-element-lg h-element-lg flex-shrink-0 rounded-full overflow-hidden bg-muted">
         {photo?.url ? (
           <Image
-            src={photo.url}
+            src={getMediaUrl(photo.url, photo.updatedAt)}
             alt={fullName}
             fill
             className="object-cover"

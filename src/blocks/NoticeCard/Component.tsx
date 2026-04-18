@@ -3,7 +3,7 @@ import NextImage from 'next/image'
 import Link from 'next/link'
 import type { NoticeCardBlock, Media } from '@/payload-types'
 import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
-import { getMediaAlt } from '@/utilities/getMediaUrl'
+import { getMediaAlt, getMediaUrl } from '@/utilities/getMediaUrl'
 import RichText from '@/components/RichText'
 import { Icon } from '@/components/Icon'
 import { getBlockVariant } from '@/utilities/blockStyles'
@@ -58,7 +58,7 @@ export const NoticeCardBlockComponent: React.FC<NoticeCardBlock & { locale?: str
                   {imageMedia?.url ? (
                     <div className="relative h-element w-element shrink-0 overflow-hidden rounded-full">
                       <NextImage
-                        src={imageMedia.url}
+                        src={getMediaUrl(imageMedia.url, imageMedia.updatedAt)}
                         alt={getMediaAlt(imageMedia)}
                         fill
                         className="object-cover"

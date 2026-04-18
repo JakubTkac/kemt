@@ -3,7 +3,7 @@ import NextImage from 'next/image'
 import Link from 'next/link'
 import type { FeatureCardBlock, Media } from '@/payload-types'
 import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
-import { getMediaAlt } from '@/utilities/getMediaUrl'
+import { getMediaAlt, getMediaUrl } from '@/utilities/getMediaUrl'
 import RichText from '@/components/RichText'
 import { getBlockVariant } from '@/utilities/blockStyles'
 
@@ -52,7 +52,7 @@ export const FeatureCardBlockComponent: React.FC<FeatureCardBlock & { locale?: s
       className={`relative h-auto w-full overflow-hidden ${s.minH} md:w-2/5 ${isRight ? 'md:order-last' : ''}`}
     >
       <NextImage
-        src={media.url}
+        src={getMediaUrl(media.url, media.updatedAt)}
         alt={getMediaAlt(media)}
         fill
         className="object-cover"

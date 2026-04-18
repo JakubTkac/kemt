@@ -1,23 +1,27 @@
 'use client'
 
 import { cn } from '@/utilities/ui'
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 import type { Props as MediaProps } from '../types'
 
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 export const VideoMedia: React.FC<MediaProps> = (props) => {
-  const { onClick, resource, videoClassName, videoPlayer } = props
+  const { onClick, resource, style, videoClassName, videoPlayer } = props
 
   const videoRef = useRef<HTMLVideoElement>(null)
+  const [showFallback, setShowFallback] = useState(false)
 
   useEffect(() => {
-    const { current: video } = videoRef
-    if (video) {
-      video.addEventListener('suspend', () => {
-        // setShowFallback(true);
-      })
+    const video = videoRef.current
+    if (!video) return
+    const handleSuspend = () => {
+      setShowFallback(true)
+    }
+    video.addEventListener('suspend', handleSuspend)
+    return () => {
+      video.removeEventListener('suspend', handleSuspend)
     }
   }, [])
 
@@ -25,15 +29,17 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
     const { filename } = resource
     const src = getMediaUrl(`/media/${filename}`)
 
-    if (videoPlayer) {
+    if (videoPlayer || showFallback) {
       return (
         <video
-          className={cn('w-full rounded', videoClassName)}
+          className={cn('block w-full rounded', videoClassName)}
           controls
           preload="metadata"
+          src={src}
           onClick={onClick}
           playsInline
           ref={videoRef}
+          style={style}
         >
           <source src={src} />
           <track kind="captions" srcLang="sk" label="Slovenčina" default />
@@ -43,14 +49,14 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
 
     return (
       <video
-        autoPlay
-        className={cn(videoClassName)}
-        controls={false}
-        loop
-        muted
+        className={cn('block', videoClassName)}
+        controls
+        src={src}
         onClick={onClick}
         playsInline
+        preload="metadata"
         ref={videoRef}
+        style={style}
       >
         <source src={src} />
         <track kind="captions" default />

@@ -5,6 +5,7 @@ import type { LinkCardBlock, Media } from '@/payload-types'
 import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
 import { Icon } from '@/components/Icon'
 import { getBlockVariant } from '@/utilities/blockStyles'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 // Icon variant: main panel + icon panel (slightly darker/contrasting)
 const iconPanelStyles: Record<string, { bg: string; icon: string }> = {
@@ -72,7 +73,7 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
         </div>
         <div className="relative w-1/5 shrink-0">
           <NextImage
-            src={imageMedia.url!}
+            src={getMediaUrl(imageMedia.url, imageMedia.updatedAt)}
             alt={imageMedia.alt || title || ''}
             fill
             className="object-cover"
