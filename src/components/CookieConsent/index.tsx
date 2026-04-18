@@ -118,72 +118,67 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
 
   return (
     <div
-      className="fixed bottom-0 left-1/2 -translate-x-1/2 z-[9999] w-full max-w-[1017px] mb-4 px-4"
+      className="fixed bottom-0 left-1/2 -translate-x-1/2 z-[9999] w-full max-w-[1017px] mb-2 sm:mb-4 px-2 sm:px-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
     >
-      <div className="bg-foreground text-background px-6 py-6 sm:px-8 lg:px-14 xl:px-20 shadow-2xl">
+      <div className="bg-foreground text-background px-4 py-4 sm:px-8 sm:py-6 lg:px-14 xl:px-20 shadow-2xl">
         <h2 id={titleId} className="sr-only">
           {t.cookieTitle || 'Cookie consent'}
         </h2>
-        {/* Description */}
-        <p id={descriptionId} className="text-[16px] leading-[24px] text-background mb-4 text-left">
+        <p id={descriptionId} className="text-[13px] leading-[18px] sm:text-[16px] sm:leading-[24px] text-background mb-3 sm:mb-4 text-left">
           {t.cookieDescription ||
             'Používame cookies, ktoré pomáhajú webovej stránke fungovať, a tiež na sledovanie, ako s ňou interagujete. Cookies použijeme iba v prípade, že s tým súhlasíte kliknutím na "Prijať všetky cookies". Môžete si tiež nastaviť individuálne preferencie cookies.'}
         </p>
 
-        {/* Preferences panel — 2 columns */}
         {showPreferences && (
-          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4 mx-0 p-0 list-none">
-            {/* Essential — always on */}
-            <li className="flex items-start gap-3 cursor-default">
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 my-3 sm:my-4 mx-0 p-0 list-none">
+            <li className="flex items-start gap-2 sm:gap-3 cursor-default">
               <CheckIcon />
               <div>
-                <span className="font-semibold text-[14px] block text-background">
+                <span className="font-semibold text-[12px] sm:text-[14px] block text-background">
                   {t.cookieEssentialTitle || 'Nevyhnutné'}
                 </span>
-                <span className="text-[14px] font-extralight leading-snug text-background block mt-1">
+                <span className="text-[12px] sm:text-[14px] font-extralight leading-snug text-background block mt-0.5 sm:mt-1">
                   {t.cookieEssentialDescription}
                 </span>
               </div>
             </li>
 
-            {/* Analytics */}
             <li>
               <button
                 type="button"
-                className="flex w-full items-start gap-3 rounded text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="flex w-full items-start gap-2 sm:gap-3 rounded text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 onClick={() => setPrefs((p) => ({ ...p, analytics: !p.analytics }))}
                 aria-pressed={prefs.analytics}
               >
                 {prefs.analytics ? <CheckIcon /> : <EmptyCheck />}
                 <div>
-                  <span className="font-semibold text-[14px] block text-background">
+                  <span className="font-semibold text-[12px] sm:text-[14px] block text-background">
                     {t.cookieAnalyticsTitle || 'Analytické'}
                   </span>
-                  <span className="text-[14px] font-extralight leading-snug text-background block mt-1">
+                  <span className="text-[12px] sm:text-[14px] font-extralight leading-snug text-background block mt-0.5 sm:mt-1">
                     {t.cookieAnalyticsDescription}
                   </span>
                 </div>
               </button>
             </li>
 
-            {/* Marketing */}
             <li>
               <button
                 type="button"
-                className="flex w-full items-start gap-3 rounded text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="flex w-full items-start gap-2 sm:gap-3 rounded text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 onClick={() => setPrefs((p) => ({ ...p, marketing: !p.marketing }))}
                 aria-pressed={prefs.marketing}
               >
                 {prefs.marketing ? <CheckIcon /> : <EmptyCheck />}
                 <div>
-                  <span className="font-semibold text-[14px] block text-background">
+                  <span className="font-semibold text-[12px] sm:text-[14px] block text-background">
                     {t.cookieMarketingTitle || 'Marketingové'}
                   </span>
-                  <span className="text-[14px] font-extralight leading-snug text-background block mt-1">
+                  <span className="text-[12px] sm:text-[14px] font-extralight leading-snug text-background block mt-0.5 sm:mt-1">
                     {t.cookieMarketingDescription}
                   </span>
                 </div>
@@ -192,30 +187,29 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
           </ul>
         )}
 
-        {/* Actions */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={showPreferences ? handleSave : () => setShowPreferences(true)}
-            className="text-[16px] underline underline-offset-2 text-background hover:text-primary transition-colors"
+            className="text-[13px] sm:text-[16px] underline underline-offset-2 text-background hover:text-primary transition-colors"
           >
             {showPreferences
               ? (t.cookieSave || 'Uložiť nastavenia cookies')
               : (t.cookiePreferences || 'Nastavenia cookies')}
           </button>
 
-          <div className="ml-auto flex items-center gap-2.5">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
             <button
               type="button"
               onClick={handleDecline}
-              className="px-5 py-3 text-[16px] font-medium bg-primary text-primary-foreground hover:bg-primary/80 transition-colors"
+              className="px-3 py-2 sm:px-5 sm:py-3 text-[13px] sm:text-[16px] font-medium bg-primary text-primary-foreground hover:bg-primary/80 transition-colors"
             >
               {t.cookieDecline || 'Odmietnuť'}
             </button>
             <button
               type="button"
               onClick={handleAcceptAll}
-              className="px-5 py-3 text-[16px] font-medium bg-primary text-primary-foreground hover:bg-primary/80 transition-colors"
+              className="px-3 py-2 sm:px-5 sm:py-3 text-[13px] sm:text-[16px] font-medium bg-primary text-primary-foreground hover:bg-primary/80 transition-colors"
             >
               {t.cookieAcceptAll || 'Prijať všetky cookies'}
             </button>

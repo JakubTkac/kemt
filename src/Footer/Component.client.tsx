@@ -172,16 +172,16 @@ export const FooterClient: React.FC<FooterClientProps> = ({
                         aria-labelledby={headingId}
                         className="footer-column min-w-0"
                       >
+                        {column.title && (
+                          <h3
+                            id={headingId}
+                            className="mb-4 text-xs font-bold uppercase tracking-wider"
+                          >
+                            {column.title}
+                          </h3>
+                        )}
                         {column.type === 'links' && (
                           <>
-                            {column.title && (
-                              <h3
-                                id={headingId}
-                                className="text-xs font-bold uppercase tracking-wider mb-4"
-                              >
-                                {column.title}
-                              </h3>
-                            )}
                             {column.links && (
                               <NavigationMenu.List className="list-none space-y-2">
                                 {column.links.map((row, linkIndex) => {

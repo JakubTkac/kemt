@@ -1,4 +1,4 @@
-import React, { Fragment, Suspense } from 'react'
+import React, { Fragment } from 'react'
 import dynamic from 'next/dynamic'
 import { BlockLoading } from '@/components/loading'
 
@@ -209,15 +209,13 @@ export const RenderBlocks: React.FC<{
 
               return (
                 <div className={isFullBleed ? '' : 'my-16'} key={index}>
-                  <Suspense fallback={<BlockLoading blockType={blockType} />}>
-                    {isContained ? (
-                      <div className="container mx-auto px-px-sm">
-                        <BlockComponent {...blockProps} />
-                      </div>
-                    ) : (
+                  {isContained ? (
+                    <div className="container mx-auto px-px-sm">
                       <BlockComponent {...blockProps} />
-                    )}
-                  </Suspense>
+                    </div>
+                  ) : (
+                    <BlockComponent {...blockProps} />
+                  )}
                 </div>
               )
             }
