@@ -114,7 +114,9 @@ export default async function Page({ params: paramsPromise }: Args) {
 
       {hasSidebar ? (
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8 lg:gap-12">
+          {/* Sidebar fluidly scales between 160px and 280px (25vw target) so it doesn't dominate
+              narrow lg viewports (1024px) but still gets full width on wide screens. */}
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[clamp(160px,25vw,280px)_1fr] lg:gap-12">
             <aside className="lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:self-start py-6">
               {showTableOfContents && <TableOfContents blocks={layout} ariaLabel={tocAriaLabel} />}
               {showSideNav && (

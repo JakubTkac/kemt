@@ -203,7 +203,8 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
         </ul>
       </nav>
 
-      <div className="grid grid-cols-1 sm:grid-cols-[280px_1fr] gap-sp-lg lg:gap-sp-xl mt-sp-md sm:mt-sp-xl">
+      {/* Sidebar fluidly scales between 140px and 280px so it doesn't eat half the row at narrow sm viewports (640px). */}
+      <div className="grid grid-cols-1 gap-sp-lg sm:grid-cols-[clamp(140px,22vw,280px)_1fr] mt-sp-md sm:mt-sp-xl lg:gap-sp-xl">
         {/* Desktop sidebar */}
         <aside className="hidden sm:block">
           <nav aria-label={ui.contactCategoriesAriaLabel || 'Contact categories'}>
