@@ -101,8 +101,15 @@ export function getModeStyles(opts: {
 
   if (mode === 'fixed' && width && height) {
     const objectFit = fit === 'contain' ? 'contain' : 'cover'
+    // `max-width` (not `width`) + `aspect-ratio` lets the wrapper shrink below the
+    // configured size on narrow viewports without overflowing the column. Aspect
+    // ratio holds the proportions, so height tracks the actual rendered width.
     return {
-      wrapperStyle: { width: `${width}px`, height: `${height}px` },
+      wrapperStyle: {
+        width: '100%',
+        maxWidth: `${width}px`,
+        aspectRatio: `${width} / ${height}`,
+      },
       wrapperClassName: 'relative overflow-hidden',
       imgStyle: {
         objectFit,
