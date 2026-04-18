@@ -119,7 +119,7 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
 
   return (
     <div
-      className="fixed bottom-0 left-1/2 -translate-x-1/2 z-[9999] w-full max-w-[1017px] mb-4 px-4"
+      className="fixed inset-x-0 bottom-4 z-[9999] mx-auto w-[calc(100%-2rem)] max-w-md px-0 sm:max-w-[1017px] sm:px-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -130,7 +130,10 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
           {t.cookieTitle || 'Cookie consent'}
         </h2>
         {/* Description */}
-        <p id={descriptionId} className="text-[16px] leading-[24px] text-background mb-4 text-left">
+        <p
+          id={descriptionId}
+          className="mb-4 text-left text-sm leading-6 text-background sm:text-[16px] sm:leading-[24px]"
+        >
           {t.cookieDescription ||
             'Používame cookies, ktoré pomáhajú webovej stránke fungovať, a tiež na sledovanie, ako s ňou interagujete. Cookies použijeme iba v prípade, že s tým súhlasíte kliknutím na "Prijať všetky cookies". Môžete si tiež nastaviť individuálne preferencie cookies.'}
         </p>
@@ -194,29 +197,29 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
         )}
 
         {/* Actions */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <button
             type="button"
             onClick={showPreferences ? handleSave : () => setShowPreferences(true)}
-            className="text-[16px] underline underline-offset-2 text-background hover:text-primary transition-colors"
+            className="text-left text-sm underline underline-offset-2 text-background transition-colors hover:text-primary sm:text-[16px]"
           >
             {showPreferences
               ? (t.cookieSave || 'Uložiť nastavenia cookies')
               : (t.cookiePreferences || 'Nastavenia cookies')}
           </button>
 
-          <div className="ml-auto flex items-center gap-2.5">
+          <div className="flex w-full flex-col gap-2.5 sm:ml-auto sm:w-auto sm:flex-row sm:items-center">
             <button
               type="button"
               onClick={handleDecline}
-              className="px-5 py-3 text-[16px] font-medium bg-primary text-primary-foreground hover:bg-primary/80 transition-colors"
+              className="w-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80 sm:w-auto sm:text-[16px]"
             >
               {t.cookieDecline || 'Odmietnuť'}
             </button>
             <button
               type="button"
               onClick={handleAcceptAll}
-              className="px-5 py-3 text-[16px] font-medium bg-primary text-primary-foreground hover:bg-primary/80 transition-colors"
+              className="w-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80 sm:w-auto sm:text-[16px]"
             >
               {t.cookieAcceptAll || 'Prijať všetky cookies'}
             </button>
