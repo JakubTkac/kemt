@@ -16,9 +16,11 @@ interface FooterProps {
 export type FooterColumnsContent = Array<Array<Array<React.ReactNode | null>> | null>
 
 export async function Footer({ locale = 'sk' }: FooterProps) {
-  const footerData = (await getCachedGlobal('footer', 2, locale)()) as FooterType
-  const uiT = (await getCachedGlobal('ui-translations', 0, locale)()) as UiTranslation
-  const ws = (await getCachedGlobal('website-settings', 0, locale)()) as WebsiteSetting
+  const [footerData, uiT, ws] = await Promise.all([
+    getCachedGlobal('footer', 2, locale)() as Promise<FooterType>,
+    getCachedGlobal('ui-translations', 0, locale)() as Promise<UiTranslation>,
+    getCachedGlobal('website-settings', 0, locale)() as Promise<WebsiteSetting>,
+  ])
 
   // Pre-render every text cell's rich content on the server so the client
   // component never has to import the richtext renderer (which would pull

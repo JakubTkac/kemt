@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import type { Viewport } from 'next'
 
 import { cn } from '@/utilities/ui'
 import { Onest } from 'next/font/google'
@@ -20,14 +21,12 @@ import { Providers } from '@/providers'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
 import { type Locale, defaultLocale, locales } from '@/i18n/config'
-import { CookieConsent } from '@/components/CookieConsent'
-import { LocaleFallbackToast } from '@/components/LocaleFallbackToast'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import type { UiTranslation, WebsiteSetting } from '@/payload-types'
-import { GoogleAnalytics } from '@/components/GoogleAnalytics'
 
 import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
+import { ClientEnhancements } from './ClientEnhancements'
 
 interface LayoutProps {
   children: React.ReactNode
@@ -39,21 +38,31 @@ export default async function RootLayout({ children, params }: LayoutProps) {
   const { locale } = await params
   const currentLocale = locale || defaultLocale
 
-  const uiT = (await getCachedGlobal('ui-translations', 0, currentLocale))() as Promise<UiTranslation>
-  const t = await uiT
-
-  const wsPromise = (await getCachedGlobal('website-settings', 0, currentLocale))() as Promise<WebsiteSetting>
-  const websiteSettings = await wsPromise
-  const gaId = websiteSettings?.googleAnalyticsId
+  const currentUiPromise = getCachedGlobal(
+    'ui-translations',
+    0,
+    currentLocale,
+  )() as Promise<UiTranslation>
+  const websiteSettingsPromise = getCachedGlobal(
+    'website-settings',
+    0,
+    currentLocale,
+  )() as Promise<WebsiteSetting>
 
   // Fetch UI translations in every locale so the fallback toast can render its
   // message in the locale the user originally requested (not the page's locale).
-  const allUiTranslations = await Promise.all(
+  const allUiTranslationsPromise = Promise.all(
     locales.map(async (loc) => {
-      const ui = (await getCachedGlobal('ui-translations', 0, loc))() as Promise<UiTranslation>
+      const ui = getCachedGlobal('ui-translations', 0, loc)() as Promise<UiTranslation>
       return [loc, await ui] as const
     }),
   )
+  const [t, websiteSettings, allUiTranslations] = await Promise.all([
+    currentUiPromise,
+    websiteSettingsPromise,
+    allUiTranslationsPromise,
+  ])
+  const gaId = websiteSettings?.googleAnalyticsId
   const fallbackMessages = Object.fromEntries(
     allUiTranslations.map(([loc, ui]) => [
       loc,
@@ -64,7 +73,10 @@ export default async function RootLayout({ children, params }: LayoutProps) {
     ]),
   ) as Record<Locale, string>
   const fallbackCloseLabels = Object.fromEntries(
-    allUiTranslations.map(([loc, ui]) => [loc, ui.closeAriaLabel || (loc === 'sk' ? 'Zavrieť' : 'Close')]),
+    allUiTranslations.map(([loc, ui]) => [
+      loc,
+      ui.closeAriaLabel || (loc === 'sk' ? 'Zavrieť' : 'Close'),
+    ]),
   ) as Record<Locale, string>
 
   return (
@@ -75,12 +87,16 @@ export default async function RootLayout({ children, params }: LayoutProps) {
     >
       <head>
         {/*<InitTheme />*/}
-        {websiteSettings?.favicon && typeof websiteSettings.favicon === 'object' && websiteSettings.favicon.url ? (
+        {websiteSettings?.favicon &&
+        typeof websiteSettings.favicon === 'object' &&
+        websiteSettings.favicon.url ? (
           <link href={websiteSettings.favicon.url} rel="icon" sizes="32x32" />
         ) : (
           <link href="/favicon.ico" rel="icon" sizes="32x32" />
         )}
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+        <link rel="preconnect" href="https://www.googletagmanager.com" />
+        <link rel="preconnect" href="https://www.google-analytics.com" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -103,9 +119,9 @@ export default async function RootLayout({ children, params }: LayoutProps) {
               },
               address: {
                 '@type': 'PostalAddress',
-                streetAddress: 'Letná 1/9',
-                addressLocality: 'Košice-Sever',
-                postalCode: '042 00',
+                streetAddress: 'Němcovej 32',
+                addressLocality: 'Košice',
+                postalCode: '040 01',
                 addressCountry: 'SK',
               },
               sameAs: [
@@ -136,9 +152,12 @@ export default async function RootLayout({ children, params }: LayoutProps) {
           <Header locale={currentLocale} />
           <main id="main-content">{children}</main>
           <Footer locale={currentLocale} />
-          <LocaleFallbackToast messages={fallbackMessages} closeLabels={fallbackCloseLabels} />
-          <CookieConsent translations={t} />
-          <GoogleAnalytics gaId={gaId} />
+          <ClientEnhancements
+            cookieTranslations={t}
+            fallbackMessages={fallbackMessages}
+            fallbackCloseLabels={fallbackCloseLabels}
+            gaId={gaId}
+          />
           {/*<ThemeToggle />*/}
         </Providers>
       </body>
@@ -149,8 +168,13 @@ export default async function RootLayout({ children, params }: LayoutProps) {
 export const metadata: Metadata = {
   metadataBase: new URL(getServerSideURL()),
   openGraph: mergeOpenGraph(),
+  manifest: '/manifest.webmanifest',
   // twitter: {
   //   card: 'summary_large_image',
   //   creator: '@kemt',
   // },
+}
+export const viewport: Viewport = {
+  themeColor: '#A78B25',
+  colorScheme: 'light',
 }

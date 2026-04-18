@@ -11,6 +11,12 @@ const archiveRewrites: Record<string, string> = {
 
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
+  const cookieOptions = {
+    path: '/',
+    maxAge: 31536000,
+    sameSite: 'lax' as const,
+    secure: request.nextUrl.protocol === 'https:',
+  }
 
   // Skip admin, api, static files
   if (
@@ -41,14 +47,14 @@ export function middleware(request: NextRequest) {
       url.pathname = `/${pathnameLocale}/archive/${fsSegment}${rest}`
       const response = NextResponse.rewrite(url)
       if (needsCookieUpdate) {
-        response.cookies.set('locale', pathnameLocale, { path: '/', maxAge: 31536000 })
+        response.cookies.set('locale', pathnameLocale, cookieOptions)
       }
       return response
     }
 
     const response = NextResponse.next()
     if (needsCookieUpdate) {
-      response.cookies.set('locale', pathnameLocale, { path: '/', maxAge: 31536000 })
+      response.cookies.set('locale', pathnameLocale, cookieOptions)
     }
     return response
   }

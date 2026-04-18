@@ -252,7 +252,7 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
           <button
             type="submit"
             className="h-14 w-14 flex items-center justify-center bg-foreground text-background flex-shrink-0"
-            aria-label="Search"
+            aria-label={t.searchPlaceholder || 'Hľadať'}
           >
             <Search className="w-5 h-5" />
           </button>

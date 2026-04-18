@@ -42,7 +42,8 @@ function getCookieConsent(): CookiePreferences | null {
 }
 
 function setCookieConsent(prefs: CookiePreferences) {
-  document.cookie = `${COOKIE_NAME}=${encodeURIComponent(JSON.stringify(prefs))};path=/;max-age=${COOKIE_MAX_AGE};SameSite=Lax`
+  const secure = window.location.protocol === 'https:' ? ';Secure' : ''
+  document.cookie = `${COOKIE_NAME}=${encodeURIComponent(JSON.stringify(prefs))};path=/;max-age=${COOKIE_MAX_AGE};SameSite=Lax${secure}`
   window.dispatchEvent(new Event('cookie-consent-change'))
 }
 
@@ -103,6 +104,8 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
 
   if (!visible) return null
 
+  const titleId = 'cookie-consent-title'
+  const descriptionId = 'cookie-consent-description'
   const CheckIcon = () => (
     <svg className="w-5 h-5 mt-0.5 shrink-0 text-primary" viewBox="0 0 20 20" fill="currentColor">
       <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
@@ -118,11 +121,15 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
       className="fixed bottom-0 left-1/2 -translate-x-1/2 z-[9999] w-full max-w-[1017px] mb-4 px-4"
       role="dialog"
       aria-modal="true"
-      aria-label={t.cookieTitle || 'Cookie consent'}
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
     >
       <div className="bg-foreground text-background px-6 py-6 sm:px-8 lg:px-14 xl:px-20 shadow-2xl">
+        <h2 id={titleId} className="sr-only">
+          {t.cookieTitle || 'Cookie consent'}
+        </h2>
         {/* Description */}
-        <p className="text-[16px] leading-[24px] text-background mb-4 text-left">
+        <p id={descriptionId} className="text-[16px] leading-[24px] text-background mb-4 text-left">
           {t.cookieDescription ||
             'Používame cookies, ktoré pomáhajú webovej stránke fungovať, a tiež na sledovanie, ako s ňou interagujete. Cookies použijeme iba v prípade, že s tým súhlasíte kliknutím na "Prijať všetky cookies". Môžete si tiež nastaviť individuálne preferencie cookies.'}
         </p>
@@ -144,35 +151,43 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
             </li>
 
             {/* Analytics */}
-            <li
-              className="flex items-start gap-3 cursor-pointer"
-              onClick={() => setPrefs((p) => ({ ...p, analytics: !p.analytics }))}
-            >
-              {prefs.analytics ? <CheckIcon /> : <EmptyCheck />}
-              <div>
-                <span className="font-semibold text-[14px] block text-background">
-                  {t.cookieAnalyticsTitle || 'Analytické'}
-                </span>
-                <span className="text-[14px] font-extralight leading-snug text-background block mt-1">
-                  {t.cookieAnalyticsDescription}
-                </span>
-              </div>
+            <li>
+              <button
+                type="button"
+                className="flex w-full items-start gap-3 rounded text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                onClick={() => setPrefs((p) => ({ ...p, analytics: !p.analytics }))}
+                aria-pressed={prefs.analytics}
+              >
+                {prefs.analytics ? <CheckIcon /> : <EmptyCheck />}
+                <div>
+                  <span className="font-semibold text-[14px] block text-background">
+                    {t.cookieAnalyticsTitle || 'Analytické'}
+                  </span>
+                  <span className="text-[14px] font-extralight leading-snug text-background block mt-1">
+                    {t.cookieAnalyticsDescription}
+                  </span>
+                </div>
+              </button>
             </li>
 
             {/* Marketing */}
-            <li
-              className="flex items-start gap-3 cursor-pointer"
-              onClick={() => setPrefs((p) => ({ ...p, marketing: !p.marketing }))}
-            >
-              {prefs.marketing ? <CheckIcon /> : <EmptyCheck />}
-              <div>
-                <span className="font-semibold text-[14px] block text-background">
-                  {t.cookieMarketingTitle || 'Marketingové'}
-                </span>
-                <span className="text-[14px] font-extralight leading-snug text-background block mt-1">
-                  {t.cookieMarketingDescription}
-                </span>
-              </div>
+            <li>
+              <button
+                type="button"
+                className="flex w-full items-start gap-3 rounded text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                onClick={() => setPrefs((p) => ({ ...p, marketing: !p.marketing }))}
+                aria-pressed={prefs.marketing}
+              >
+                {prefs.marketing ? <CheckIcon /> : <EmptyCheck />}
+                <div>
+                  <span className="font-semibold text-[14px] block text-background">
+                    {t.cookieMarketingTitle || 'Marketingové'}
+                  </span>
+                  <span className="text-[14px] font-extralight leading-snug text-background block mt-1">
+                    {t.cookieMarketingDescription}
+                  </span>
+                </div>
+              </button>
             </li>
           </ul>
         )}
@@ -180,6 +195,7 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
         {/* Actions */}
         <div className="flex flex-wrap items-center gap-3">
           <button
+            type="button"
             onClick={showPreferences ? handleSave : () => setShowPreferences(true)}
             className="text-[16px] underline underline-offset-2 text-background hover:text-primary transition-colors"
           >
@@ -190,12 +206,14 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
 
           <div className="ml-auto flex items-center gap-2.5">
             <button
+              type="button"
               onClick={handleDecline}
               className="px-5 py-3 text-[16px] font-medium bg-primary text-primary-foreground hover:bg-primary/80 transition-colors"
             >
               {t.cookieDecline || 'Odmietnuť'}
             </button>
             <button
+              type="button"
               onClick={handleAcceptAll}
               className="px-5 py-3 text-[16px] font-medium bg-primary text-primary-foreground hover:bg-primary/80 transition-colors"
             >
