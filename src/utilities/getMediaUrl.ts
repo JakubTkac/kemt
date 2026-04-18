@@ -9,24 +9,39 @@ export const getMediaAlt = (media: { alt?: string | null; filename?: string | nu
   return ''
 }
 
+const appendCacheTag = (url: string, cacheTag?: string | null): string => {
+  if (!cacheTag) return url
+
+  const encodedCacheTag = encodeURIComponent(cacheTag)
+  const separator = url.includes('?') ? '&' : '?'
+
+  return `${url}${separator}${encodedCacheTag}`
+}
+
 /**
- * Processes media resource URL to ensure proper formatting
- * @param url The original URL from the resource
- * @param cacheTag Optional cache tag to append to the URL
- * @returns Properly formatted URL with cache tag if provided
+ * Normalizes media URLs for Next.js image optimization.
+ * Local CMS assets are converted to relative paths so stale stored origins
+ * do not cause `/_next/image` 400 responses after deploys or rebuilds.
  */
 export const getMediaUrl = (url: string | null | undefined, cacheTag?: string | null): string => {
   if (!url) return ''
 
-  if (cacheTag && cacheTag !== '') {
-    cacheTag = encodeURIComponent(cacheTag)
-  }
-
-  // Check if URL already has http/https protocol
   if (url.startsWith('http://') || url.startsWith('https://')) {
-    return cacheTag ? `${url}?${cacheTag}` : url
+    try {
+      const parsedUrl = new URL(url)
+      const isLocalMediaPath =
+        parsedUrl.pathname.startsWith('/media/') ||
+        parsedUrl.pathname.startsWith('/api/media/file/')
+
+      if (isLocalMediaPath) {
+        return appendCacheTag(`${parsedUrl.pathname}${parsedUrl.search}`, cacheTag)
+      }
+    } catch {
+      return appendCacheTag(url, cacheTag)
+    }
+
+    return appendCacheTag(url, cacheTag)
   }
 
-  // Relative URLs (starting with /) work as-is — no need to prepend hostname
-  return cacheTag ? `${url}?${cacheTag}` : url
+  return appendCacheTag(url, cacheTag)
 }

@@ -19,6 +19,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs'
 import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
 import { ScheduleTable } from '@/components/ScheduleTable'
 import { SubjectReferenceCard } from '@/blocks/SubjectReference/Component'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 const contactsPath: Record<string, string> = {
   sk: 'kontakty',
@@ -173,7 +174,7 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
               <div className="relative w-24 h-24 rounded-full overflow-hidden bg-muted flex-shrink-0">
                 {photo?.url ? (
                   <Image
-                    src={photo.url}
+                    src={getMediaUrl(photo.url, photo.updatedAt)}
                     alt={fullName}
                     fill
                     className="object-cover"

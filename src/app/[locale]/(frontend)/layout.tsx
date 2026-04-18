@@ -27,6 +27,7 @@ import type { UiTranslation, WebsiteSetting } from '@/payload-types'
 import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
 import { ClientEnhancements } from './ClientEnhancements'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 interface LayoutProps {
   children: React.ReactNode
@@ -85,7 +86,11 @@ export default async function RootLayout({ children, params }: LayoutProps) {
       <head>
         {/*<InitTheme />*/}
         {websiteSettings?.favicon && typeof websiteSettings.favicon === 'object' && websiteSettings.favicon.url ? (
-          <link href={websiteSettings.favicon.url} rel="icon" sizes="32x32" />
+          <link
+            href={getMediaUrl(websiteSettings.favicon.url, websiteSettings.favicon.updatedAt)}
+            rel="icon"
+            sizes="32x32"
+          />
         ) : (
           <link href="/favicon.ico" rel="icon" sizes="32x32" />
         )}

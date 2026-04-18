@@ -8,48 +8,41 @@ import type { Props as MediaProps } from '../types'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 export const VideoMedia: React.FC<MediaProps> = (props) => {
-  const { onClick, resource, videoClassName, videoPlayer } = props
+  const { onClick, resource, style, videoClassName, videoPlayer } = props
 
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [allowAutoplay, setAllowAutoplay] = useState(false)
+  const [showFallback, setShowFallback] = useState(false)
 
   useEffect(() => {
     const { current: video } = videoRef
-    if (video) {
-      video.addEventListener('suspend', () => {
-        // setShowFallback(true);
-      })
+    if (!video) return
+
+    const handleSuspend = () => {
+      setShowFallback(true)
     }
-  }, [])
 
-  useEffect(() => {
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const desktopViewport =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(min-width: 1280px)').matches
-    const saveData =
-      typeof navigator !== 'undefined' &&
-      'connection' in navigator &&
-      Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+    video.addEventListener('suspend', handleSuspend)
 
-    setAllowAutoplay(desktopViewport && !reducedMotion && !saveData)
+    return () => {
+      video.removeEventListener('suspend', handleSuspend)
+    }
   }, [])
 
   if (resource && typeof resource === 'object') {
     const { filename } = resource
     const src = getMediaUrl(`/media/${filename}`)
 
-    if (videoPlayer) {
+    if (videoPlayer || showFallback) {
       return (
         <video
-          className={cn('w-full rounded', videoClassName)}
+          className={cn('block w-full rounded', videoClassName)}
           controls
           preload="metadata"
+          src={src}
           onClick={onClick}
           playsInline
           ref={videoRef}
+          style={style}
         >
           <source src={src} />
           <track kind="captions" srcLang="sk" label="Slovenčina" default />
@@ -59,15 +52,14 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
 
     return (
       <video
-        autoPlay={allowAutoplay}
-        className={cn(videoClassName)}
-        controls={!allowAutoplay}
-        loop
-        muted
+        className={cn('block', videoClassName)}
+        controls
+        src={src}
         onClick={onClick}
         playsInline
-        preload={allowAutoplay ? 'metadata' : 'none'}
+        preload="metadata"
         ref={videoRef}
+        style={style}
       >
         <source src={src} />
         <track kind="captions" default />

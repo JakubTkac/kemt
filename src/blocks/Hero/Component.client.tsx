@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, Play } from 'lucide-react'
 import RichText from '@/components/RichText'
 import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
 import { DotNav } from '@/components/DotNav'
-import { getMediaAlt } from '@/utilities/getMediaUrl'
+import { getMediaAlt, getMediaUrl } from '@/utilities/getMediaUrl'
 import { getBlockVariant } from '@/utilities/blockStyles'
 import { useUiTranslations } from '@/providers/UiTranslationContext'
 
@@ -110,6 +110,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
   const isVideo = slide.mediaType === 'video'
   const media = (isVideo ? slide.video : slide.image) as Media | undefined
   const videoPoster = media?.thumbnailURL || media?.sizes?.large?.url || media?.sizes?.medium?.url || null
+  const normalizedVideoPoster = videoPoster ? getMediaUrl(videoPoster, media?.updatedAt) : null
 
   const renderArrows = () => {
     if (total <= 1) return null
@@ -202,14 +203,14 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                         <>
                           <video
                             ref={videoRef}
-                            src={media.url}
+                            src={getMediaUrl(media.url, media.updatedAt)}
                             className="h-full w-full object-cover"
                             autoPlay={allowVideoAutoplay || !videoPaused}
                             muted
                             loop
                             playsInline
                             preload={allowVideoAutoplay ? 'auto' : 'metadata'}
-                            poster={videoPoster ?? undefined}
+                            poster={normalizedVideoPoster ?? undefined}
                             aria-label={media.alt || 'Hero video'}
                           >
                             <track kind="captions" srcLang="sk" label="Slovenčina" default />
@@ -233,9 +234,9 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                           className="absolute inset-0 flex h-full w-full items-center justify-center bg-dark/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-foreground"
                           aria-label={t.playVideoAriaLabel || 'Play video'}
                         >
-                          {videoPoster ? (
+                          {normalizedVideoPoster ? (
                             <NextImage
-                              src={videoPoster}
+                              src={normalizedVideoPoster}
                               alt={getMediaAlt(media)}
                               fill
                               className="object-cover"
@@ -254,7 +255,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                       )
                     ) : media?.url ? (
                       <NextImage
-                        src={media.url}
+                        src={getMediaUrl(media.url, media.updatedAt)}
                         alt={getMediaAlt(media)}
                         fill
                         className="object-cover"

@@ -3,6 +3,7 @@ import NextImage from 'next/image'
 import Link from 'next/link'
 import type { LogoGridBlock, Media } from '@/payload-types'
 import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { cn } from '@/utilities/ui'
 
 const columnClasses: Record<string, string> = {
@@ -54,7 +55,7 @@ export const LogoGridBlockComponent: React.FC<LogoGridBlock> = ({
             <div className="flex flex-col items-center gap-sp-sm">
               <div className="flex items-center justify-center w-full">
                 <NextImage
-                  src={media.url}
+                  src={getMediaUrl(media.url, media.updatedAt)}
                   alt={media.alt || item.description || ''}
                   width={150}
                   height={80}

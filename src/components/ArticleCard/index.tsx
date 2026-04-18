@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import type { Article, Media, ArticleCategory } from '@/payload-types'
 import { extractTextFromBlocks } from '@/utilities/extractTextFromBlocks'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { useWebsiteSettings } from '@/providers/WebsiteSettingsContext'
 
 const articlesPath: Record<string, string> = {
@@ -47,7 +48,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
         <div className="relative aspect-[16/10] md:aspect-auto md:w-[40%] bg-muted overflow-hidden flex-shrink-0">
           {image?.url ? (
             <Image
-              src={image.url}
+              src={getMediaUrl(image.url, image.updatedAt)}
               alt={image.alt || article.title}
               fill
               className="object-cover"
