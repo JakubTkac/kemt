@@ -1,9 +1,9 @@
 'use client'
 
-import React, { useState, useCallback, useRef } from 'react'
+import React, { useState, useCallback, useRef, useEffect } from 'react'
 import NextImage from 'next/image'
 import type { HeroBlock, Media } from '@/payload-types'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Play } from 'lucide-react'
 import RichText from '@/components/RichText'
 import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
 import { DotNav } from '@/components/DotNav'
@@ -43,6 +43,8 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
   const { slides, style = 'primary', width = 'full', padding = 'none', height = 'default' } = block
   const [current, setCurrent] = useState(0)
   const [videoPaused, setVideoPaused] = useState(false)
+  const [allowVideoAutoplay, setAllowVideoAutoplay] = useState(false)
+  const [showVideo, setShowVideo] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
   const total = slides?.length || 0
   const t = useUiTranslations()
@@ -64,6 +66,33 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
   const prev = useCallback(() => goTo(current - 1), [current, goTo])
   const next = useCallback(() => goTo(current + 1), [current, goTo])
 
+  useEffect(() => {
+    const currentSlide = slides?.[current]
+    const currentIsVideo = currentSlide?.mediaType === 'video'
+
+    if (!currentIsVideo) {
+      setAllowVideoAutoplay(false)
+      setShowVideo(false)
+      return
+    }
+
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const desktopViewport =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(min-width: 1280px)').matches
+    const saveData =
+      typeof navigator !== 'undefined' &&
+      'connection' in navigator &&
+      Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+
+    const canAutoplay = desktopViewport && !reducedMotion && !saveData
+    setAllowVideoAutoplay(canAutoplay)
+    setShowVideo(canAutoplay && ((currentSlide?.videoAutoplay ?? true)))
+    setVideoPaused(false)
+  }, [current, slides])
+
   const toggleVideo = () => {
     if (!videoRef.current) return
     if (videoRef.current.paused) {
@@ -80,6 +109,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
   const slide = slides[current]
   const isVideo = slide.mediaType === 'video'
   const media = (isVideo ? slide.video : slide.image) as Media | undefined
+  const videoPoster = media?.thumbnailURL || media?.sizes?.large?.url || media?.sizes?.medium?.url || null
 
   const renderArrows = () => {
     if (total <= 1) return null
@@ -168,31 +198,60 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                 <div className={`h-full w-full box-border ${mediaPad}`}>
                   <div className="relative h-full w-full overflow-hidden">
                     {isVideo && media?.url ? (
-                      <>
-                        <video
-                          ref={videoRef}
-                          src={media.url}
-                          className="h-full w-full object-cover"
-                          autoPlay={slide.videoAutoplay ?? true}
-                          muted
-                          loop
-                          playsInline
-                          aria-label={media.alt || 'Hero video'}
-                        >
-                          <track kind="captions" srcLang="sk" label="Slovenčina" default />
-                        </video>
+                      showVideo ? (
+                        <>
+                          <video
+                            ref={videoRef}
+                            src={media.url}
+                            className="h-full w-full object-cover"
+                            autoPlay={allowVideoAutoplay || !videoPaused}
+                            muted
+                            loop
+                            playsInline
+                            preload={allowVideoAutoplay ? 'auto' : 'metadata'}
+                            poster={videoPoster ?? undefined}
+                            aria-label={media.alt || 'Hero video'}
+                          >
+                            <track kind="captions" srcLang="sk" label="Slovenčina" default />
+                          </video>
+                          <button
+                            type="button"
+                            onClick={toggleVideo}
+                            aria-pressed={videoPaused}
+                            aria-label={
+                              videoPaused
+                                ? t.playVideoAriaLabel || 'Play video'
+                                : t.pauseVideoAriaLabel || 'Pause video'
+                            }
+                            className="absolute inset-0 h-full w-full cursor-pointer bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-foreground"
+                          />
+                        </>
+                      ) : (
                         <button
                           type="button"
-                          onClick={toggleVideo}
-                          aria-pressed={videoPaused}
-                          aria-label={
-                            videoPaused
-                              ? t.playVideoAriaLabel || 'Play video'
-                              : t.pauseVideoAriaLabel || 'Pause video'
-                          }
-                          className="absolute inset-0 w-full h-full cursor-pointer bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-foreground"
-                        />
-                      </>
+                          onClick={() => setShowVideo(true)}
+                          className="absolute inset-0 flex h-full w-full items-center justify-center bg-dark/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-foreground"
+                          aria-label={t.playVideoAriaLabel || 'Play video'}
+                        >
+                          {videoPoster ? (
+                            <NextImage
+                              src={videoPoster}
+                              alt={getMediaAlt(media)}
+                              fill
+                              className="object-cover"
+                              priority
+                              fetchPriority="high"
+                              sizes="(min-width: 1280px) 50vw, 100vw"
+                            />
+                          ) : (
+                            <div className="absolute inset-0 bg-dark" aria-hidden="true" />
+                          )}
+                          <span className="relative z-10 flex items-center gap-2 rounded-full bg-black/65 px-4 py-2 text-sm font-medium text-white">
+                            <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                            {t.playVideoAriaLabel || 'Play video'}
+                          </span>
+                        </button>
+                      )
                     ) : media?.url ? (
                       <NextImage
                         src={media.url}
