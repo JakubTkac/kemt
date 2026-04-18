@@ -1,7 +1,7 @@
 'use client'
 
 import { cn } from '@/utilities/ui'
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 import type { Props as MediaProps } from '../types'
 
@@ -11,6 +11,7 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
   const { onClick, resource, videoClassName, videoPlayer } = props
 
   const videoRef = useRef<HTMLVideoElement>(null)
+  const [allowAutoplay, setAllowAutoplay] = useState(false)
 
   useEffect(() => {
     const { current: video } = videoRef
@@ -19,6 +20,21 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
         // setShowFallback(true);
       })
     }
+  }, [])
+
+  useEffect(() => {
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const desktopViewport =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(min-width: 1280px)').matches
+    const saveData =
+      typeof navigator !== 'undefined' &&
+      'connection' in navigator &&
+      Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+
+    setAllowAutoplay(desktopViewport && !reducedMotion && !saveData)
   }, [])
 
   if (resource && typeof resource === 'object') {
@@ -43,13 +59,14 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
 
     return (
       <video
-        autoPlay
+        autoPlay={allowAutoplay}
         className={cn(videoClassName)}
-        controls={false}
+        controls={!allowAutoplay}
         loop
         muted
         onClick={onClick}
         playsInline
+        preload={allowAutoplay ? 'metadata' : 'none'}
         ref={videoRef}
       >
         <source src={src} />
