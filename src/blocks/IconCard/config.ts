@@ -3,6 +3,7 @@ import type { Block } from 'payload'
 import { iconField } from '@/fields/iconField'
 import { createBlockEditor } from '@/fields/blockLexical'
 import { styleOptionsNoNone } from '@/utilities/blockStyles'
+import { cardSizeField } from '@/utilities/cardSizes'
 
 export const IconCard: Block = {
   slug: 'iconCard',
@@ -29,5 +30,6 @@ export const IconCard: Block = {
       localized: true,
       editor: createBlockEditor({ noInlineBlocks: true }),
     },
+    cardSizeField({ defaultValue: 'md' }),
   ],
 }

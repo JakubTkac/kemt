@@ -344,14 +344,23 @@ export interface Page {
       }
     | {
         image: number | Media;
+        sizeMode: 'original' | 'fixed' | 'ratio';
         /**
-         * Custom display width. Leave empty for original size.
+         * Optional cap so a huge upload doesn't blow out the layout.
          */
-        width?: number | null;
+        maxWidth?: number | null;
+        width: number;
+        height: number;
+        aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+        widthPercent?: number | null;
         /**
-         * Custom display height. Leave empty for original size.
+         * e.g. 5:7
          */
-        height?: number | null;
+        customRatio?: string | null;
+        /**
+         * Crop fills the box and uses the media's focal point. Contain shows the whole image (may letterbox).
+         */
+        fit?: ('crop' | 'contain') | null;
         alignment?: ('left' | 'center' | 'right') | null;
         id?: string | null;
         blockName?: string | null;
@@ -364,10 +373,19 @@ export interface Page {
          * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
          */
         embedUrl?: string | null;
+        sizeMode: 'fixed' | 'ratio';
+        width: number;
+        height: number;
+        aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+        widthPercent?: number | null;
         /**
-         * Custom display width. Leave empty for full width.
+         * e.g. 5:7
          */
-        width?: number | null;
+        customRatio?: string | null;
+        /**
+         * Most videos look correct with Contain. Use Crop only if you specifically want the video to fill the box.
+         */
+        fit?: ('contain' | 'crop') | null;
         alignment?: ('left' | 'center' | 'right') | null;
         id?: string | null;
         blockName?: string | null;
@@ -520,6 +538,10 @@ export interface Page {
         image?: (number | null) | Media;
         style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
         description?: string | null;
+        /**
+         * Image variant: "Original" lets the image dictate height (default). Sm/Md/Lg crop to fixed heights. Text variant: controls card min-height.
+         */
+        size?: ('xs' | 'sm' | 'md' | 'lg' | 'original') | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'quickLinks';
@@ -1020,17 +1042,18 @@ export interface Page {
          */
         markerLabel?: string | null;
         /**
-         * Google Maps place search (e.g. "FEI TUKE Košice"). When set, shows place card with name, address, and rating. Overrides coordinates.
+         * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
          */
         placeQuery?: string | null;
+        sizeMode: 'fixed' | 'ratio';
+        width: number;
+        height: number;
+        aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+        widthPercent?: number | null;
         /**
-         * Custom display width. Leave empty for full width.
+         * e.g. 5:7
          */
-        width?: number | null;
-        /**
-         * Map height in pixels (300-1000)
-         */
-        height?: number | null;
+        customRatio?: string | null;
         alignment?: ('left' | 'center' | 'right') | null;
         id?: string | null;
         blockName?: string | null;
@@ -1111,6 +1134,7 @@ export interface Page {
               } | null);
           url?: string | null;
         };
+        size?: ('xs' | 'sm' | 'md' | 'lg') | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'featureCard';
@@ -1179,6 +1203,7 @@ export interface Page {
     | {
         style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
         columns?: ('1' | '2') | null;
+        size?: ('xs' | 'sm' | 'md' | 'lg') | null;
         items?:
           | {
               /**
@@ -1433,6 +1458,7 @@ export interface Page {
               } | null);
           url?: string | null;
         };
+        size?: ('xs' | 'sm' | 'md' | 'lg') | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'linkCard';
@@ -1501,6 +1527,7 @@ export interface Page {
           };
           [k: string]: unknown;
         } | null;
+        size?: ('xs' | 'sm' | 'md' | 'lg') | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'iconCard';
@@ -1511,6 +1538,7 @@ export interface Page {
          */
         heading?: string | null;
         showMonthHeadings?: boolean | null;
+        size?: ('xs' | 'sm' | 'md' | 'lg') | null;
         events?:
           | {
               date: string;
@@ -1579,6 +1607,7 @@ export interface Page {
               } | null);
           url?: string | null;
         };
+        size?: ('xs' | 'sm' | 'md' | 'lg' | 'original') | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'imageLink';
@@ -1613,6 +1642,7 @@ export interface Page {
               } | null);
           url?: string | null;
         };
+        size?: ('xs' | 'sm' | 'md' | 'lg' | 'original') | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'compactCard';
@@ -1621,17 +1651,23 @@ export interface Page {
         image: number | Media;
         imagePosition?: ('left' | 'right') | null;
         /**
-         * Minimum width of the image column in percent (10-80%).
+         * How much horizontal space the image column gets (10-80%).
          */
         imageMinWidth?: number | null;
+        sizeMode: 'original' | 'fixed' | 'ratio';
         /**
-         * Fixed width. Leave empty for auto.
+         * Optional cap on natural size.
          */
-        imageWidth?: number | null;
+        maxWidth?: number | null;
+        imageWidth: number;
+        imageHeight: number;
+        aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+        widthPercent?: number | null;
         /**
-         * Fixed height. Leave empty for auto.
+         * e.g. 5:7
          */
-        imageHeight?: number | null;
+        customRatio?: string | null;
+        fit?: ('crop' | 'contain') | null;
         content?: {
           root: {
             type: string;
@@ -2026,14 +2062,23 @@ export interface Article {
           }
         | {
             image: number | Media;
+            sizeMode: 'original' | 'fixed' | 'ratio';
             /**
-             * Custom display width. Leave empty for original size.
+             * Optional cap so a huge upload doesn't blow out the layout.
              */
-            width?: number | null;
+            maxWidth?: number | null;
+            width: number;
+            height: number;
+            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+            widthPercent?: number | null;
             /**
-             * Custom display height. Leave empty for original size.
+             * e.g. 5:7
              */
-            height?: number | null;
+            customRatio?: string | null;
+            /**
+             * Crop fills the box and uses the media's focal point. Contain shows the whole image (may letterbox).
+             */
+            fit?: ('crop' | 'contain') | null;
             alignment?: ('left' | 'center' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
@@ -2046,10 +2091,19 @@ export interface Article {
              * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
              */
             embedUrl?: string | null;
+            sizeMode: 'fixed' | 'ratio';
+            width: number;
+            height: number;
+            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+            widthPercent?: number | null;
             /**
-             * Custom display width. Leave empty for full width.
+             * e.g. 5:7
              */
-            width?: number | null;
+            customRatio?: string | null;
+            /**
+             * Most videos look correct with Contain. Use Crop only if you specifically want the video to fill the box.
+             */
+            fit?: ('contain' | 'crop') | null;
             alignment?: ('left' | 'center' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
@@ -2596,17 +2650,18 @@ export interface Article {
              */
             markerLabel?: string | null;
             /**
-             * Google Maps place search (e.g. "FEI TUKE Košice"). When set, shows place card with name, address, and rating. Overrides coordinates.
+             * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
              */
             placeQuery?: string | null;
+            sizeMode: 'fixed' | 'ratio';
+            width: number;
+            height: number;
+            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+            widthPercent?: number | null;
             /**
-             * Custom display width. Leave empty for full width.
+             * e.g. 5:7
              */
-            width?: number | null;
-            /**
-             * Map height in pixels (300-1000)
-             */
-            height?: number | null;
+            customRatio?: string | null;
             alignment?: ('left' | 'center' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
@@ -2687,6 +2742,7 @@ export interface Article {
                   } | null);
               url?: string | null;
             };
+            size?: ('xs' | 'sm' | 'md' | 'lg') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'featureCard';
@@ -2755,6 +2811,7 @@ export interface Article {
         | {
             style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
             columns?: ('1' | '2') | null;
+            size?: ('xs' | 'sm' | 'md' | 'lg') | null;
             items?:
               | {
                   /**
@@ -2981,6 +3038,7 @@ export interface Article {
                   } | null);
               url?: string | null;
             };
+            size?: ('xs' | 'sm' | 'md' | 'lg') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'linkCard';
@@ -3049,6 +3107,7 @@ export interface Article {
               };
               [k: string]: unknown;
             } | null;
+            size?: ('xs' | 'sm' | 'md' | 'lg') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'iconCard';
@@ -3059,6 +3118,7 @@ export interface Article {
              */
             heading?: string | null;
             showMonthHeadings?: boolean | null;
+            size?: ('xs' | 'sm' | 'md' | 'lg') | null;
             events?:
               | {
                   date: string;
@@ -3127,6 +3187,7 @@ export interface Article {
                   } | null);
               url?: string | null;
             };
+            size?: ('xs' | 'sm' | 'md' | 'lg' | 'original') | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'imageLink';
@@ -3135,17 +3196,23 @@ export interface Article {
             image: number | Media;
             imagePosition?: ('left' | 'right') | null;
             /**
-             * Minimum width of the image column in percent (10-80%).
+             * How much horizontal space the image column gets (10-80%).
              */
             imageMinWidth?: number | null;
+            sizeMode: 'original' | 'fixed' | 'ratio';
             /**
-             * Fixed width. Leave empty for auto.
+             * Optional cap on natural size.
              */
-            imageWidth?: number | null;
+            maxWidth?: number | null;
+            imageWidth: number;
+            imageHeight: number;
+            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+            widthPercent?: number | null;
             /**
-             * Fixed height. Leave empty for auto.
+             * e.g. 5:7
              */
-            imageHeight?: number | null;
+            customRatio?: string | null;
+            fit?: ('crop' | 'contain') | null;
             content?: {
               root: {
                 type: string;
@@ -3340,14 +3407,23 @@ export interface Contact {
           }
         | {
             image: number | Media;
+            sizeMode: 'original' | 'fixed' | 'ratio';
             /**
-             * Custom display width. Leave empty for original size.
+             * Optional cap so a huge upload doesn't blow out the layout.
              */
-            width?: number | null;
+            maxWidth?: number | null;
+            width: number;
+            height: number;
+            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+            widthPercent?: number | null;
             /**
-             * Custom display height. Leave empty for original size.
+             * e.g. 5:7
              */
-            height?: number | null;
+            customRatio?: string | null;
+            /**
+             * Crop fills the box and uses the media's focal point. Contain shows the whole image (may letterbox).
+             */
+            fit?: ('crop' | 'contain') | null;
             alignment?: ('left' | 'center' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
@@ -3360,10 +3436,19 @@ export interface Contact {
              * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
              */
             embedUrl?: string | null;
+            sizeMode: 'fixed' | 'ratio';
+            width: number;
+            height: number;
+            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+            widthPercent?: number | null;
             /**
-             * Custom display width. Leave empty for full width.
+             * e.g. 5:7
              */
-            width?: number | null;
+            customRatio?: string | null;
+            /**
+             * Most videos look correct with Contain. Use Crop only if you specifically want the video to fill the box.
+             */
+            fit?: ('contain' | 'crop') | null;
             alignment?: ('left' | 'center' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
@@ -3839,17 +3924,18 @@ export interface Contact {
              */
             markerLabel?: string | null;
             /**
-             * Google Maps place search (e.g. "FEI TUKE Košice"). When set, shows place card with name, address, and rating. Overrides coordinates.
+             * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
              */
             placeQuery?: string | null;
+            sizeMode: 'fixed' | 'ratio';
+            width: number;
+            height: number;
+            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+            widthPercent?: number | null;
             /**
-             * Custom display width. Leave empty for full width.
+             * e.g. 5:7
              */
-            width?: number | null;
-            /**
-             * Map height in pixels (300-1000)
-             */
-            height?: number | null;
+            customRatio?: string | null;
             alignment?: ('left' | 'center' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
@@ -3997,14 +4083,23 @@ export interface Subject {
           }
         | {
             image: number | Media;
+            sizeMode: 'original' | 'fixed' | 'ratio';
             /**
-             * Custom display width. Leave empty for original size.
+             * Optional cap so a huge upload doesn't blow out the layout.
              */
-            width?: number | null;
+            maxWidth?: number | null;
+            width: number;
+            height: number;
+            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+            widthPercent?: number | null;
             /**
-             * Custom display height. Leave empty for original size.
+             * e.g. 5:7
              */
-            height?: number | null;
+            customRatio?: string | null;
+            /**
+             * Crop fills the box and uses the media's focal point. Contain shows the whole image (may letterbox).
+             */
+            fit?: ('crop' | 'contain') | null;
             alignment?: ('left' | 'center' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
@@ -4017,10 +4112,19 @@ export interface Subject {
              * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
              */
             embedUrl?: string | null;
+            sizeMode: 'fixed' | 'ratio';
+            width: number;
+            height: number;
+            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+            widthPercent?: number | null;
             /**
-             * Custom display width. Leave empty for full width.
+             * e.g. 5:7
              */
-            width?: number | null;
+            customRatio?: string | null;
+            /**
+             * Most videos look correct with Contain. Use Crop only if you specifically want the video to fill the box.
+             */
+            fit?: ('contain' | 'crop') | null;
             alignment?: ('left' | 'center' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
@@ -4497,17 +4601,18 @@ export interface Subject {
              */
             markerLabel?: string | null;
             /**
-             * Google Maps place search (e.g. "FEI TUKE Košice"). When set, shows place card with name, address, and rating. Overrides coordinates.
+             * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
              */
             placeQuery?: string | null;
+            sizeMode: 'fixed' | 'ratio';
+            width: number;
+            height: number;
+            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+            widthPercent?: number | null;
             /**
-             * Custom display width. Leave empty for full width.
+             * e.g. 5:7
              */
-            width?: number | null;
-            /**
-             * Map height in pixels (300-1000)
-             */
-            height?: number | null;
+            customRatio?: string | null;
             alignment?: ('left' | 'center' | 'right') | null;
             id?: string | null;
             blockName?: string | null;
@@ -5629,8 +5734,14 @@ export interface FlexContentBlockSelect<T extends boolean = true> {
  */
 export interface ImageBlockSelect<T extends boolean = true> {
   image?: T;
+  sizeMode?: T;
+  maxWidth?: T;
   width?: T;
   height?: T;
+  aspectRatio?: T;
+  widthPercent?: T;
+  customRatio?: T;
+  fit?: T;
   alignment?: T;
   id?: T;
   blockName?: T;
@@ -5643,7 +5754,13 @@ export interface MediaBlockSelect<T extends boolean = true> {
   mediaType?: T;
   media?: T;
   embedUrl?: T;
+  sizeMode?: T;
   width?: T;
+  height?: T;
+  aspectRatio?: T;
+  widthPercent?: T;
+  customRatio?: T;
+  fit?: T;
   alignment?: T;
   id?: T;
   blockName?: T;
@@ -5714,6 +5831,7 @@ export interface QuickLinksBlockSelect<T extends boolean = true> {
   image?: T;
   style?: T;
   description?: T;
+  size?: T;
   id?: T;
   blockName?: T;
 }
@@ -5961,8 +6079,12 @@ export interface MapBlockSelect<T extends boolean = true> {
   mapType?: T;
   markerLabel?: T;
   placeQuery?: T;
+  sizeMode?: T;
   width?: T;
   height?: T;
+  aspectRatio?: T;
+  widthPercent?: T;
+  customRatio?: T;
   alignment?: T;
   id?: T;
   blockName?: T;
@@ -6011,6 +6133,7 @@ export interface FeatureCardBlockSelect<T extends boolean = true> {
         reference?: T;
         url?: T;
       };
+  size?: T;
   id?: T;
   blockName?: T;
 }
@@ -6064,6 +6187,7 @@ export interface BarListBlockSelect<T extends boolean = true> {
 export interface TestimonialBlockSelect<T extends boolean = true> {
   style?: T;
   columns?: T;
+  size?: T;
   items?:
     | T
     | {
@@ -6139,6 +6263,7 @@ export interface LinkCardBlockSelect<T extends boolean = true> {
         reference?: T;
         url?: T;
       };
+  size?: T;
   id?: T;
   blockName?: T;
 }
@@ -6150,6 +6275,7 @@ export interface IconCardBlockSelect<T extends boolean = true> {
   style?: T;
   icon?: T;
   content?: T;
+  size?: T;
   id?: T;
   blockName?: T;
 }
@@ -6160,6 +6286,7 @@ export interface IconCardBlockSelect<T extends boolean = true> {
 export interface EventListBlockSelect<T extends boolean = true> {
   heading?: T;
   showMonthHeadings?: T;
+  size?: T;
   events?:
     | T
     | {
@@ -6195,6 +6322,7 @@ export interface ImageLinkBlockSelect<T extends boolean = true> {
         reference?: T;
         url?: T;
       };
+  size?: T;
   id?: T;
   blockName?: T;
 }
@@ -6214,6 +6342,7 @@ export interface CompactCardBlockSelect<T extends boolean = true> {
         reference?: T;
         url?: T;
       };
+  size?: T;
   id?: T;
   blockName?: T;
 }
@@ -6225,8 +6354,14 @@ export interface ImageTextBlockSelect<T extends boolean = true> {
   image?: T;
   imagePosition?: T;
   imageMinWidth?: T;
+  sizeMode?: T;
+  maxWidth?: T;
   imageWidth?: T;
   imageHeight?: T;
+  aspectRatio?: T;
+  widthPercent?: T;
+  customRatio?: T;
+  fit?: T;
   content?: T;
   id?: T;
   blockName?: T;
@@ -8986,6 +9121,7 @@ export interface CompactCardBlock {
         } | null);
     url?: string | null;
   };
+  size?: ('xs' | 'sm' | 'md' | 'lg' | 'original') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'compactCard';
@@ -9037,6 +9173,7 @@ export interface EventListBlock {
    */
   heading?: string | null;
   showMonthHeadings?: boolean | null;
+  size?: ('xs' | 'sm' | 'md' | 'lg') | null;
   events?:
     | {
         date: string;
@@ -9126,6 +9263,7 @@ export interface FeatureCardBlock {
         } | null);
     url?: string | null;
   };
+  size?: ('xs' | 'sm' | 'md' | 'lg') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'featureCard';
@@ -9374,6 +9512,7 @@ export interface IconCardBlock {
     };
     [k: string]: unknown;
   } | null;
+  size?: ('xs' | 'sm' | 'md' | 'lg') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'iconCard';
@@ -9384,14 +9523,23 @@ export interface IconCardBlock {
  */
 export interface ImageBlock {
   image: number | Media;
+  sizeMode: 'original' | 'fixed' | 'ratio';
   /**
-   * Custom display width. Leave empty for original size.
+   * Optional cap so a huge upload doesn't blow out the layout.
    */
-  width?: number | null;
+  maxWidth?: number | null;
+  width: number;
+  height: number;
+  aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+  widthPercent?: number | null;
   /**
-   * Custom display height. Leave empty for original size.
+   * e.g. 5:7
    */
-  height?: number | null;
+  customRatio?: string | null;
+  /**
+   * Crop fills the box and uses the media's focal point. Contain shows the whole image (may letterbox).
+   */
+  fit?: ('crop' | 'contain') | null;
   alignment?: ('left' | 'center' | 'right') | null;
   id?: string | null;
   blockName?: string | null;
@@ -9430,6 +9578,7 @@ export interface ImageLinkBlock {
         } | null);
     url?: string | null;
   };
+  size?: ('xs' | 'sm' | 'md' | 'lg' | 'original') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'imageLink';
@@ -9442,17 +9591,23 @@ export interface ImageTextBlock {
   image: number | Media;
   imagePosition?: ('left' | 'right') | null;
   /**
-   * Minimum width of the image column in percent (10-80%).
+   * How much horizontal space the image column gets (10-80%).
    */
   imageMinWidth?: number | null;
+  sizeMode: 'original' | 'fixed' | 'ratio';
   /**
-   * Fixed width. Leave empty for auto.
+   * Optional cap on natural size.
    */
-  imageWidth?: number | null;
+  maxWidth?: number | null;
+  imageWidth: number;
+  imageHeight: number;
+  aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+  widthPercent?: number | null;
   /**
-   * Fixed height. Leave empty for auto.
+   * e.g. 5:7
    */
-  imageHeight?: number | null;
+  customRatio?: string | null;
+  fit?: ('crop' | 'contain') | null;
   content?: {
     root: {
       type: string;
@@ -9584,6 +9739,7 @@ export interface LinkCardBlock {
         } | null);
     url?: string | null;
   };
+  size?: ('xs' | 'sm' | 'md' | 'lg') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'linkCard';
@@ -9660,17 +9816,18 @@ export interface MapBlock {
    */
   markerLabel?: string | null;
   /**
-   * Google Maps place search (e.g. "FEI TUKE Košice"). When set, shows place card with name, address, and rating. Overrides coordinates.
+   * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
    */
   placeQuery?: string | null;
+  sizeMode: 'fixed' | 'ratio';
+  width: number;
+  height: number;
+  aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+  widthPercent?: number | null;
   /**
-   * Custom display width. Leave empty for full width.
+   * e.g. 5:7
    */
-  width?: number | null;
-  /**
-   * Map height in pixels (300-1000)
-   */
-  height?: number | null;
+  customRatio?: string | null;
   alignment?: ('left' | 'center' | 'right') | null;
   id?: string | null;
   blockName?: string | null;
@@ -9687,10 +9844,19 @@ export interface MediaBlock {
    * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
    */
   embedUrl?: string | null;
+  sizeMode: 'fixed' | 'ratio';
+  width: number;
+  height: number;
+  aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+  widthPercent?: number | null;
   /**
-   * Custom display width. Leave empty for full width.
+   * e.g. 5:7
    */
-  width?: number | null;
+  customRatio?: string | null;
+  /**
+   * Most videos look correct with Contain. Use Crop only if you specifically want the video to fill the box.
+   */
+  fit?: ('contain' | 'crop') | null;
   alignment?: ('left' | 'center' | 'right') | null;
   id?: string | null;
   blockName?: string | null;
@@ -9961,6 +10127,10 @@ export interface QuickLinksBlock {
   image?: (number | null) | Media;
   style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   description?: string | null;
+  /**
+   * Image variant: "Original" lets the image dictate height (default). Sm/Md/Lg crop to fixed heights. Text variant: controls card min-height.
+   */
+  size?: ('xs' | 'sm' | 'md' | 'lg' | 'original') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'quickLinks';
@@ -10065,6 +10235,7 @@ export interface SubjectReferenceBlock {
 export interface TestimonialBlock {
   style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   columns?: ('1' | '2') | null;
+  size?: ('xs' | 'sm' | 'md' | 'lg') | null;
   items?:
     | {
         /**

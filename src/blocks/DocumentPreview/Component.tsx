@@ -62,6 +62,7 @@ export const DocumentPreviewBlockComponent: React.FC<DocumentPreviewBlockProps> 
                     alt={label}
                     width={preview?.sizes?.medium?.width || preview?.width || 300}
                     height={preview?.sizes?.medium?.height || preview?.height || 420}
+                    sizes="(min-width: 640px) 300px, 100vw"
                     className="h-auto w-full max-w-[300px] object-contain shadow-md transition-shadow group-hover:shadow-lg"
                   />
                 ) : (

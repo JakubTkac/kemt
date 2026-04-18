@@ -52,6 +52,7 @@ function StatItem({
             alt={getMediaAlt(iconImage)}
             width={28}
             height={28}
+            sizes="28px"
             className="object-contain"
           />
         ) : null}

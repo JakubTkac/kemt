@@ -1,6 +1,7 @@
 import type { Block } from 'payload'
 
 import { link } from '@/fields/link'
+import { cardSizeField } from '@/utilities/cardSizes'
 
 export const EventList: Block = {
   slug: 'eventList',
@@ -30,6 +31,7 @@ export const EventList: Block = {
       label: { en: 'Show month headings', sk: 'Zobraziť nadpisy mesiacov' },
       defaultValue: true,
     },
+    cardSizeField({ defaultValue: 'md' }),
     {
       name: 'events',
       type: 'array',

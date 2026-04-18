@@ -5,14 +5,26 @@ import type { ImageLinkBlock, Media } from '@/payload-types'
 import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 
+// Heights from `element-*` tokens; lg uses element-2xl on both breakpoints (top of scale)
+const imageLinkSizes: Record<string, string> = {
+  xs: 'min-h-element md:min-h-element-xl', //   60 → 160
+  sm: 'min-h-element-md md:min-h-element-xl', // 80 → 160
+  md: 'min-h-element-md md:min-h-element-2xl', // 80 → 256
+  lg: 'min-h-element-xl md:min-h-element-2xl', // 160 → 256
+  // 'original' handled separately
+}
+
 export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: string }> = ({
   image,
   title,
   link,
+  size: sizeProp,
 }) => {
   if (!title) return null
 
   const media = image as Media | undefined
+  const size = sizeProp ?? 'md'
+  const isOriginal = size === 'original'
 
   const href =
     link?.type === 'reference' &&
@@ -35,17 +47,28 @@ export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: strin
       )
     : undefined
 
-  const sharedClassName = "group relative flex min-h-[90px] w-full cursor-pointer items-center justify-center overflow-hidden px-px-xl no-underline md:min-h-[250px] md:justify-between"
+  const heightClass = isOriginal ? '' : (imageLinkSizes[size] || imageLinkSizes.md)
+  const focalX = media?.focalX ?? 50
+  const focalY = media?.focalY ?? 50
+  const naturalW = media?.width ?? 1600
+  const naturalH = media?.height ?? 900
+  // 'original' mode: wrapper takes image's aspect ratio so the absolutely-positioned title
+  // still sits centered over a real, dynamic-height area instead of collapsing to 0.
+  const wrapperStyle: React.CSSProperties | undefined = isOriginal
+    ? { aspectRatio: `${naturalW} / ${naturalH}` }
+    : undefined
+  const sharedClassName = `group relative flex w-full cursor-pointer items-center justify-center overflow-hidden px-px-xl no-underline md:justify-between ${heightClass}`
 
   const children = (
     <>
-      {/* Background image via next/image for optimization + caching */}
+      {/* Background image — always `fill` so the absolutely-positioned title overlays correctly */}
       {imageSrc && (
         <NextImage
           src={imageSrc}
           alt=""
           fill
           className="object-cover"
+          style={{ objectPosition: `${focalX}% ${focalY}%` }}
           sizes="100vw"
           quality={75}
         />
@@ -80,14 +103,14 @@ export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: strin
 
   if (href) {
     return (
-      <Link href={href} {...newTabProps} className={sharedClassName}>
+      <Link href={href} {...newTabProps} className={sharedClassName} style={wrapperStyle}>
         {children}
       </Link>
     )
   }
 
   return (
-    <div className={sharedClassName}>
+    <div className={sharedClassName} style={wrapperStyle}>
       {children}
     </div>
   )

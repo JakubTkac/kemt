@@ -28,13 +28,48 @@ function getMonthYear(dateStr: string, locale: string): string {
   return `${names[d.getMonth()]} ${d.getFullYear()}`
 }
 
+const eventSizeClasses = {
+  xs: {
+    row: 'gap-sp-sm bg-secondary px-px-xs py-py-xs sm:pr-px-sm sm:pl-px-sm',
+    dateCol: 'w-element-xs shrink-0 items-center justify-center border-r border-black/20 py-1 pr-px-xs',
+    date: 'text-block-sm font-semibold sm:text-block-base',
+    title: 'text-block-sm font-semibold md:text-block-base',
+    desc: 'text-block-xs text-foreground',
+  },
+  sm: {
+    row: 'gap-sp-md bg-secondary px-px-sm py-py-sm sm:pr-px-md sm:pl-px-sm',
+    dateCol: 'w-element-sm shrink-0 items-center justify-center border-r border-black/20 py-2 pr-px-sm',
+    date: 'text-block-base font-semibold sm:text-block-lg',
+    title: 'text-block-base font-semibold md:text-block-lg',
+    desc: 'text-block-sm text-foreground',
+  },
+  md: {
+    row: 'gap-sp-lg bg-secondary px-px py-py sm:pr-px-xl sm:pl-px-lg',
+    dateCol: 'w-element-lg shrink-0 items-center justify-center border-r border-black/20 py-2 pr-px',
+    date: 'text-block-md font-semibold sm:text-block-lg',
+    title: 'text-block-base font-semibold md:text-block-xl',
+    desc: 'text-block-sm text-foreground',
+  },
+  lg: {
+    row: 'gap-sp-xl bg-secondary px-px-md py-py-md sm:pr-px-xl sm:pl-px-xl',
+    dateCol: 'w-element-xl shrink-0 items-center justify-center border-r border-black/20 py-3 pr-px-md',
+    date: 'text-block-lg font-semibold sm:text-block-xl',
+    title: 'text-block-lg font-semibold md:text-block-2xl',
+    desc: 'text-block-base text-foreground',
+  },
+} as const
+
 export const EventListBlockComponent: React.FC<EventListBlock & { locale?: string }> = ({
   heading,
   events,
   showMonthHeadings = true,
+  size: sizeProp,
   locale = 'sk',
 }) => {
   if (!events || events.length === 0) return null
+
+  const size = sizeProp ?? 'md'
+  const s = eventSizeClasses[(size as keyof typeof eventSizeClasses)] || eventSizeClasses.md
 
   // Sort events by date
   const sorted = [...events].sort(
@@ -90,23 +125,18 @@ export const EventListBlockComponent: React.FC<EventListBlock & { locale?: strin
                 : {}
 
               const content = (
-                <div className="flex gap-sp-lg bg-secondary px-px py-py sm:pr-px-xl sm:pl-px-lg">
+                <div className={`flex ${s.row}`}>
                   {/* Date */}
-                  <div className="flex w-element-lg shrink-0 items-center justify-center border-r border-black/20 py-2 pr-px">
-                    <time
-                      dateTime={event.date}
-                      className="text-block-md font-semibold sm:text-block-lg"
-                    >
+                  <div className={`flex ${s.dateCol}`}>
+                    <time dateTime={event.date} className={s.date}>
                       {formatDay(event.date)}
                     </time>
                   </div>
 
                   {/* Title + description */}
                   <div className="flex w-full flex-col gap-1">
-                    <span className="text-block-base font-semibold md:text-block-xl">{event.title}</span>
-                    {event.description && (
-                      <p className="text-block-sm text-foreground">{event.description}</p>
-                    )}
+                    <span className={s.title}>{event.title}</span>
+                    {event.description && <p className={s.desc}>{event.description}</p>}
                   </div>
                 </div>
               )

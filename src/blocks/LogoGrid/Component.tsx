@@ -58,6 +58,7 @@ export const LogoGridBlockComponent: React.FC<LogoGridBlock> = ({
                   alt={media.alt || item.description || ''}
                   width={150}
                   height={80}
+                  sizes="(min-width: 1024px) 150px, (min-width: 640px) 25vw, 50vw"
                   className={cn(
                     'h-auto w-full object-contain',
                     grayscale && 'grayscale transition-all duration-300 hover:grayscale-0',

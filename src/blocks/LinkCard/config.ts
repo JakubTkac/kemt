@@ -3,6 +3,7 @@ import type { Block } from 'payload'
 import { link } from '@/fields/link'
 import { iconField } from '@/fields/iconField'
 import { styleOptionsNoNone } from '@/utilities/blockStyles'
+import { cardSizeField } from '@/utilities/cardSizes'
 
 export const LinkCard: Block = {
   slug: 'linkCard',
@@ -67,5 +68,6 @@ export const LinkCard: Block = {
       disableLabel: true,
       appearances: false,
     }),
+    cardSizeField({ defaultValue: 'md' }),
   ],
 }

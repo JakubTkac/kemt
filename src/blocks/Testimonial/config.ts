@@ -1,5 +1,6 @@
 import type { Block } from 'payload'
 import { styleOptionsNoNone } from '@/utilities/blockStyles'
+import { cardSizeField } from '@/utilities/cardSizes'
 
 export const Testimonial: Block = {
   slug: 'testimonial',
@@ -28,6 +29,7 @@ export const Testimonial: Block = {
         { label: { en: 'Two Columns', sk: 'Dva stĺpce' }, value: '2' },
       ],
     },
+    cardSizeField({ defaultValue: 'md' }),
     {
       name: 'items',
       type: 'array',

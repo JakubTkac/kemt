@@ -16,6 +16,14 @@ const iconPanelStyles: Record<string, { bg: string; icon: string }> = {
   outlinePrimary: { bg: 'bg-secondary', icon: 'text-foreground' },
 }
 
+// `min-h-` (not `h-`) so wrapped titles/descriptions can grow the card instead of clipping
+const linkCardSizes: Record<string, { row: string; title: string; desc: string; icon: string }> = {
+  xs: { row: 'min-h-element-md', title: 'text-block-xs font-semibold sm:text-block-sm', desc: 'text-block-xs', icon: 'size-icon-sm' },
+  sm: { row: 'min-h-element-lg', title: 'text-block-sm font-semibold sm:text-block-base', desc: 'text-block-xs sm:text-block-sm', icon: 'size-icon' },
+  md: { row: 'min-h-element-xl', title: 'text-block-sm font-semibold sm:text-block-lg', desc: 'text-block-xs sm:text-block-sm', icon: 'size-icon-lg' },
+  lg: { row: 'min-h-element-2xl', title: 'text-block-base font-semibold sm:text-block-xl', desc: 'text-block-sm sm:text-block-base', icon: 'size-element-xs' },
+}
+
 export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string }> = ({
   title,
   description,
@@ -23,10 +31,13 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
   icon,
   link,
   style = 'secondary',
+  size: sizeProp,
 }) => {
   if (!title) return null
 
   const imageMedia = image as Media | undefined
+  const size = sizeProp ?? 'md'
+  const s = linkCardSizes[(size as keyof typeof linkCardSizes)] || linkCardSizes.md
 
   const href =
     link?.type === 'reference' &&
@@ -41,23 +52,25 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
   const v = getBlockVariant(style)
   const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
   const outlineClass = style === 'outline' ? 'border-2 border-secondary' : style === 'outlinePrimary' ? 'border-2 border-primary' : ''
-  const wrapperClass = `group flex w-full h-element-xl items-center overflow-hidden no-underline ${outlineClass}`
+  // `items-stretch` (not `items-center`) so the image/icon panel can use `h-full` and fill
+  // the wrapper's actual height — works with both `h-` and `min-h-` parents.
+  const wrapperClass = `group flex w-full ${s.row} items-stretch overflow-hidden no-underline ${outlineClass}`
 
   // Image variant: styled bg left, image right with hover arrow
   if (hasImage) {
     const imageChildren = (
       <>
-        <div className={`flex h-full flex-1 min-w-0 flex-col justify-between px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}>
+        <div className={`flex flex-1 min-w-0 flex-col justify-center px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}>
           <div className="flex flex-col gap-1">
-            <h3 className={`m-0 text-block-sm font-semibold sm:text-block-lg ${v.title}`}>{title}</h3>
+            <h3 className={`m-0 ${s.title} ${v.title}`}>{title}</h3>
             {description && (
-              <span className={`line-clamp-2 text-block-xs sm:text-block-sm ${v.text} opacity-60`}>
+              <span className={`line-clamp-2 ${s.desc} ${v.text} opacity-60`}>
                 {description}
               </span>
             )}
           </div>
         </div>
-        <div className="relative h-full w-1/5 shrink-0">
+        <div className="relative w-1/5 shrink-0">
           <NextImage
             src={imageMedia.url!}
             alt={imageMedia.alt || title || ''}
@@ -97,21 +110,29 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
 
   const iconChildren = (
     <>
-      <div className={`flex h-full flex-1 min-w-0 flex-col justify-between px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}>
+      <div className={`flex flex-1 min-w-0 flex-col justify-center px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}>
         <div className="flex flex-col gap-1">
-          <h3 className={`m-0 text-block-sm font-semibold sm:text-block-lg ${v.title}`}>{title}</h3>
+          <h3 className={`m-0 ${s.title} ${v.title}`}>{title}</h3>
           {description && (
-            <span className={`line-clamp-2 text-block-xs sm:text-block-sm ${v.text} opacity-60`}>
+            <span className={`line-clamp-2 ${s.desc} ${v.text} opacity-60`}>
               {description}
             </span>
           )}
         </div>
       </div>
-      <div className={`flex h-full w-1/5 shrink-0 items-center justify-center ${ip.bg}`}>
+      <div className={`relative flex w-1/5 shrink-0 items-center justify-center overflow-hidden ${ip.bg}`}>
         {icon ? (
-          <Icon name={icon} className={`h-9 w-9 ${ip.icon}`} />
+          <Icon
+            name={icon}
+            className={`${s.icon} transition-transform duration-300 ease-out group-hover:scale-110 ${ip.icon}`}
+          />
         ) : (
-          <svg className={`h-9 w-9 ${ip.icon}`} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <svg
+            className={`${s.icon} transition-transform duration-300 ease-out group-hover:translate-x-1 ${ip.icon}`}
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
             <path
               d="M14 6L20 12L14 18"
               stroke="currentColor"

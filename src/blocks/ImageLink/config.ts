@@ -1,6 +1,7 @@
 import type { Block } from 'payload'
 
 import { link } from '@/fields/link'
+import { cardSizeField } from '@/utilities/cardSizes'
 
 export const ImageLink: Block = {
   slug: 'imageLink',
@@ -33,5 +34,6 @@ export const ImageLink: Block = {
       disableLabel: true,
       appearances: false,
     }),
+    cardSizeField({ defaultValue: 'md', withOriginal: true }),
   ],
 }

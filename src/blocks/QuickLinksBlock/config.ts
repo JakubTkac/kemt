@@ -1,6 +1,7 @@
 import type { Block } from 'payload'
 import { link } from '@/fields/link'
 import { styleOptionsNoNone } from '@/utilities/blockStyles'
+import { cardSizeField } from '@/utilities/cardSizes'
 
 export const QuickLinksBlock: Block = {
   slug: 'quickLinks',
@@ -65,5 +66,13 @@ export const QuickLinksBlock: Block = {
         condition: (_, siblingData) => siblingData?.variant === 'text',
       },
     },
+    cardSizeField({
+      defaultValue: 'original',
+      withOriginal: true,
+      description: {
+        en: 'Image variant: "Original" lets the image dictate height (default). Sm/Md/Lg crop to fixed heights. Text variant: controls card min-height.',
+        sk: 'Variant s obrázkom: "Originál" necháva výšku diktovať obrázku (predvolené). Sm/Md/Lg orežú na pevnú výšku. Textový variant: ovláda min. výšku karty.',
+      },
+    }),
   ],
 }

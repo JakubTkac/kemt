@@ -3,6 +3,7 @@ import type { Block } from 'payload'
 import { link } from '@/fields/link'
 import { createBlockEditor } from '@/fields/blockLexical'
 import { styleOptionsNoNone } from '@/utilities/blockStyles'
+import { cardSizeField } from '@/utilities/cardSizes'
 
 export const FeatureCard: Block = {
   slug: 'featureCard',
@@ -63,5 +64,6 @@ export const FeatureCard: Block = {
         },
       },
     }),
+    cardSizeField({ defaultValue: 'md' }),
   ],
 }
