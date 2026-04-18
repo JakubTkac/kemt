@@ -4,7 +4,7 @@ import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import type { Calendar, Event } from '@/payload-types'
-import { getEventColor } from './colors'
+import { getEventColor, getEventTextColor } from './colors'
 import { useUiTranslations } from '@/providers/UiTranslationContext'
 
 function isSameDay(a: Date, b: Date) {
@@ -278,6 +278,7 @@ export const CalendarViewClient: React.FC<Props> = ({
               <div className="hidden md:block relative" style={{ minHeight: visibleMulti.length > 0 ? `${visibleMulti.length * 26 + 2}px` : '0' }}>
                 {visibleMulti.map((we, row) => {
                   const color = getEventColor(we.event)
+                  const textColor = getEventTextColor(color)
                   const slug = typeof we.event.slug === 'string' ? we.event.slug : ''
                   const leftPct = (we.startCol / 7) * 100
                   const widthPct = (we.span / 7) * 100
@@ -285,9 +286,10 @@ export const CalendarViewClient: React.FC<Props> = ({
                     <Link
                       key={`${we.event.id}-${wi}-${row}`}
                       href={`/archive/${eventsPath}/${slug}`}
-                      className="absolute block truncate rounded-sm px-2 py-0.5 text-xs lg:text-sm font-medium text-white no-underline hover:opacity-80 leading-tight"
+                      className="absolute block truncate rounded-sm px-2 py-0.5 text-xs font-medium leading-tight no-underline hover:opacity-80 lg:text-sm"
                       style={{
                         backgroundColor: color,
+                        color: textColor,
                         left: `${leftPct}%`,
                         width: `${widthPct}%`,
                         top: `${row * 26}px`,
@@ -321,7 +323,7 @@ export const CalendarViewClient: React.FC<Props> = ({
                           <Link
                             key={ei}
                             href={`/archive/${eventsPath}/${slug}`}
-                            className="flex items-center gap-1 truncate text-[11px] lg:text-xs text-foreground no-underline hover:underline"
+                            className="flex min-h-7 items-center gap-1 truncate rounded-sm py-1 text-[11px] text-foreground no-underline hover:underline lg:text-xs"
                           >
                             <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
                             {!event.allDay && event.startTime && <span className="font-semibold">{event.startTime}</span>}

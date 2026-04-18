@@ -6,6 +6,17 @@ const NEXT_PUBLIC_SERVER_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   : undefined || process.env.__NEXT_PRIVATE_ORIGIN || 'http://localhost:3000'
 
+const EXTRA_IMAGE_HOSTS = process.env.NEXT_IMAGE_REMOTE_HOSTS
+  ?.split(',')
+  .map((item) => item.trim())
+  .filter(Boolean)
+const allowedImageHosts = [
+  NEXT_PUBLIC_SERVER_URL,
+  'https://kps.fei.tuke.sk',
+  'https://www.kps.fei.tuke.sk',
+  ...(EXTRA_IMAGE_HOSTS || []),
+]
+
 const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -30,7 +41,7 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 60 * 60 * 24 * 7,
     remotePatterns: [
-      ...[NEXT_PUBLIC_SERVER_URL /* 'https://example.com' */].map((item) => {
+      ...allowedImageHosts.filter(Boolean).map((item) => {
         const url = new URL(item)
 
         return {
