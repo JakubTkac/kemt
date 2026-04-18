@@ -49,7 +49,7 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
 
     return (
       <video
-        className={cn('block', videoClassName)}
+        className={cn('block w-full rounded', videoClassName)}
         controls
         src={src}
         onClick={onClick}
