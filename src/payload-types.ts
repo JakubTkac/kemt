@@ -1047,6 +1047,10 @@ export interface Page {
          * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
          */
         placeQuery?: string | null;
+        /**
+         * When enabled, the map shows a placeholder on all devices. Users click to load the interactive map.
+         */
+        deferLoad?: boolean | null;
         sizeMode: 'fixed' | 'ratio';
         width: number;
         height: number;
@@ -2657,6 +2661,10 @@ export interface Article {
              * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
              */
             placeQuery?: string | null;
+            /**
+             * When enabled, the map shows a placeholder on all devices. Users click to load the interactive map.
+             */
+            deferLoad?: boolean | null;
             sizeMode: 'fixed' | 'ratio';
             width: number;
             height: number;
@@ -3931,6 +3939,10 @@ export interface Contact {
              * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
              */
             placeQuery?: string | null;
+            /**
+             * When enabled, the map shows a placeholder on all devices. Users click to load the interactive map.
+             */
+            deferLoad?: boolean | null;
             sizeMode: 'fixed' | 'ratio';
             width: number;
             height: number;
@@ -4608,6 +4620,10 @@ export interface Subject {
              * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
              */
             placeQuery?: string | null;
+            /**
+             * When enabled, the map shows a placeholder on all devices. Users click to load the interactive map.
+             */
+            deferLoad?: boolean | null;
             sizeMode: 'fixed' | 'ratio';
             width: number;
             height: number;
@@ -6085,6 +6101,7 @@ export interface MapBlockSelect<T extends boolean = true> {
   mapType?: T;
   markerLabel?: T;
   placeQuery?: T;
+  deferLoad?: T;
   sizeMode?: T;
   width?: T;
   height?: T;
@@ -9851,6 +9868,10 @@ export interface MapBlock {
    * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
    */
   placeQuery?: string | null;
+  /**
+   * When enabled, the map shows a placeholder on all devices. Users click to load the interactive map.
+   */
+  deferLoad?: boolean | null;
   sizeMode: 'fixed' | 'ratio';
   width: number;
   height: number;

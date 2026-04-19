@@ -10,11 +10,11 @@ export const Providers: React.FC<{
   children: React.ReactNode
   locale: Locale
 }> = async ({ children, locale }) => {
-  const [uiTranslations, websiteSettings] = await Promise.all([
+  const [uiTranslations, websiteSettings, blockTranslations] = await Promise.all([
     getCachedGlobal('ui-translations', 0, locale)() as Promise<UiTranslation>,
     getCachedGlobal('website-settings', 0, locale)() as Promise<WebsiteSetting>,
+    getCachedGlobal('block-translations', 0, locale)().catch(() => ({}) as BlockTranslation),
   ])
-  const blockTranslations = {} as BlockTranslation
 
   return (
     <UiTranslationProvider value={uiTranslations}>

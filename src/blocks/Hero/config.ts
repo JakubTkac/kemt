@@ -53,6 +53,23 @@ export const Hero: Block = {
       ],
     },
     {
+      name: 'autoCycle',
+      type: 'checkbox',
+      label: { en: 'Auto-cycle slides', sk: 'Automatické striedanie snímkov' },
+      defaultValue: false,
+    },
+    {
+      name: 'autoCycleInterval',
+      type: 'number',
+      label: { en: 'Cycle interval (seconds)', sk: 'Interval striedania (sekundy)' },
+      defaultValue: 6,
+      min: 2,
+      max: 30,
+      admin: {
+        condition: (_, siblingData) => siblingData?.autoCycle === true,
+      },
+    },
+    {
       name: 'slides',
       type: 'array',
       label: { en: 'Slides', sk: 'Snímky' },
