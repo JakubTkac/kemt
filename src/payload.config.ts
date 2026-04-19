@@ -37,6 +37,7 @@ import { getServerSideURL } from './utilities/getURL'
 import { emailAdapter } from './utilities/email'
 import { NewsletterSubscriptions } from './collections/NewsletterSubscriptions'
 import { EmailTemplates } from './globals/EmailTemplates/config'
+import { BlockTranslations } from './globals/BlockTranslations/config'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -131,6 +132,7 @@ export default buildConfig({
     WebsiteSettings,
     EventTranslations,
     EmailTemplates,
+    BlockTranslations,
   ],
   ...(emailAdapter ? { email: emailAdapter } : {}),
   plugins,
