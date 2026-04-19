@@ -26,8 +26,8 @@ import type { UiTranslation, WebsiteSetting } from '@/payload-types'
 
 import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
-import { ClientEnhancements } from './ClientEnhancements'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { ClientEnhancements } from './ClientEnhancements'
 
 interface LayoutProps {
   children: React.ReactNode
@@ -50,20 +50,20 @@ export default async function RootLayout({ children, params }: LayoutProps) {
     currentLocale,
   )() as Promise<WebsiteSetting>
 
+  // Fetch UI translations in every locale so the fallback toast can render its
+  // message in the locale the user originally requested (not the page's locale).
   const allUiTranslationsPromise = Promise.all(
     locales.map(async (loc) => {
       const ui = getCachedGlobal('ui-translations', 0, loc)() as Promise<UiTranslation>
       return [loc, await ui] as const
     }),
   )
-
   const [t, websiteSettings, allUiTranslations] = await Promise.all([
     currentUiPromise,
     websiteSettingsPromise,
     allUiTranslationsPromise,
   ])
   const gaId = websiteSettings?.googleAnalyticsId
-
   const fallbackMessages = Object.fromEntries(
     allUiTranslations.map(([loc, ui]) => [
       loc,
@@ -74,7 +74,10 @@ export default async function RootLayout({ children, params }: LayoutProps) {
     ]),
   ) as Record<Locale, string>
   const fallbackCloseLabels = Object.fromEntries(
-    allUiTranslations.map(([loc, ui]) => [loc, ui.closeAriaLabel || (loc === 'sk' ? 'Zavrieť' : 'Close')]),
+    allUiTranslations.map(([loc, ui]) => [
+      loc,
+      ui.closeAriaLabel || (loc === 'sk' ? 'Zavrieť' : 'Close'),
+    ]),
   ) as Record<Locale, string>
 
   return (
@@ -85,7 +88,9 @@ export default async function RootLayout({ children, params }: LayoutProps) {
     >
       <head>
         {/*<InitTheme />*/}
-        {websiteSettings?.favicon && typeof websiteSettings.favicon === 'object' && websiteSettings.favicon.url ? (
+        {websiteSettings?.favicon &&
+        typeof websiteSettings.favicon === 'object' &&
+        websiteSettings.favicon.url ? (
           <link
             href={getMediaUrl(websiteSettings.favicon.url, websiteSettings.favicon.updatedAt)}
             rel="icon"
@@ -117,9 +122,9 @@ export default async function RootLayout({ children, params }: LayoutProps) {
               },
               address: {
                 '@type': 'PostalAddress',
-                streetAddress: 'Letná 1/9',
-                addressLocality: 'Košice-Sever',
-                postalCode: '042 00',
+                streetAddress: 'Němcovej 32',
+                addressLocality: 'Košice',
+                postalCode: '040 01',
                 addressCountry: 'SK',
               },
               sameAs: [
@@ -172,7 +177,6 @@ export const metadata: Metadata = {
   //   creator: '@kemt',
   // },
 }
-
 export const viewport: Viewport = {
   themeColor: '#A78B25',
   colorScheme: 'light',

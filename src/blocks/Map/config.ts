@@ -95,6 +95,18 @@ export const Map: Block = {
       },
     },
     {
+      name: 'deferLoad',
+      type: 'checkbox',
+      label: { en: 'Defer map loading (click to load)', sk: 'Odložiť načítanie mapy (kliknutím načítať)' },
+      defaultValue: false,
+      admin: {
+        description: {
+          en: 'When enabled, the map shows a placeholder on all devices. Users click to load the interactive map.',
+          sk: 'Keď je zapnuté, mapa zobrazí zástupcu na všetkých zariadeniach. Používatelia kliknú na načítanie interaktívnej mapy.',
+        },
+      },
+    },
+    {
       name: 'sizeMode',
       type: 'select',
       label: { en: 'Size Mode', sk: 'Režim veľkosti' },

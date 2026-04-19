@@ -40,12 +40,14 @@ interface HeroClientProps {
 }
 
 export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
-  const { slides, style = 'primary', width = 'full', padding = 'none', height = 'default' } = block
+  const { slides, style = 'primary', width = 'full', padding = 'none', height = 'default', autoCycle, autoCycleInterval } = block
   const [current, setCurrent] = useState(0)
   const [videoPaused, setVideoPaused] = useState(false)
   const [allowVideoAutoplay, setAllowVideoAutoplay] = useState(false)
   const [showVideo, setShowVideo] = useState(false)
+  const [cyclePaused, setCyclePaused] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const sectionRef = useRef<HTMLElement>(null)
   const total = slides?.length || 0
   const t = useUiTranslations()
 
@@ -63,8 +65,49 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
     [total],
   )
 
-  const prev = useCallback(() => goTo(current - 1), [current, goTo])
-  const next = useCallback(() => goTo(current + 1), [current, goTo])
+  const prev = useCallback(() => { goTo(current - 1); setCyclePaused(true) }, [current, goTo])
+  const next = useCallback(() => { goTo(current + 1); setCyclePaused(true) }, [current, goTo])
+
+  useEffect(() => {
+    if (!autoCycle || total <= 1 || cyclePaused) return
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reducedMotion) return
+    const ms = (autoCycleInterval || 6) * 1000
+    const timer = setInterval(() => setCurrent((c) => (c + 1) % total), ms)
+    const node = sectionRef.current
+    const pause = () => setCyclePaused(true)
+    node?.addEventListener('mouseenter', pause)
+    node?.addEventListener('focusin', pause)
+    return () => {
+      clearInterval(timer)
+      node?.removeEventListener('mouseenter', pause)
+      node?.removeEventListener('focusin', pause)
+    }
+  }, [autoCycle, autoCycleInterval, total, cyclePaused])
+
+  useEffect(() => {
+    const currentSlide = slides?.[current]
+    const currentIsVideo = currentSlide?.mediaType === 'video'
+    if (!currentIsVideo) {
+      setAllowVideoAutoplay(false)
+      setShowVideo(false)
+      return
+    }
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const desktopViewport =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(min-width: 1280px)').matches
+    const saveData =
+      typeof navigator !== 'undefined' &&
+      'connection' in navigator &&
+      Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+    const canAutoplay = desktopViewport && !reducedMotion && !saveData
+    setAllowVideoAutoplay(canAutoplay)
+    setShowVideo(canAutoplay && (currentSlide?.videoAutoplay ?? true))
+    setVideoPaused(false)
+  }, [current, slides])
 
   useEffect(() => {
     const currentSlide = slides?.[current]
@@ -147,7 +190,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
   }
 
   return (
-    <section className={width === 'contained' ? 'container mx-auto px-px-sm' : ''} aria-roledescription="carousel" aria-label={t.heroBannerAriaLabel || 'Hero banner'}>
+    <section ref={sectionRef} className={width === 'contained' ? 'container mx-auto px-px-sm' : ''} aria-roledescription="carousel" aria-label={t.heroBannerAriaLabel || 'Hero banner'}>
       <div className={v.card}>
         <VisuallyHidden.Root aria-live="polite" aria-atomic="true">
           Slide {current + 1} of {total}
@@ -168,7 +211,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                   <DotNav
                     total={total}
                     active={current}
-                    onSelect={goTo}
+                    onSelect={(i: number) => { goTo(i); setCyclePaused(true) }}
                     variant="inverted"
                     ariaLabel={t.slideNavigationAriaLabel || 'Slide navigation'}
                     className="pb-4"

@@ -14,15 +14,12 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
   const [showFallback, setShowFallback] = useState(false)
 
   useEffect(() => {
-    const { current: video } = videoRef
+    const video = videoRef.current
     if (!video) return
-
     const handleSuspend = () => {
       setShowFallback(true)
     }
-
     video.addEventListener('suspend', handleSuspend)
-
     return () => {
       video.removeEventListener('suspend', handleSuspend)
     }
@@ -52,7 +49,7 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
 
     return (
       <video
-        className={cn('block', videoClassName)}
+        className={cn('block w-full rounded', videoClassName)}
         controls
         src={src}
         onClick={onClick}

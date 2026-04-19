@@ -10,7 +10,6 @@ const EXTRA_IMAGE_HOSTS = process.env.NEXT_IMAGE_REMOTE_HOSTS
   ?.split(',')
   .map((item) => item.trim())
   .filter(Boolean)
-
 const allowedImageHosts = [
   NEXT_PUBLIC_SERVER_URL,
   'https://kps.fei.tuke.sk',

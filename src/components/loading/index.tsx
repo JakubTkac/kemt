@@ -1,22 +1,17 @@
 import React from 'react'
 import { cn } from '@/utilities/ui'
-
 type SkeletonProps = {
   className?: string
 }
-
 function SkeletonLine({ className }: SkeletonProps) {
   return <div className={cn('h-4 rounded-full bg-muted/70 animate-pulse', className)} />
 }
-
 function SkeletonBox({ className }: SkeletonProps) {
   return <div className={cn('rounded-2xl bg-muted/70 animate-pulse', className)} />
 }
-
 function SkeletonCircle({ className }: SkeletonProps) {
   return <div className={cn('rounded-full bg-muted/70 animate-pulse', className)} />
 }
-
 function ContentBlockFallback() {
   return (
     <div className="container mx-auto px-px-sm">
@@ -30,7 +25,6 @@ function ContentBlockFallback() {
     </div>
   )
 }
-
 function HeroFallback() {
   return (
     <div className="relative overflow-hidden bg-secondary/40">
@@ -51,7 +45,6 @@ function HeroFallback() {
     </div>
   )
 }
-
 function MediaFallback() {
   return (
     <div className="container mx-auto px-px-sm">
@@ -59,7 +52,6 @@ function MediaFallback() {
     </div>
   )
 }
-
 function CardsGridFallback() {
   return (
     <div className="container mx-auto px-px-sm">
@@ -79,7 +71,6 @@ function CardsGridFallback() {
     </div>
   )
 }
-
 function ListingFallback() {
   return (
     <div className="container mx-auto px-px-sm">
@@ -108,7 +99,6 @@ function ListingFallback() {
     </div>
   )
 }
-
 function CalendarFallback() {
   return (
     <div className="container mx-auto px-px-sm">
@@ -122,7 +112,6 @@ function CalendarFallback() {
     </div>
   )
 }
-
 function TableFallback() {
   return (
     <div className="container mx-auto px-px-sm">
@@ -143,7 +132,6 @@ function TableFallback() {
     </div>
   )
 }
-
 function StatsFallback() {
   return (
     <div className="container mx-auto px-px-sm">
@@ -159,7 +147,6 @@ function StatsFallback() {
     </div>
   )
 }
-
 export function BlockLoading({ blockType }: { blockType?: string }) {
   switch (blockType) {
     case 'hero':
@@ -201,32 +188,18 @@ export function BlockLoading({ blockType }: { blockType?: string }) {
       return <ContentBlockFallback />
   }
 }
-
 export function GenericPageLoading() {
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="space-y-8">
-        <div className="space-y-3">
-          <SkeletonLine className="h-4 w-40" />
-          <SkeletonLine className="h-12 w-full max-w-3xl" />
-        </div>
-        <SkeletonBox className="min-h-[280px] w-full rounded-3xl" />
-        <div className="space-y-4">
-          <SkeletonLine className="h-4 w-full" />
-          <SkeletonLine className="h-4 w-[95%]" />
-          <SkeletonLine className="h-4 w-[90%]" />
-          <SkeletonLine className="h-4 w-[82%]" />
-        </div>
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, index) => (
-            <div key={index} className="rounded-3xl border border-border/60 p-6">
-              <SkeletonBox className="mb-5 h-40 w-full" />
-              <SkeletonLine className="mb-3 h-6 w-2/3" />
-              <SkeletonLine className="h-4 w-full" />
-            </div>
-          ))}
-        </div>
-      </div>
+    <div className="flex min-h-[60vh] items-center justify-center">
+      <svg
+        className="h-10 w-10 animate-spin text-primary"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+      </svg>
     </div>
   )
 }

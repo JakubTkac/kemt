@@ -180,7 +180,6 @@ export const FooterClient: React.FC<FooterClientProps> = ({
                             {column.title}
                           </h3>
                         )}
-
                         {column.type === 'links' && (
                           <>
                             {column.links && (

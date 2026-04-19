@@ -142,6 +142,7 @@ export interface Config {
     'website-settings': WebsiteSetting;
     'event-translations': EventTranslation;
     'email-templates': EmailTemplate;
+    'block-translations': BlockTranslation;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
@@ -156,6 +157,7 @@ export interface Config {
     'website-settings': WebsiteSettingsSelect<false> | WebsiteSettingsSelect<true>;
     'event-translations': EventTranslationsSelect<false> | EventTranslationsSelect<true>;
     'email-templates': EmailTemplatesSelect<false> | EmailTemplatesSelect<true>;
+    'block-translations': BlockTranslationsSelect<false> | BlockTranslationsSelect<true>;
   };
   locale: 'sk' | 'en';
   widgets: {
@@ -1045,6 +1047,10 @@ export interface Page {
          * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
          */
         placeQuery?: string | null;
+        /**
+         * When enabled, the map shows a placeholder on all devices. Users click to load the interactive map.
+         */
+        deferLoad?: boolean | null;
         sizeMode: 'fixed' | 'ratio';
         width: number;
         height: number;
@@ -1849,6 +1855,8 @@ export interface HeroBlock {
   width?: ('full' | 'contained') | null;
   padding?: ('none' | 'sm' | 'default' | 'lg') | null;
   height?: ('compact' | 'default' | 'tall') | null;
+  autoCycle?: boolean | null;
+  autoCycleInterval?: number | null;
   slides?:
     | {
         content: {
@@ -2653,6 +2661,10 @@ export interface Article {
              * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
              */
             placeQuery?: string | null;
+            /**
+             * When enabled, the map shows a placeholder on all devices. Users click to load the interactive map.
+             */
+            deferLoad?: boolean | null;
             sizeMode: 'fixed' | 'ratio';
             width: number;
             height: number;
@@ -3927,6 +3939,10 @@ export interface Contact {
              * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
              */
             placeQuery?: string | null;
+            /**
+             * When enabled, the map shows a placeholder on all devices. Users click to load the interactive map.
+             */
+            deferLoad?: boolean | null;
             sizeMode: 'fixed' | 'ratio';
             width: number;
             height: number;
@@ -4604,6 +4620,10 @@ export interface Subject {
              * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
              */
             placeQuery?: string | null;
+            /**
+             * When enabled, the map shows a placeholder on all devices. Users click to load the interactive map.
+             */
+            deferLoad?: boolean | null;
             sizeMode: 'fixed' | 'ratio';
             width: number;
             height: number;
@@ -5635,6 +5655,8 @@ export interface HeroBlockSelect<T extends boolean = true> {
   width?: T;
   padding?: T;
   height?: T;
+  autoCycle?: T;
+  autoCycleInterval?: T;
   slides?:
     | T
     | {
@@ -6079,6 +6101,7 @@ export interface MapBlockSelect<T extends boolean = true> {
   mapType?: T;
   markerLabel?: T;
   placeQuery?: T;
+  deferLoad?: T;
   sizeMode?: T;
   width?: T;
   height?: T;
@@ -8263,6 +8286,19 @@ export interface EmailTemplate {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "block-translations".
+ */
+export interface BlockTranslation {
+  id: number;
+  mapPlaceholderTitle?: string | null;
+  mapDeferredDescription?: string | null;
+  mapLoadButtonLabel?: string | null;
+  mapOpenExternalLabel?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -8842,6 +8878,19 @@ export interface EmailTemplatesSelect<T extends boolean = true> {
   articlePublishedCta?: T;
   footerText?: T;
   unsubscribeLabel?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "block-translations_select".
+ */
+export interface BlockTranslationsSelect<T extends boolean = true> {
+  mapPlaceholderTitle?: T;
+  mapDeferredDescription?: T;
+  mapLoadButtonLabel?: T;
+  mapOpenExternalLabel?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -9827,6 +9876,10 @@ export interface MapBlock {
    * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
    */
   placeQuery?: string | null;
+  /**
+   * When enabled, the map shows a placeholder on all devices. Users click to load the interactive map.
+   */
+  deferLoad?: boolean | null;
   sizeMode: 'fixed' | 'ratio';
   width: number;
   height: number;
