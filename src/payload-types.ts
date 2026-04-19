@@ -7980,10 +7980,6 @@ export interface UiTranslation {
    */
   rssFeedForAriaLabel?: string | null;
   statisticsAriaLabel?: string | null;
-  mapPlaceholderTitle?: string | null;
-  mapDeferredDescription?: string | null;
-  mapLoadButtonLabel?: string | null;
-  mapOpenExternalLabel?: string | null;
   contactCategoriesAriaLabel?: string | null;
   newsletterHeading?: string | null;
   newsletterDescription?: string | null;
@@ -8722,10 +8718,6 @@ export interface UiTranslationsSelect<T extends boolean = true> {
   rssFeedAriaLabel?: T;
   rssFeedForAriaLabel?: T;
   statisticsAriaLabel?: T;
-  mapPlaceholderTitle?: T;
-  mapDeferredDescription?: T;
-  mapLoadButtonLabel?: T;
-  mapOpenExternalLabel?: T;
   contactCategoriesAriaLabel?: T;
   newsletterHeading?: T;
   newsletterDescription?: T;
