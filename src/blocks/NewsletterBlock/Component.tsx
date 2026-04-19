@@ -10,21 +10,27 @@ export const NewsletterBlockComponent: React.FC<NewsletterBlockProps & { locale?
   event,
   locale,
 }) => {
+  const categoryDoc =
+    articleCategory && typeof articleCategory === 'object'
+      ? (articleCategory as ArticleCategory)
+      : null
+  const categoryRelationId =
+    categoryDoc?.id ??
+    (typeof articleCategory === 'number' || typeof articleCategory === 'string'
+      ? articleCategory
+      : undefined)
+
   const categoryId =
-    scope === 'article-category' && articleCategory
-      ? typeof articleCategory === 'object'
-        ? (articleCategory as ArticleCategory).id
-        : articleCategory
-      : undefined
-  const categoryName =
-    typeof articleCategory === 'object' ? (articleCategory as ArticleCategory).title : undefined
+    scope === 'article-category' ? categoryRelationId : undefined
+  const categoryName = categoryDoc?.title
+
+  const eventDoc = event && typeof event === 'object' ? (event as Event) : null
+  const eventRelationId =
+    eventDoc?.id ??
+    (typeof event === 'number' || typeof event === 'string' ? event : undefined)
 
   const eventId =
-    scope === 'event' && event
-      ? typeof event === 'object'
-        ? (event as Event).id
-        : event
-      : undefined
+    scope === 'event' ? eventRelationId : undefined
 
   const targetId = scope === 'event' ? eventId : scope === 'article-category' ? categoryId : undefined
 

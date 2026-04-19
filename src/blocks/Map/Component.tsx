@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import type { MapBlock as MapBlockProps } from '@/payload-types'
 import { ALIGNMENT_CLASSES, getModeStyles, type SizeMode } from '@/utilities/imageSizing'
 import { ExternalLink, MapPinned } from 'lucide-react'
@@ -69,20 +69,20 @@ export const MapBlockComponent: React.FC<Props> = ({
   }, [deferLoad])
 
   const mapTitle = bt.mapPlaceholderTitle || (locale === 'en' ? 'Map' : 'Mapa')
-  const mapDescription = bt.mapDeferredDescription || (locale === 'en'
-    ? 'We load the interactive map only on demand to keep the page fast.'
-    : 'Interaktívnu mapu načítame až na vyžiadanie, aby sa stránka načítala rýchlejšie.')
+  const mapDescription =
+    bt.mapDeferredDescription ||
+    (locale === 'en'
+      ? 'We load the interactive map only on demand to keep the page fast.'
+      : 'Interaktívnu mapu načítame až na vyžiadanie, aby sa stránka načítala rýchlejšie.')
   const mapLoadLabel = bt.mapLoadButtonLabel || (locale === 'en' ? 'Load map' : 'Načítať mapu')
-  const mapExternalLabel = bt.mapOpenExternalLabel || (locale === 'en' ? 'Open in Google Maps' : 'Otvoriť v Google Maps')
+  const mapExternalLabel =
+    bt.mapOpenExternalLabel || (locale === 'en' ? 'Open in Google Maps' : 'Otvoriť v Google Maps')
 
   const title = markerLabel || placeQuery || mapTitle
 
   return (
     <div className="container mx-auto">
-      <div
-        className={`${align} ${styles.wrapperClassName}`}
-        style={styles.wrapperStyle}
-      >
+      <div className={`${align} ${styles.wrapperClassName}`} style={styles.wrapperStyle}>
         {showInteractiveMap ? (
           <iframe
             src={embedSrc}
