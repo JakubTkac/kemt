@@ -50,7 +50,7 @@ const columnFields: Field[] = [
 
 export const FlexContent: Block = {
   slug: 'flexContent',
-  imageURL: '/blocks/content.svg',
+  imageURL: '/blocks/flex-content.svg',
   interfaceName: 'FlexContentBlock',
   labels: {
     singular: { en: 'Flexible Content', sk: 'Flexibilný obsah' },

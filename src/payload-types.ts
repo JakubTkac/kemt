@@ -548,7 +548,28 @@ export interface Page {
         blockName?: string | null;
         blockType: 'quickLinks';
       }
-    | SectionBlock
+    | {
+        heading: string;
+        style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+        content?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'section';
+      }
     | {
         displayMode?: ('grid' | 'carousel') | null;
         images: {
@@ -2015,6 +2036,75 @@ export interface Article {
   layout?:
     | (
         | {
+            text: string;
+            level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+            /**
+             * Override the visual size independently of the semantic level.
+             */
+            sizeOverride?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            alignment?: ('left' | 'center' | 'right') | null;
+            style?: ('none' | 'underline' | 'leftBorder') | null;
+            /**
+             * Color of the underline or left border.
+             */
+            accentColor?:
+              | ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary')
+              | null;
+            marginBottom?: ('none' | 'sm' | 'default' | 'lg') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'heading';
+          }
+        | {
+            heading: string;
+            description?: string | null;
+            /**
+             * Color of the left border and bottom line.
+             */
+            accentColor?:
+              | ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary')
+              | null;
+            links?:
+              | {
+                  link: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null)
+                      | ({
+                          relationTo: 'contacts';
+                          value: number | Contact;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'subjects';
+                          value: number | Subject;
+                        } | null);
+                    url?: string | null;
+                    label: string;
+                    /**
+                     * Choose how the link should be rendered.
+                     */
+                    appearance?: ('default' | 'outline') | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'cta';
+          }
+        | {
             /**
              * Optional heading shown above the columns. Creates an anchor for side navigation.
              */
@@ -2047,26 +2137,45 @@ export interface Article {
             blockName?: string | null;
             blockType: 'content';
           }
-        | FlexContentBlock
         | {
-            text: string;
-            level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
             /**
-             * Override the visual size independently of the semantic level.
+             * Optional heading shown above the columns. Creates an anchor for side navigation.
              */
-            sizeOverride?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
-            alignment?: ('left' | 'center' | 'right') | null;
-            style?: ('none' | 'underline' | 'leftBorder') | null;
+            heading?: string | null;
+            style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+            rowGap?: ('none' | 'tight' | 'default' | 'wide') | null;
             /**
-             * Color of the underline or left border.
+             * Add columns with custom widths. Columns flow left-to-right and wrap when the row total exceeds 100%.
              */
-            accentColor?:
-              | ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary')
+            columns?:
+              | {
+                  /**
+                   * Column width as percent of the container (5–100). Columns auto-wrap to a new row when the running total exceeds 100%.
+                   */
+                  width: number;
+                  padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+                  richText?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  id?: string | null;
+                }[]
               | null;
-            marginBottom?: ('none' | 'sm' | 'default' | 'lg') | null;
             id?: string | null;
             blockName?: string | null;
-            blockType: 'heading';
+            blockType: 'flexContent';
           }
         | {
             image: number | Media;
@@ -2118,6 +2227,183 @@ export interface Article {
             blockType: 'mediaBlock';
           }
         | {
+            form: number | Form;
+            enableIntro?: boolean | null;
+            introContent?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'formBlock';
+          }
+        | {
+            cardStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            heading: string;
+            viewAllLabel?: string | null;
+            /**
+             * Optional. If empty, shows the newest articles from all categories.
+             */
+            category?: (number | null) | ArticleCategory;
+            limit?: number | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'latestArticles';
+          }
+        | {
+            heading: string;
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            width?: ('full' | 'contained') | null;
+            alignment?: ('spread' | 'center' | 'left' | 'right' | 'even') | null;
+            /**
+             * Space between stat items.
+             */
+            gap?: ('sp-sm' | 'sp-md' | 'sp-lg' | 'sp-xl' | 'section' | 'section-lg') | null;
+            items: {
+              iconType?: ('upload' | 'icon') | null;
+              /**
+               * SVG or small image displayed in the circle.
+               */
+              iconImage?: (number | null) | Media;
+              icon?:
+                | (
+                    | 'users'
+                    | 'user'
+                    | 'handshake'
+                    | 'heart'
+                    | 'accessibility'
+                    | 'graduationCap'
+                    | 'bookOpen'
+                    | 'flask'
+                    | 'microscope'
+                    | 'brain'
+                    | 'atom'
+                    | 'library'
+                    | 'monitor'
+                    | 'code'
+                    | 'server'
+                    | 'wifi'
+                    | 'cpu'
+                    | 'database'
+                    | 'shield'
+                    | 'mail'
+                    | 'phone'
+                    | 'messageCircle'
+                    | 'megaphone'
+                    | 'globe'
+                    | 'trophy'
+                    | 'award'
+                    | 'star'
+                    | 'target'
+                    | 'trendingUp'
+                    | 'chartBar'
+                    | 'calendar'
+                    | 'clock'
+                    | 'mapPin'
+                    | 'building'
+                    | 'briefcase'
+                    | 'lightbulb'
+                    | 'palette'
+                    | 'puzzle'
+                    | 'settings'
+                    | 'link'
+                    | 'externalLink'
+                    | 'download'
+                    | 'file'
+                    | 'image'
+                    | 'camera'
+                    | 'video'
+                  )
+                | null;
+              /**
+               * The stat number/value, e.g. "15 350", "42"
+               */
+              value: string;
+              /**
+               * Short text below the number, e.g. "students already earned a degree"
+               */
+              description: string;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'statsBlock';
+          }
+        | {
+            title: string;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
+                  } | null);
+              url?: string | null;
+            };
+            variant: 'image' | 'text';
+            image?: (number | null) | Media;
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            description?: string | null;
+            /**
+             * Image variant: "Original" lets the image dictate height (default). Sm/Md/Lg crop to fixed heights. Text variant: controls card min-height.
+             */
+            size?: ('xs' | 'sm' | 'md' | 'lg' | 'original') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'quickLinks';
+          }
+        | {
+            heading: string;
+            style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'section';
+          }
+        | {
             displayMode?: ('grid' | 'carousel') | null;
             images: {
               image: number | Media;
@@ -2132,6 +2418,97 @@ export interface Article {
             id?: string | null;
             blockName?: string | null;
             blockType: 'gallery';
+          }
+        | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            title: string;
+            /**
+             * Optional image displayed in the header (e.g. flag, icon)
+             */
+            image?: (number | null) | Media;
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'collapsible';
+          }
+        | {
+            file: number | Media;
+            /**
+             * Override display name. Defaults to the file name if empty.
+             */
+            label?: string | null;
+            /**
+             * e.g. "pdf, 786kB" — shown in parentheses after the label.
+             */
+            fileInfo?: string | null;
+            icon?:
+              | (
+                  | 'users'
+                  | 'user'
+                  | 'handshake'
+                  | 'heart'
+                  | 'accessibility'
+                  | 'graduationCap'
+                  | 'bookOpen'
+                  | 'flask'
+                  | 'microscope'
+                  | 'brain'
+                  | 'atom'
+                  | 'library'
+                  | 'monitor'
+                  | 'code'
+                  | 'server'
+                  | 'wifi'
+                  | 'cpu'
+                  | 'database'
+                  | 'shield'
+                  | 'mail'
+                  | 'phone'
+                  | 'messageCircle'
+                  | 'megaphone'
+                  | 'globe'
+                  | 'trophy'
+                  | 'award'
+                  | 'star'
+                  | 'target'
+                  | 'trendingUp'
+                  | 'chartBar'
+                  | 'calendar'
+                  | 'clock'
+                  | 'mapPin'
+                  | 'building'
+                  | 'briefcase'
+                  | 'lightbulb'
+                  | 'palette'
+                  | 'puzzle'
+                  | 'settings'
+                  | 'link'
+                  | 'externalLink'
+                  | 'download'
+                  | 'file'
+                  | 'image'
+                  | 'camera'
+                  | 'video'
+                )
+              | null;
+            iconColor?: ('dark' | 'primary') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'fileLink';
           }
         | {
             tableBackgroundColor?:
@@ -2333,6 +2710,1355 @@ export interface Article {
             blockType: 'table';
           }
         | {
+            contacts: (number | Contact)[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactReference';
+          }
+        | {
+            subjects: (number | Subject)[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'subjectReference';
+          }
+        | {
+            text: string;
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            size?: ('full' | 'auto') | null;
+            align?: ('left' | 'center' | 'right') | null;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
+                  } | null);
+              url?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'buttonLink';
+          }
+        | {
+            style:
+              | 'info'
+              | 'warning'
+              | 'error'
+              | 'success'
+              | 'dark'
+              | 'primary'
+              | 'primaryLight'
+              | 'secondary'
+              | 'outline'
+              | 'outlinePrimary';
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'banner';
+          }
+        | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            size?: ('xs' | 'small' | 'medium' | 'large') | null;
+            items?:
+              | {
+                  label: string;
+                  icon?:
+                    | (
+                        | 'users'
+                        | 'user'
+                        | 'handshake'
+                        | 'heart'
+                        | 'accessibility'
+                        | 'graduationCap'
+                        | 'bookOpen'
+                        | 'flask'
+                        | 'microscope'
+                        | 'brain'
+                        | 'atom'
+                        | 'library'
+                        | 'monitor'
+                        | 'code'
+                        | 'server'
+                        | 'wifi'
+                        | 'cpu'
+                        | 'database'
+                        | 'shield'
+                        | 'mail'
+                        | 'phone'
+                        | 'messageCircle'
+                        | 'megaphone'
+                        | 'globe'
+                        | 'trophy'
+                        | 'award'
+                        | 'star'
+                        | 'target'
+                        | 'trendingUp'
+                        | 'chartBar'
+                        | 'calendar'
+                        | 'clock'
+                        | 'mapPin'
+                        | 'building'
+                        | 'briefcase'
+                        | 'lightbulb'
+                        | 'palette'
+                        | 'puzzle'
+                        | 'settings'
+                        | 'link'
+                        | 'externalLink'
+                        | 'download'
+                        | 'file'
+                        | 'image'
+                        | 'camera'
+                        | 'video'
+                      )
+                    | null;
+                  link?: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null)
+                      | ({
+                          relationTo: 'contacts';
+                          value: number | Contact;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'subjects';
+                          value: number | Subject;
+                        } | null);
+                    url?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'pageLinks';
+          }
+        | {
+            /**
+             * e.g. 48.7313 for TUKE
+             */
+            latitude: number;
+            /**
+             * e.g. 21.2453 for TUKE
+             */
+            longitude: number;
+            /**
+             * 1 = world view, 16 = street level, 21 = max zoom
+             */
+            zoom?: number | null;
+            mapType?: ('roadmap' | 'satellite') | null;
+            /**
+             * Text shown on the map marker and used as iframe title (optional)
+             */
+            markerLabel?: string | null;
+            /**
+             * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
+             */
+            placeQuery?: string | null;
+            /**
+             * When enabled, the map shows a placeholder on all devices. Users click to load the interactive map.
+             */
+            deferLoad?: boolean | null;
+            sizeMode: 'fixed' | 'ratio';
+            width: number;
+            height: number;
+            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+            widthPercent?: number | null;
+            /**
+             * e.g. 5:7
+             */
+            customRatio?: string | null;
+            alignment?: ('left' | 'center' | 'right') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'map';
+          }
+        | {
+            documents?:
+              | {
+                  /**
+                   * Upload the PDF document
+                   */
+                  file: number | Media;
+                  /**
+                   * Upload a screenshot/image of the first page. If empty, a generic PDF icon will be shown.
+                   */
+                  preview?: (number | null) | Media;
+                  /**
+                   * Optional label shown below the preview. Defaults to the file name.
+                   */
+                  label?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            columns?: ('2' | '3' | '4') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'documentPreview';
+          }
+        | {
+            articles: (number | Article)[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'articleReference';
+          }
+        | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            imagePosition?: ('left' | 'right') | null;
+            image: number | Media;
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            enableLink?: boolean | null;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
+                  } | null);
+              url?: string | null;
+            };
+            size?: ('xs' | 'sm' | 'md' | 'lg') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'featureCard';
+          }
+        | {
+            columns?: ('3' | '4' | '5' | '6' | '7' | '8') | null;
+            grayscale?: boolean | null;
+            showDescriptions?: boolean | null;
+            items?:
+              | {
+                  image: number | Media;
+                  description?: string | null;
+                  enableLink?: boolean | null;
+                  /**
+                   * Logo will be clickable
+                   */
+                  link?: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null)
+                      | ({
+                          relationTo: 'contacts';
+                          value: number | Contact;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'subjects';
+                          value: number | Subject;
+                        } | null);
+                    url?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'logoGrid';
+          }
+        | {
+            items?:
+              | {
+                  label: string;
+                  width: number;
+                  /**
+                   * 0% = darkest shade, 50% = primary color, 100% = lightest shade
+                   */
+                  lightness: number;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'barList';
+          }
+        | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            columns?: ('1' | '2') | null;
+            size?: ('xs' | 'sm' | 'md' | 'lg') | null;
+            items?:
+              | {
+                  /**
+                   * Internal contacts pull name, subtitle, photo from the Contacts collection and link to the contact detail page.
+                   */
+                  source: 'external' | 'internal';
+                  contact?: (number | null) | Contact;
+                  /**
+                   * Optional photo. A placeholder will be shown if empty.
+                   */
+                  avatar?: (number | null) | Media;
+                  name?: string | null;
+                  subtitle?: string | null;
+                  quote?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'testimonial';
+          }
+        | {
+            style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+            width?: ('contained' | 'full') | null;
+            rounded?: boolean | null;
+            /**
+             * Override the background color independently of the style.
+             */
+            backgroundOverride?:
+              | ('none' | 'black' | 'darkGray' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom')
+              | null;
+            customBackgroundColor?: string | null;
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'container';
+          }
+        | {
+            variant?:
+              | ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary')
+              | null;
+            cards?:
+              | {
+                  /**
+                   * Circular image. If empty, icon will be used instead.
+                   */
+                  image?: (number | null) | Media;
+                  /**
+                   * Icon shown in gold circle when no image is set.
+                   */
+                  icon?:
+                    | (
+                        | 'users'
+                        | 'user'
+                        | 'handshake'
+                        | 'heart'
+                        | 'accessibility'
+                        | 'graduationCap'
+                        | 'bookOpen'
+                        | 'flask'
+                        | 'microscope'
+                        | 'brain'
+                        | 'atom'
+                        | 'library'
+                        | 'monitor'
+                        | 'code'
+                        | 'server'
+                        | 'wifi'
+                        | 'cpu'
+                        | 'database'
+                        | 'shield'
+                        | 'mail'
+                        | 'phone'
+                        | 'messageCircle'
+                        | 'megaphone'
+                        | 'globe'
+                        | 'trophy'
+                        | 'award'
+                        | 'star'
+                        | 'target'
+                        | 'trendingUp'
+                        | 'chartBar'
+                        | 'calendar'
+                        | 'clock'
+                        | 'mapPin'
+                        | 'building'
+                        | 'briefcase'
+                        | 'lightbulb'
+                        | 'palette'
+                        | 'puzzle'
+                        | 'settings'
+                        | 'link'
+                        | 'externalLink'
+                        | 'download'
+                        | 'file'
+                        | 'image'
+                        | 'camera'
+                        | 'video'
+                      )
+                    | null;
+                  title: string;
+                  content?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  enableLink?: boolean | null;
+                  link?: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null)
+                      | ({
+                          relationTo: 'contacts';
+                          value: number | Contact;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'subjects';
+                          value: number | Subject;
+                        } | null);
+                    url?: string | null;
+                    label: string;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'noticeCard';
+          }
+        | {
+            /**
+             * With image: styles the text panel. Without image: styles the whole card.
+             */
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            title: string;
+            description?: string | null;
+            /**
+             * Photo for the card. If empty, the card uses a dark background with the icon.
+             */
+            image?: (number | null) | Media;
+            /**
+             * Icon shown when no image is set. Displayed on dark background.
+             */
+            icon?:
+              | (
+                  | 'users'
+                  | 'user'
+                  | 'handshake'
+                  | 'heart'
+                  | 'accessibility'
+                  | 'graduationCap'
+                  | 'bookOpen'
+                  | 'flask'
+                  | 'microscope'
+                  | 'brain'
+                  | 'atom'
+                  | 'library'
+                  | 'monitor'
+                  | 'code'
+                  | 'server'
+                  | 'wifi'
+                  | 'cpu'
+                  | 'database'
+                  | 'shield'
+                  | 'mail'
+                  | 'phone'
+                  | 'messageCircle'
+                  | 'megaphone'
+                  | 'globe'
+                  | 'trophy'
+                  | 'award'
+                  | 'star'
+                  | 'target'
+                  | 'trendingUp'
+                  | 'chartBar'
+                  | 'calendar'
+                  | 'clock'
+                  | 'mapPin'
+                  | 'building'
+                  | 'briefcase'
+                  | 'lightbulb'
+                  | 'palette'
+                  | 'puzzle'
+                  | 'settings'
+                  | 'link'
+                  | 'externalLink'
+                  | 'download'
+                  | 'file'
+                  | 'image'
+                  | 'camera'
+                  | 'video'
+                )
+              | null;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
+                  } | null);
+              url?: string | null;
+            };
+            size?: ('xs' | 'sm' | 'md' | 'lg') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'linkCard';
+          }
+        | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            icon:
+              | 'users'
+              | 'user'
+              | 'handshake'
+              | 'heart'
+              | 'accessibility'
+              | 'graduationCap'
+              | 'bookOpen'
+              | 'flask'
+              | 'microscope'
+              | 'brain'
+              | 'atom'
+              | 'library'
+              | 'monitor'
+              | 'code'
+              | 'server'
+              | 'wifi'
+              | 'cpu'
+              | 'database'
+              | 'shield'
+              | 'mail'
+              | 'phone'
+              | 'messageCircle'
+              | 'megaphone'
+              | 'globe'
+              | 'trophy'
+              | 'award'
+              | 'star'
+              | 'target'
+              | 'trendingUp'
+              | 'chartBar'
+              | 'calendar'
+              | 'clock'
+              | 'mapPin'
+              | 'building'
+              | 'briefcase'
+              | 'lightbulb'
+              | 'palette'
+              | 'puzzle'
+              | 'settings'
+              | 'link'
+              | 'externalLink'
+              | 'download'
+              | 'file'
+              | 'image'
+              | 'camera'
+              | 'video';
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            size?: ('xs' | 'sm' | 'md' | 'lg') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'iconCard';
+          }
+        | {
+            /**
+             * Optional heading shown above the event list. Creates an anchor for side navigation.
+             */
+            heading?: string | null;
+            showMonthHeadings?: boolean | null;
+            size?: ('xs' | 'sm' | 'md' | 'lg') | null;
+            events?:
+              | {
+                  date: string;
+                  title: string;
+                  description?: string | null;
+                  enableLink?: boolean | null;
+                  link?: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null)
+                      | ({
+                          relationTo: 'contacts';
+                          value: number | Contact;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'subjects';
+                          value: number | Subject;
+                        } | null);
+                    url?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'eventList';
+          }
+        | {
+            image: number | Media;
+            title: string;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
+                  } | null);
+              url?: string | null;
+            };
+            size?: ('xs' | 'sm' | 'md' | 'lg' | 'original') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'imageLink';
+          }
+        | {
+            image?: (number | null) | Media;
+            title: string;
+            description?: string | null;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
+                  } | null);
+              url?: string | null;
+            };
+            size?: ('xs' | 'sm' | 'md' | 'lg' | 'original') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'compactCard';
+          }
+        | {
+            image: number | Media;
+            imagePosition?: ('left' | 'right') | null;
+            /**
+             * How much horizontal space the image column gets (10-80%).
+             */
+            imageMinWidth?: number | null;
+            sizeMode: 'original' | 'fixed' | 'ratio';
+            /**
+             * Optional cap on natural size.
+             */
+            maxWidth?: number | null;
+            imageWidth: number;
+            imageHeight: number;
+            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+            widthPercent?: number | null;
+            /**
+             * e.g. 5:7
+             */
+            customRatio?: string | null;
+            fit?: ('crop' | 'contain') | null;
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'imageText';
+          }
+        | {
+            items?:
+              | {
+                  label: string;
+                  dotStyle?: ('dark' | 'primary' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'timeline';
+          }
+        | {
+            /**
+             * Select which calendars to include. Leave empty for all.
+             */
+            calendars?: (number | Calendar)[] | null;
+            /**
+             * Let visitors toggle which calendars are visible.
+             */
+            showSelector?: boolean | null;
+            showFullscreenButton?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'calendarView';
+          }
+        | {
+            icon:
+              | 'users'
+              | 'user'
+              | 'handshake'
+              | 'heart'
+              | 'accessibility'
+              | 'graduationCap'
+              | 'bookOpen'
+              | 'flask'
+              | 'microscope'
+              | 'brain'
+              | 'atom'
+              | 'library'
+              | 'monitor'
+              | 'code'
+              | 'server'
+              | 'wifi'
+              | 'cpu'
+              | 'database'
+              | 'shield'
+              | 'mail'
+              | 'phone'
+              | 'messageCircle'
+              | 'megaphone'
+              | 'globe'
+              | 'trophy'
+              | 'award'
+              | 'star'
+              | 'target'
+              | 'trendingUp'
+              | 'chartBar'
+              | 'calendar'
+              | 'clock'
+              | 'mapPin'
+              | 'building'
+              | 'briefcase'
+              | 'lightbulb'
+              | 'palette'
+              | 'puzzle'
+              | 'settings'
+              | 'link'
+              | 'externalLink'
+              | 'download'
+              | 'file'
+              | 'image'
+              | 'camera'
+              | 'video';
+            style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            shape?: ('none' | 'circle' | 'square' | 'rounded' | 'diamond' | 'hexagon') | null;
+            size?: ('xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'iconBlock';
+          }
+      )[]
+    | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * By default, the hero image is used. Only upload if you want a different image for SEO.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
+  category: number | ArticleCategory;
+  /**
+   * Show the newsletter subscription form at the bottom of this article page.
+   */
+  showNewsletterSection?: boolean | null;
+  publishedAt: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contacts".
+ */
+export interface Contact {
+  id: number;
+  fullName?: string | null;
+  titlesBeforeName?: string | null;
+  firstName: string;
+  lastName: string;
+  titlesAfterName?: string | null;
+  subtitle?: string | null;
+  photo?: (number | null) | Media;
+  email?: string | null;
+  phone?: string | null;
+  office?: string | null;
+  orcid?: string | null;
+  publons?: string | null;
+  wos?: string | null;
+  scopus?: string | null;
+  layout?:
+    | (
+        | {
+            text: string;
+            level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+            /**
+             * Override the visual size independently of the semantic level.
+             */
+            sizeOverride?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            alignment?: ('left' | 'center' | 'right') | null;
+            style?: ('none' | 'underline' | 'leftBorder') | null;
+            /**
+             * Color of the underline or left border.
+             */
+            accentColor?:
+              | ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary')
+              | null;
+            marginBottom?: ('none' | 'sm' | 'default' | 'lg') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'heading';
+          }
+        | {
+            heading: string;
+            description?: string | null;
+            /**
+             * Color of the left border and bottom line.
+             */
+            accentColor?:
+              | ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary')
+              | null;
+            links?:
+              | {
+                  link: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null)
+                      | ({
+                          relationTo: 'contacts';
+                          value: number | Contact;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'subjects';
+                          value: number | Subject;
+                        } | null);
+                    url?: string | null;
+                    label: string;
+                    /**
+                     * Choose how the link should be rendered.
+                     */
+                    appearance?: ('default' | 'outline') | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'cta';
+          }
+        | {
+            /**
+             * Optional heading shown above the columns. Creates an anchor for side navigation.
+             */
+            heading?: string | null;
+            style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+            columnGap?: ('tight' | 'default' | 'wide') | null;
+            columns?:
+              | {
+                  size?: ('oneQuarter' | 'oneThird' | 'half' | 'twoThirds' | 'threeQuarters' | 'full') | null;
+                  richText?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'content';
+          }
+        | {
+            /**
+             * Optional heading shown above the columns. Creates an anchor for side navigation.
+             */
+            heading?: string | null;
+            style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+            rowGap?: ('none' | 'tight' | 'default' | 'wide') | null;
+            /**
+             * Add columns with custom widths. Columns flow left-to-right and wrap when the row total exceeds 100%.
+             */
+            columns?:
+              | {
+                  /**
+                   * Column width as percent of the container (5–100). Columns auto-wrap to a new row when the running total exceeds 100%.
+                   */
+                  width: number;
+                  padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+                  richText?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'flexContent';
+          }
+        | {
+            image: number | Media;
+            sizeMode: 'original' | 'fixed' | 'ratio';
+            /**
+             * Optional cap so a huge upload doesn't blow out the layout.
+             */
+            maxWidth?: number | null;
+            width: number;
+            height: number;
+            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+            widthPercent?: number | null;
+            /**
+             * e.g. 5:7
+             */
+            customRatio?: string | null;
+            /**
+             * Crop fills the box and uses the media's focal point. Contain shows the whole image (may letterbox).
+             */
+            fit?: ('crop' | 'contain') | null;
+            alignment?: ('left' | 'center' | 'right') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'image';
+          }
+        | {
+            mediaType?: ('upload' | 'embed') | null;
+            media?: (number | null) | Media;
+            /**
+             * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
+             */
+            embedUrl?: string | null;
+            sizeMode: 'fixed' | 'ratio';
+            width: number;
+            height: number;
+            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+            widthPercent?: number | null;
+            /**
+             * e.g. 5:7
+             */
+            customRatio?: string | null;
+            /**
+             * Most videos look correct with Contain. Use Crop only if you specifically want the video to fill the box.
+             */
+            fit?: ('contain' | 'crop') | null;
+            alignment?: ('left' | 'center' | 'right') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'mediaBlock';
+          }
+        | {
+            form: number | Form;
+            enableIntro?: boolean | null;
+            introContent?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'formBlock';
+          }
+        | {
+            cardStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            heading: string;
+            viewAllLabel?: string | null;
+            /**
+             * Optional. If empty, shows the newest articles from all categories.
+             */
+            category?: (number | null) | ArticleCategory;
+            limit?: number | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'latestArticles';
+          }
+        | {
+            heading: string;
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            width?: ('full' | 'contained') | null;
+            alignment?: ('spread' | 'center' | 'left' | 'right' | 'even') | null;
+            /**
+             * Space between stat items.
+             */
+            gap?: ('sp-sm' | 'sp-md' | 'sp-lg' | 'sp-xl' | 'section' | 'section-lg') | null;
+            items: {
+              iconType?: ('upload' | 'icon') | null;
+              /**
+               * SVG or small image displayed in the circle.
+               */
+              iconImage?: (number | null) | Media;
+              icon?:
+                | (
+                    | 'users'
+                    | 'user'
+                    | 'handshake'
+                    | 'heart'
+                    | 'accessibility'
+                    | 'graduationCap'
+                    | 'bookOpen'
+                    | 'flask'
+                    | 'microscope'
+                    | 'brain'
+                    | 'atom'
+                    | 'library'
+                    | 'monitor'
+                    | 'code'
+                    | 'server'
+                    | 'wifi'
+                    | 'cpu'
+                    | 'database'
+                    | 'shield'
+                    | 'mail'
+                    | 'phone'
+                    | 'messageCircle'
+                    | 'megaphone'
+                    | 'globe'
+                    | 'trophy'
+                    | 'award'
+                    | 'star'
+                    | 'target'
+                    | 'trendingUp'
+                    | 'chartBar'
+                    | 'calendar'
+                    | 'clock'
+                    | 'mapPin'
+                    | 'building'
+                    | 'briefcase'
+                    | 'lightbulb'
+                    | 'palette'
+                    | 'puzzle'
+                    | 'settings'
+                    | 'link'
+                    | 'externalLink'
+                    | 'download'
+                    | 'file'
+                    | 'image'
+                    | 'camera'
+                    | 'video'
+                  )
+                | null;
+              /**
+               * The stat number/value, e.g. "15 350", "42"
+               */
+              value: string;
+              /**
+               * Short text below the number, e.g. "students already earned a degree"
+               */
+              description: string;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'statsBlock';
+          }
+        | {
+            title: string;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
+                  } | null);
+              url?: string | null;
+            };
+            variant: 'image' | 'text';
+            image?: (number | null) | Media;
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            description?: string | null;
+            /**
+             * Image variant: "Original" lets the image dictate height (default). Sm/Md/Lg crop to fixed heights. Text variant: controls card min-height.
+             */
+            size?: ('xs' | 'sm' | 'md' | 'lg' | 'original') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'quickLinks';
+          }
+        | {
+            heading: string;
+            style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'section';
+          }
+        | {
+            displayMode?: ('grid' | 'carousel') | null;
+            images: {
+              image: number | Media;
+              id?: string | null;
+            }[];
+            columns?: ('2' | '3' | '4' | '5') | null;
+            buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            /**
+             * Number of rows to show before "Show More".
+             */
+            visibleRows?: number | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'gallery';
+          }
+        | {
             style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
             title: string;
             /**
@@ -2424,6 +4150,205 @@ export interface Article {
             blockType: 'fileLink';
           }
         | {
+            tableBackgroundColor?:
+              | (
+                  | 'none'
+                  | 'primary'
+                  | 'primaryLight'
+                  | 'secondary'
+                  | 'dark'
+                  | 'lightGray'
+                  | 'white'
+                  | 'red'
+                  | 'green'
+                  | 'blue'
+                  | 'purple'
+                  | 'pink'
+                  | 'yellow'
+                  | 'cyan'
+                  | 'orange'
+                  | 'custom'
+                )
+              | null;
+            /**
+             * Applied to all cells unless overridden by row or cell
+             */
+            tablePadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+            /**
+             * Applied to all rows unless overridden per row
+             */
+            tableRowHeight?:
+              | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
+              | null;
+            tableCustomBackgroundColor?: string | null;
+            /**
+             * Default: middle. Overridden per cell.
+             */
+            tableVerticalAlign?: ('top' | 'middle' | 'bottom') | null;
+            /**
+             * Default: left. Overridden per cell.
+             */
+            tableHorizontalAlign?: ('left' | 'center' | 'right') | null;
+            /**
+             * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
+             */
+            columnWidths?: string | null;
+            tableOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+            tableBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+            tableBorderTop?: boolean | null;
+            tableBorderBottom?: boolean | null;
+            tableBorderLeft?: boolean | null;
+            tableBorderRight?: boolean | null;
+            cellBorderColor?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+            cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+            cellBorderTop?: boolean | null;
+            cellBorderBottom?: boolean | null;
+            cellBorderLeft?: boolean | null;
+            cellBorderRight?: boolean | null;
+            headerRow?: boolean | null;
+            headerBackgroundColor?:
+              | (
+                  | 'none'
+                  | 'primary'
+                  | 'primaryLight'
+                  | 'secondary'
+                  | 'dark'
+                  | 'lightGray'
+                  | 'white'
+                  | 'red'
+                  | 'green'
+                  | 'blue'
+                  | 'purple'
+                  | 'pink'
+                  | 'yellow'
+                  | 'cyan'
+                  | 'orange'
+                  | 'custom'
+                )
+              | null;
+            headerCustomBackgroundColor?: string | null;
+            stripedRows?: boolean | null;
+            enableSorting?: boolean | null;
+            /**
+             * Column index to sort by initially (0 = first column)
+             */
+            initialSortField?: number | null;
+            sortDirection?: ('asc' | 'desc') | null;
+            rows?:
+              | {
+                  /**
+                   * Renders as bold header (th) cells
+                   */
+                  isSectionHeader?: boolean | null;
+                  rowBackgroundColor?:
+                    | (
+                        | 'none'
+                        | 'primary'
+                        | 'primaryLight'
+                        | 'secondary'
+                        | 'dark'
+                        | 'lightGray'
+                        | 'white'
+                        | 'red'
+                        | 'green'
+                        | 'blue'
+                        | 'purple'
+                        | 'pink'
+                        | 'yellow'
+                        | 'cyan'
+                        | 'orange'
+                        | 'custom'
+                      )
+                    | null;
+                  rowOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+                  /**
+                   * Enter a hex color code (e.g. #FF5733)
+                   */
+                  customBackgroundColor?: string | null;
+                  /**
+                   * Leave empty to inherit table padding
+                   */
+                  rowPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+                  rowHeight?:
+                    | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
+                    | null;
+                  rowBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+                  rowBorderTop?: boolean | null;
+                  rowBorderBottom?: boolean | null;
+                  rowBorderLeft?: boolean | null;
+                  rowBorderRight?: boolean | null;
+                  cells?:
+                    | {
+                        content?: {
+                          root: {
+                            type: string;
+                            children: {
+                              type: any;
+                              version: number;
+                              [k: string]: unknown;
+                            }[];
+                            direction: ('ltr' | 'rtl') | null;
+                            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                            indent: number;
+                            version: number;
+                          };
+                          [k: string]: unknown;
+                        } | null;
+                        colSpan?: number | null;
+                        rowSpan?: number | null;
+                        /**
+                         * Default: middle
+                         */
+                        verticalAlign?: ('top' | 'middle' | 'bottom') | null;
+                        /**
+                         * Default: left
+                         */
+                        horizontalAlign?: ('left' | 'center' | 'right') | null;
+                        backgroundColor?:
+                          | (
+                              | 'none'
+                              | 'primary'
+                              | 'primaryLight'
+                              | 'secondary'
+                              | 'dark'
+                              | 'lightGray'
+                              | 'white'
+                              | 'red'
+                              | 'green'
+                              | 'blue'
+                              | 'purple'
+                              | 'pink'
+                              | 'yellow'
+                              | 'cyan'
+                              | 'orange'
+                              | 'custom'
+                            )
+                          | null;
+                        /**
+                         * Leave empty to inherit row/table padding
+                         */
+                        cellPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+                        /**
+                         * Enter a hex color code (e.g. #FF5733)
+                         */
+                        customBackgroundColor?: string | null;
+                        cellOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+                        cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+                        cellOutlineBorderTop?: boolean | null;
+                        cellOutlineBorderBottom?: boolean | null;
+                        cellOutlineBorderLeft?: boolean | null;
+                        cellOutlineBorderRight?: boolean | null;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'table';
+          }
+        | {
             contacts: (number | Contact)[];
             id?: string | null;
             blockName?: string | null;
@@ -2434,6 +4359,1089 @@ export interface Article {
             id?: string | null;
             blockName?: string | null;
             blockType: 'subjectReference';
+          }
+        | {
+            text: string;
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            size?: ('full' | 'auto') | null;
+            align?: ('left' | 'center' | 'right') | null;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
+                  } | null);
+              url?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'buttonLink';
+          }
+        | {
+            style:
+              | 'info'
+              | 'warning'
+              | 'error'
+              | 'success'
+              | 'dark'
+              | 'primary'
+              | 'primaryLight'
+              | 'secondary'
+              | 'outline'
+              | 'outlinePrimary';
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'banner';
+          }
+        | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            size?: ('xs' | 'small' | 'medium' | 'large') | null;
+            items?:
+              | {
+                  label: string;
+                  icon?:
+                    | (
+                        | 'users'
+                        | 'user'
+                        | 'handshake'
+                        | 'heart'
+                        | 'accessibility'
+                        | 'graduationCap'
+                        | 'bookOpen'
+                        | 'flask'
+                        | 'microscope'
+                        | 'brain'
+                        | 'atom'
+                        | 'library'
+                        | 'monitor'
+                        | 'code'
+                        | 'server'
+                        | 'wifi'
+                        | 'cpu'
+                        | 'database'
+                        | 'shield'
+                        | 'mail'
+                        | 'phone'
+                        | 'messageCircle'
+                        | 'megaphone'
+                        | 'globe'
+                        | 'trophy'
+                        | 'award'
+                        | 'star'
+                        | 'target'
+                        | 'trendingUp'
+                        | 'chartBar'
+                        | 'calendar'
+                        | 'clock'
+                        | 'mapPin'
+                        | 'building'
+                        | 'briefcase'
+                        | 'lightbulb'
+                        | 'palette'
+                        | 'puzzle'
+                        | 'settings'
+                        | 'link'
+                        | 'externalLink'
+                        | 'download'
+                        | 'file'
+                        | 'image'
+                        | 'camera'
+                        | 'video'
+                      )
+                    | null;
+                  link?: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null)
+                      | ({
+                          relationTo: 'contacts';
+                          value: number | Contact;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'subjects';
+                          value: number | Subject;
+                        } | null);
+                    url?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'pageLinks';
+          }
+        | {
+            /**
+             * e.g. 48.7313 for TUKE
+             */
+            latitude: number;
+            /**
+             * e.g. 21.2453 for TUKE
+             */
+            longitude: number;
+            /**
+             * 1 = world view, 16 = street level, 21 = max zoom
+             */
+            zoom?: number | null;
+            mapType?: ('roadmap' | 'satellite') | null;
+            /**
+             * Text shown on the map marker and used as iframe title (optional)
+             */
+            markerLabel?: string | null;
+            /**
+             * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
+             */
+            placeQuery?: string | null;
+            /**
+             * When enabled, the map shows a placeholder on all devices. Users click to load the interactive map.
+             */
+            deferLoad?: boolean | null;
+            sizeMode: 'fixed' | 'ratio';
+            width: number;
+            height: number;
+            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+            widthPercent?: number | null;
+            /**
+             * e.g. 5:7
+             */
+            customRatio?: string | null;
+            alignment?: ('left' | 'center' | 'right') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'map';
+          }
+        | {
+            documents?:
+              | {
+                  /**
+                   * Upload the PDF document
+                   */
+                  file: number | Media;
+                  /**
+                   * Upload a screenshot/image of the first page. If empty, a generic PDF icon will be shown.
+                   */
+                  preview?: (number | null) | Media;
+                  /**
+                   * Optional label shown below the preview. Defaults to the file name.
+                   */
+                  label?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            columns?: ('2' | '3' | '4') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'documentPreview';
+          }
+        | {
+            articles: (number | Article)[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'articleReference';
+          }
+        | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            imagePosition?: ('left' | 'right') | null;
+            image: number | Media;
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            enableLink?: boolean | null;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
+                  } | null);
+              url?: string | null;
+            };
+            size?: ('xs' | 'sm' | 'md' | 'lg') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'featureCard';
+          }
+        | {
+            columns?: ('3' | '4' | '5' | '6' | '7' | '8') | null;
+            grayscale?: boolean | null;
+            showDescriptions?: boolean | null;
+            items?:
+              | {
+                  image: number | Media;
+                  description?: string | null;
+                  enableLink?: boolean | null;
+                  /**
+                   * Logo will be clickable
+                   */
+                  link?: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null)
+                      | ({
+                          relationTo: 'contacts';
+                          value: number | Contact;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'subjects';
+                          value: number | Subject;
+                        } | null);
+                    url?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'logoGrid';
+          }
+        | {
+            items?:
+              | {
+                  label: string;
+                  width: number;
+                  /**
+                   * 0% = darkest shade, 50% = primary color, 100% = lightest shade
+                   */
+                  lightness: number;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'barList';
+          }
+        | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            columns?: ('1' | '2') | null;
+            size?: ('xs' | 'sm' | 'md' | 'lg') | null;
+            items?:
+              | {
+                  /**
+                   * Internal contacts pull name, subtitle, photo from the Contacts collection and link to the contact detail page.
+                   */
+                  source: 'external' | 'internal';
+                  contact?: (number | null) | Contact;
+                  /**
+                   * Optional photo. A placeholder will be shown if empty.
+                   */
+                  avatar?: (number | null) | Media;
+                  name?: string | null;
+                  subtitle?: string | null;
+                  quote?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'testimonial';
+          }
+        | {
+            style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+            width?: ('contained' | 'full') | null;
+            rounded?: boolean | null;
+            /**
+             * Override the background color independently of the style.
+             */
+            backgroundOverride?:
+              | ('none' | 'black' | 'darkGray' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom')
+              | null;
+            customBackgroundColor?: string | null;
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'container';
+          }
+        | {
+            variant?:
+              | ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary')
+              | null;
+            cards?:
+              | {
+                  /**
+                   * Circular image. If empty, icon will be used instead.
+                   */
+                  image?: (number | null) | Media;
+                  /**
+                   * Icon shown in gold circle when no image is set.
+                   */
+                  icon?:
+                    | (
+                        | 'users'
+                        | 'user'
+                        | 'handshake'
+                        | 'heart'
+                        | 'accessibility'
+                        | 'graduationCap'
+                        | 'bookOpen'
+                        | 'flask'
+                        | 'microscope'
+                        | 'brain'
+                        | 'atom'
+                        | 'library'
+                        | 'monitor'
+                        | 'code'
+                        | 'server'
+                        | 'wifi'
+                        | 'cpu'
+                        | 'database'
+                        | 'shield'
+                        | 'mail'
+                        | 'phone'
+                        | 'messageCircle'
+                        | 'megaphone'
+                        | 'globe'
+                        | 'trophy'
+                        | 'award'
+                        | 'star'
+                        | 'target'
+                        | 'trendingUp'
+                        | 'chartBar'
+                        | 'calendar'
+                        | 'clock'
+                        | 'mapPin'
+                        | 'building'
+                        | 'briefcase'
+                        | 'lightbulb'
+                        | 'palette'
+                        | 'puzzle'
+                        | 'settings'
+                        | 'link'
+                        | 'externalLink'
+                        | 'download'
+                        | 'file'
+                        | 'image'
+                        | 'camera'
+                        | 'video'
+                      )
+                    | null;
+                  title: string;
+                  content?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  enableLink?: boolean | null;
+                  link?: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null)
+                      | ({
+                          relationTo: 'contacts';
+                          value: number | Contact;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'subjects';
+                          value: number | Subject;
+                        } | null);
+                    url?: string | null;
+                    label: string;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'noticeCard';
+          }
+        | {
+            /**
+             * With image: styles the text panel. Without image: styles the whole card.
+             */
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            title: string;
+            description?: string | null;
+            /**
+             * Photo for the card. If empty, the card uses a dark background with the icon.
+             */
+            image?: (number | null) | Media;
+            /**
+             * Icon shown when no image is set. Displayed on dark background.
+             */
+            icon?:
+              | (
+                  | 'users'
+                  | 'user'
+                  | 'handshake'
+                  | 'heart'
+                  | 'accessibility'
+                  | 'graduationCap'
+                  | 'bookOpen'
+                  | 'flask'
+                  | 'microscope'
+                  | 'brain'
+                  | 'atom'
+                  | 'library'
+                  | 'monitor'
+                  | 'code'
+                  | 'server'
+                  | 'wifi'
+                  | 'cpu'
+                  | 'database'
+                  | 'shield'
+                  | 'mail'
+                  | 'phone'
+                  | 'messageCircle'
+                  | 'megaphone'
+                  | 'globe'
+                  | 'trophy'
+                  | 'award'
+                  | 'star'
+                  | 'target'
+                  | 'trendingUp'
+                  | 'chartBar'
+                  | 'calendar'
+                  | 'clock'
+                  | 'mapPin'
+                  | 'building'
+                  | 'briefcase'
+                  | 'lightbulb'
+                  | 'palette'
+                  | 'puzzle'
+                  | 'settings'
+                  | 'link'
+                  | 'externalLink'
+                  | 'download'
+                  | 'file'
+                  | 'image'
+                  | 'camera'
+                  | 'video'
+                )
+              | null;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
+                  } | null);
+              url?: string | null;
+            };
+            size?: ('xs' | 'sm' | 'md' | 'lg') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'linkCard';
+          }
+        | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            icon:
+              | 'users'
+              | 'user'
+              | 'handshake'
+              | 'heart'
+              | 'accessibility'
+              | 'graduationCap'
+              | 'bookOpen'
+              | 'flask'
+              | 'microscope'
+              | 'brain'
+              | 'atom'
+              | 'library'
+              | 'monitor'
+              | 'code'
+              | 'server'
+              | 'wifi'
+              | 'cpu'
+              | 'database'
+              | 'shield'
+              | 'mail'
+              | 'phone'
+              | 'messageCircle'
+              | 'megaphone'
+              | 'globe'
+              | 'trophy'
+              | 'award'
+              | 'star'
+              | 'target'
+              | 'trendingUp'
+              | 'chartBar'
+              | 'calendar'
+              | 'clock'
+              | 'mapPin'
+              | 'building'
+              | 'briefcase'
+              | 'lightbulb'
+              | 'palette'
+              | 'puzzle'
+              | 'settings'
+              | 'link'
+              | 'externalLink'
+              | 'download'
+              | 'file'
+              | 'image'
+              | 'camera'
+              | 'video';
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            size?: ('xs' | 'sm' | 'md' | 'lg') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'iconCard';
+          }
+        | {
+            /**
+             * Optional heading shown above the event list. Creates an anchor for side navigation.
+             */
+            heading?: string | null;
+            showMonthHeadings?: boolean | null;
+            size?: ('xs' | 'sm' | 'md' | 'lg') | null;
+            events?:
+              | {
+                  date: string;
+                  title: string;
+                  description?: string | null;
+                  enableLink?: boolean | null;
+                  link?: {
+                    type?: ('reference' | 'custom') | null;
+                    newTab?: boolean | null;
+                    reference?:
+                      | ({
+                          relationTo: 'pages';
+                          value: number | Page;
+                        } | null)
+                      | ({
+                          relationTo: 'articles';
+                          value: number | Article;
+                        } | null)
+                      | ({
+                          relationTo: 'contacts';
+                          value: number | Contact;
+                        } | null)
+                      | ({
+                          relationTo: 'events';
+                          value: number | Event;
+                        } | null)
+                      | ({
+                          relationTo: 'subjects';
+                          value: number | Subject;
+                        } | null);
+                    url?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'eventList';
+          }
+        | {
+            image: number | Media;
+            title: string;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
+                  } | null);
+              url?: string | null;
+            };
+            size?: ('xs' | 'sm' | 'md' | 'lg' | 'original') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'imageLink';
+          }
+        | {
+            image?: (number | null) | Media;
+            title: string;
+            description?: string | null;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
+                  } | null);
+              url?: string | null;
+            };
+            size?: ('xs' | 'sm' | 'md' | 'lg' | 'original') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'compactCard';
+          }
+        | {
+            image: number | Media;
+            imagePosition?: ('left' | 'right') | null;
+            /**
+             * How much horizontal space the image column gets (10-80%).
+             */
+            imageMinWidth?: number | null;
+            sizeMode: 'original' | 'fixed' | 'ratio';
+            /**
+             * Optional cap on natural size.
+             */
+            maxWidth?: number | null;
+            imageWidth: number;
+            imageHeight: number;
+            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+            widthPercent?: number | null;
+            /**
+             * e.g. 5:7
+             */
+            customRatio?: string | null;
+            fit?: ('crop' | 'contain') | null;
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'imageText';
+          }
+        | {
+            items?:
+              | {
+                  label: string;
+                  dotStyle?: ('dark' | 'primary' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'timeline';
+          }
+        | {
+            /**
+             * Select which calendars to include. Leave empty for all.
+             */
+            calendars?: (number | Calendar)[] | null;
+            /**
+             * Let visitors toggle which calendars are visible.
+             */
+            showSelector?: boolean | null;
+            showFullscreenButton?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'calendarView';
+          }
+        | {
+            icon:
+              | 'users'
+              | 'user'
+              | 'handshake'
+              | 'heart'
+              | 'accessibility'
+              | 'graduationCap'
+              | 'bookOpen'
+              | 'flask'
+              | 'microscope'
+              | 'brain'
+              | 'atom'
+              | 'library'
+              | 'monitor'
+              | 'code'
+              | 'server'
+              | 'wifi'
+              | 'cpu'
+              | 'database'
+              | 'shield'
+              | 'mail'
+              | 'phone'
+              | 'messageCircle'
+              | 'megaphone'
+              | 'globe'
+              | 'trophy'
+              | 'award'
+              | 'star'
+              | 'target'
+              | 'trendingUp'
+              | 'chartBar'
+              | 'calendar'
+              | 'clock'
+              | 'mapPin'
+              | 'building'
+              | 'briefcase'
+              | 'lightbulb'
+              | 'palette'
+              | 'puzzle'
+              | 'settings'
+              | 'link'
+              | 'externalLink'
+              | 'download'
+              | 'file'
+              | 'image'
+              | 'camera'
+              | 'video';
+            style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            shape?: ('none' | 'circle' | 'square' | 'rounded' | 'diamond' | 'hexagon') | null;
+            size?: ('xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'iconBlock';
+          }
+      )[]
+    | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * By default, the contact photo is used. Only upload if you want a different image for SEO.
+     */
+    image?: (number | null) | Media;
+    description?: string | null;
+  };
+  category?: (number | ContactCategory)[] | null;
+  /**
+   * Subjects taught by this contact (auto-populated by scraper)
+   */
+  subjects?: (number | Subject)[] | null;
+  /**
+   * MAIS employee ID (e.g. 156327)
+   */
+  maisId?: string | null;
+  /**
+   * Show assigned subjects on contact page
+   */
+  displaySubjects?: boolean | null;
+  /**
+   * Show MAIS schedule on contact page
+   */
+  displaySchedule?: boolean | null;
+  /**
+   * Protects this contact from automated changes (scraping, auto-assignment)
+   */
+  locked?: boolean | null;
+  /**
+   * Auto-generated from name. Leave empty to auto-generate.
+   */
+  slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  title: string;
+  calendar: number | Calendar;
+  color?: ('primary' | 'dark' | 'lightGray' | 'red' | 'blue' | 'green' | 'purple' | 'pink' | 'custom') | null;
+  customColor?: string | null;
+  startDate: string;
+  /**
+   * Leave empty for single-day events.
+   */
+  endDate?: string | null;
+  allDay?: boolean | null;
+  startTime?: string | null;
+  endTime?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Link this event to an article.
+   */
+  relatedArticle?: (number | null) | Article;
+  relatedContacts?: (number | Contact)[] | null;
+  relatedSubjects?: (number | Subject)[] | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  publishedAt?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "calendars".
+ */
+export interface Calendar {
+  id: number;
+  title: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subjects".
+ */
+export interface Subject {
+  id: number;
+  displayTitle?: string | null;
+  code: string;
+  abbreviation?: string | null;
+  credits?: number | null;
+  semester?: ('ZS' | 'LS' | 'ZS_LS') | null;
+  name: string;
+  completionType?: (number | null) | CompletionType;
+  subjectType?: (number | null) | SubjectType;
+  obligationType?: (number | null) | ObligationType;
+  profileSubjectType?: ('PP' | 'DPP') | null;
+  degreeLevel?: ('1' | '2' | '3') | null;
+  recommendedYear?: ('1' | '2' | '3' | '4') | null;
+  teachingForm?: string | null;
+  studyMethod?: string | null;
+  weeklyHours?: string | null;
+  semesterHours?: string | null;
+  language?: string | null;
+  /**
+   * Linked contacts from the Contacts collection
+   */
+  teachers?: (number | Contact)[] | null;
+  /**
+   * One teacher per line. Format: titles firstName lastName, afterTitles (auto-populated by scraper)
+   */
+  teacherNames?: string | null;
+  studyPrograms?: (number | StudyProgram)[] | null;
+  learningOutcomes?: string | null;
+  courseOutline?: string | null;
+  prerequisites?: string | null;
+  completionConditions?: string | null;
+  recommendedLiterature?: string | null;
+  notes?: string | null;
+  totalGradedStudents?: number | null;
+  gradeDistribution?: {
+    A?: string | null;
+    B?: string | null;
+    C?: string | null;
+    D?: string | null;
+    E?: string | null;
+    FX?: string | null;
+  };
+  /**
+   * Additional block content displayed on the subject detail page.
+   */
+  layout?:
+    | (
+        | {
+            text: string;
+            level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+            /**
+             * Override the visual size independently of the semantic level.
+             */
+            sizeOverride?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            alignment?: ('left' | 'center' | 'right') | null;
+            style?: ('none' | 'underline' | 'leftBorder') | null;
+            /**
+             * Color of the underline or left border.
+             */
+            accentColor?:
+              | ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary')
+              | null;
+            marginBottom?: ('none' | 'sm' | 'default' | 'lg') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'heading';
           }
         | {
             heading: string;
@@ -2483,6 +5491,516 @@ export interface Article {
             id?: string | null;
             blockName?: string | null;
             blockType: 'cta';
+          }
+        | ContentBlock
+        | FlexContentBlock
+        | {
+            image: number | Media;
+            sizeMode: 'original' | 'fixed' | 'ratio';
+            /**
+             * Optional cap so a huge upload doesn't blow out the layout.
+             */
+            maxWidth?: number | null;
+            width: number;
+            height: number;
+            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+            widthPercent?: number | null;
+            /**
+             * e.g. 5:7
+             */
+            customRatio?: string | null;
+            /**
+             * Crop fills the box and uses the media's focal point. Contain shows the whole image (may letterbox).
+             */
+            fit?: ('crop' | 'contain') | null;
+            alignment?: ('left' | 'center' | 'right') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'image';
+          }
+        | {
+            mediaType?: ('upload' | 'embed') | null;
+            media?: (number | null) | Media;
+            /**
+             * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
+             */
+            embedUrl?: string | null;
+            sizeMode: 'fixed' | 'ratio';
+            width: number;
+            height: number;
+            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
+            widthPercent?: number | null;
+            /**
+             * e.g. 5:7
+             */
+            customRatio?: string | null;
+            /**
+             * Most videos look correct with Contain. Use Crop only if you specifically want the video to fill the box.
+             */
+            fit?: ('contain' | 'crop') | null;
+            alignment?: ('left' | 'center' | 'right') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'mediaBlock';
+          }
+        | {
+            form: number | Form;
+            enableIntro?: boolean | null;
+            introContent?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'formBlock';
+          }
+        | {
+            cardStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            heading: string;
+            viewAllLabel?: string | null;
+            /**
+             * Optional. If empty, shows the newest articles from all categories.
+             */
+            category?: (number | null) | ArticleCategory;
+            limit?: number | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'latestArticles';
+          }
+        | {
+            heading: string;
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            width?: ('full' | 'contained') | null;
+            alignment?: ('spread' | 'center' | 'left' | 'right' | 'even') | null;
+            /**
+             * Space between stat items.
+             */
+            gap?: ('sp-sm' | 'sp-md' | 'sp-lg' | 'sp-xl' | 'section' | 'section-lg') | null;
+            items: {
+              iconType?: ('upload' | 'icon') | null;
+              /**
+               * SVG or small image displayed in the circle.
+               */
+              iconImage?: (number | null) | Media;
+              icon?:
+                | (
+                    | 'users'
+                    | 'user'
+                    | 'handshake'
+                    | 'heart'
+                    | 'accessibility'
+                    | 'graduationCap'
+                    | 'bookOpen'
+                    | 'flask'
+                    | 'microscope'
+                    | 'brain'
+                    | 'atom'
+                    | 'library'
+                    | 'monitor'
+                    | 'code'
+                    | 'server'
+                    | 'wifi'
+                    | 'cpu'
+                    | 'database'
+                    | 'shield'
+                    | 'mail'
+                    | 'phone'
+                    | 'messageCircle'
+                    | 'megaphone'
+                    | 'globe'
+                    | 'trophy'
+                    | 'award'
+                    | 'star'
+                    | 'target'
+                    | 'trendingUp'
+                    | 'chartBar'
+                    | 'calendar'
+                    | 'clock'
+                    | 'mapPin'
+                    | 'building'
+                    | 'briefcase'
+                    | 'lightbulb'
+                    | 'palette'
+                    | 'puzzle'
+                    | 'settings'
+                    | 'link'
+                    | 'externalLink'
+                    | 'download'
+                    | 'file'
+                    | 'image'
+                    | 'camera'
+                    | 'video'
+                  )
+                | null;
+              /**
+               * The stat number/value, e.g. "15 350", "42"
+               */
+              value: string;
+              /**
+               * Short text below the number, e.g. "students already earned a degree"
+               */
+              description: string;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'statsBlock';
+          }
+        | {
+            title: string;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
+                  } | null);
+              url?: string | null;
+            };
+            variant: 'image' | 'text';
+            image?: (number | null) | Media;
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            description?: string | null;
+            /**
+             * Image variant: "Original" lets the image dictate height (default). Sm/Md/Lg crop to fixed heights. Text variant: controls card min-height.
+             */
+            size?: ('xs' | 'sm' | 'md' | 'lg' | 'original') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'quickLinks';
+          }
+        | SectionBlock
+        | GalleryBlock
+        | {
+            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+            title: string;
+            /**
+             * Optional image displayed in the header (e.g. flag, icon)
+             */
+            image?: (number | null) | Media;
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'collapsible';
+          }
+        | {
+            file: number | Media;
+            /**
+             * Override display name. Defaults to the file name if empty.
+             */
+            label?: string | null;
+            /**
+             * e.g. "pdf, 786kB" — shown in parentheses after the label.
+             */
+            fileInfo?: string | null;
+            icon?:
+              | (
+                  | 'users'
+                  | 'user'
+                  | 'handshake'
+                  | 'heart'
+                  | 'accessibility'
+                  | 'graduationCap'
+                  | 'bookOpen'
+                  | 'flask'
+                  | 'microscope'
+                  | 'brain'
+                  | 'atom'
+                  | 'library'
+                  | 'monitor'
+                  | 'code'
+                  | 'server'
+                  | 'wifi'
+                  | 'cpu'
+                  | 'database'
+                  | 'shield'
+                  | 'mail'
+                  | 'phone'
+                  | 'messageCircle'
+                  | 'megaphone'
+                  | 'globe'
+                  | 'trophy'
+                  | 'award'
+                  | 'star'
+                  | 'target'
+                  | 'trendingUp'
+                  | 'chartBar'
+                  | 'calendar'
+                  | 'clock'
+                  | 'mapPin'
+                  | 'building'
+                  | 'briefcase'
+                  | 'lightbulb'
+                  | 'palette'
+                  | 'puzzle'
+                  | 'settings'
+                  | 'link'
+                  | 'externalLink'
+                  | 'download'
+                  | 'file'
+                  | 'image'
+                  | 'camera'
+                  | 'video'
+                )
+              | null;
+            iconColor?: ('dark' | 'primary') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'fileLink';
+          }
+        | {
+            tableBackgroundColor?:
+              | (
+                  | 'none'
+                  | 'primary'
+                  | 'primaryLight'
+                  | 'secondary'
+                  | 'dark'
+                  | 'lightGray'
+                  | 'white'
+                  | 'red'
+                  | 'green'
+                  | 'blue'
+                  | 'purple'
+                  | 'pink'
+                  | 'yellow'
+                  | 'cyan'
+                  | 'orange'
+                  | 'custom'
+                )
+              | null;
+            /**
+             * Applied to all cells unless overridden by row or cell
+             */
+            tablePadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+            /**
+             * Applied to all rows unless overridden per row
+             */
+            tableRowHeight?:
+              | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
+              | null;
+            tableCustomBackgroundColor?: string | null;
+            /**
+             * Default: middle. Overridden per cell.
+             */
+            tableVerticalAlign?: ('top' | 'middle' | 'bottom') | null;
+            /**
+             * Default: left. Overridden per cell.
+             */
+            tableHorizontalAlign?: ('left' | 'center' | 'right') | null;
+            /**
+             * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
+             */
+            columnWidths?: string | null;
+            tableOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+            tableBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+            tableBorderTop?: boolean | null;
+            tableBorderBottom?: boolean | null;
+            tableBorderLeft?: boolean | null;
+            tableBorderRight?: boolean | null;
+            cellBorderColor?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+            cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+            cellBorderTop?: boolean | null;
+            cellBorderBottom?: boolean | null;
+            cellBorderLeft?: boolean | null;
+            cellBorderRight?: boolean | null;
+            headerRow?: boolean | null;
+            headerBackgroundColor?:
+              | (
+                  | 'none'
+                  | 'primary'
+                  | 'primaryLight'
+                  | 'secondary'
+                  | 'dark'
+                  | 'lightGray'
+                  | 'white'
+                  | 'red'
+                  | 'green'
+                  | 'blue'
+                  | 'purple'
+                  | 'pink'
+                  | 'yellow'
+                  | 'cyan'
+                  | 'orange'
+                  | 'custom'
+                )
+              | null;
+            headerCustomBackgroundColor?: string | null;
+            stripedRows?: boolean | null;
+            enableSorting?: boolean | null;
+            /**
+             * Column index to sort by initially (0 = first column)
+             */
+            initialSortField?: number | null;
+            sortDirection?: ('asc' | 'desc') | null;
+            rows?:
+              | {
+                  /**
+                   * Renders as bold header (th) cells
+                   */
+                  isSectionHeader?: boolean | null;
+                  rowBackgroundColor?:
+                    | (
+                        | 'none'
+                        | 'primary'
+                        | 'primaryLight'
+                        | 'secondary'
+                        | 'dark'
+                        | 'lightGray'
+                        | 'white'
+                        | 'red'
+                        | 'green'
+                        | 'blue'
+                        | 'purple'
+                        | 'pink'
+                        | 'yellow'
+                        | 'cyan'
+                        | 'orange'
+                        | 'custom'
+                      )
+                    | null;
+                  rowOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+                  /**
+                   * Enter a hex color code (e.g. #FF5733)
+                   */
+                  customBackgroundColor?: string | null;
+                  /**
+                   * Leave empty to inherit table padding
+                   */
+                  rowPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+                  rowHeight?:
+                    | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
+                    | null;
+                  rowBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+                  rowBorderTop?: boolean | null;
+                  rowBorderBottom?: boolean | null;
+                  rowBorderLeft?: boolean | null;
+                  rowBorderRight?: boolean | null;
+                  cells?:
+                    | {
+                        content?: {
+                          root: {
+                            type: string;
+                            children: {
+                              type: any;
+                              version: number;
+                              [k: string]: unknown;
+                            }[];
+                            direction: ('ltr' | 'rtl') | null;
+                            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                            indent: number;
+                            version: number;
+                          };
+                          [k: string]: unknown;
+                        } | null;
+                        colSpan?: number | null;
+                        rowSpan?: number | null;
+                        /**
+                         * Default: middle
+                         */
+                        verticalAlign?: ('top' | 'middle' | 'bottom') | null;
+                        /**
+                         * Default: left
+                         */
+                        horizontalAlign?: ('left' | 'center' | 'right') | null;
+                        backgroundColor?:
+                          | (
+                              | 'none'
+                              | 'primary'
+                              | 'primaryLight'
+                              | 'secondary'
+                              | 'dark'
+                              | 'lightGray'
+                              | 'white'
+                              | 'red'
+                              | 'green'
+                              | 'blue'
+                              | 'purple'
+                              | 'pink'
+                              | 'yellow'
+                              | 'cyan'
+                              | 'orange'
+                              | 'custom'
+                            )
+                          | null;
+                        /**
+                         * Leave empty to inherit row/table padding
+                         */
+                        cellPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
+                        /**
+                         * Enter a hex color code (e.g. #FF5733)
+                         */
+                        customBackgroundColor?: string | null;
+                        cellOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
+                        cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
+                        cellOutlineBorderTop?: boolean | null;
+                        cellOutlineBorderBottom?: boolean | null;
+                        cellOutlineBorderLeft?: boolean | null;
+                        cellOutlineBorderRight?: boolean | null;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'table';
+          }
+        | {
+            contacts: (number | Contact)[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactReference';
+          }
+        | {
+            subjects: (number | Subject)[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'subjectReference';
           }
         | {
             text: string;
@@ -3205,6 +6723,41 @@ export interface Article {
             blockType: 'imageLink';
           }
         | {
+            image?: (number | null) | Media;
+            title: string;
+            description?: string | null;
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'articles';
+                    value: number | Article;
+                  } | null)
+                | ({
+                    relationTo: 'contacts';
+                    value: number | Contact;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: number | Event;
+                  } | null)
+                | ({
+                    relationTo: 'subjects';
+                    value: number | Subject;
+                  } | null);
+              url?: string | null;
+            };
+            size?: ('xs' | 'sm' | 'md' | 'lg' | 'original') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'compactCard';
+          }
+        | {
             image: number | Media;
             imagePosition?: ('left' | 'right') | null;
             /**
@@ -3258,1414 +6811,59 @@ export interface Article {
           }
         | CalendarViewBlock
         | {
-            /**
-             * Leave empty to use the default heading from UI Translations.
-             */
-            heading?: string | null;
-            /**
-             * Leave empty to use the default description from UI Translations.
-             */
-            description?: string | null;
-            scope: 'article-all' | 'article-category' | 'event-all' | 'event';
-            articleCategory?: (number | null) | ArticleCategory;
-            event?: (number | null) | Event;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'newsletter';
-          }
-      )[]
-    | null;
-  meta?: {
-    title?: string | null;
-    /**
-     * By default, the hero image is used. Only upload if you want a different image for SEO.
-     */
-    image?: (number | null) | Media;
-    description?: string | null;
-  };
-  category: number | ArticleCategory;
-  /**
-   * Show the newsletter subscription form at the bottom of this article page.
-   */
-  showNewsletterSection?: boolean | null;
-  publishedAt: string;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FlexContentBlock".
- */
-export interface FlexContentBlock {
-  /**
-   * Optional heading shown above the columns. Creates an anchor for side navigation.
-   */
-  heading?: string | null;
-  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  padding?: ('none' | 'sm' | 'default' | 'lg') | null;
-  rowGap?: ('none' | 'tight' | 'default' | 'wide') | null;
-  /**
-   * Add columns with custom widths. Columns flow left-to-right and wrap when the row total exceeds 100%.
-   */
-  columns?:
-    | {
-        /**
-         * Column width as percent of the container (5–100). Columns auto-wrap to a new row when the running total exceeds 100%.
-         */
-        width: number;
-        padding?: ('none' | 'sm' | 'default' | 'lg') | null;
-        richText?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'flexContent';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "contacts".
- */
-export interface Contact {
-  id: number;
-  fullName?: string | null;
-  titlesBeforeName?: string | null;
-  firstName: string;
-  lastName: string;
-  titlesAfterName?: string | null;
-  subtitle?: string | null;
-  photo?: (number | null) | Media;
-  email?: string | null;
-  phone?: string | null;
-  office?: string | null;
-  orcid?: string | null;
-  publons?: string | null;
-  wos?: string | null;
-  scopus?: string | null;
-  layout?:
-    | (
-        | {
-            /**
-             * Optional heading shown above the columns. Creates an anchor for side navigation.
-             */
-            heading?: string | null;
+            icon:
+              | 'users'
+              | 'user'
+              | 'handshake'
+              | 'heart'
+              | 'accessibility'
+              | 'graduationCap'
+              | 'bookOpen'
+              | 'flask'
+              | 'microscope'
+              | 'brain'
+              | 'atom'
+              | 'library'
+              | 'monitor'
+              | 'code'
+              | 'server'
+              | 'wifi'
+              | 'cpu'
+              | 'database'
+              | 'shield'
+              | 'mail'
+              | 'phone'
+              | 'messageCircle'
+              | 'megaphone'
+              | 'globe'
+              | 'trophy'
+              | 'award'
+              | 'star'
+              | 'target'
+              | 'trendingUp'
+              | 'chartBar'
+              | 'calendar'
+              | 'clock'
+              | 'mapPin'
+              | 'building'
+              | 'briefcase'
+              | 'lightbulb'
+              | 'palette'
+              | 'puzzle'
+              | 'settings'
+              | 'link'
+              | 'externalLink'
+              | 'download'
+              | 'file'
+              | 'image'
+              | 'camera'
+              | 'video';
             style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-            padding?: ('none' | 'sm' | 'default' | 'lg') | null;
-            columnGap?: ('tight' | 'default' | 'wide') | null;
-            columns?:
-              | {
-                  size?: ('oneQuarter' | 'oneThird' | 'half' | 'twoThirds' | 'threeQuarters' | 'full') | null;
-                  richText?: {
-                    root: {
-                      type: string;
-                      children: {
-                        type: any;
-                        version: number;
-                        [k: string]: unknown;
-                      }[];
-                      direction: ('ltr' | 'rtl') | null;
-                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                      indent: number;
-                      version: number;
-                    };
-                    [k: string]: unknown;
-                  } | null;
-                  id?: string | null;
-                }[]
-              | null;
+            shape?: ('none' | 'circle' | 'square' | 'rounded' | 'diamond' | 'hexagon') | null;
+            size?: ('xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
             id?: string | null;
             blockName?: string | null;
-            blockType: 'content';
-          }
-        | {
-            text: string;
-            level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
-            /**
-             * Override the visual size independently of the semantic level.
-             */
-            sizeOverride?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
-            alignment?: ('left' | 'center' | 'right') | null;
-            style?: ('none' | 'underline' | 'leftBorder') | null;
-            /**
-             * Color of the underline or left border.
-             */
-            accentColor?:
-              | ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary')
-              | null;
-            marginBottom?: ('none' | 'sm' | 'default' | 'lg') | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'heading';
-          }
-        | {
-            image: number | Media;
-            sizeMode: 'original' | 'fixed' | 'ratio';
-            /**
-             * Optional cap so a huge upload doesn't blow out the layout.
-             */
-            maxWidth?: number | null;
-            width: number;
-            height: number;
-            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
-            widthPercent?: number | null;
-            /**
-             * e.g. 5:7
-             */
-            customRatio?: string | null;
-            /**
-             * Crop fills the box and uses the media's focal point. Contain shows the whole image (may letterbox).
-             */
-            fit?: ('crop' | 'contain') | null;
-            alignment?: ('left' | 'center' | 'right') | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'image';
-          }
-        | {
-            mediaType?: ('upload' | 'embed') | null;
-            media?: (number | null) | Media;
-            /**
-             * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
-             */
-            embedUrl?: string | null;
-            sizeMode: 'fixed' | 'ratio';
-            width: number;
-            height: number;
-            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
-            widthPercent?: number | null;
-            /**
-             * e.g. 5:7
-             */
-            customRatio?: string | null;
-            /**
-             * Most videos look correct with Contain. Use Crop only if you specifically want the video to fill the box.
-             */
-            fit?: ('contain' | 'crop') | null;
-            alignment?: ('left' | 'center' | 'right') | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'mediaBlock';
-          }
-        | {
-            tableBackgroundColor?:
-              | (
-                  | 'none'
-                  | 'primary'
-                  | 'primaryLight'
-                  | 'secondary'
-                  | 'dark'
-                  | 'lightGray'
-                  | 'white'
-                  | 'red'
-                  | 'green'
-                  | 'blue'
-                  | 'purple'
-                  | 'pink'
-                  | 'yellow'
-                  | 'cyan'
-                  | 'orange'
-                  | 'custom'
-                )
-              | null;
-            /**
-             * Applied to all cells unless overridden by row or cell
-             */
-            tablePadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
-            /**
-             * Applied to all rows unless overridden per row
-             */
-            tableRowHeight?:
-              | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
-              | null;
-            tableCustomBackgroundColor?: string | null;
-            /**
-             * Default: middle. Overridden per cell.
-             */
-            tableVerticalAlign?: ('top' | 'middle' | 'bottom') | null;
-            /**
-             * Default: left. Overridden per cell.
-             */
-            tableHorizontalAlign?: ('left' | 'center' | 'right') | null;
-            /**
-             * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
-             */
-            columnWidths?: string | null;
-            tableOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
-            tableBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
-            tableBorderTop?: boolean | null;
-            tableBorderBottom?: boolean | null;
-            tableBorderLeft?: boolean | null;
-            tableBorderRight?: boolean | null;
-            cellBorderColor?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
-            cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
-            cellBorderTop?: boolean | null;
-            cellBorderBottom?: boolean | null;
-            cellBorderLeft?: boolean | null;
-            cellBorderRight?: boolean | null;
-            headerRow?: boolean | null;
-            headerBackgroundColor?:
-              | (
-                  | 'none'
-                  | 'primary'
-                  | 'primaryLight'
-                  | 'secondary'
-                  | 'dark'
-                  | 'lightGray'
-                  | 'white'
-                  | 'red'
-                  | 'green'
-                  | 'blue'
-                  | 'purple'
-                  | 'pink'
-                  | 'yellow'
-                  | 'cyan'
-                  | 'orange'
-                  | 'custom'
-                )
-              | null;
-            headerCustomBackgroundColor?: string | null;
-            stripedRows?: boolean | null;
-            enableSorting?: boolean | null;
-            /**
-             * Column index to sort by initially (0 = first column)
-             */
-            initialSortField?: number | null;
-            sortDirection?: ('asc' | 'desc') | null;
-            rows?:
-              | {
-                  /**
-                   * Renders as bold header (th) cells
-                   */
-                  isSectionHeader?: boolean | null;
-                  rowBackgroundColor?:
-                    | (
-                        | 'none'
-                        | 'primary'
-                        | 'primaryLight'
-                        | 'secondary'
-                        | 'dark'
-                        | 'lightGray'
-                        | 'white'
-                        | 'red'
-                        | 'green'
-                        | 'blue'
-                        | 'purple'
-                        | 'pink'
-                        | 'yellow'
-                        | 'cyan'
-                        | 'orange'
-                        | 'custom'
-                      )
-                    | null;
-                  rowOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
-                  /**
-                   * Enter a hex color code (e.g. #FF5733)
-                   */
-                  customBackgroundColor?: string | null;
-                  /**
-                   * Leave empty to inherit table padding
-                   */
-                  rowPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
-                  rowHeight?:
-                    | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
-                    | null;
-                  rowBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
-                  rowBorderTop?: boolean | null;
-                  rowBorderBottom?: boolean | null;
-                  rowBorderLeft?: boolean | null;
-                  rowBorderRight?: boolean | null;
-                  cells?:
-                    | {
-                        content?: {
-                          root: {
-                            type: string;
-                            children: {
-                              type: any;
-                              version: number;
-                              [k: string]: unknown;
-                            }[];
-                            direction: ('ltr' | 'rtl') | null;
-                            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                            indent: number;
-                            version: number;
-                          };
-                          [k: string]: unknown;
-                        } | null;
-                        colSpan?: number | null;
-                        rowSpan?: number | null;
-                        /**
-                         * Default: middle
-                         */
-                        verticalAlign?: ('top' | 'middle' | 'bottom') | null;
-                        /**
-                         * Default: left
-                         */
-                        horizontalAlign?: ('left' | 'center' | 'right') | null;
-                        backgroundColor?:
-                          | (
-                              | 'none'
-                              | 'primary'
-                              | 'primaryLight'
-                              | 'secondary'
-                              | 'dark'
-                              | 'lightGray'
-                              | 'white'
-                              | 'red'
-                              | 'green'
-                              | 'blue'
-                              | 'purple'
-                              | 'pink'
-                              | 'yellow'
-                              | 'cyan'
-                              | 'orange'
-                              | 'custom'
-                            )
-                          | null;
-                        /**
-                         * Leave empty to inherit row/table padding
-                         */
-                        cellPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
-                        /**
-                         * Enter a hex color code (e.g. #FF5733)
-                         */
-                        customBackgroundColor?: string | null;
-                        cellOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
-                        cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
-                        cellOutlineBorderTop?: boolean | null;
-                        cellOutlineBorderBottom?: boolean | null;
-                        cellOutlineBorderLeft?: boolean | null;
-                        cellOutlineBorderRight?: boolean | null;
-                        id?: string | null;
-                      }[]
-                    | null;
-                  id?: string | null;
-                }[]
-              | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'table';
-          }
-        | {
-            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-            title: string;
-            /**
-             * Optional image displayed in the header (e.g. flag, icon)
-             */
-            image?: (number | null) | Media;
-            content?: {
-              root: {
-                type: string;
-                children: {
-                  type: any;
-                  version: number;
-                  [k: string]: unknown;
-                }[];
-                direction: ('ltr' | 'rtl') | null;
-                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                indent: number;
-                version: number;
-              };
-              [k: string]: unknown;
-            } | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'collapsible';
-          }
-        | {
-            file: number | Media;
-            /**
-             * Override display name. Defaults to the file name if empty.
-             */
-            label?: string | null;
-            /**
-             * e.g. "pdf, 786kB" — shown in parentheses after the label.
-             */
-            fileInfo?: string | null;
-            icon?:
-              | (
-                  | 'users'
-                  | 'user'
-                  | 'handshake'
-                  | 'heart'
-                  | 'accessibility'
-                  | 'graduationCap'
-                  | 'bookOpen'
-                  | 'flask'
-                  | 'microscope'
-                  | 'brain'
-                  | 'atom'
-                  | 'library'
-                  | 'monitor'
-                  | 'code'
-                  | 'server'
-                  | 'wifi'
-                  | 'cpu'
-                  | 'database'
-                  | 'shield'
-                  | 'mail'
-                  | 'phone'
-                  | 'messageCircle'
-                  | 'megaphone'
-                  | 'globe'
-                  | 'trophy'
-                  | 'award'
-                  | 'star'
-                  | 'target'
-                  | 'trendingUp'
-                  | 'chartBar'
-                  | 'calendar'
-                  | 'clock'
-                  | 'mapPin'
-                  | 'building'
-                  | 'briefcase'
-                  | 'lightbulb'
-                  | 'palette'
-                  | 'puzzle'
-                  | 'settings'
-                  | 'link'
-                  | 'externalLink'
-                  | 'download'
-                  | 'file'
-                  | 'image'
-                  | 'camera'
-                  | 'video'
-                )
-              | null;
-            iconColor?: ('dark' | 'primary') | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'fileLink';
-          }
-        | {
-            subjects: (number | Subject)[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'subjectReference';
-          }
-        | {
-            text: string;
-            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-            size?: ('full' | 'auto') | null;
-            align?: ('left' | 'center' | 'right') | null;
-            link?: {
-              type?: ('reference' | 'custom') | null;
-              newTab?: boolean | null;
-              reference?:
-                | ({
-                    relationTo: 'pages';
-                    value: number | Page;
-                  } | null)
-                | ({
-                    relationTo: 'articles';
-                    value: number | Article;
-                  } | null)
-                | ({
-                    relationTo: 'contacts';
-                    value: number | Contact;
-                  } | null)
-                | ({
-                    relationTo: 'events';
-                    value: number | Event;
-                  } | null)
-                | ({
-                    relationTo: 'subjects';
-                    value: number | Subject;
-                  } | null);
-              url?: string | null;
-            };
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'buttonLink';
-          }
-        | {
-            style:
-              | 'info'
-              | 'warning'
-              | 'error'
-              | 'success'
-              | 'dark'
-              | 'primary'
-              | 'primaryLight'
-              | 'secondary'
-              | 'outline'
-              | 'outlinePrimary';
-            content: {
-              root: {
-                type: string;
-                children: {
-                  type: any;
-                  version: number;
-                  [k: string]: unknown;
-                }[];
-                direction: ('ltr' | 'rtl') | null;
-                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                indent: number;
-                version: number;
-              };
-              [k: string]: unknown;
-            };
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'banner';
-          }
-        | {
-            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-            size?: ('xs' | 'small' | 'medium' | 'large') | null;
-            items?:
-              | {
-                  label: string;
-                  icon?:
-                    | (
-                        | 'users'
-                        | 'user'
-                        | 'handshake'
-                        | 'heart'
-                        | 'accessibility'
-                        | 'graduationCap'
-                        | 'bookOpen'
-                        | 'flask'
-                        | 'microscope'
-                        | 'brain'
-                        | 'atom'
-                        | 'library'
-                        | 'monitor'
-                        | 'code'
-                        | 'server'
-                        | 'wifi'
-                        | 'cpu'
-                        | 'database'
-                        | 'shield'
-                        | 'mail'
-                        | 'phone'
-                        | 'messageCircle'
-                        | 'megaphone'
-                        | 'globe'
-                        | 'trophy'
-                        | 'award'
-                        | 'star'
-                        | 'target'
-                        | 'trendingUp'
-                        | 'chartBar'
-                        | 'calendar'
-                        | 'clock'
-                        | 'mapPin'
-                        | 'building'
-                        | 'briefcase'
-                        | 'lightbulb'
-                        | 'palette'
-                        | 'puzzle'
-                        | 'settings'
-                        | 'link'
-                        | 'externalLink'
-                        | 'download'
-                        | 'file'
-                        | 'image'
-                        | 'camera'
-                        | 'video'
-                      )
-                    | null;
-                  link?: {
-                    type?: ('reference' | 'custom') | null;
-                    newTab?: boolean | null;
-                    reference?:
-                      | ({
-                          relationTo: 'pages';
-                          value: number | Page;
-                        } | null)
-                      | ({
-                          relationTo: 'articles';
-                          value: number | Article;
-                        } | null)
-                      | ({
-                          relationTo: 'contacts';
-                          value: number | Contact;
-                        } | null)
-                      | ({
-                          relationTo: 'events';
-                          value: number | Event;
-                        } | null)
-                      | ({
-                          relationTo: 'subjects';
-                          value: number | Subject;
-                        } | null);
-                    url?: string | null;
-                  };
-                  id?: string | null;
-                }[]
-              | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'pageLinks';
-          }
-        | {
-            /**
-             * e.g. 48.7313 for TUKE
-             */
-            latitude: number;
-            /**
-             * e.g. 21.2453 for TUKE
-             */
-            longitude: number;
-            /**
-             * 1 = world view, 16 = street level, 21 = max zoom
-             */
-            zoom?: number | null;
-            mapType?: ('roadmap' | 'satellite') | null;
-            /**
-             * Text shown on the map marker and used as iframe title (optional)
-             */
-            markerLabel?: string | null;
-            /**
-             * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
-             */
-            placeQuery?: string | null;
-            /**
-             * When enabled, the map shows a placeholder on all devices. Users click to load the interactive map.
-             */
-            deferLoad?: boolean | null;
-            sizeMode: 'fixed' | 'ratio';
-            width: number;
-            height: number;
-            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
-            widthPercent?: number | null;
-            /**
-             * e.g. 5:7
-             */
-            customRatio?: string | null;
-            alignment?: ('left' | 'center' | 'right') | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'map';
-          }
-        | {
-            documents?:
-              | {
-                  /**
-                   * Upload the PDF document
-                   */
-                  file: number | Media;
-                  /**
-                   * Upload a screenshot/image of the first page. If empty, a generic PDF icon will be shown.
-                   */
-                  preview?: (number | null) | Media;
-                  /**
-                   * Optional label shown below the preview. Defaults to the file name.
-                   */
-                  label?: string | null;
-                  id?: string | null;
-                }[]
-              | null;
-            columns?: ('2' | '3' | '4') | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'documentPreview';
-          }
-        | {
-            articles: (number | Article)[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'articleReference';
-          }
-      )[]
-    | null;
-  meta?: {
-    title?: string | null;
-    /**
-     * By default, the contact photo is used. Only upload if you want a different image for SEO.
-     */
-    image?: (number | null) | Media;
-    description?: string | null;
-  };
-  category?: (number | ContactCategory)[] | null;
-  /**
-   * Subjects taught by this contact (auto-populated by scraper)
-   */
-  subjects?: (number | Subject)[] | null;
-  /**
-   * MAIS employee ID (e.g. 156327)
-   */
-  maisId?: string | null;
-  /**
-   * Show assigned subjects on contact page
-   */
-  displaySubjects?: boolean | null;
-  /**
-   * Show MAIS schedule on contact page
-   */
-  displaySchedule?: boolean | null;
-  /**
-   * Protects this contact from automated changes (scraping, auto-assignment)
-   */
-  locked?: boolean | null;
-  /**
-   * Auto-generated from name. Leave empty to auto-generate.
-   */
-  slug?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "subjects".
- */
-export interface Subject {
-  id: number;
-  displayTitle?: string | null;
-  code: string;
-  abbreviation?: string | null;
-  credits?: number | null;
-  semester?: ('ZS' | 'LS' | 'ZS_LS') | null;
-  name: string;
-  completionType?: (number | null) | CompletionType;
-  subjectType?: (number | null) | SubjectType;
-  obligationType?: (number | null) | ObligationType;
-  profileSubjectType?: ('PP' | 'DPP') | null;
-  degreeLevel?: ('1' | '2' | '3') | null;
-  recommendedYear?: ('1' | '2' | '3' | '4') | null;
-  teachingForm?: string | null;
-  studyMethod?: string | null;
-  weeklyHours?: string | null;
-  semesterHours?: string | null;
-  language?: string | null;
-  /**
-   * Linked contacts from the Contacts collection
-   */
-  teachers?: (number | Contact)[] | null;
-  /**
-   * One teacher per line. Format: titles firstName lastName, afterTitles (auto-populated by scraper)
-   */
-  teacherNames?: string | null;
-  studyPrograms?: (number | StudyProgram)[] | null;
-  learningOutcomes?: string | null;
-  courseOutline?: string | null;
-  prerequisites?: string | null;
-  completionConditions?: string | null;
-  recommendedLiterature?: string | null;
-  notes?: string | null;
-  totalGradedStudents?: number | null;
-  gradeDistribution?: {
-    A?: string | null;
-    B?: string | null;
-    C?: string | null;
-    D?: string | null;
-    E?: string | null;
-    FX?: string | null;
-  };
-  /**
-   * Additional block content displayed on the subject detail page.
-   */
-  layout?:
-    | (
-        | ContentBlock
-        | {
-            text: string;
-            level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
-            /**
-             * Override the visual size independently of the semantic level.
-             */
-            sizeOverride?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
-            alignment?: ('left' | 'center' | 'right') | null;
-            style?: ('none' | 'underline' | 'leftBorder') | null;
-            /**
-             * Color of the underline or left border.
-             */
-            accentColor?:
-              | ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary')
-              | null;
-            marginBottom?: ('none' | 'sm' | 'default' | 'lg') | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'heading';
-          }
-        | {
-            image: number | Media;
-            sizeMode: 'original' | 'fixed' | 'ratio';
-            /**
-             * Optional cap so a huge upload doesn't blow out the layout.
-             */
-            maxWidth?: number | null;
-            width: number;
-            height: number;
-            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
-            widthPercent?: number | null;
-            /**
-             * e.g. 5:7
-             */
-            customRatio?: string | null;
-            /**
-             * Crop fills the box and uses the media's focal point. Contain shows the whole image (may letterbox).
-             */
-            fit?: ('crop' | 'contain') | null;
-            alignment?: ('left' | 'center' | 'right') | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'image';
-          }
-        | {
-            mediaType?: ('upload' | 'embed') | null;
-            media?: (number | null) | Media;
-            /**
-             * Paste a YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=...)
-             */
-            embedUrl?: string | null;
-            sizeMode: 'fixed' | 'ratio';
-            width: number;
-            height: number;
-            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
-            widthPercent?: number | null;
-            /**
-             * e.g. 5:7
-             */
-            customRatio?: string | null;
-            /**
-             * Most videos look correct with Contain. Use Crop only if you specifically want the video to fill the box.
-             */
-            fit?: ('contain' | 'crop') | null;
-            alignment?: ('left' | 'center' | 'right') | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'mediaBlock';
-          }
-        | {
-            tableBackgroundColor?:
-              | (
-                  | 'none'
-                  | 'primary'
-                  | 'primaryLight'
-                  | 'secondary'
-                  | 'dark'
-                  | 'lightGray'
-                  | 'white'
-                  | 'red'
-                  | 'green'
-                  | 'blue'
-                  | 'purple'
-                  | 'pink'
-                  | 'yellow'
-                  | 'cyan'
-                  | 'orange'
-                  | 'custom'
-                )
-              | null;
-            /**
-             * Applied to all cells unless overridden by row or cell
-             */
-            tablePadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
-            /**
-             * Applied to all rows unless overridden per row
-             */
-            tableRowHeight?:
-              | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
-              | null;
-            tableCustomBackgroundColor?: string | null;
-            /**
-             * Default: middle. Overridden per cell.
-             */
-            tableVerticalAlign?: ('top' | 'middle' | 'bottom') | null;
-            /**
-             * Default: left. Overridden per cell.
-             */
-            tableHorizontalAlign?: ('left' | 'center' | 'right') | null;
-            /**
-             * Inputs auto-match your column count. 0 = auto. Last column fills if total < 100%.
-             */
-            columnWidths?: string | null;
-            tableOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
-            tableBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
-            tableBorderTop?: boolean | null;
-            tableBorderBottom?: boolean | null;
-            tableBorderLeft?: boolean | null;
-            tableBorderRight?: boolean | null;
-            cellBorderColor?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
-            cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
-            cellBorderTop?: boolean | null;
-            cellBorderBottom?: boolean | null;
-            cellBorderLeft?: boolean | null;
-            cellBorderRight?: boolean | null;
-            headerRow?: boolean | null;
-            headerBackgroundColor?:
-              | (
-                  | 'none'
-                  | 'primary'
-                  | 'primaryLight'
-                  | 'secondary'
-                  | 'dark'
-                  | 'lightGray'
-                  | 'white'
-                  | 'red'
-                  | 'green'
-                  | 'blue'
-                  | 'purple'
-                  | 'pink'
-                  | 'yellow'
-                  | 'cyan'
-                  | 'orange'
-                  | 'custom'
-                )
-              | null;
-            headerCustomBackgroundColor?: string | null;
-            stripedRows?: boolean | null;
-            enableSorting?: boolean | null;
-            /**
-             * Column index to sort by initially (0 = first column)
-             */
-            initialSortField?: number | null;
-            sortDirection?: ('asc' | 'desc') | null;
-            rows?:
-              | {
-                  /**
-                   * Renders as bold header (th) cells
-                   */
-                  isSectionHeader?: boolean | null;
-                  rowBackgroundColor?:
-                    | (
-                        | 'none'
-                        | 'primary'
-                        | 'primaryLight'
-                        | 'secondary'
-                        | 'dark'
-                        | 'lightGray'
-                        | 'white'
-                        | 'red'
-                        | 'green'
-                        | 'blue'
-                        | 'purple'
-                        | 'pink'
-                        | 'yellow'
-                        | 'cyan'
-                        | 'orange'
-                        | 'custom'
-                      )
-                    | null;
-                  rowOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
-                  /**
-                   * Enter a hex color code (e.g. #FF5733)
-                   */
-                  customBackgroundColor?: string | null;
-                  /**
-                   * Leave empty to inherit table padding
-                   */
-                  rowPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
-                  rowHeight?:
-                    | ('auto' | 'element-xs' | 'element-sm' | 'element' | 'element-md' | 'element-lg' | 'element-xl')
-                    | null;
-                  rowBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
-                  rowBorderTop?: boolean | null;
-                  rowBorderBottom?: boolean | null;
-                  rowBorderLeft?: boolean | null;
-                  rowBorderRight?: boolean | null;
-                  cells?:
-                    | {
-                        content?: {
-                          root: {
-                            type: string;
-                            children: {
-                              type: any;
-                              version: number;
-                              [k: string]: unknown;
-                            }[];
-                            direction: ('ltr' | 'rtl') | null;
-                            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                            indent: number;
-                            version: number;
-                          };
-                          [k: string]: unknown;
-                        } | null;
-                        colSpan?: number | null;
-                        rowSpan?: number | null;
-                        /**
-                         * Default: middle
-                         */
-                        verticalAlign?: ('top' | 'middle' | 'bottom') | null;
-                        /**
-                         * Default: left
-                         */
-                        horizontalAlign?: ('left' | 'center' | 'right') | null;
-                        backgroundColor?:
-                          | (
-                              | 'none'
-                              | 'primary'
-                              | 'primaryLight'
-                              | 'secondary'
-                              | 'dark'
-                              | 'lightGray'
-                              | 'white'
-                              | 'red'
-                              | 'green'
-                              | 'blue'
-                              | 'purple'
-                              | 'pink'
-                              | 'yellow'
-                              | 'cyan'
-                              | 'orange'
-                              | 'custom'
-                            )
-                          | null;
-                        /**
-                         * Leave empty to inherit row/table padding
-                         */
-                        cellPadding?: ('none' | 'xs' | 'sm' | 'default' | 'md' | 'lg' | 'xl') | null;
-                        /**
-                         * Enter a hex color code (e.g. #FF5733)
-                         */
-                        customBackgroundColor?: string | null;
-                        cellOutline?: ('none' | 'default' | 'primary' | 'primaryLight' | 'secondary' | 'dark') | null;
-                        cellBorderWidth?: ('none' | 'thin' | 'medium' | 'thick' | 'extra') | null;
-                        cellOutlineBorderTop?: boolean | null;
-                        cellOutlineBorderBottom?: boolean | null;
-                        cellOutlineBorderLeft?: boolean | null;
-                        cellOutlineBorderRight?: boolean | null;
-                        id?: string | null;
-                      }[]
-                    | null;
-                  id?: string | null;
-                }[]
-              | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'table';
-          }
-        | {
-            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-            title: string;
-            /**
-             * Optional image displayed in the header (e.g. flag, icon)
-             */
-            image?: (number | null) | Media;
-            content?: {
-              root: {
-                type: string;
-                children: {
-                  type: any;
-                  version: number;
-                  [k: string]: unknown;
-                }[];
-                direction: ('ltr' | 'rtl') | null;
-                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                indent: number;
-                version: number;
-              };
-              [k: string]: unknown;
-            } | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'collapsible';
-          }
-        | {
-            file: number | Media;
-            /**
-             * Override display name. Defaults to the file name if empty.
-             */
-            label?: string | null;
-            /**
-             * e.g. "pdf, 786kB" — shown in parentheses after the label.
-             */
-            fileInfo?: string | null;
-            icon?:
-              | (
-                  | 'users'
-                  | 'user'
-                  | 'handshake'
-                  | 'heart'
-                  | 'accessibility'
-                  | 'graduationCap'
-                  | 'bookOpen'
-                  | 'flask'
-                  | 'microscope'
-                  | 'brain'
-                  | 'atom'
-                  | 'library'
-                  | 'monitor'
-                  | 'code'
-                  | 'server'
-                  | 'wifi'
-                  | 'cpu'
-                  | 'database'
-                  | 'shield'
-                  | 'mail'
-                  | 'phone'
-                  | 'messageCircle'
-                  | 'megaphone'
-                  | 'globe'
-                  | 'trophy'
-                  | 'award'
-                  | 'star'
-                  | 'target'
-                  | 'trendingUp'
-                  | 'chartBar'
-                  | 'calendar'
-                  | 'clock'
-                  | 'mapPin'
-                  | 'building'
-                  | 'briefcase'
-                  | 'lightbulb'
-                  | 'palette'
-                  | 'puzzle'
-                  | 'settings'
-                  | 'link'
-                  | 'externalLink'
-                  | 'download'
-                  | 'file'
-                  | 'image'
-                  | 'camera'
-                  | 'video'
-                )
-              | null;
-            iconColor?: ('dark' | 'primary') | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'fileLink';
-          }
-        | GalleryBlock
-        | {
-            contacts: (number | Contact)[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'contactReference';
-          }
-        | {
-            text: string;
-            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-            size?: ('full' | 'auto') | null;
-            align?: ('left' | 'center' | 'right') | null;
-            link?: {
-              type?: ('reference' | 'custom') | null;
-              newTab?: boolean | null;
-              reference?:
-                | ({
-                    relationTo: 'pages';
-                    value: number | Page;
-                  } | null)
-                | ({
-                    relationTo: 'articles';
-                    value: number | Article;
-                  } | null)
-                | ({
-                    relationTo: 'contacts';
-                    value: number | Contact;
-                  } | null)
-                | ({
-                    relationTo: 'events';
-                    value: number | Event;
-                  } | null)
-                | ({
-                    relationTo: 'subjects';
-                    value: number | Subject;
-                  } | null);
-              url?: string | null;
-            };
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'buttonLink';
-          }
-        | {
-            style:
-              | 'info'
-              | 'warning'
-              | 'error'
-              | 'success'
-              | 'dark'
-              | 'primary'
-              | 'primaryLight'
-              | 'secondary'
-              | 'outline'
-              | 'outlinePrimary';
-            content: {
-              root: {
-                type: string;
-                children: {
-                  type: any;
-                  version: number;
-                  [k: string]: unknown;
-                }[];
-                direction: ('ltr' | 'rtl') | null;
-                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-                indent: number;
-                version: number;
-              };
-              [k: string]: unknown;
-            };
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'banner';
-          }
-        | {
-            style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-            size?: ('xs' | 'small' | 'medium' | 'large') | null;
-            items?:
-              | {
-                  label: string;
-                  icon?:
-                    | (
-                        | 'users'
-                        | 'user'
-                        | 'handshake'
-                        | 'heart'
-                        | 'accessibility'
-                        | 'graduationCap'
-                        | 'bookOpen'
-                        | 'flask'
-                        | 'microscope'
-                        | 'brain'
-                        | 'atom'
-                        | 'library'
-                        | 'monitor'
-                        | 'code'
-                        | 'server'
-                        | 'wifi'
-                        | 'cpu'
-                        | 'database'
-                        | 'shield'
-                        | 'mail'
-                        | 'phone'
-                        | 'messageCircle'
-                        | 'megaphone'
-                        | 'globe'
-                        | 'trophy'
-                        | 'award'
-                        | 'star'
-                        | 'target'
-                        | 'trendingUp'
-                        | 'chartBar'
-                        | 'calendar'
-                        | 'clock'
-                        | 'mapPin'
-                        | 'building'
-                        | 'briefcase'
-                        | 'lightbulb'
-                        | 'palette'
-                        | 'puzzle'
-                        | 'settings'
-                        | 'link'
-                        | 'externalLink'
-                        | 'download'
-                        | 'file'
-                        | 'image'
-                        | 'camera'
-                        | 'video'
-                      )
-                    | null;
-                  link?: {
-                    type?: ('reference' | 'custom') | null;
-                    newTab?: boolean | null;
-                    reference?:
-                      | ({
-                          relationTo: 'pages';
-                          value: number | Page;
-                        } | null)
-                      | ({
-                          relationTo: 'articles';
-                          value: number | Article;
-                        } | null)
-                      | ({
-                          relationTo: 'contacts';
-                          value: number | Contact;
-                        } | null)
-                      | ({
-                          relationTo: 'events';
-                          value: number | Event;
-                        } | null)
-                      | ({
-                          relationTo: 'subjects';
-                          value: number | Subject;
-                        } | null);
-                    url?: string | null;
-                  };
-                  id?: string | null;
-                }[]
-              | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'pageLinks';
-          }
-        | {
-            /**
-             * e.g. 48.7313 for TUKE
-             */
-            latitude: number;
-            /**
-             * e.g. 21.2453 for TUKE
-             */
-            longitude: number;
-            /**
-             * 1 = world view, 16 = street level, 21 = max zoom
-             */
-            zoom?: number | null;
-            mapType?: ('roadmap' | 'satellite') | null;
-            /**
-             * Text shown on the map marker and used as iframe title (optional)
-             */
-            markerLabel?: string | null;
-            /**
-             * Google Maps place search (e.g. "FEI TUKE Košice"). Overrides coordinates.
-             */
-            placeQuery?: string | null;
-            /**
-             * When enabled, the map shows a placeholder on all devices. Users click to load the interactive map.
-             */
-            deferLoad?: boolean | null;
-            sizeMode: 'fixed' | 'ratio';
-            width: number;
-            height: number;
-            aspectRatio?: ('1:1' | '4:3' | '3:2' | '16:9' | '21:9' | '4:5' | '3:4' | 'custom') | null;
-            widthPercent?: number | null;
-            /**
-             * e.g. 5:7
-             */
-            customRatio?: string | null;
-            alignment?: ('left' | 'center' | 'right') | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'map';
-          }
-        | {
-            documents?:
-              | {
-                  /**
-                   * Upload the PDF document
-                   */
-                  file: number | Media;
-                  /**
-                   * Upload a screenshot/image of the first page. If empty, a generic PDF icon will be shown.
-                   */
-                  preview?: (number | null) | Media;
-                  /**
-                   * Optional label shown below the preview. Defaults to the file name.
-                   */
-                  label?: string | null;
-                  id?: string | null;
-                }[]
-              | null;
-            columns?: ('2' | '3' | '4') | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'documentPreview';
-          }
-        | {
-            articles: (number | Article)[];
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'articleReference';
+            blockType: 'iconBlock';
           }
       )[]
     | null;
@@ -4794,171 +6992,47 @@ export interface ContentBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "GalleryBlock".
+ * via the `definition` "FlexContentBlock".
  */
-export interface GalleryBlock {
-  displayMode?: ('grid' | 'carousel') | null;
-  images: {
-    image: number | Media;
-    id?: string | null;
-  }[];
-  columns?: ('2' | '3' | '4' | '5') | null;
-  buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+export interface FlexContentBlock {
   /**
-   * Number of rows to show before "Show More".
+   * Optional heading shown above the columns. Creates an anchor for side navigation.
    */
-  visibleRows?: number | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'gallery';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "events".
- */
-export interface Event {
-  id: number;
-  title: string;
-  calendar: number | Calendar;
-  color?: ('primary' | 'dark' | 'lightGray' | 'red' | 'blue' | 'green' | 'purple' | 'pink' | 'custom') | null;
-  customColor?: string | null;
-  startDate: string;
-  /**
-   * Leave empty for single-day events.
-   */
-  endDate?: string | null;
-  allDay?: boolean | null;
-  startTime?: string | null;
-  endTime?: string | null;
-  description?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Link this event to an article.
-   */
-  relatedArticle?: (number | null) | Article;
-  relatedContacts?: (number | Contact)[] | null;
-  relatedSubjects?: (number | Subject)[] | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-  };
-  publishedAt?: string | null;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "calendars".
- */
-export interface Calendar {
-  id: number;
-  title: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "contact-categories".
- */
-export interface ContactCategory {
-  id: number;
-  title: string;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ContainerBlock".
- */
-export interface ContainerBlock {
+  heading?: string | null;
   style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
   padding?: ('none' | 'sm' | 'default' | 'lg') | null;
-  width?: ('contained' | 'full') | null;
-  rounded?: boolean | null;
+  rowGap?: ('none' | 'tight' | 'default' | 'wide') | null;
   /**
-   * Override the background color independently of the style.
+   * Add columns with custom widths. Columns flow left-to-right and wrap when the row total exceeds 100%.
    */
-  backgroundOverride?: ('none' | 'black' | 'darkGray' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
-  customBackgroundColor?: string | null;
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
+  columns?:
+    | {
+        /**
+         * Column width as percent of the container (5–100). Columns auto-wrap to a new row when the running total exceeds 100%.
+         */
+        width: number;
+        padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+        richText?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+      }[]
+    | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'container';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CalendarViewBlock".
- */
-export interface CalendarViewBlock {
-  /**
-   * Select which calendars to include. Leave empty for all.
-   */
-  calendars?: (number | Calendar)[] | null;
-  /**
-   * Let visitors toggle which calendars are visible.
-   */
-  showSelector?: boolean | null;
-  showFullscreenButton?: boolean | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'calendarView';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "article-categories".
- */
-export interface ArticleCategory {
-  id: number;
-  title: string;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  updatedAt: string;
-  createdAt: string;
+  blockType: 'flexContent';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5136,6 +7210,21 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "article-categories".
+ */
+export interface ArticleCategory {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "SectionBlock".
  */
 export interface SectionBlock {
@@ -5159,6 +7248,92 @@ export interface SectionBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'section';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GalleryBlock".
+ */
+export interface GalleryBlock {
+  displayMode?: ('grid' | 'carousel') | null;
+  images: {
+    image: number | Media;
+    id?: string | null;
+  }[];
+  columns?: ('2' | '3' | '4' | '5') | null;
+  buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  /**
+   * Number of rows to show before "Show More".
+   */
+  visibleRows?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'gallery';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContainerBlock".
+ */
+export interface ContainerBlock {
+  style?: ('none' | 'dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  padding?: ('none' | 'sm' | 'default' | 'lg') | null;
+  width?: ('contained' | 'full') | null;
+  rounded?: boolean | null;
+  /**
+   * Override the background color independently of the style.
+   */
+  backgroundOverride?: ('none' | 'black' | 'darkGray' | 'gold' | 'lightGold' | 'lightGray' | 'white' | 'custom') | null;
+  customBackgroundColor?: string | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'container';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CalendarViewBlock".
+ */
+export interface CalendarViewBlock {
+  /**
+   * Select which calendars to include. Leave empty for all.
+   */
+  calendars?: (number | Calendar)[] | null;
+  /**
+   * Let visitors toggle which calendars are visible.
+   */
+  showSelector?: boolean | null;
+  showFullscreenButton?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'calendarView';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-categories".
+ */
+export interface ContactCategory {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -6578,18 +8753,23 @@ export interface ArticlesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        heading?: T | HeadingBlockSelect<T>;
+        cta?: T | CallToActionBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
         flexContent?: T | FlexContentBlockSelect<T>;
-        heading?: T | HeadingBlockSelect<T>;
         image?: T | ImageBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
+        formBlock?: T | FormBlockSelect<T>;
+        latestArticles?: T | LatestArticlesBlockSelect<T>;
+        statsBlock?: T | StatsBlockSelect<T>;
+        quickLinks?: T | QuickLinksBlockSelect<T>;
+        section?: T | SectionBlockSelect<T>;
         gallery?: T | GalleryBlockSelect<T>;
-        table?: T | TableBlockSelect<T>;
         collapsible?: T | CollapsibleBlockSelect<T>;
         fileLink?: T | FileLinkBlockSelect<T>;
+        table?: T | TableBlockSelect<T>;
         contactReference?: T | ContactReferenceBlockSelect<T>;
         subjectReference?: T | SubjectReferenceBlockSelect<T>;
-        cta?: T | CallToActionBlockSelect<T>;
         buttonLink?: T | ButtonLinkBlockSelect<T>;
         banner?: T | BannerBlockSelect<T>;
         pageLinks?: T | PageLinksBlockSelect<T>;
@@ -6606,10 +8786,11 @@ export interface ArticlesSelect<T extends boolean = true> {
         iconCard?: T | IconCardBlockSelect<T>;
         eventList?: T | EventListBlockSelect<T>;
         imageLink?: T | ImageLinkBlockSelect<T>;
+        compactCard?: T | CompactCardBlockSelect<T>;
         imageText?: T | ImageTextBlockSelect<T>;
         timeline?: T | TimelineBlockSelect<T>;
         calendarView?: T | CalendarViewBlockSelect<T>;
-        newsletter?: T | NewsletterBlockSelect<T>;
+        iconBlock?: T | IconBlockBlockSelect<T>;
       };
   meta?:
     | T
@@ -6660,13 +8841,22 @@ export interface ContactsSelect<T extends boolean = true> {
   layout?:
     | T
     | {
-        content?: T | ContentBlockSelect<T>;
         heading?: T | HeadingBlockSelect<T>;
+        cta?: T | CallToActionBlockSelect<T>;
+        content?: T | ContentBlockSelect<T>;
+        flexContent?: T | FlexContentBlockSelect<T>;
         image?: T | ImageBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
-        table?: T | TableBlockSelect<T>;
+        formBlock?: T | FormBlockSelect<T>;
+        latestArticles?: T | LatestArticlesBlockSelect<T>;
+        statsBlock?: T | StatsBlockSelect<T>;
+        quickLinks?: T | QuickLinksBlockSelect<T>;
+        section?: T | SectionBlockSelect<T>;
+        gallery?: T | GalleryBlockSelect<T>;
         collapsible?: T | CollapsibleBlockSelect<T>;
         fileLink?: T | FileLinkBlockSelect<T>;
+        table?: T | TableBlockSelect<T>;
+        contactReference?: T | ContactReferenceBlockSelect<T>;
         subjectReference?: T | SubjectReferenceBlockSelect<T>;
         buttonLink?: T | ButtonLinkBlockSelect<T>;
         banner?: T | BannerBlockSelect<T>;
@@ -6674,6 +8864,21 @@ export interface ContactsSelect<T extends boolean = true> {
         map?: T | MapBlockSelect<T>;
         documentPreview?: T | DocumentPreviewBlockSelect<T>;
         articleReference?: T | ArticleReferenceBlockSelect<T>;
+        featureCard?: T | FeatureCardBlockSelect<T>;
+        logoGrid?: T | LogoGridBlockSelect<T>;
+        barList?: T | BarListBlockSelect<T>;
+        testimonial?: T | TestimonialBlockSelect<T>;
+        container?: T | ContainerBlockSelect<T>;
+        noticeCard?: T | NoticeCardBlockSelect<T>;
+        linkCard?: T | LinkCardBlockSelect<T>;
+        iconCard?: T | IconCardBlockSelect<T>;
+        eventList?: T | EventListBlockSelect<T>;
+        imageLink?: T | ImageLinkBlockSelect<T>;
+        compactCard?: T | CompactCardBlockSelect<T>;
+        imageText?: T | ImageTextBlockSelect<T>;
+        timeline?: T | TimelineBlockSelect<T>;
+        calendarView?: T | CalendarViewBlockSelect<T>;
+        iconBlock?: T | IconBlockBlockSelect<T>;
       };
   meta?:
     | T
@@ -6778,21 +8983,44 @@ export interface SubjectsSelect<T extends boolean = true> {
   layout?:
     | T
     | {
-        content?: T | ContentBlockSelect<T>;
         heading?: T | HeadingBlockSelect<T>;
+        cta?: T | CallToActionBlockSelect<T>;
+        content?: T | ContentBlockSelect<T>;
+        flexContent?: T | FlexContentBlockSelect<T>;
         image?: T | ImageBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
-        table?: T | TableBlockSelect<T>;
+        formBlock?: T | FormBlockSelect<T>;
+        latestArticles?: T | LatestArticlesBlockSelect<T>;
+        statsBlock?: T | StatsBlockSelect<T>;
+        quickLinks?: T | QuickLinksBlockSelect<T>;
+        section?: T | SectionBlockSelect<T>;
+        gallery?: T | GalleryBlockSelect<T>;
         collapsible?: T | CollapsibleBlockSelect<T>;
         fileLink?: T | FileLinkBlockSelect<T>;
-        gallery?: T | GalleryBlockSelect<T>;
+        table?: T | TableBlockSelect<T>;
         contactReference?: T | ContactReferenceBlockSelect<T>;
+        subjectReference?: T | SubjectReferenceBlockSelect<T>;
         buttonLink?: T | ButtonLinkBlockSelect<T>;
         banner?: T | BannerBlockSelect<T>;
         pageLinks?: T | PageLinksBlockSelect<T>;
         map?: T | MapBlockSelect<T>;
         documentPreview?: T | DocumentPreviewBlockSelect<T>;
         articleReference?: T | ArticleReferenceBlockSelect<T>;
+        featureCard?: T | FeatureCardBlockSelect<T>;
+        logoGrid?: T | LogoGridBlockSelect<T>;
+        barList?: T | BarListBlockSelect<T>;
+        testimonial?: T | TestimonialBlockSelect<T>;
+        container?: T | ContainerBlockSelect<T>;
+        noticeCard?: T | NoticeCardBlockSelect<T>;
+        linkCard?: T | LinkCardBlockSelect<T>;
+        iconCard?: T | IconCardBlockSelect<T>;
+        eventList?: T | EventListBlockSelect<T>;
+        imageLink?: T | ImageLinkBlockSelect<T>;
+        compactCard?: T | CompactCardBlockSelect<T>;
+        imageText?: T | ImageTextBlockSelect<T>;
+        timeline?: T | TimelineBlockSelect<T>;
+        calendarView?: T | CalendarViewBlockSelect<T>;
+        iconBlock?: T | IconBlockBlockSelect<T>;
       };
   meta?:
     | T

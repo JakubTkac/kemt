@@ -95,15 +95,24 @@ async function dispatchNewsletter<Doc extends { id: number | string }>(
   const effectiveTemplateKey: TemplateKey = templateOverride ?? config.templateKey
   const siteUrl = getServerSideURL()
 
-  // Preload localized data + templates per locale
+  const { totalDocs } = await payload.count({
+    collection: 'newsletter-subscriptions',
+    where: { status: { equals: 'confirmed' } },
+  })
+  if (totalDocs === 0) return
+
   for (const locale of LOCALES) {
-    // Fetch the doc again with locale so title/slug match the subscriber's language
-    const localizedDoc = (await payload.findByID({
-      collection: config.collectionSlug as 'events' | 'articles',
-      id: doc.id,
-      locale,
-      depth: 1,
-    })) as unknown as Doc
+    let localizedDoc: Doc
+    try {
+      localizedDoc = (await payload.findByID({
+        collection: config.collectionSlug as 'events' | 'articles',
+        id: doc.id,
+        locale,
+        depth: 1,
+      })) as unknown as Doc
+    } catch {
+      continue
+    }
 
     if (!localizedDoc) continue
 

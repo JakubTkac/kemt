@@ -97,19 +97,24 @@ registerInlineBlocks([
 
 /* ── Block sets per collection ── */
 
-export const articleBlocks: Block[] = [
+const allContentBlocks: Block[] = [
+  Heading,
+  CallToAction,
   Content,
   FlexContent,
-  Heading,
   Image,
   MediaBlock,
+  FormBlock,
+  LatestArticles,
+  StatsBlock,
+  QuickLinksBlock,
+  Section,
   Gallery,
-  Table,
   Collapsible,
   FileLink,
+  Table,
   ContactReference,
   SubjectReference,
-  CallToAction,
   ButtonLink,
   Banner,
   PageLinks,
@@ -126,43 +131,13 @@ export const articleBlocks: Block[] = [
   IconCard,
   EventList,
   ImageLink,
+  CompactCard,
   ImageText,
   Timeline,
   CalendarView,
-  NewsletterBlock,
+  IconBlock,
 ]
 
-export const contactBlocks: Block[] = [
-  Content,
-  Heading,
-  Image,
-  MediaBlock,
-  Table,
-  Collapsible,
-  FileLink,
-  SubjectReference,
-  ButtonLink,
-  Banner,
-  PageLinks,
-  Map,
-  DocumentPreview,
-  ArticleReference,
-]
-
-export const subjectBlocks: Block[] = [
-  Content,
-  Heading,
-  Image,
-  MediaBlock,
-  Table,
-  Collapsible,
-  FileLink,
-  Gallery,
-  ContactReference,
-  ButtonLink,
-  Banner,
-  PageLinks,
-  Map,
-  DocumentPreview,
-  ArticleReference,
-]
+export const articleBlocks: Block[] = [...allContentBlocks]
+export const contactBlocks: Block[] = [...allContentBlocks]
+export const subjectBlocks: Block[] = [...allContentBlocks]

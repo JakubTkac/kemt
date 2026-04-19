@@ -8,6 +8,7 @@ import { populateMeta } from '../../hooks/populateMeta'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { revalidateEvent, revalidateEventDelete } from './hooks/revalidateEvent'
 import { createPublishNewsletterHook, createEventChangeHook } from '@/utilities/newsletter/createPublishHook'
+import { createBlockEditor } from '@/fields/blockLexical'
 
 import {
   MetaDescriptionField,
@@ -205,6 +206,7 @@ export const Events: CollectionConfig = {
               type: 'richText',
               label: { en: 'Description', sk: 'Popis' },
               localized: true,
+              editor: createBlockEditor({ headings: ['h2', 'h3', 'h4', 'h5', 'h6'] }),
             },
             // ─── Links ───
             {
