@@ -192,13 +192,12 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
           Slide {current + 1} of {total}
         </VisuallyHidden.Root>
 
-        <div {...slideProps} {...swipeHandlers} className="overflow-hidden">
-          <div style={{ transform: slideTransform, transition: slideTransition }}>
+        <div {...slideProps} {...swipeHandlers}>
           <div className={`container mx-auto ${pad || 'px-px-sm'}`}>
             <div className={`flex flex-col lg:flex-row ${h}`}>
-              {/* Media — first on mobile (order-first), right column on desktop */}
-              <div className="order-first lg:order-last w-full aspect-[16/9] md:aspect-[2/1] lg:aspect-auto lg:w-1/2">
-                <div className={`h-full w-full box-border ${mediaPad}`}>
+              {/* Media — first on mobile, right on desktop. Animated independently. */}
+              <div className="order-first lg:order-last w-full aspect-[16/9] md:aspect-[2/1] lg:aspect-auto lg:w-1/2 overflow-hidden">
+                <div className={`h-full w-full box-border ${mediaPad}`} style={{ transform: slideTransform, transition: slideTransition }}>
                   <div className="relative h-full w-full overflow-hidden">
                     {isVideo && media?.url ? (
                       showVideo ? (
@@ -244,7 +243,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                               className="object-cover"
                               priority
                               fetchPriority="high"
-                              sizes="(min-width: 1280px) 50vw, 100vw"
+                              sizes="(min-width: 1024px) 50vw, 100vw"
                             />
                           ) : (
                             <div className="absolute inset-0 bg-dark" aria-hidden="true" />
@@ -263,33 +262,35 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                         className="object-cover"
                         priority
                         fetchPriority="high"
-                        sizes="(min-width: 1280px) 50vw, 100vw"
+                        sizes="(min-width: 1024px) 50vw, 100vw"
                       />
                     ) : null}
                   </div>
                 </div>
               </div>
 
-              {/* Text — middle on mobile, left column on desktop */}
+              {/* Text — middle on mobile, left on desktop */}
               <div className={`order-2 lg:order-first lg:w-1/2 lg:flex lg:flex-col lg:justify-between box-border lg:py-16 lg:pr-12 ${mediaPad}`}>
-                <div className="lg:flex-1 py-4 lg:py-0">
-                  {slide.content && (
-                    <RichText
-                      data={slide.content}
-                      enableGutter={false}
-                      enableProse={false}
-                      className={`${v.text} [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mb-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mb-3 [&_p]:text-sm [&_p]:opacity-80 [&_a]:underline md:[&_h1]:text-3xl md:[&_h2]:text-2xl md:[&_p]:text-base lg:[&_h1]:text-4xl`}
-                    />
-                  )}
+                <div className="lg:flex-1 py-4 lg:py-0 overflow-hidden">
+                  <div style={{ transform: slideTransform, transition: slideTransition }}>
+                    {slide.content && (
+                      <RichText
+                        data={slide.content}
+                        enableGutter={false}
+                        enableProse={false}
+                        className={`${v.text} [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mb-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mb-3 [&_p]:text-sm [&_p]:opacity-80 [&_a]:underline md:[&_h1]:text-3xl md:[&_h2]:text-2xl md:[&_p]:text-base lg:[&_h1]:text-4xl`}
+                      />
+                    )}
+                  </div>
                 </div>
 
-                {/* Arrow nav — tablet and desktop only */}
+                {/* Arrow nav — STATIC, not animated */}
                 <div className="hidden md:block pt-8 pb-6 lg:pb-0">
                   {renderArrows()}
                 </div>
               </div>
 
-              {/* Mobile dot nav — bottom on mobile, hidden on tablet+ */}
+              {/* Mobile dot nav — STATIC, not animated */}
               {total > 1 && (
                 <div className="order-last md:hidden pb-4">
                   <DotNav
@@ -302,7 +303,6 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                 </div>
               )}
             </div>
-          </div>
           </div>
         </div>
       </div>
