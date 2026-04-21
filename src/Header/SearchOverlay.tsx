@@ -351,17 +351,16 @@ function ResultGroup({
           const url = getResultUrl(result, locale)
           return (
             <li key={`${result.collection}-${result.id}`} style={{ marginBottom: 16 }}>
-              <button
-                type="button"
-                onClick={() => onNavigate(url)}
+              <a
+                href={url}
+                onClick={(e) => { if (!e.ctrlKey && !e.metaKey && e.button === 0) { e.preventDefault(); onNavigate(url) } }}
                 style={{
                   display: 'flex',
                   gap: 8,
                   alignItems: 'flex-start',
                   textAlign: 'left',
                   width: '100%',
-                  background: 'none',
-                  border: 'none',
+                  textDecoration: 'none',
                   padding: 0,
                   cursor: 'pointer',
                   color: 'inherit',
@@ -416,7 +415,7 @@ function ResultGroup({
                     </p>
                   )}
                 </div>
-              </button>
+              </a>
             </li>
           )
         })}

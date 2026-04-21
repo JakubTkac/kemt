@@ -3,12 +3,11 @@ import { locales, defaultLocale, type Locale } from './i18n/config'
 
 // Map English archive paths to the actual filesystem route (Slovak)
 const archiveRewrites: Record<string, string> = {
-  'subjects': 'predmety',
-  'contacts': 'kontakty',
-  'articles': 'clanky',
-  'events': 'udalosti',
+  subjects: 'predmety',
+  contacts: 'kontakty',
+  articles: 'clanky',
+  events: 'udalosti',
 }
-
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
   const cookieOptions = {

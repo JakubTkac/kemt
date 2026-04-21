@@ -82,7 +82,8 @@ export const FooterClient: React.FC<FooterClientProps> = ({
         {/* Top Accent Border */}
         <Separator.Root decorative className="h-1 bg-primary" />
 
-        <div className="container mx-auto px-4">
+        <div className="px-4 sm:px-8 lg:px-10 xl:px-14 2xl:px-20">
+        <div className="container mx-auto !px-0">
           {/* Top Section - Logo and Social */}
           <div className="py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <Link
@@ -281,6 +282,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({
               )}
             </nav>
           </div>
+        </div>
         </div>
       </footer>
     </Tooltip.Provider>

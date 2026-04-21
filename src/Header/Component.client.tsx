@@ -131,7 +131,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
         <div className="px-4 sm:px-8 lg:px-10 xl:px-14 2xl:px-20">
         <nav
           aria-label={ui.mainMenuAriaLabel || 'Main navigation'}
-          className="container mx-auto flex items-center justify-between gap-2"
+          className="container mx-auto !px-0 flex items-center justify-between gap-2"
           style={{ height: 'var(--header-height)' }}
         >
           {/* Logo */}
@@ -214,44 +214,6 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
               )
             })()}
 
-            {/* Search Toggle */}
-            <button
-              onClick={() => {
-                if (searchOpen) {
-                  setSearchOpen(false)
-                } else {
-                  setMenuOpen(false)
-                  setSearchOpen(true)
-                }
-              }}
-              className={`relative z-[2] flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary ${
-                searchOpen
-                  ? 'bg-surface text-surface-foreground hover:bg-secondary shadow-sm'
-                  : 'text-primary-foreground hover:bg-primary-foreground/10'
-              }`}
-              aria-expanded={searchOpen}
-              aria-controls="search-panel"
-              aria-label={
-                searchOpen
-                  ? data?.closeSearchLabel || ui.closeAriaLabel || 'Close'
-                  : data?.searchLabel || ui.searchAriaLabel || 'Search'
-              }
-            >
-              {searchOpen ? (
-                <>
-                  <X className="w-4 h-4" aria-hidden="true" />
-                  <span className="hidden md:inline">
-                    {data?.closeSearchLabel || 'Zatvoriť vyhľadávanie'}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <Search className="w-4 h-4" aria-hidden="true" />
-                  <span className="hidden md:inline">{data?.searchLabel || 'Hľadať'}</span>
-                </>
-              )}
-            </button>
-
             {/* Language Switcher */}
             <DropdownMenu.Root>
               <DropdownMenu.Trigger
@@ -291,6 +253,44 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
             </DropdownMenu.Root>
+
+            {/* Search Toggle */}
+            <button
+              onClick={() => {
+                if (searchOpen) {
+                  setSearchOpen(false)
+                } else {
+                  setMenuOpen(false)
+                  setSearchOpen(true)
+                }
+              }}
+              className={`relative z-[2] flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary ${
+                searchOpen
+                  ? 'bg-surface text-surface-foreground hover:bg-secondary shadow-sm'
+                  : 'text-primary-foreground hover:bg-primary-foreground/10'
+              }`}
+              aria-expanded={searchOpen}
+              aria-controls="search-panel"
+              aria-label={
+                searchOpen
+                  ? data?.closeSearchLabel || ui.closeAriaLabel || 'Close'
+                  : data?.searchLabel || ui.searchAriaLabel || 'Search'
+              }
+            >
+              {searchOpen ? (
+                <>
+                  <X className="w-4 h-4" aria-hidden="true" />
+                  <span className="hidden md:inline">
+                    {data?.closeSearchLabel || 'Zatvoriť vyhľadávanie'}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Search className="w-4 h-4" aria-hidden="true" />
+                  <span className="hidden md:inline">{data?.searchLabel || 'Hľadať'}</span>
+                </>
+              )}
+            </button>
 
             {/* Menu Toggle */}
             <button

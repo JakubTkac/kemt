@@ -13,6 +13,7 @@ import { generateMeta } from '@/utilities/generateMeta'
 import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
 import type { Contact, CompletionType, SubjectType, StudyProgram, ObligationType, SubjectTranslation, Subject } from '@/payload-types'
+import { toSlug } from '@/utilities/toSlug'
 import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
 import { ScheduleTable } from '@/components/ScheduleTable'
 import { ContactReferenceCard } from '@/blocks/ContactReference/Component'
@@ -223,8 +224,8 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
           {/* Study Programs */}
           {studyPrograms.length > 0 && (
             <div className="flex flex-col gap-4 border-b border-border pb-10">
-              <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                {t.studyProgramsHeading || 'Študijné programy'}
+              <h2 id={toSlug(t.studyProgramsHeading || 'Študijné programy')} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
+                <a href={`#${toSlug(t.studyProgramsHeading || 'Študijné programy')}`} className="hover:text-primary transition-colors no-underline text-inherit">{t.studyProgramsHeading || 'Študijné programy'}</a>
               </h2>
               <div className="flex flex-wrap gap-2">
                 {studyPrograms.map((prog) => (
@@ -246,8 +247,8 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
             subject.weeklyHours ||
             subject.semesterHours) && (
             <div className="flex flex-col gap-4 border-b border-border pb-10">
-              <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                {t.teachingInfoHeading || 'Informácie o výučbe'}
+              <h2 id={toSlug(t.teachingInfoHeading || 'Informácie o výučbe')} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
+                <a href={`#${toSlug(t.teachingInfoHeading || 'Informácie o výučbe')}`} className="hover:text-primary transition-colors no-underline text-inherit">{t.teachingInfoHeading || 'Informácie o výučbe'}</a>
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-5">
                 {subject.teachingForm && (
@@ -297,8 +298,8 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
           {/* Teachers */}
           {(teachers.length > 0 || subject.teacherNames) && (
             <div className="flex flex-col gap-4 border-b border-border pb-10">
-              <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                {t.teachersHeading || 'Vyučujúci'}
+              <h2 id={toSlug(t.teachersHeading || 'Vyučujúci')} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
+                <a href={`#${toSlug(t.teachersHeading || 'Vyučujúci')}`} className="hover:text-primary transition-colors no-underline text-inherit">{t.teachersHeading || 'Vyučujúci'}</a>
               </h2>
               {teachers.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -319,8 +320,8 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
           {/* Schedule */}
           {subject.maisId && (
             <div className="flex flex-col gap-4 border-b border-border pb-10">
-              <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                {t.scheduleHeading || 'Rozvrh'}
+              <h2 id={toSlug(t.scheduleHeading || 'Rozvrh')} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
+                <a href={`#${toSlug(t.scheduleHeading || 'Rozvrh')}`} className="hover:text-primary transition-colors no-underline text-inherit">{t.scheduleHeading || 'Rozvrh'}</a>
               </h2>
               <ScheduleTable
                 maisId={subject.maisId}
@@ -391,8 +392,8 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
             subject.totalGradedStudents != null &&
             subject.totalGradedStudents > 0 && (
               <div className="flex flex-col gap-4 border-b border-border pb-10">
-                <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                  {t.gradeDistributionHeading || 'Hodnotenie'}
+                <h2 id={toSlug(t.gradeDistributionHeading || 'Hodnotenie')} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
+                  <a href={`#${toSlug(t.gradeDistributionHeading || 'Hodnotenie')}`} className="hover:text-primary transition-colors no-underline text-inherit">{t.gradeDistributionHeading || 'Hodnotenie'}</a>
                 </h2>
                 <p className="text-sm text-muted-foreground">
                   {t.totalGradedStudentsLabel || 'Celkový počet hodnotených študentov'}:{' '}
@@ -450,10 +451,11 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
 }
 
 function ContentSection({ title, content }: { title: string; content: string }) {
+  const id = toSlug(title)
   return (
     <div className="flex flex-col gap-4 border-b border-border pb-10">
-      <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-        {title}
+      <h2 id={id} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
+        <a href={`#${id}`} className="hover:text-primary transition-colors no-underline text-inherit">{title}</a>
       </h2>
       <p className="text-sm text-foreground whitespace-pre-line leading-relaxed">{content}</p>
     </div>

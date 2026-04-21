@@ -13,6 +13,7 @@ import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { redirect } from 'next/navigation'
 import { getServerSideURL } from '@/utilities/getURL'
 import type { ContactTranslation, Media, Subject } from '@/payload-types'
+import { toSlug } from '@/utilities/toSlug'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import Image from 'next/image'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
@@ -201,8 +202,8 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
           {/* Contact details section */}
           {(contact.phone || contact.email || contact.office) && (
             <div className="flex flex-col gap-7 border-b border-border pb-10">
-              <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                {t.contactDetailsHeading || 'Kontaktné údaje'}
+              <h2 id={toSlug(t.contactDetailsHeading || 'Kontaktné údaje')} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
+                <a href={`#${toSlug(t.contactDetailsHeading || 'Kontaktné údaje')}`} className="hover:text-primary transition-colors no-underline text-inherit">{t.contactDetailsHeading || 'Kontaktné údaje'}</a>
               </h2>
 
               <address className="not-italic grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-5">
@@ -247,8 +248,8 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
           {/* Academic profiles */}
           {academicLinks.length > 0 && (
             <div className="flex flex-col gap-7 border-b border-border pb-10">
-              <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                {t.publicationsHeading || 'Publikácie'}
+              <h2 id={toSlug(t.publicationsHeading || 'Publikácie')} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
+                <a href={`#${toSlug(t.publicationsHeading || 'Publikácie')}`} className="hover:text-primary transition-colors no-underline text-inherit">{t.publicationsHeading || 'Publikácie'}</a>
               </h2>
 
               <ul className="flex flex-col gap-3">
@@ -284,8 +285,8 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
           {/* Subjects */}
           {subjects.length > 0 && (
             <div className="flex flex-col gap-7 border-b border-border pb-10">
-              <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                {t.taughtSubjectsHeading || 'Vyučované predmety'}
+              <h2 id={toSlug(t.taughtSubjectsHeading || 'Vyučované predmety')} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
+                <a href={`#${toSlug(t.taughtSubjectsHeading || 'Vyučované predmety')}`} className="hover:text-primary transition-colors no-underline text-inherit">{t.taughtSubjectsHeading || 'Vyučované predmety'}</a>
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {subjects.map((subject) => (
@@ -303,8 +304,8 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
           {/* MAIS Schedule */}
           {contact.maisId && contact.displaySchedule && (
             <div className="flex flex-col gap-7 border-t border-border pt-10">
-              <h2 className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                {t.scheduleHeading || 'Rozvrh'}
+              <h2 id={toSlug(t.scheduleHeading || 'Rozvrh')} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
+                <a href={`#${toSlug(t.scheduleHeading || 'Rozvrh')}`} className="hover:text-primary transition-colors no-underline text-inherit">{t.scheduleHeading || 'Rozvrh'}</a>
               </h2>
               <ScheduleTable
                 maisId={contact.maisId}

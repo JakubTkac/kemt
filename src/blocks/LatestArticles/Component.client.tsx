@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useCallback } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Article, Media } from '@/payload-types'
@@ -111,10 +111,30 @@ export const LatestArticlesClient: React.FC<LatestArticlesClientProps> = ({
   const total = articles.length
   const btnClass = `items-center gap-2 px-px-sm py-py-xs rounded text-block-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${getButtonVariant(buttonStyle)}`
 
+  const [slidePhase, setSlidePhase] = useState<'idle' | 'out' | 'in'>('idle')
+  const [slideDir, setSlideDir] = useState<'left' | 'right'>('left')
+
+  const animateTo = useCallback((index: number, dir: 'left' | 'right') => {
+    if (!total || slidePhase !== 'idle') return
+    setSlideDir(dir)
+    setSlidePhase('out')
+    setTimeout(() => {
+      setActiveMobile((index + total) % total)
+      setSlidePhase('in')
+      requestAnimationFrame(() => requestAnimationFrame(() => setSlidePhase('idle')))
+    }, 250)
+  }, [total, slidePhase])
+
   const swipeHandlers = useSwipe({
-    onSwipeLeft: () => { if (total) setActiveMobile((c) => (c + 1) % total) },
-    onSwipeRight: () => { if (total) setActiveMobile((c) => (c - 1 + total) % total) },
+    onSwipeLeft: () => animateTo(activeMobile + 1, 'left'),
+    onSwipeRight: () => animateTo(activeMobile - 1, 'right'),
   })
+
+  const slideTransform =
+    slidePhase === 'out' ? `translateX(${slideDir === 'left' ? '-100%' : '100%'})`
+    : slidePhase === 'in' ? `translateX(${slideDir === 'left' ? '100%' : '-100%'})`
+    : 'translateX(0)'
+  const slideTransition = slidePhase === 'in' ? 'none' : 'transform 250ms ease-in-out'
 
   const headingId = heading ? toSlug(heading) : 'latest-articles-heading'
 
@@ -157,19 +177,21 @@ export const LatestArticlesClient: React.FC<LatestArticlesClientProps> = ({
           Article {activeMobile + 1} of {articles.length}
         </VisuallyHidden.Root>
 
-        <div
-          role="group"
-          aria-roledescription="slide"
-          aria-label={`Article ${activeMobile + 1} of ${articles.length}`}
-        >
-          <ArticleCard article={articles[activeMobile]} locale={locale} cardStyle={cardStyle} />
+        <div className="overflow-hidden">
+          <div
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`Article ${activeMobile + 1} of ${articles.length}`}
+            style={{ transform: slideTransform, transition: slideTransition }}
+          >
+            <ArticleCard article={articles[activeMobile]} locale={locale} cardStyle={cardStyle} />
+          </div>
         </div>
 
-        {/* Dot navigation — left-aligned */}
         <DotNav
           total={articles.length}
           active={activeMobile}
-          onSelect={setActiveMobile}
+          onSelect={(i) => animateTo(i, i > activeMobile ? 'left' : 'right')}
           ariaLabel="Article navigation"
           className="mt-4"
         />

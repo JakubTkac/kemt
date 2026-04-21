@@ -43,6 +43,8 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
   const [allowVideoAutoplay, setAllowVideoAutoplay] = useState(false)
   const [showVideo, setShowVideo] = useState(false)
   const [cyclePaused, setCyclePaused] = useState(false)
+  const [slidePhase, setSlidePhase] = useState<'idle' | 'out' | 'in'>('idle')
+  const [slideDir, setSlideDir] = useState<'left' | 'right'>('left')
   const videoRef = useRef<HTMLVideoElement>(null)
   const sectionRef = useRef<HTMLElement>(null)
   const total = slides?.length || 0
@@ -53,19 +55,41 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
   const mediaPad = mediaPaddings[padding as keyof typeof mediaPaddings] ?? mediaPaddings.none
   const h = heights[height as keyof typeof heights] || heights.default
 
+  const animateTo = useCallback(
+    (index: number, dir: 'left' | 'right') => {
+      if (!total || slidePhase !== 'idle') return
+      setSlideDir(dir)
+      setSlidePhase('out')
+      setTimeout(() => {
+        setCurrent((index + total) % total)
+        setVideoPaused(false)
+        setSlidePhase('in')
+        requestAnimationFrame(() => requestAnimationFrame(() => setSlidePhase('idle')))
+      }, 250)
+    },
+    [total, slidePhase],
+  )
+
   const goTo = useCallback(
     (index: number) => {
       if (!total) return
-      setCurrent((index + total) % total)
-      setVideoPaused(false)
+      const dir = index > current ? 'left' : 'right'
+      animateTo(index, dir)
+      setCyclePaused(true)
     },
-    [total],
+    [total, current, animateTo],
   )
 
-  const prev = useCallback(() => { goTo(current - 1); setCyclePaused(true) }, [current, goTo])
-  const next = useCallback(() => { goTo(current + 1); setCyclePaused(true) }, [current, goTo])
+  const prev = useCallback(() => { animateTo(current - 1, 'right'); setCyclePaused(true) }, [current, animateTo])
+  const next = useCallback(() => { animateTo(current + 1, 'left'); setCyclePaused(true) }, [current, animateTo])
 
   const swipeHandlers = useSwipe({ onSwipeLeft: next, onSwipeRight: prev })
+
+  const slideTransform =
+    slidePhase === 'out' ? `translateX(${slideDir === 'left' ? '-100%' : '100%'})`
+    : slidePhase === 'in' ? `translateX(${slideDir === 'left' ? '100%' : '-100%'})`
+    : 'translateX(0)'
+  const slideTransition = slidePhase === 'in' ? 'none' : 'transform 250ms ease-in-out'
 
   useEffect(() => {
     if (!autoCycle || total <= 1 || cyclePaused) return
@@ -168,7 +192,8 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
           Slide {current + 1} of {total}
         </VisuallyHidden.Root>
 
-        <div {...slideProps} {...swipeHandlers}>
+        <div {...slideProps} {...swipeHandlers} className="overflow-hidden">
+          <div style={{ transform: slideTransform, transition: slideTransition }}>
           <div className={`container mx-auto ${pad || 'px-px-sm'}`}>
             <div className={`flex flex-col lg:flex-row ${h}`}>
               {/* Media — first on mobile (order-first), right column on desktop */}
@@ -277,6 +302,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                 </div>
               )}
             </div>
+          </div>
           </div>
         </div>
       </div>

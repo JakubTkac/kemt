@@ -81,13 +81,10 @@ export const StatsBlockClient: React.FC<StatsBlockClientProps> = ({ block }) => 
   const ui = useUiTranslations()
   const total = items?.length || 0
 
-  const swipePrev = useCallback(() => {
-    if (total) setActiveMobile((c) => (c - 1 + total) % total)
-  }, [total])
-  const swipeNext = useCallback(() => {
-    if (total) setActiveMobile((c) => (c + 1) % total)
-  }, [total])
-  const swipeHandlers = useSwipe({ onSwipeLeft: swipeNext, onSwipeRight: swipePrev })
+  const swipeHandlers = useSwipe({
+    onSwipeLeft: () => { if (total) handleMobileSelect((activeMobile + 1) % total) },
+    onSwipeRight: () => { if (total) handleMobileSelect((activeMobile - 1 + total) % total) },
+  })
 
   const alignmentClass =
     alignment === 'center' ? 'justify-center' :

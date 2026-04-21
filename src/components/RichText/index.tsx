@@ -215,7 +215,11 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
   blocks: {
     // All inline blocks wrapped in not-prose to reset Tailwind Typography
     // styles (prose adds margin-top: 2em to <img>, messes up block layouts)
-    banner: ({ node }) => <div className="not-prose"><BannerBlock className="mb-4" {...node.fields} /></div>,
+    banner: ({ node }) => (
+      <div className="not-prose">
+        <BannerBlock className="mb-4" {...node.fields} />
+      </div>
+    ),
     mediaBlock: ({ node }) => (
       <div className="not-prose">
         <MediaBlock
@@ -229,11 +233,27 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
       </div>
     ),
     code: ({ node }) => <CodeBlock className="col-start-2" {...node.fields} />,
-    cta: ({ node }) => <div className="not-prose"><CallToActionBlock {...node.fields} /></div>,
+    cta: ({ node }) => (
+      <div className="not-prose">
+        <CallToActionBlock {...node.fields} />
+      </div>
+    ),
     fileLink: ({ node }) => <FileLinkBlockComponent className="pl-4" {...node.fields} />,
-    collapsible: ({ node }) => <div className="not-prose"><CollapsibleBlockComponent {...node.fields} /></div>,
-    image: ({ node }) => <div className="not-prose"><ImageBlockComponent {...node.fields} /></div>,
-    buttonLink: ({ node }) => <div className="not-prose"><ButtonLinkBlockComponent {...node.fields} /></div>,
+    collapsible: ({ node }) => (
+      <div className="not-prose">
+        <CollapsibleBlockComponent {...node.fields} />
+      </div>
+    ),
+    image: ({ node }) => (
+      <div className="not-prose">
+        <ImageBlockComponent {...node.fields} />
+      </div>
+    ),
+    buttonLink: ({ node }) => (
+      <div className="not-prose">
+        <ButtonLinkBlockComponent {...node.fields} />
+      </div>
+    ),
     inlineIcon: ({ node }) => <InlineIconComponent {...node.fields} />,
     contactReference: ({ node }: { node: { fields: Record<string, unknown> } }) => {
       const contacts = (node.fields.contacts || []) as Contact[]
@@ -256,50 +276,140 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
       )
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    noticeCard: ({ node }: any) => <div className="not-prose"><NoticeCardBlockComponent {...node.fields} /></div>,
+    noticeCard: ({ node }: any) => (
+      <div className="not-prose">
+        <NoticeCardBlockComponent {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    iconBlock: ({ node }: any) => <div className="not-prose"><IconBlockComponent {...node.fields} /></div>,
+    iconBlock: ({ node }: any) => (
+      <div className="not-prose">
+        <IconBlockComponent {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    featureCard: ({ node }: any) => <div className="not-prose"><FeatureCardBlockComponent {...node.fields} /></div>,
+    featureCard: ({ node }: any) => (
+      <div className="not-prose">
+        <FeatureCardBlockComponent {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    testimonial: ({ node }: any) => <div className="not-prose"><TestimonialBlockComponent {...node.fields} /></div>,
+    testimonial: ({ node }: any) => (
+      <div className="not-prose">
+        <TestimonialBlockComponent {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    heading: ({ node }: any) => <div className="not-prose"><HeadingBlockComponent {...node.fields} /></div>,
+    heading: ({ node }: any) => (
+      <div className="not-prose">
+        <HeadingBlockComponent {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    table: ({ node }: any) => <div className="not-prose"><TableBlockComponent {...node.fields} /></div>,
+    table: ({ node }: any) => (
+      <div className="not-prose">
+        <TableBlockComponent {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    barList: ({ node }: any) => <div className="not-prose"><BarListBlockComponent {...node.fields} /></div>,
+    barList: ({ node }: any) => (
+      <div className="not-prose">
+        <BarListBlockComponent {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    statsBlock: ({ node }: any) => <div className="not-prose"><StatsBlock {...node.fields} /></div>,
+    statsBlock: ({ node }: any) => (
+      <div className="not-prose">
+        <StatsBlock {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    pageLinks: ({ node }: any) => <div className="not-prose"><PageLinksInner {...node.fields} /></div>,
+    pageLinks: ({ node }: any) => (
+      <div className="not-prose">
+        <PageLinksInner {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    logoGrid: ({ node }: any) => <div className="not-prose"><LogoGridBlockComponent {...node.fields} /></div>,
+    logoGrid: ({ node }: any) => (
+      <div className="not-prose">
+        <LogoGridBlockComponent {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    eventList: ({ node }: any) => <div className="not-prose"><EventListBlockComponent {...node.fields} /></div>,
+    eventList: ({ node }: any) => (
+      <div className="not-prose">
+        <EventListBlockComponent {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    timeline: ({ node }: any) => <div className="not-prose"><TimelineBlockComponent {...node.fields} /></div>,
+    timeline: ({ node }: any) => (
+      <div className="not-prose">
+        <TimelineBlockComponent {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    linkCard: ({ node }: any) => <div className="not-prose"><LinkCardBlockComponent {...node.fields} /></div>,
+    linkCard: ({ node }: any) => (
+      <div className="not-prose">
+        <LinkCardBlockComponent {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    iconCard: ({ node }: any) => <div className="not-prose"><IconCardBlockComponent {...node.fields} /></div>,
+    iconCard: ({ node }: any) => (
+      <div className="not-prose">
+        <IconCardBlockComponent {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    imageLink: ({ node }: any) => <div className="not-prose"><ImageLinkBlockComponent {...node.fields} /></div>,
+    imageLink: ({ node }: any) => (
+      <div className="not-prose">
+        <ImageLinkBlockComponent {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    compactCard: ({ node }: any) => <div className="not-prose"><CompactCardBlockComponent {...node.fields} /></div>,
+    compactCard: ({ node }: any) => (
+      <div className="not-prose">
+        <CompactCardBlockComponent {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    map: ({ node }: any) => <div className="not-prose"><MapBlockComponent {...node.fields} /></div>,
+    map: ({ node }: any) => (
+      <div className="not-prose">
+        <MapBlockComponent {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    documentPreview: ({ node }: any) => <div className="not-prose"><DocumentPreviewBlockComponent {...node.fields} /></div>,
+    documentPreview: ({ node }: any) => (
+      <div className="not-prose">
+        <DocumentPreviewBlockComponent {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    articleReference: ({ node }: any) => <div className="not-prose"><ArticleReferenceBlockInner {...node.fields} /></div>,
+    articleReference: ({ node }: any) => (
+      <div className="not-prose">
+        <ArticleReferenceBlockInner {...node.fields} />
+      </div>
+    ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    imageText: ({ node }: any) => <div className="not-prose"><ImageTextBlockComponent {...node.fields} /></div>,
+    imageText: ({ node }: any) => (
+      <div className="not-prose">
+        <ImageTextBlockComponent {...node.fields} />
+      </div>
+    ),
   },
   inlineBlocks: {
-    inlineIcon: ({ node }: { node: { fields: InlineIconBlockProps } }) => <InlineIconComponent {...node.fields} />,
-    buttonLink: ({ node }: { node: { fields: ButtonLinkBlockProps } }) => <span className="not-prose inline-block"><ButtonLinkBlockComponent {...node.fields} /></span>,
-    fileLink: ({ node }: { node: { fields: FileLinkBlockProps } }) => <span className="not-prose inline-block"><FileLinkBlockComponent className="pl-4" {...node.fields} /></span>,
+    inlineIcon: ({ node }: { node: { fields: InlineIconBlockProps } }) => (
+      <InlineIconComponent {...node.fields} />
+    ),
+    buttonLink: ({ node }: { node: { fields: ButtonLinkBlockProps } }) => (
+      <span className="not-prose inline-block">
+        <ButtonLinkBlockComponent {...node.fields} />
+      </span>
+    ),
+    fileLink: ({ node }: { node: { fields: FileLinkBlockProps } }) => (
+      <span className="not-prose inline-block">
+        <FileLinkBlockComponent className="pl-4" {...node.fields} />
+      </span>
+    ),
   },
 })
 
@@ -319,7 +429,8 @@ export default function RichText(props: Props) {
         {
           container: enableGutter,
           'max-w-none': !enableGutter,
-          'mx-auto prose md:prose-md dark:prose-invert': enableProse,
+          'mx-auto prose md:prose-md dark:prose-invert [&_.not-prose_a]:!no-underline [&_.not-prose_a]:!text-[inherit]':
+            enableProse,
         },
         className,
       )}
