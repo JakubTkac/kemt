@@ -296,6 +296,11 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     imageText: ({ node }: any) => <div className="not-prose"><ImageTextBlockComponent {...node.fields} /></div>,
   },
+  inlineBlocks: {
+    inlineIcon: ({ node }: { node: { fields: InlineIconBlockProps } }) => <InlineIconComponent {...node.fields} />,
+    buttonLink: ({ node }: { node: { fields: ButtonLinkBlockProps } }) => <span className="not-prose inline-block"><ButtonLinkBlockComponent {...node.fields} /></span>,
+    fileLink: ({ node }: { node: { fields: FileLinkBlockProps } }) => <span className="not-prose inline-block"><FileLinkBlockComponent className="pl-4" {...node.fields} /></span>,
+  },
 })
 
 type Props = {

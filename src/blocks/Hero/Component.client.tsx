@@ -10,29 +10,26 @@ import { DotNav } from '@/components/DotNav'
 import { getMediaAlt, getMediaUrl } from '@/utilities/getMediaUrl'
 import { getBlockVariant } from '@/utilities/blockStyles'
 import { useUiTranslations } from '@/providers/UiTranslationContext'
+import { useSwipe } from '@/utilities/useSwipe'
 
 const paddings = {
   none: '',
-  sm: 'px-px-md py-py-md',
-  default: 'px-section py-section',
-  lg: 'px-section-lg py-section-lg',
+  sm: 'px-px-sm py-py-sm md:px-px-md md:py-py-md',
+  default: 'px-px-sm py-py-sm md:px-px-lg md:py-py-lg lg:px-section lg:py-section',
+  lg: 'px-px-sm py-py-sm md:px-section md:py-section lg:px-section-lg lg:py-section-lg',
 }
 
-// Padding applied INSIDE the media column so the image/video has visible
-// breathing room around it regardless of the outer container padding.
-// `fill`-positioned images would ignore parent padding, so we apply it to
-// a wrapper around the image and let the inner positioned box shrink.
 const mediaPaddings = {
   none: '',
-  sm: 'p-sp-sm md:p-sp-md',
-  default: 'p-sp-md md:p-sp-lg',
-  lg: 'p-sp-lg md:p-sp-xl',
+  sm: 'p-2 md:p-sp-sm lg:p-sp-md',
+  default: 'p-2 md:p-sp-md lg:p-sp-lg',
+  lg: 'p-3 md:p-sp-lg lg:p-sp-xl',
 }
 
 const heights = {
-  compact: 'xl:h-[24rem]',
-  default: 'xl:h-[32rem]',
-  tall: 'xl:h-[40rem]',
+  compact: 'lg:h-[24rem]',
+  default: 'lg:h-[32rem]',
+  tall: 'lg:h-[40rem]',
 }
 
 interface HeroClientProps {
@@ -67,6 +64,8 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
 
   const prev = useCallback(() => { goTo(current - 1); setCyclePaused(true) }, [current, goTo])
   const next = useCallback(() => { goTo(current + 1); setCyclePaused(true) }, [current, goTo])
+
+  const swipeHandlers = useSwipe({ onSwipeLeft: next, onSwipeRight: prev })
 
   useEffect(() => {
     if (!autoCycle || total <= 1 || cyclePaused) return
@@ -169,49 +168,11 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
           Slide {current + 1} of {total}
         </VisuallyHidden.Root>
 
-        <div {...slideProps}>
+        <div {...slideProps} {...swipeHandlers}>
           <div className={`container mx-auto ${pad || 'px-px-sm'}`}>
-            <div className={`xl:flex ${h}`}>
-              {/* Text — full width on mobile/tablet, half on desktop.
-                  `xl:py-16 xl:pr-12` is ALWAYS on: the vertical padding is
-                  what keeps the heading away from the header and the
-                  pagination away from the footer regardless of the admin's
-                  `padding` option. mediaPad layers extra breathing room on
-                  top when the admin picks sm/default/lg. */}
-              <div className={`xl:w-1/2 xl:flex xl:flex-col xl:justify-between box-border xl:py-16 xl:pr-12 ${mediaPad}`}>
-                {/* Mobile dot nav */}
-                <div className="md:hidden pt-4">
-                  <DotNav
-                    total={total}
-                    active={current}
-                    onSelect={(i: number) => { goTo(i); setCyclePaused(true) }}
-                    variant="inverted"
-                    ariaLabel={t.slideNavigationAriaLabel || 'Slide navigation'}
-                    className="pb-4"
-                  />
-                </div>
-
-                <div className="xl:flex-1">
-                  {slide.content && (
-                    <RichText
-                      data={slide.content}
-                      enableGutter={false}
-                      enableProse={false}
-                      className={`${v.text} [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mb-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mb-3 [&_p]:text-sm [&_p]:opacity-80 [&_a]:underline md:[&_h1]:text-3xl md:[&_h2]:text-2xl md:[&_p]:text-base xl:[&_h1]:text-4xl`}
-                    />
-                  )}
-                </div>
-
-                {/* Arrow nav — tablet and desktop only */}
-                <div className="hidden md:block pt-8 pb-6 xl:pb-0">
-                  {renderArrows()}
-                </div>
-              </div>
-
-              {/* Media — rendered ONCE, responsive sizing via CSS.
-                  Outer box sets the column size, inner padded wrapper creates
-                  visible gold margin around the image/video. */}
-              <div className="w-full aspect-[16/9] md:aspect-[2/1] xl:aspect-auto xl:w-1/2 order-first xl:order-last">
+            <div className={`flex flex-col lg:flex-row ${h}`}>
+              {/* Media — first on mobile (order-first), right column on desktop */}
+              <div className="order-first lg:order-last w-full aspect-[16/9] md:aspect-[2/1] lg:aspect-auto lg:w-1/2">
                 <div className={`h-full w-full box-border ${mediaPad}`}>
                   <div className="relative h-full w-full overflow-hidden">
                     {isVideo && media?.url ? (
@@ -283,6 +244,38 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                   </div>
                 </div>
               </div>
+
+              {/* Text — middle on mobile, left column on desktop */}
+              <div className={`order-2 lg:order-first lg:w-1/2 lg:flex lg:flex-col lg:justify-between box-border lg:py-16 lg:pr-12 ${mediaPad}`}>
+                <div className="lg:flex-1 py-4 lg:py-0">
+                  {slide.content && (
+                    <RichText
+                      data={slide.content}
+                      enableGutter={false}
+                      enableProse={false}
+                      className={`${v.text} [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mb-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mb-3 [&_p]:text-sm [&_p]:opacity-80 [&_a]:underline md:[&_h1]:text-3xl md:[&_h2]:text-2xl md:[&_p]:text-base lg:[&_h1]:text-4xl`}
+                    />
+                  )}
+                </div>
+
+                {/* Arrow nav — tablet and desktop only */}
+                <div className="hidden md:block pt-8 pb-6 lg:pb-0">
+                  {renderArrows()}
+                </div>
+              </div>
+
+              {/* Mobile dot nav — bottom on mobile, hidden on tablet+ */}
+              {total > 1 && (
+                <div className="order-last md:hidden pb-4">
+                  <DotNav
+                    total={total}
+                    active={current}
+                    onSelect={(i: number) => { goTo(i); setCyclePaused(true) }}
+                    variant="inverted"
+                    ariaLabel={t.slideNavigationAriaLabel || 'Slide navigation'}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>

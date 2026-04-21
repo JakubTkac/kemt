@@ -31,7 +31,13 @@ import {
 } from '@payloadcms/richtext-lexical'
 import { linkableCollections } from '@/fields/linkCollections'
 import { InlineIcon } from '@/blocks/InlineIcon/config'
+import { ButtonLink as ButtonLinkBlock } from '@/blocks/ButtonLink/config'
+import { FileLink as FileLinkBlock } from '@/blocks/FileLink/config'
 import { getRegisteredInlineBlocks } from '@/fields/inlineBlocksRegistry'
+
+/* ── True inline blocks — rendered within text flow, not between paragraphs ── */
+const EDITOR_INLINE_BLOCKS: Block[] = [InlineIcon, ButtonLinkBlock, FileLinkBlock]
+const EDITOR_INLINE_BLOCK_SLUGS = new Set(EDITOR_INLINE_BLOCKS.map((b) => b.slug))
 
 /* ── Resolve Tailwind tokens at build time for admin editor ── */
 const fullConfig = resolveConfig(tailwindConfig)
@@ -137,7 +143,7 @@ interface BlockEditorOptions {
    * See INLINE_EDITOR_DEPTH_CHAIN for the order.
    */
   depth?: number
-  /** Disable all inline blocks (keeps only InlineIcon) */
+  /** Disable all block-level blocks in the editor (inline blocks like InlineIcon/ButtonLink/FileLink are always available) */
   noInlineBlocks?: boolean
   /** Extra features to add on top of the defaults */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -158,7 +164,7 @@ interface BlockEditorOptions {
  * Usage:
  *   editor: createBlockEditor()                                        // top-level, all blocks
  *   editor: createBlockEditor({ excludeInlineBlocks: ['collapsible'] }) // self-exclusion
- *   editor: createBlockEditor({ noInlineBlocks: true })                 // only InlineIcon
+ *   editor: createBlockEditor({ noInlineBlocks: true })                 // inline blocks only (InlineIcon, ButtonLink, FileLink)
  */
 export function createBlockEditor(options?: BlockEditorOptions) {
   const {
@@ -247,21 +253,23 @@ export function createBlockEditor(options?: BlockEditorOptions) {
   // modules have loaded, so getRegisteredInlineBlocks() returns the full set.
   return lexicalEditor({
     features: () => {
-      let blocks: Block[] = [InlineIcon]
+      let blocks: Block[] = []
 
       if (!noInlineBlocks) {
-        const inlineExcludeSet = new Set([
+        const blockExcludeSet = new Set([
           ...DEFAULT_INLINE_EXCLUDE_SLUGS,
           ...excludeInlineBlocks,
           ...(depth !== undefined ? getSlugsAtOrAbove(depth) : []),
         ])
-        const inlineBlocks = getRegisteredInlineBlocks().filter(
-          (b) => !inlineExcludeSet.has(b.slug),
+        blocks = getRegisteredInlineBlocks().filter(
+          (b) => !blockExcludeSet.has(b.slug) && !EDITOR_INLINE_BLOCK_SLUGS.has(b.slug),
         )
-        blocks = [InlineIcon, ...inlineBlocks]
       }
 
-      return [...filteredFeatures, BlocksFeature({ blocks })]
+      return [
+        ...filteredFeatures,
+        BlocksFeature({ blocks, inlineBlocks: EDITOR_INLINE_BLOCKS }),
+      ]
     },
   })
 }

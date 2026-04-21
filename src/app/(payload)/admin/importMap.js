@@ -32,9 +32,11 @@ import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c08
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
+import { default as default_80fffc3f9d13dcf60ed674503e87c2ef } from '@/collections/Pages/ScrapeButtons'
 import { default as default_995ec5ba924890a9f94469f13acf1502 } from 'src/components/CheckReferences'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { default as default_52388eda405cadb2cd25526190580fa2 } from '@/components/CheckMediaIntegrity'
 import { default as default_ab4935f77487e3d441d3d46a7c168547 } from 'src/collections/Articles/ScrapeArticlesButton'
 import { default as default_3da483df7e175bc9db3849bb34a33f09 } from 'src/collections/Contacts/ScrapeContactsButton'
 import { default as default_09ced1b5af87ab1748bc9e6b920f1fda } from 'src/collections/Contacts/AssignSubjectsButton'
@@ -79,9 +81,11 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
+  "@/collections/Pages/ScrapeButtons#default": default_80fffc3f9d13dcf60ed674503e87c2ef,
   "src/components/CheckReferences#default": default_995ec5ba924890a9f94469f13acf1502,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "@/components/CheckMediaIntegrity#default": default_52388eda405cadb2cd25526190580fa2,
   "src/collections/Articles/ScrapeArticlesButton#default": default_ab4935f77487e3d441d3d46a7c168547,
   "src/collections/Contacts/ScrapeContactsButton#default": default_3da483df7e175bc9db3849bb34a33f09,
   "src/collections/Contacts/AssignSubjectsButton#default": default_09ced1b5af87ab1748bc9e6b920f1fda,

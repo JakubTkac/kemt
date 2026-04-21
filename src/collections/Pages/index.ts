@@ -45,7 +45,7 @@ import { Timeline } from '../../blocks/Timeline/config'
 import { CalendarView } from '../../blocks/CalendarView/config'
 import { IconBlock } from '../../blocks/IconBlock/config'
 import { NewsletterBlock } from '../../blocks/NewsletterBlock/config'
-import { slugField } from 'payload'
+import { slugField, type TextField } from 'payload'
 import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { populateMeta } from '../../hooks/populateMeta'
@@ -85,6 +85,9 @@ export const Pages: CollectionConfig<'pages'> = {
     listSearchableFields: ['title', 'slug'],
     pagination: { defaultLimit: 25 },
     enableListViewSelectAPI: true,
+    components: {
+      beforeListTable: ['@/collections/Pages/ScrapeButtons'],
+    },
     livePreview: {
       url: ({ data, req, locale }) =>
         generatePreviewPath({
@@ -292,11 +295,23 @@ export const Pages: CollectionConfig<'pages'> = {
         position: 'sidebar',
       },
     },
-    slugField({ localized: true }),
+    slugField({
+      localized: true,
+      overrides: (field) => {
+        const slugTextField = field.fields[1] as TextField
+        slugTextField.unique = false
+        const existing = slugTextField.hooks?.beforeChange || []
+        slugTextField.hooks = {
+          ...slugTextField.hooks,
+          beforeChange: [...existing, ensureUniqueSlug('pages')],
+        }
+        return field
+      },
+    }),
   ],
   hooks: {
     afterChange: [revalidatePage],
-    beforeChange: [populatePublishedAt, populateMeta, ensureUniqueSlug('pages')],
+    beforeChange: [populatePublishedAt, populateMeta],
     afterDelete: [revalidateDelete],
   },
   versions: {

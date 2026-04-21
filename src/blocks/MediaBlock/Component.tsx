@@ -52,6 +52,7 @@ export const MediaBlock: React.FC<Props> = (props) => {
 
   const isEmbed = mediaType === 'embed' && embedUrl
   const embedSrc = isEmbed ? getEmbedSrc(embedUrl) : null
+  const isUploadedVideo = !isEmbed && typeof media === 'object' && media?.mimeType?.includes('video')
   const align = ALIGNMENT_CLASSES[alignment || 'center']
 
   // MediaBlock only supports 'fixed' and 'ratio' (no original — videos always need a box)
@@ -76,7 +77,7 @@ export const MediaBlock: React.FC<Props> = (props) => {
         className,
       )}
     >
-      <div className={`${align} ${styles.wrapperClassName}`} style={styles.wrapperStyle}>
+      <div className={cn(align, styles.wrapperClassName, isUploadedVideo && 'overflow-visible')} style={styles.wrapperStyle}>
         {isEmbed && embedSrc ? (
           <iframe
             src={embedSrc}

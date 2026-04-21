@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { slugField } from 'payload'
+import { slugField, type TextField } from 'payload'
 import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populateMeta } from '../../hooks/populateMeta'
 import { revalidateSubject, revalidateSubjectDelete } from './hooks/revalidateSubject'
@@ -409,10 +409,23 @@ export const Subjects: CollectionConfig = {
         },
       },
     },
-    slugField({ localized: true, useAsSlug: 'name' }),
+    slugField({
+      localized: true,
+      useAsSlug: 'name',
+      overrides: (field) => {
+        const slugTextField = field.fields[1] as TextField
+        slugTextField.unique = false
+        const existing = slugTextField.hooks?.beforeChange || []
+        slugTextField.hooks = {
+          ...slugTextField.hooks,
+          beforeChange: [...existing, ensureUniqueSlug('subjects')],
+        }
+        return field
+      },
+    }),
   ],
   hooks: {
-    beforeChange: [populateMeta, ensureUniqueSlug('subjects')],
+    beforeChange: [populateMeta],
     afterChange: [revalidateSubject],
     afterDelete: [revalidateSubjectDelete],
   },

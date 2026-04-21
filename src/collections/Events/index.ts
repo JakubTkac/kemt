@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { authenticated } from '../../access/authenticated'
 import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
-import { slugField } from 'payload'
+import { slugField, type TextField } from 'payload'
 import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { populateMeta } from '../../hooks/populateMeta'
@@ -74,7 +74,7 @@ export const Events: CollectionConfig = {
     maxPerDoc: 50,
   },
   hooks: {
-    beforeChange: [populateMeta, ensureUniqueSlug('events'), populatePublishedAt],
+    beforeChange: [populateMeta, populatePublishedAt],
     afterChange: [revalidateEvent, createPublishNewsletterHook('events'), createEventChangeHook()],
     afterDelete: [revalidateEventDelete],
   },
@@ -274,6 +274,19 @@ export const Events: CollectionConfig = {
         date: { pickerAppearance: 'dayAndTime' },
       },
     },
-    slugField({ localized: true, useAsSlug: 'title' }),
+    slugField({
+      localized: true,
+      useAsSlug: 'title',
+      overrides: (field) => {
+        const slugTextField = field.fields[1] as TextField
+        slugTextField.unique = false
+        const existing = slugTextField.hooks?.beforeChange || []
+        slugTextField.hooks = {
+          ...slugTextField.hooks,
+          beforeChange: [...existing, ensureUniqueSlug('events')],
+        }
+        return field
+      },
+    }),
   ],
 }

@@ -128,9 +128,10 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
         {menuOpen && !searchOpen && (
           <div className="absolute inset-0 bg-black/40 z-[1]" aria-hidden="true" />
         )}
+        <div className="px-4 sm:px-8 lg:px-10 xl:px-14 2xl:px-20">
         <nav
           aria-label={ui.mainMenuAriaLabel || 'Main navigation'}
-          className="container mx-auto px-4 flex items-center justify-between gap-2"
+          className="container mx-auto flex items-center justify-between gap-2"
           style={{ height: 'var(--header-height)' }}
         >
           {/* Logo */}
@@ -328,6 +329,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
             </button>
           </div>
         </nav>
+        </div>
       </header>
 
       <MenuPanel

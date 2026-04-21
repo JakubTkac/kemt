@@ -40,6 +40,18 @@ function tableToSlug(tableName: string): string {
  * 3. Lexical rich text JSONB (internal links in rich text content)
  */
 export async function POST(req: NextRequest) {
+  const payload = await getPayload({ config: configPromise })
+  const cookieHeader = req.headers.get('cookie')
+  if (!cookieHeader) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  try {
+    const headers = new Headers()
+    headers.set('cookie', cookieHeader)
+    const { user } = await payload.auth({ headers })
+    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  } catch {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   const body = await req.json()
   const { collection, ids } = body as { collection: string; ids: (number | string)[] }
 
@@ -47,7 +59,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ refs: [] })
   }
 
-  const payload = await getPayload({ config: configPromise })
   const db = payload.db?.drizzle
   if (!db) return NextResponse.json({ refs: [] })
 
@@ -267,7 +278,7 @@ export async function POST(req: NextRequest) {
             const fieldName = column_name.replace(/_id$/, '')
             label = `block:${blockName}.${fieldName}`
           } else {
-            label = `${table_name}.${column_name}`
+            label = column_name.replace(/_id$/, '')
           }
           await addRef(rootSlug, row.doc_id, label)
         }

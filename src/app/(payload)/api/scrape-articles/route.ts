@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
 import configPromise from '@payload-config'
 
@@ -300,12 +300,23 @@ async function getMediaUrl(mediaId: number): Promise<string | null> {
 
 // ─── Main Scraper Route ───
 
-export async function POST() {
+export async function POST(request: NextRequest) {
+  const payload = await getPayload({ config: configPromise })
+  const cookieHeader = request.headers.get('cookie')
+  if (!cookieHeader) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  try {
+    const headers = new Headers()
+    headers.set('cookie', cookieHeader)
+    const { user } = await payload.auth({ headers })
+    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  } catch {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   const log: string[] = []
   const addLog = (msg: string) => log.push(msg)
 
   try {
-    const payload = await getPayload({ config: configPromise })
 
     // ─── Step 1: Ensure article categories exist ───
     addLog('Step 1: Ensuring article categories exist...')

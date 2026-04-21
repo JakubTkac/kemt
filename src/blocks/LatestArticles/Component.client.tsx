@@ -9,6 +9,7 @@ import * as Separator from '@radix-ui/react-separator'
 import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
 import { DotNav } from '@/components/DotNav'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { useSwipe } from '@/utilities/useSwipe'
 import { getButtonVariant, getBlockVariant } from '@/utilities/blockStyles'
 import { toSlug } from '@/utilities/toSlug'
 import { useWebsiteSettings } from '@/providers/WebsiteSettingsContext'
@@ -107,7 +108,13 @@ export const LatestArticlesClient: React.FC<LatestArticlesClientProps> = ({
   cardStyle,
 }) => {
   const [activeMobile, setActiveMobile] = useState(0)
+  const total = articles.length
   const btnClass = `items-center gap-2 px-px-sm py-py-xs rounded text-block-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${getButtonVariant(buttonStyle)}`
+
+  const swipeHandlers = useSwipe({
+    onSwipeLeft: () => { if (total) setActiveMobile((c) => (c + 1) % total) },
+    onSwipeRight: () => { if (total) setActiveMobile((c) => (c - 1 + total) % total) },
+  })
 
   const headingId = heading ? toSlug(heading) : 'latest-articles-heading'
 
@@ -145,7 +152,7 @@ export const LatestArticlesClient: React.FC<LatestArticlesClientProps> = ({
       </div>
 
       {/* Mobile carousel */}
-      <div className="md:hidden" role="region" aria-roledescription="carousel" aria-label={heading}>
+      <div className="md:hidden" role="region" aria-roledescription="carousel" aria-label={heading} {...swipeHandlers}>
         <VisuallyHidden.Root aria-live="polite" aria-atomic="true">
           Article {activeMobile + 1} of {articles.length}
         </VisuallyHidden.Root>

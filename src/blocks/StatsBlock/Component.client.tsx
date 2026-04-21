@@ -10,6 +10,7 @@ import * as VisuallyHidden from '@radix-ui/react-visually-hidden'
 import { DotNav } from '@/components/DotNav'
 import { getBlockVariant, type BlockVariant } from '@/utilities/blockStyles'
 import { useUiTranslations } from '@/providers/UiTranslationContext'
+import { useSwipe } from '@/utilities/useSwipe'
 import { toSlug } from '@/utilities/toSlug'
 
 interface StatsBlockClientProps {
@@ -78,6 +79,15 @@ export const StatsBlockClient: React.FC<StatsBlockClientProps> = ({ block }) => 
   const isOutline = style === 'outline' || style === 'outlinePrimary'
   const circle = circleStyles[style || 'secondary'] || circleStyles.secondary
   const ui = useUiTranslations()
+  const total = items?.length || 0
+
+  const swipePrev = useCallback(() => {
+    if (total) setActiveMobile((c) => (c - 1 + total) % total)
+  }, [total])
+  const swipeNext = useCallback(() => {
+    if (total) setActiveMobile((c) => (c + 1) % total)
+  }, [total])
+  const swipeHandlers = useSwipe({ onSwipeLeft: swipeNext, onSwipeRight: swipePrev })
 
   const alignmentClass =
     alignment === 'center' ? 'justify-center' :
@@ -141,7 +151,13 @@ export const StatsBlockClient: React.FC<StatsBlockClientProps> = ({ block }) => 
       </div>
 
       {/* ─── Mobile (below sm): stacked with animated carousel ─── */}
-      <div className="sm:hidden py-section">
+      <div
+        className="sm:hidden py-section"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label={heading || ui.statisticsAriaLabel || 'Statistics'}
+        {...swipeHandlers}
+      >
         <h2
           className={`text-2xl font-bold mb-8 ${v.title}`}
         >
@@ -152,7 +168,12 @@ export const StatsBlockClient: React.FC<StatsBlockClientProps> = ({ block }) => 
           Stat {activeMobile + 1} of {items.length}
         </VisuallyHidden.Root>
 
-        <div className="overflow-hidden">
+        <div
+          className="overflow-hidden"
+          role="group"
+          aria-roledescription="slide"
+          aria-label={`Stat ${activeMobile + 1} of ${items.length}`}
+        >
           <div
             style={{
               transform: slideTransform,
@@ -167,7 +188,7 @@ export const StatsBlockClient: React.FC<StatsBlockClientProps> = ({ block }) => 
           total={items.length}
           active={activeMobile}
           onSelect={handleMobileSelect}
-          ariaLabel="Stats navigation"
+          ariaLabel={ui.statisticsAriaLabel || 'Stats navigation'}
           className="mt-6"
         />
       </div>

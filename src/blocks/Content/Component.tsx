@@ -17,9 +17,9 @@ const colsSpanClasses = {
 
 const paddings = {
   none: '',
-  sm: 'py-py-sm px-px-sm',
-  default: 'py-py-md px-px-md',
-  lg: 'py-py-xl px-px-lg',
+  sm: 'py-py-xs px-px-xs md:py-py-sm md:px-px-sm',
+  default: 'py-py-sm px-px-sm md:py-py-md md:px-px-md',
+  lg: 'py-py-sm px-px-sm md:py-py-lg md:px-px-md lg:py-py-xl lg:px-px-lg',
 }
 
 const gaps = {

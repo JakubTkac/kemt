@@ -28,6 +28,7 @@ import {
 } from '@payloadcms/richtext-lexical'
 import { linkableCollections } from '@/fields/linkCollections'
 import { FileLink } from '@/blocks/FileLink/config'
+import { ButtonLink } from '@/blocks/ButtonLink/config'
 import { Collapsible } from '@/blocks/Collapsible/config'
 import { ContactReference } from '@/blocks/ContactReference/config'
 import { SubjectReference } from '@/blocks/SubjectReference/config'
@@ -64,7 +65,8 @@ export const defaultLexical = lexicalEditor({
     FixedToolbarFeature(),
     InlineToolbarFeature(),
     BlocksFeature({
-      blocks: [InlineIcon, Image, FileLink, Collapsible, ContactReference, SubjectReference],
+      blocks: [Image, Collapsible, ContactReference, SubjectReference],
+      inlineBlocks: [InlineIcon, ButtonLink, FileLink],
     }),
     LinkFeature({
       enabledCollections: linkableCollections,

@@ -11211,6 +11211,114 @@ export interface InlineIconBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ButtonLinkBlock".
+ */
+export interface ButtonLinkBlock {
+  text: string;
+  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  size?: ('full' | 'auto') | null;
+  align?: ('left' | 'center' | 'right') | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'articles';
+          value: number | Article;
+        } | null)
+      | ({
+          relationTo: 'contacts';
+          value: number | Contact;
+        } | null)
+      | ({
+          relationTo: 'events';
+          value: number | Event;
+        } | null)
+      | ({
+          relationTo: 'subjects';
+          value: number | Subject;
+        } | null);
+    url?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'buttonLink';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FileLinkBlock".
+ */
+export interface FileLinkBlock {
+  file: number | Media;
+  /**
+   * Override display name. Defaults to the file name if empty.
+   */
+  label?: string | null;
+  /**
+   * e.g. "pdf, 786kB" — shown in parentheses after the label.
+   */
+  fileInfo?: string | null;
+  icon?:
+    | (
+        | 'users'
+        | 'user'
+        | 'handshake'
+        | 'heart'
+        | 'accessibility'
+        | 'graduationCap'
+        | 'bookOpen'
+        | 'flask'
+        | 'microscope'
+        | 'brain'
+        | 'atom'
+        | 'library'
+        | 'monitor'
+        | 'code'
+        | 'server'
+        | 'wifi'
+        | 'cpu'
+        | 'database'
+        | 'shield'
+        | 'mail'
+        | 'phone'
+        | 'messageCircle'
+        | 'megaphone'
+        | 'globe'
+        | 'trophy'
+        | 'award'
+        | 'star'
+        | 'target'
+        | 'trendingUp'
+        | 'chartBar'
+        | 'calendar'
+        | 'clock'
+        | 'mapPin'
+        | 'building'
+        | 'briefcase'
+        | 'lightbulb'
+        | 'palette'
+        | 'puzzle'
+        | 'settings'
+        | 'link'
+        | 'externalLink'
+        | 'download'
+        | 'file'
+        | 'image'
+        | 'camera'
+        | 'video'
+      )
+    | null;
+  iconColor?: ('dark' | 'primary') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'fileLink';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ArticleReferenceBlock".
  */
 export interface ArticleReferenceBlock {
@@ -11273,45 +11381,6 @@ export interface BarListBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'barList';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ButtonLinkBlock".
- */
-export interface ButtonLinkBlock {
-  text: string;
-  style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  size?: ('full' | 'auto') | null;
-  align?: ('left' | 'center' | 'right') | null;
-  link?: {
-    type?: ('reference' | 'custom') | null;
-    newTab?: boolean | null;
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'articles';
-          value: number | Article;
-        } | null)
-      | ({
-          relationTo: 'contacts';
-          value: number | Contact;
-        } | null)
-      | ({
-          relationTo: 'events';
-          value: number | Event;
-        } | null)
-      | ({
-          relationTo: 'subjects';
-          value: number | Subject;
-        } | null);
-    url?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'buttonLink';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -11544,75 +11613,6 @@ export interface FeatureCardBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'featureCard';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FileLinkBlock".
- */
-export interface FileLinkBlock {
-  file: number | Media;
-  /**
-   * Override display name. Defaults to the file name if empty.
-   */
-  label?: string | null;
-  /**
-   * e.g. "pdf, 786kB" — shown in parentheses after the label.
-   */
-  fileInfo?: string | null;
-  icon?:
-    | (
-        | 'users'
-        | 'user'
-        | 'handshake'
-        | 'heart'
-        | 'accessibility'
-        | 'graduationCap'
-        | 'bookOpen'
-        | 'flask'
-        | 'microscope'
-        | 'brain'
-        | 'atom'
-        | 'library'
-        | 'monitor'
-        | 'code'
-        | 'server'
-        | 'wifi'
-        | 'cpu'
-        | 'database'
-        | 'shield'
-        | 'mail'
-        | 'phone'
-        | 'messageCircle'
-        | 'megaphone'
-        | 'globe'
-        | 'trophy'
-        | 'award'
-        | 'star'
-        | 'target'
-        | 'trendingUp'
-        | 'chartBar'
-        | 'calendar'
-        | 'clock'
-        | 'mapPin'
-        | 'building'
-        | 'briefcase'
-        | 'lightbulb'
-        | 'palette'
-        | 'puzzle'
-        | 'settings'
-        | 'link'
-        | 'externalLink'
-        | 'download'
-        | 'file'
-        | 'image'
-        | 'camera'
-        | 'video'
-      )
-    | null;
-  iconColor?: ('dark' | 'primary') | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'fileLink';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

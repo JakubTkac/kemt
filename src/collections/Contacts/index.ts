@@ -116,7 +116,7 @@ export const Contacts: CollectionConfig = {
     update: authenticated,
   },
   hooks: {
-    beforeChange: [populateMeta, ensureUniqueSlug('contacts')],
+    beforeChange: [populateMeta],
     afterChange: [
       revalidateContact,
       (args) => {
@@ -406,7 +406,6 @@ export const Contacts: CollectionConfig = {
     {
       name: 'slug',
       type: 'text',
-      unique: true,
       index: true,
       admin: {
         position: 'sidebar',
@@ -429,6 +428,7 @@ export const Contacts: CollectionConfig = {
               .replace(/[^a-z0-9]+/g, '-')
               .replace(/^-|-$/g, '')
           }) as FieldHook,
+          ensureUniqueSlug('contacts'),
         ],
       },
     },

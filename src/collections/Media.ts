@@ -8,6 +8,8 @@ import {
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+import fs from 'fs'
+
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
 
@@ -19,6 +21,9 @@ export const Media: CollectionConfig = {
   folders: true,
   admin: {
     listSearchableFields: ['filename', 'alt'],
+    components: {
+      beforeListTable: ['@/components/CheckMediaIntegrity'],
+    },
   },
   access: {
     create: authenticated,
@@ -29,16 +34,39 @@ export const Media: CollectionConfig = {
   hooks: {
     beforeChange: [
       ({ data, req }) => {
-        // Auto-generate alt text from filename if not provided
         if (!data?.alt && req?.file?.name) {
           const name = req.file.name
-            .replace(/\.[^.]+$/, '') // remove extension
-            .replace(/[-_]+/g, ' ') // replace dashes/underscores with spaces
-            .replace(/\b\w/g, (c: string) => c.toUpperCase()) // capitalize words
+            .replace(/\.[^.]+$/, '')
+            .replace(/[-_]+/g, ' ')
+            .replace(/\b\w/g, (c: string) => c.toUpperCase())
             .trim()
           data.alt = name
         }
         return data
+      },
+    ],
+    afterDelete: [
+      ({ doc }) => {
+        const mediaDir = path.resolve(dirname, '../../public/media')
+        const files: string[] = []
+
+        if (doc.filename) files.push(doc.filename)
+
+        const sizes = doc.sizes as Record<string, { filename?: string | null }> | undefined
+        if (sizes) {
+          for (const size of Object.values(sizes)) {
+            if (size?.filename) files.push(size.filename)
+          }
+        }
+
+        for (const file of files) {
+          const filePath = path.join(mediaDir, file)
+          try {
+            fs.unlinkSync(filePath)
+          } catch {
+            // file already gone
+          }
+        }
       },
     ],
   },

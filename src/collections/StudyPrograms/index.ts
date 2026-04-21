@@ -46,7 +46,6 @@ export const StudyPrograms: CollectionConfig = {
       name: 'slug',
       type: 'text',
       localized: true,
-      unique: true,
       index: true,
       label: { en: 'Slug', sk: 'Slug' },
       admin: {
@@ -62,11 +61,9 @@ export const StudyPrograms: CollectionConfig = {
             if (!data?.title) return value
             return toSlug(data.title)
           },
+          ensureUniqueSlug('study-programs'),
         ],
       },
     },
   ],
-  hooks: {
-    beforeChange: [ensureUniqueSlug('study-programs')],
-  },
 }

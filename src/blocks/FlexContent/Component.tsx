@@ -8,17 +8,16 @@ import type { FlexContentBlock as FlexContentBlockProps } from '@/payload-types'
 
 const paddings = {
   none: '',
-  sm: 'py-py-sm px-px-sm',
-  default: 'py-py-md px-px-md',
-  lg: 'py-py-xl px-px-lg',
+  sm: 'py-py-xs px-px-xs md:py-py-sm md:px-px-sm',
+  default: 'py-py-sm px-px-sm md:py-py-md md:px-px-md',
+  lg: 'py-py-sm px-px-sm md:py-py-lg md:px-px-md lg:py-py-xl lg:px-px-lg',
 }
 
-// Column-level padding — same tokens, defaulted to 'sm' so text doesn't hug edges when columns touch.
 const columnPaddings = {
   none: '',
-  sm: 'px-px-sm py-py-xs',
-  default: 'px-px-md py-py-sm',
-  lg: 'px-px-lg py-py-md',
+  sm: 'px-px-xs py-1 md:px-px-sm md:py-py-xs',
+  default: 'px-px-sm py-py-xs md:px-px-md md:py-py-sm',
+  lg: 'px-px-sm py-py-xs md:px-px-md md:py-py-sm lg:px-px-lg lg:py-py-md',
 }
 
 const rowGaps = {

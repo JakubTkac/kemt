@@ -164,7 +164,7 @@ export default async function Page({ params: paramsPromise }: Args) {
           )}
           <RenderBlocks blocks={layout} locale={locale} />
           {showChildPages && (
-            <div className="container mx-auto px-4 my-16">
+            <div className="container mx-auto my-16">
               <ChildPages items={navContext!.children} locale={locale} />
             </div>
           )}
