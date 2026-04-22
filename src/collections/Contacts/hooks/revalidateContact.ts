@@ -3,16 +3,10 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 import type { Contact } from '@/payload-types'
 import { locales } from '@/i18n/config'
 
-const contactsPaths: Record<string, string> = {
-  sk: 'kontakty',
-  en: 'contacts',
-}
-
 function revalidateAllLocales(slug: string) {
   for (const locale of locales) {
-    const segment = contactsPaths[locale] || 'kontakty'
-    revalidatePath(`/${locale}/archive/${segment}/${slug}`)
-    revalidatePath(`/${locale}/archive/${segment}`)
+    revalidatePath(`/${locale}/archive/kontakty/${slug}`)
+    revalidatePath(`/${locale}/archive/kontakty`)
   }
 }
 

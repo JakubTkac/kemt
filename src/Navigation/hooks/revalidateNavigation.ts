@@ -1,6 +1,6 @@
 import type { GlobalAfterChangeHook } from 'payload'
 
-import { revalidateTag } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 export const revalidateNavigation: GlobalAfterChangeHook = ({
   doc,
@@ -9,6 +9,7 @@ export const revalidateNavigation: GlobalAfterChangeHook = ({
   if (!context.disableRevalidate) {
     payload.logger.info(`Revalidating main-navigation`)
     revalidateTag('global_main-navigation')
+    revalidatePath('/', 'layout')
   }
 
   return doc

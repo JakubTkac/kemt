@@ -3,16 +3,10 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 import type { Event } from '@/payload-types'
 import { locales } from '@/i18n/config'
 
-const eventsPaths: Record<string, string> = {
-  sk: 'udalosti',
-  en: 'events',
-}
-
 function revalidateAllLocales(slug: string) {
   for (const locale of locales) {
-    const segment = eventsPaths[locale] || 'udalosti'
-    revalidatePath(`/${locale}/archive/${segment}/${slug}`)
-    revalidatePath(`/${locale}/archive/${segment}`)
+    revalidatePath(`/${locale}/archive/udalosti/${slug}`)
+    revalidatePath(`/${locale}/archive/udalosti`)
   }
 }
 
