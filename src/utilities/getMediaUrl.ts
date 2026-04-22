@@ -13,6 +13,21 @@ const appendCacheTag = (url: string, cacheTag?: string | null): string => {
   return `${url}${separator}${encodedCacheTag}`
 }
 
+type MediaSizes = Record<string, { url?: string | null } | undefined>
+
+export const getMediaSizeUrl = (
+  media: { url?: string | null; updatedAt?: string | null; sizes?: MediaSizes | null },
+  preferred: string[],
+): string => {
+  if (media.sizes) {
+    for (const name of preferred) {
+      const sizeUrl = media.sizes[name]?.url
+      if (sizeUrl) return getMediaUrl(sizeUrl, media.updatedAt)
+    }
+  }
+  return getMediaUrl(media.url, media.updatedAt)
+}
+
 export const getMediaUrl = (url: string | null | undefined, cacheTag?: string | null): string => {
   if (!url) return ''
 

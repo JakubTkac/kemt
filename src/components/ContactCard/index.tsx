@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import type { Contact, Media } from '@/payload-types'
-import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { getMediaSizeUrl } from '@/utilities/getMediaUrl'
 import { cn } from '@/utilities/ui'
 
 const contactsPath: Record<string, string> = {
@@ -51,7 +51,7 @@ export const ContactCard: React.FC<ContactCardProps> = ({
         <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-muted min-[400px]:h-16 min-[400px]:w-16 sm:h-20 sm:w-20">
           {photo?.url ? (
             <Image
-              src={getMediaUrl(photo.url, photo.updatedAt)}
+              src={getMediaSizeUrl(photo, ['square', 'thumbnail'])}
               alt={fullName}
               fill
               className="object-cover"
