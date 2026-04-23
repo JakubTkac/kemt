@@ -60,5 +60,6 @@ export const revalidateEventDelete: CollectionAfterDeleteHook<Event> = ({
     }
     revalidateTag('events-sitemap')
   }
+
   return doc
 }

@@ -60,5 +60,6 @@ export const revalidateArticleDelete: CollectionAfterDeleteHook<Article> = ({
     }
     revalidateTag('articles-sitemap')
   }
+
   return doc
 }

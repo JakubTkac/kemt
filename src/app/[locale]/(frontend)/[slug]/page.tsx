@@ -40,7 +40,11 @@ export async function generateStaticParams() {
     })
 
     for (const doc of pages.docs) {
-      if (doc.slug && doc.slug !== 'home' && (!doc.pageType || doc.pageType === 'default' || doc.pageType === 'home')) {
+      if (
+        doc.slug &&
+        doc.slug !== 'home' &&
+        (!doc.pageType || doc.pageType === 'default' || doc.pageType === 'home')
+      ) {
         params.push({ locale, slug: doc.slug })
       }
     }
@@ -73,14 +77,9 @@ export default async function Page({ params: paramsPromise }: Args) {
 
   const { layout } = page
 
-  // Resolve navigation context for breadcrumbs / side nav
   let navContext: ReturnType<typeof resolveNavigationContext> = null
   if (page.showBreadcrumbs || page.showSideNav || page.showChildPages) {
-    const navigationData = (await getCachedGlobal(
-      'main-navigation',
-      1,
-      locale,
-    )()) as MainNavigation
+    const navigationData = (await getCachedGlobal('main-navigation', 1, locale)()) as MainNavigation
     const items = (navigationData?.items as NavItem[]) || []
     navContext = resolveNavigationContext(items, page.id, locale)
   }
@@ -90,7 +89,6 @@ export default async function Page({ params: paramsPromise }: Args) {
     findMoreData = (await getCachedGlobal('find-more', 1, locale)()) as FindMore
   }
 
-  // Fetch UI translations once when TOC is shown (component is client-only)
   let tocAriaLabel: string | undefined
   if (page.showTableOfContents) {
     const ui = (await getCachedGlobal('ui-translations', 0, locale)()) as UiTranslation
@@ -101,7 +99,8 @@ export default async function Page({ params: paramsPromise }: Args) {
   const showBreadcrumbs = page.showBreadcrumbs && navContext?.breadcrumbs
   const showSideNav = page.showSideNav && navContext
   const showTableOfContents = page.showTableOfContents
-  const showChildPages = page.showChildPages && navContext?.children && navContext.children.length > 0
+  const showChildPages =
+    page.showChildPages && navContext?.children && navContext.children.length > 0
   const showFindMore = page.showFindMore && findMoreData
   const showTitle = !isHomePage
   const hasSidebar = showSideNav || showTableOfContents
@@ -114,8 +113,6 @@ export default async function Page({ params: paramsPromise }: Args) {
 
       {hasSidebar ? (
         <div className="container mx-auto px-4">
-          {/* Sidebar fluidly scales between 160px and 280px (25vw target) so it doesn't dominate
-              narrow lg viewports (1024px) but still gets full width on wide screens. */}
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[clamp(160px,25vw,280px)_1fr] lg:gap-12">
             <aside className="lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:self-start py-6">
               {showTableOfContents && <TableOfContents blocks={layout} ariaLabel={tocAriaLabel} />}

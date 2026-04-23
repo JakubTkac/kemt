@@ -27,7 +27,6 @@ export default async function EventListingPage({ params: paramsPromise }: Args) 
   const payload = await getPayload({ config: configPromise })
   const t = (await getCachedGlobal('event-translations', 0, locale as Locale)()) as EventTranslation
 
-  // Check if there's a custom page with pageType='eventIndex'
   const customPage = await payload.find({
     collection: 'pages',
     where: { pageType: { equals: 'eventIndex' } },
@@ -57,7 +56,6 @@ export default async function EventListingPage({ params: paramsPromise }: Args) 
     )
   }
 
-  // Default layout: heading + calendar view
   return (
     <>
       <div className="container mx-auto px-4">

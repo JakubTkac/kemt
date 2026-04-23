@@ -1,11 +1,6 @@
 import type { Page } from '@/payload-types'
 import { getArchiveListingUrl } from '@/utilities/getCollectionUrl'
 
-/**
- * Ergonomic type for a navigation item.
- * Each nesting level uses a different field name for children (c1-c9)
- * to avoid Drizzle DB relation name collisions.
- */
 export interface NavItem {
   label: string
   type: 'reference' | 'custom' | 'group' | 'archive'
@@ -32,13 +27,9 @@ export interface ResolvedNavLink {
   children: ResolvedNavLink[]
 }
 
-/** All possible child field names, ordered by depth level */
 const CHILD_FIELDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'] as const
 
-/**
- * Returns the children of a nav item regardless of which
- * depth-specific field name is used (c1, c2, ... c9).
- */
+// returns the children of a nav item regardless of which
 export function getNavChildren(item: NavItem): NavItem[] {
   for (const field of CHILD_FIELDS) {
     const children = item[field]
@@ -49,13 +40,7 @@ export function getNavChildren(item: NavItem): NavItem[] {
   return []
 }
 
-/**
- * Resolves a navigation item to a URL string or null.
- * - reference: derives URL from page.slug (flat scheme: /{slug}, / for home)
- * - archive: locale-aware archive listing path
- * - custom: returns the raw url
- * - group: returns null (not clickable)
- */
+// resolves a navigation item to a URL string or null.
 export function resolveNavItemUrl(item: NavItem, locale: string = 'sk'): string | null {
   switch (item.type) {
     case 'reference': {
@@ -74,17 +59,10 @@ export function resolveNavItemUrl(item: NavItem, locale: string = 'sk'): string 
   }
 }
 
-/**
- * Prepends the locale prefix to a navigation href.
- */
 export function localizeHref(href: string, locale: string): string {
   return href === '/' ? `/${locale}` : `/${locale}${href}`
 }
 
-/**
- * Recursively resolves a navigation tree into ResolvedNavLink objects.
- * Pre-processes the tree so components don't need to handle Payload relationships.
- */
 export function resolveNavTree(items: NavItem[], locale: string = 'sk'): ResolvedNavLink[] {
   return items.map((item) => ({
     label: item.label,

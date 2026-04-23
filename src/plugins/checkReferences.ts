@@ -1,9 +1,5 @@
 import type { Plugin } from 'payload'
 
-/**
- * Adds a "Check References" button to every collection's list view.
- * Lets editors select items and see what references them before deleting.
- */
 export const checkReferencesPlugin: Plugin = (incomingConfig) => {
   const config = { ...incomingConfig }
 

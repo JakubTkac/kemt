@@ -29,7 +29,8 @@ function renderInline(node: LexNode): string {
   if (node.type === 'text' && typeof node.text === 'string') {
     let out = escape(node.text)
     const f = typeof node.format === 'number' ? node.format : 0
-    if (f & FORMAT_CODE) out = `<code style="font-family:monospace;background:#f4f4f5;padding:1px 4px;border-radius:3px">${out}</code>`
+    if (f & FORMAT_CODE)
+      out = `<code style="font-family:monospace;background:#f4f4f5;padding:1px 4px;border-radius:3px">${out}</code>`
     if (f & FORMAT_BOLD) out = `<strong>${out}</strong>`
     if (f & FORMAT_ITALIC) out = `<em>${out}</em>`
     if (f & FORMAT_UNDERLINE) out = `<span style="text-decoration:underline">${out}</span>`
@@ -56,7 +57,14 @@ function renderBlock(node: LexNode): string {
       return `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#333">${kids}</p>`
     case 'heading': {
       const tag = node.tag || 'h2'
-      const size: Record<string, string> = { h1: '26px', h2: '22px', h3: '18px', h4: '16px', h5: '14px', h6: '13px' }
+      const size: Record<string, string> = {
+        h1: '26px',
+        h2: '22px',
+        h3: '18px',
+        h4: '16px',
+        h5: '14px',
+        h6: '13px',
+      }
       return `<${tag} style="margin:24px 0 12px;font-size:${size[tag] || '18px'};line-height:1.3;color:#111;font-weight:700">${kids}</${tag}>`
     }
     case 'quote':
@@ -64,7 +72,10 @@ function renderBlock(node: LexNode): string {
     case 'list': {
       const tag = node.listType === 'number' ? 'ol' : 'ul'
       const items = (node.children || [])
-        .map((item) => `<li style="margin:4px 0;font-size:16px;line-height:1.6;color:#333">${(item.children || []).map(renderInline).join('')}</li>`)
+        .map(
+          (item) =>
+            `<li style="margin:4px 0;font-size:16px;line-height:1.6;color:#333">${(item.children || []).map(renderInline).join('')}</li>`,
+        )
         .join('')
       return `<${tag} style="margin:0 0 16px;padding-left:24px">${items}</${tag}>`
     }
@@ -102,10 +113,13 @@ export function richTextToPlainText(content: unknown): string {
             .join('\n')
         }
         const inner = walk(n.children || [])
-        if (n.type === 'paragraph' || n.type === 'heading' || n.type === 'quote') return inner + '\n\n'
+        if (n.type === 'paragraph' || n.type === 'heading' || n.type === 'quote')
+          return inner + '\n\n'
         return inner
       })
       .join('')
 
-  return walk(root.children).replace(/\n{3,}/g, '\n\n').trim()
+  return walk(root.children)
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
 }

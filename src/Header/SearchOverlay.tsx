@@ -30,8 +30,6 @@ interface SearchOverlayProps {
   searchLabel?: string
 }
 
-// collectionLabels moved into component body, sourced from ui-translations context
-
 function getResultUrl(result: SearchResult, locale: string): string {
   switch (result.collection) {
     case 'pages':
@@ -104,25 +102,20 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      // Remember who opened the overlay so we can restore focus on close
       openerRef.current = document.activeElement as HTMLElement | null
       const timer = setTimeout(() => inputRef.current?.focus(), 50)
       return () => clearTimeout(timer)
     } else {
       setQuery('')
       setResults(null)
-      // Restore focus to the opener (header search button)
       openerRef.current?.focus?.()
       openerRef.current = null
     }
   }, [isOpen])
 
-  // Single fetch effect — covers default (empty query) and search (≥2 chars).
-  // Previously we had two effects that both fired on open, doubling the
-  // request and contending for Plesk's pool=3 connections.
   useEffect(() => {
     if (!isOpen) return
-    if (debouncedQuery.length === 1) return // 1-char queries are noise
+    if (debouncedQuery.length === 1) return
 
     const controller = new AbortController()
     const url =
@@ -149,7 +142,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
         onClose()
         return
       }
-      // Focus trap — keep Tab within the dialog
+      // focus trap
       if (e.key === 'Tab' && dialogRef.current) {
         const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
@@ -208,7 +201,6 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
         backgroundColor: 'rgba(0, 0, 0, 0.85)',
       }}
     >
-      {/* Inner content — 752px max, left-aligned like TUKE */}
       <div
         style={{
           maxWidth: 752,
@@ -219,10 +211,16 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
           paddingTop: 20,
         }}
       >
-        {/* Search input */}
         <form
           onSubmit={(e) => e.preventDefault()}
-          style={{ display: 'flex', alignItems: 'center', gap: 12, borderBottom: '2px solid rgba(255,255,255,0.4)', paddingBottom: 12, marginBottom: 20 }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            borderBottom: '2px solid rgba(255,255,255,0.4)',
+            paddingBottom: 12,
+            marginBottom: 20,
+          }}
         >
           <input
             ref={inputRef}
@@ -255,7 +253,6 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
           )}
         </form>
 
-        {/* Results — aria-live announces updates as user types */}
         <div aria-live="polite" aria-busy={loading} aria-atomic="false">
           {hasResults ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 30 }}>
@@ -310,14 +307,11 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
           ) : (
             !loading &&
             isSearching && (
-              <p style={{ color: 'rgba(255,255,255,0.6)', padding: '32px 0' }}>
-                {noResultsMsg}
-              </p>
+              <p style={{ color: 'rgba(255,255,255,0.6)', padding: '32px 0' }}>{noResultsMsg}</p>
             )
           )}
         </div>
 
-        {/* Bottom spacing */}
         <div style={{ height: 48 }} />
       </div>
     </div>
@@ -343,9 +337,7 @@ function ResultGroup({
 }) {
   return (
     <section aria-label={heading}>
-      <h2 style={{ fontSize: 16, fontWeight: 700, color: 'white', marginBottom: 10 }}>
-        {heading}
-      </h2>
+      <h2 style={{ fontSize: 16, fontWeight: 700, color: 'white', marginBottom: 10 }}>{heading}</h2>
       <ol style={{ paddingLeft: 20, listStyle: 'none', margin: 0 }}>
         {results.map((result, index) => {
           const url = getResultUrl(result, locale)
@@ -353,7 +345,12 @@ function ResultGroup({
             <li key={`${result.collection}-${result.id}`} style={{ marginBottom: 16 }}>
               <a
                 href={url}
-                onClick={(e) => { if (!e.ctrlKey && !e.metaKey && e.button === 0) { e.preventDefault(); onNavigate(url) } }}
+                onClick={(e) => {
+                  if (!e.ctrlKey && !e.metaKey && e.button === 0) {
+                    e.preventDefault()
+                    onNavigate(url)
+                  }
+                }}
                 style={{
                   display: 'flex',
                   gap: 8,
@@ -384,23 +381,23 @@ function ResultGroup({
                     {query ? highlightMatches(result.title, query) : result.title}
                   </span>
 
-                  {/* Contacts: email + phone */}
                   {result.collection === 'contacts' && (
                     <div style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', marginTop: 4 }}>
                       {result.email && (
                         <div>
-                          {emailPrefix}{query ? highlightMatches(result.email, query) : result.email}
+                          {emailPrefix}
+                          {query ? highlightMatches(result.email, query) : result.email}
                         </div>
                       )}
                       {result.phone && (
                         <div>
-                          {phonePrefix}{query ? highlightMatches(result.phone, query) : result.phone}
+                          {phonePrefix}
+                          {query ? highlightMatches(result.phone, query) : result.phone}
                         </div>
                       )}
                     </div>
                   )}
 
-                  {/* Pages & Articles: excerpt */}
                   {result.collection !== 'contacts' && result.excerpt && (
                     <p
                       style={{

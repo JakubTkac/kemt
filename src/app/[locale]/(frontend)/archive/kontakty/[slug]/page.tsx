@@ -75,7 +75,6 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
   ])
 
   if (!contact) {
-    // Slug might be from another locale — find and redirect
     const payload = await getPayload({ config: configPromise })
     for (const otherLocale of locales) {
       if (otherLocale === locale) continue
@@ -103,14 +102,15 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
           redirect(`/${locale}/archive/${pathSegment}/${currentSlug}`)
         } else {
           const otherPathSegment = contactsPath[otherLocale] || 'kontakty'
-          redirect(`/${otherLocale}/archive/${otherPathSegment}/${decodedSlug}?localeFallback=${locale}`)
+          redirect(
+            `/${otherLocale}/archive/${otherPathSegment}/${decodedSlug}?localeFallback=${locale}`,
+          )
         }
       }
     }
     return <PayloadRedirects url={url} />
   }
 
-  // Use template page layout if it exists, otherwise render contact directly
   if (templatePage) {
     return (
       <article>
@@ -122,7 +122,7 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
   }
 
   const subjects = contact.displaySubjects
-    ? ((contact.subjects || []).filter((s): s is Subject => typeof s !== 'number'))
+    ? (contact.subjects || []).filter((s): s is Subject => typeof s !== 'number')
     : []
 
   const photo = contact.photo as Media | undefined
@@ -132,7 +132,6 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
       .filter(Boolean)
       .join(' ')
 
-  // Academic profile links
   const academicLinks: { label: string; href: string }[] = []
   if (contact.orcid) {
     academicLinks.push({ label: 'ORCID', href: `https://orcid.org/${contact.orcid}` })
@@ -170,7 +169,6 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
         </div>
 
         <div className="flex flex-col gap-10">
-          {/* Header: photo + name + subtitle badge */}
           <div>
             <div className="flex w-full min-w-0 items-center gap-5">
               <div className="relative w-24 h-24 rounded-full overflow-hidden bg-muted flex-shrink-0">
@@ -200,11 +198,18 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
             </div>
           </div>
 
-          {/* Contact details section */}
           {(contact.phone || contact.email || contact.office) && (
             <div className="flex flex-col gap-7 border-b border-border pb-10">
-              <h2 id={toSlug(t.contactDetailsHeading || 'Kontaktné údaje')} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                <a href={`#${toSlug(t.contactDetailsHeading || 'Kontaktné údaje')}`} className="hover:text-primary transition-colors no-underline text-inherit">{t.contactDetailsHeading || 'Kontaktné údaje'}</a>
+              <h2
+                id={toSlug(t.contactDetailsHeading || 'Kontaktné údaje')}
+                className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground"
+              >
+                <a
+                  href={`#${toSlug(t.contactDetailsHeading || 'Kontaktné údaje')}`}
+                  className="hover:text-primary transition-colors no-underline text-inherit"
+                >
+                  {t.contactDetailsHeading || 'Kontaktné údaje'}
+                </a>
               </h2>
 
               <address className="not-italic grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-5">
@@ -246,11 +251,18 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
             </div>
           )}
 
-          {/* Academic profiles */}
           {academicLinks.length > 0 && (
             <div className="flex flex-col gap-7 border-b border-border pb-10">
-              <h2 id={toSlug(t.publicationsHeading || 'Publikácie')} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                <a href={`#${toSlug(t.publicationsHeading || 'Publikácie')}`} className="hover:text-primary transition-colors no-underline text-inherit">{t.publicationsHeading || 'Publikácie'}</a>
+              <h2
+                id={toSlug(t.publicationsHeading || 'Publikácie')}
+                className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground"
+              >
+                <a
+                  href={`#${toSlug(t.publicationsHeading || 'Publikácie')}`}
+                  className="hover:text-primary transition-colors no-underline text-inherit"
+                >
+                  {t.publicationsHeading || 'Publikácie'}
+                </a>
               </h2>
 
               <ul className="flex flex-col gap-3">
@@ -283,11 +295,18 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
             </div>
           )}
 
-          {/* Subjects */}
           {subjects.length > 0 && (
             <div className="flex flex-col gap-7 border-b border-border pb-10">
-              <h2 id={toSlug(t.taughtSubjectsHeading || 'Vyučované predmety')} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                <a href={`#${toSlug(t.taughtSubjectsHeading || 'Vyučované predmety')}`} className="hover:text-primary transition-colors no-underline text-inherit">{t.taughtSubjectsHeading || 'Vyučované predmety'}</a>
+              <h2
+                id={toSlug(t.taughtSubjectsHeading || 'Vyučované predmety')}
+                className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground"
+              >
+                <a
+                  href={`#${toSlug(t.taughtSubjectsHeading || 'Vyučované predmety')}`}
+                  className="hover:text-primary transition-colors no-underline text-inherit"
+                >
+                  {t.taughtSubjectsHeading || 'Vyučované predmety'}
+                </a>
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {subjects.map((subject) => (
@@ -297,16 +316,22 @@ export default async function ContactDetailPage({ params: paramsPromise }: Args)
             </div>
           )}
 
-          {/* Block content */}
           {contact.layout && contact.layout.length > 0 && (
             <RenderBlocks blocks={contact.layout} contact={contact} locale={locale} />
           )}
 
-          {/* MAIS Schedule */}
           {contact.maisId && contact.displaySchedule && (
             <div className="flex flex-col gap-7 border-t border-border pt-10">
-              <h2 id={toSlug(t.scheduleHeading || 'Rozvrh')} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                <a href={`#${toSlug(t.scheduleHeading || 'Rozvrh')}`} className="hover:text-primary transition-colors no-underline text-inherit">{t.scheduleHeading || 'Rozvrh'}</a>
+              <h2
+                id={toSlug(t.scheduleHeading || 'Rozvrh')}
+                className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground"
+              >
+                <a
+                  href={`#${toSlug(t.scheduleHeading || 'Rozvrh')}`}
+                  className="hover:text-primary transition-colors no-underline text-inherit"
+                >
+                  {t.scheduleHeading || 'Rozvrh'}
+                </a>
               </h2>
               <ScheduleTable
                 maisId={contact.maisId}
@@ -343,7 +368,10 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   }
 
   const contactsSegment = locale === 'en' ? 'contacts' : 'kontakty'
-  const meta = await generateMeta({ doc: contact, pathname: `/${locale}/archive/${contactsSegment}/${decodedSlug}` })
+  const meta = await generateMeta({
+    doc: contact,
+    pathname: `/${locale}/archive/${contactsSegment}/${decodedSlug}`,
+  })
 
   const serverUrl = getServerSideURL()
   const payload = await getPayload({ config: configPromise })
@@ -396,11 +424,9 @@ async function fetchContactBySlug(slug: string, locale?: Locale) {
 }
 
 const getCachedContact = (slug: string, locale: Locale) =>
-  unstable_cache(
-    async () => fetchContactBySlug(slug, locale),
-    ['contacts', slug, locale],
-    { tags: [`contacts_${slug}`] },
-  )
+  unstable_cache(async () => fetchContactBySlug(slug, locale), ['contacts', slug, locale], {
+    tags: [`contacts_${slug}`],
+  })
 
 const queryContactBySlug = cache(async ({ slug, locale }: { slug: string; locale?: Locale }) => {
   const { isEnabled: draft } = await draftMode()
@@ -419,6 +445,7 @@ const queryContactDetailTemplate = cache(async ({ locale }: { locale?: Locale })
     locale: locale || defaultLocale,
     pagination: false,
     overrideAccess: draft,
+
     where: {
       pageType: {
         equals: 'contactDetail',

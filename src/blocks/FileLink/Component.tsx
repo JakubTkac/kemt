@@ -29,7 +29,10 @@ export const FileLinkBlockComponent: React.FC<Props> = ({
         rel="noopener noreferrer"
         className="inline-flex items-center gap-2 text-block-base text-foreground hover:underline"
       >
-        <Icon name={icon || 'file'} className={`w-5 h-5 shrink-0 ${getBlockVariant(iconColor).iconColor}`} />
+        <Icon
+          name={icon || 'file'}
+          className={`w-5 h-5 shrink-0 ${getBlockVariant(iconColor).iconColor}`}
+        />
         <span>
           {displayLabel}
           {fileInfo && <span className="text-foreground/70"> ({fileInfo})</span>}

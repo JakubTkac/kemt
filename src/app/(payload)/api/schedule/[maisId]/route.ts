@@ -4,7 +4,6 @@ import configPromise from '@payload-config'
 
 const MAIS_URL = 'https://maisportal.tuke.sk/portal/rozvrhy.mais'
 
-// In-memory cache: key = "maisId:type:periodId", value = parsed schedule + timestamp
 const CACHE_TTL = 24 * 60 * 60 * 1000 // 24 hours
 const scheduleCache = new Map<string, { data: ScheduleData; fetchedAt: number }>()
 
@@ -30,18 +29,14 @@ export interface ScheduleData {
 }
 
 function parseScheduleHTML(html: string): ScheduleData | null {
-  // Extract the Page_2 table
   const page2Match = html.match(/<table class="Page_2">([\s\S]*?)<\/table>/)
   if (!page2Match) return null
 
   const tableContent = page2Match[1]
 
-  // Extract all rows
   const rows = [...tableContent.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => m[1])
   if (rows.length < 4) return null
 
-  // Row 2 has time slot headers (row 0 = sizing, row 1 = "Deň"+"HODINY", rows 2-4 = time headers)
-  // Build a column-to-time mapping that accounts for colspan
   const columnToTime: Record<number, string> = {}
   const timeSlots: string[] = []
   const timeToSlot: Record<string, number> = {}
@@ -67,7 +62,6 @@ function parseScheduleHTML(html: string): ScheduleData | null {
     headerCol += span
   }
 
-  // Helper: extract entries from a row's data cells (after the day name cell or all cells for continuation rows)
   function extractEntries(cellsHtml: string): ScheduleEntry[] {
     const cells = [...cellsHtml.matchAll(/<td([^>]*)>([\s\S]*?)<\/td>/g)]
     const entries: ScheduleEntry[] = []
@@ -80,10 +74,8 @@ function parseScheduleHTML(html: string): ScheduleData | null {
       const rawSpan = colspanMatch ? parseInt(colspanMatch[1], 10) : 1
 
       if (content && content !== '&nbsp;' && content.includes('<b>')) {
-        // Map raw column position to time slot index
         const startTime = columnToTime[colPos]
         if (startTime) {
-          // Find the last time slot covered by this entry
           let lastTime = startTime
           for (let c = colPos; c < colPos + rawSpan; c++) {
             if (columnToTime[c]) lastTime = columnToTime[c]
@@ -103,7 +95,6 @@ function parseScheduleHTML(html: string): ScheduleData | null {
     return entries
   }
 
-  // Parse day rows — handle rowspan for days that span multiple <tr> rows
   const dayNames = ['Pondelok', 'Utorok', 'Streda', 'Štvrtok', 'Piatok', 'Sobota', 'Nedeľa']
   const days: ScheduleDay[] = []
   let pendingDay: ScheduleDay | null = null
@@ -112,11 +103,9 @@ function parseScheduleHTML(html: string): ScheduleData | null {
   for (let i = 3; i < rows.length; i++) {
     const row = rows[i]
 
-    // Check if this is a day row (has orange_bold class, possibly with other attrs like rowspan)
     const dayMatch = row.match(/<td[^>]*class="orange_bold"[^>]*>(.*?)<\/td>/)
 
     if (dayMatch) {
-      // Save any previous pending day
       if (pendingDay) {
         days.push(pendingDay)
         pendingDay = null
@@ -125,26 +114,22 @@ function parseScheduleHTML(html: string): ScheduleData | null {
       const dayName = dayMatch[1].trim()
       if (!dayNames.includes(dayName)) continue
 
-      // Check for rowspan on the day cell
-      const rowspanMatch = row.match(/<td[^>]*rowspan="(\d+)"[^>]*class="orange_bold"/)
-        || row.match(/<td[^>]*class="orange_bold"[^>]*rowspan="(\d+)"/)
+      const rowspanMatch =
+        row.match(/<td[^>]*rowspan="(\d+)"[^>]*class="orange_bold"/) ||
+        row.match(/<td[^>]*class="orange_bold"[^>]*rowspan="(\d+)"/)
       remainingRowspan = rowspanMatch ? parseInt(rowspanMatch[1], 10) - 1 : 0
 
-      // Get data cells after the day name cell
       const afterDay = row.substring(row.indexOf('</td>') + 5)
       const entries = extractEntries(afterDay)
 
       pendingDay = { name: dayName, entries }
     } else if (remainingRowspan > 0 && pendingDay) {
-      // Continuation row for a multi-row day (e.g., Thursday with rowspan=2)
-      // All cells in this row are data cells (day column is covered by rowspan)
       const entries = extractEntries(row)
       pendingDay.entries.push(...entries)
       remainingRowspan--
     }
   }
 
-  // Don't forget the last pending day
   if (pendingDay) {
     days.push(pendingDay)
   }
@@ -152,18 +137,17 @@ function parseScheduleHTML(html: string): ScheduleData | null {
   return { timeSlots, days }
 }
 
-// Known type codes and full-name-to-code mapping (employee schedules use full names)
 const TYPE_CODES = new Set(['P', 'CL', 'CN', 'S', 'PP'])
 const TYPE_NAME_TO_CODE: Record<string, string> = {
-  'Prednáška': 'P',
-  'Lecture': 'P',
+  Prednáška: 'P',
+  Lecture: 'P',
   'Laboratórne cvičenie': 'CL',
   'Laboratory exercise': 'CL',
   'Numerické cvičenie': 'CN',
   'Cvičenie numerické': 'CN',
   'Numerical exercise': 'CN',
-  'Seminár': 'S',
-  'Seminar': 'S',
+  Seminár: 'S',
+  Seminar: 'S',
   'Projektová práca': 'PP',
   'Project work': 'PP',
 }
@@ -174,12 +158,7 @@ function resolveTypeCode(value: string): string {
   return ''
 }
 
-function parseCellContent(
-  html: string,
-  startSlot: number,
-  span: number,
-): ScheduleEntry | null {
-  // Strip HTML tags but preserve structure by splitting on <br/>
+function parseCellContent(html: string, startSlot: number, span: number): ScheduleEntry | null {
   const parts = html
     .split(/<br\s*\/?>/)
     .map((p) => p.replace(/<[^>]*>/g, '').trim())
@@ -187,7 +166,6 @@ function parseCellContent(
 
   if (parts.length < 2) return null
 
-  // Positional parse: Subject, Code, Room, Teacher, Type, Note
   const entry: ScheduleEntry = {
     startSlot,
     span,
@@ -199,14 +177,12 @@ function parseCellContent(
     note: parts[5] || '',
   }
 
-  // Check if positional type is a known code — subject schedule format
   const resolved = resolveTypeCode(entry.type)
   if (resolved) {
     entry.type = resolved
     return entry
   }
 
-  // Otherwise scan ALL parts for a type code or full name (employee schedule format)
   for (const part of parts) {
     const code = resolveTypeCode(part)
     if (code) {
@@ -215,7 +191,6 @@ function parseCellContent(
     }
   }
 
-  // No type found — clear to avoid showing garbage
   entry.type = ''
   return entry
 }
@@ -233,7 +208,6 @@ export async function GET(
   }
 
   try {
-    // Resolve MAIS settings and period ID (shared by both branches)
     const payload = await getPayload({ config: configPromise })
     const settings = await payload.findGlobal({ slug: 'mais-settings' })
 
@@ -248,10 +222,8 @@ export async function GET(
     } else if (semester === 'LS') {
       periodId = summerPeriodId
     } else if (type === 'subject') {
-      // Subject schedules require explicit semester — default to summer
       periodId = summerPeriodId
     } else {
-      // Employee: auto-detect based on current month (Sep-Jan = winter, Feb-Aug = summer)
       const month = new Date().getMonth()
       periodId = month >= 1 && month <= 7 ? summerPeriodId : winterPeriodId
     }
@@ -263,7 +235,6 @@ export async function GET(
       )
     }
 
-    // Check cache
     const cacheKey = `${maisId}:${type || 'employee'}:${periodId}`
     const cached = scheduleCache.get(cacheKey)
 
@@ -276,7 +247,6 @@ export async function GET(
       })
     }
 
-    // Build MAIS request
     let body: URLSearchParams
 
     if (type === 'subject') {
@@ -314,10 +284,7 @@ export async function GET(
     })
 
     if (!response.ok) {
-      return NextResponse.json(
-        { error: 'Failed to fetch schedule from MAIS' },
-        { status: 502 },
-      )
+      return NextResponse.json({ error: 'Failed to fetch schedule from MAIS' }, { status: 502 })
     }
 
     const html = await response.text()
@@ -327,7 +294,6 @@ export async function GET(
       return NextResponse.json({ error: 'Could not parse schedule' }, { status: 502 })
     }
 
-    // Store in cache
     scheduleCache.set(cacheKey, { data: schedule, fetchedAt: Date.now() })
 
     return NextResponse.json(schedule, {

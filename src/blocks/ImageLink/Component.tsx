@@ -5,13 +5,11 @@ import type { ImageLinkBlock, Media } from '@/payload-types'
 import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 
-// Heights from `element-*` tokens; lg uses element-2xl on both breakpoints (top of scale)
 const imageLinkSizes: Record<string, string> = {
-  xs: 'min-h-element md:min-h-element-xl', //   60 → 160
-  sm: 'min-h-element-md md:min-h-element-xl', // 80 → 160
-  md: 'min-h-element-md md:min-h-element-2xl', // 80 → 256
-  lg: 'min-h-element-xl md:min-h-element-2xl', // 160 → 256
-  // 'original' handled separately
+  xs: 'min-h-element md:min-h-element-xl', //   60    ->  160
+  sm: 'min-h-element-md md:min-h-element-xl', // 80   ->  160
+  md: 'min-h-element-md md:min-h-element-2xl', // 80  ->  256
+  lg: 'min-h-element-xl md:min-h-element-2xl', // 160 ->  256
 }
 
 export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: string }> = ({
@@ -30,30 +28,20 @@ export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: strin
     link?.type === 'reference' &&
     typeof link.reference?.value === 'object' &&
     link.reference.value.slug
-      ? getCollectionUrl(
-          link.reference.relationTo as LinkableCollection,
-          link.reference.value.slug,
-        )
+      ? getCollectionUrl(link.reference.relationTo as LinkableCollection, link.reference.value.slug)
       : link?.url || undefined
 
-  const newTabProps = link?.newTab
-    ? { target: '_blank' as const, rel: 'noopener noreferrer' }
-    : {}
+  const newTabProps = link?.newTab ? { target: '_blank' as const, rel: 'noopener noreferrer' } : {}
 
   const imageSrc = media?.url
-    ? getMediaUrl(
-        media.sizes?.large?.url || media.sizes?.xlarge?.url || media.url,
-        media.updatedAt,
-      )
+    ? getMediaUrl(media.sizes?.large?.url || media.sizes?.xlarge?.url || media.url, media.updatedAt)
     : undefined
 
-  const heightClass = isOriginal ? '' : (imageLinkSizes[size] || imageLinkSizes.md)
+  const heightClass = isOriginal ? '' : imageLinkSizes[size] || imageLinkSizes.md
   const focalX = media?.focalX ?? 50
   const focalY = media?.focalY ?? 50
   const naturalW = media?.width ?? 1600
   const naturalH = media?.height ?? 900
-  // 'original' mode: wrapper takes image's aspect ratio so the absolutely-positioned title
-  // still sits centered over a real, dynamic-height area instead of collapsing to 0.
   const wrapperStyle: React.CSSProperties | undefined = isOriginal
     ? { aspectRatio: `${naturalW} / ${naturalH}` }
     : undefined
@@ -61,7 +49,6 @@ export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: strin
 
   const children = (
     <>
-      {/* Background image — always `fill` so the absolutely-positioned title overlays correctly */}
       {imageSrc && (
         <NextImage
           src={imageSrc}
@@ -74,15 +61,12 @@ export const ImageLinkBlockComponent: React.FC<ImageLinkBlock & { locale?: strin
         />
       )}
 
-      {/* Dark overlay — subtle darken on hover */}
       <div className="absolute inset-0 bg-black opacity-[0.47] transition-opacity duration-500 group-hover:opacity-[0.6]" />
 
-      {/* Title — centered, nudges left slightly on hover via transform */}
       <h2 className="relative z-10 h-max w-full text-center text-block-sm font-semibold text-white transition-transform duration-500 md:text-4xl md:group-hover:-translate-x-4">
         {title}
       </h2>
 
-      {/* Arrow — hidden on mobile, fades in on desktop hover */}
       <svg
         className="relative z-10 hidden shrink-0 text-white opacity-0 transition-opacity duration-500 md:block md:group-hover:opacity-100"
         width="40"

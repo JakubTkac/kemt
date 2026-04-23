@@ -62,8 +62,6 @@ import type { Contact, Subject } from '@/payload-types'
 import { cn } from '@/utilities/ui'
 import { getCollectionUrl } from '@/utilities/getCollectionUrl'
 
-// CSS lookup for TextStateFeature — mirrors defaultColors from @payloadcms/richtext-lexical
-// We inline the values to avoid importing the server-heavy barrel export
 const textStateCss: Record<string, Record<string, React.CSSProperties>> = {
   fontSize: {
     'size-xs': { fontSize: 'var(--font-size-xs)' },
@@ -144,7 +142,6 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
 const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => ({
   ...defaultConverters,
   ...LinkJSXConverter({ internalDocToHref }),
-  // Override list/listitem to fix ARIA: checklist uses div[role=group] instead of ul
   list: ({ node, nodesToJSX }) => {
     const children = nodesToJSX({ nodes: node.children })
     if (node.listType === 'check') {
@@ -201,7 +198,6 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     if (n.format & 32) text = <sub>{text}</sub>
     if (n.format & 64) text = <sup>{text}</sup>
 
-    // Handle TextStateFeature colors stored under "$" key
     const nodeState = n['$']
     if (nodeState) {
       const styles = getTextStateStyles(nodeState)
@@ -213,8 +209,6 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     return text
   },
   blocks: {
-    // All inline blocks wrapped in not-prose to reset Tailwind Typography
-    // styles (prose adds margin-top: 2em to <img>, messes up block layouts)
     banner: ({ node }) => (
       <div className="not-prose">
         <BannerBlock className="mb-4" {...node.fields} />

@@ -33,7 +33,8 @@ const labels = {
     titleNone: 'Žiadne referencie',
     noSelection: 'Najprv vyberte položky na kontrolu referencií.',
     noRefs: 'Vybrané položky nie sú nikde referencované. Môžete ich bezpečne vymazať.',
-    refsFound: (count: number) => `Nájdených ${count} referenci${count === 1 ? 'a' : count < 5 ? 'e' : 'í'}:`,
+    refsFound: (count: number) =>
+      `Nájdených ${count} referenci${count === 1 ? 'a' : count < 5 ? 'e' : 'í'}:`,
     close: 'Zavrieť',
     field: 'Pole',
   },
@@ -49,7 +50,6 @@ const CheckReferencesButton: React.FC = () => {
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<{ refs: Ref[]; checked: boolean } | null>(null)
 
-  // Extract collection slug from admin URL: /admin/collections/{slug}
   const collectionSlug = pathname?.match(/\/admin\/collections\/([^/]+)/)?.[1] || ''
 
   const handleCheck = useCallback(async () => {
@@ -204,7 +204,8 @@ const CheckReferencesButton: React.FC = () => {
                           whiteSpace: 'nowrap',
                         }}
                       >
-                        {ref.sourceCollection} › {ref.sourceField.replace(/(\d+)/g, (_, n) => String(Number(n) + 1))}
+                        {ref.sourceCollection} ›{' '}
+                        {ref.sourceField.replace(/(\d+)/g, (_, n) => String(Number(n) + 1))}
                       </span>
                     </a>
                   ))}

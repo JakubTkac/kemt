@@ -18,7 +18,7 @@ import { checkReferencesPlugin } from './checkReferences'
 const generateTitle: GenerateTitle<Article | Page | Subject | Contact> = ({ doc }) => {
   if (!doc) return 'KPS'
 
-  // Subject: "Name - Abbreviation (Code)"
+  // subject -> "Name - Abbreviation (Code)"
   if ('code' in doc && doc.code) {
     const subject = doc as Subject
     if (subject.abbreviation) {
@@ -27,12 +27,12 @@ const generateTitle: GenerateTitle<Article | Page | Subject | Contact> = ({ doc 
     return `${subject.name} (${subject.code})`
   }
 
-  // Contact: use fullName
+  // contact ->  use fullName
   if ('fullName' in doc && doc.fullName) {
     return `${doc.fullName} | KPS`
   }
 
-  // Article/Page
+  // article/page seo descs
   if ('title' in doc && doc.title) return `${doc.title} | KPS`
   return 'KPS'
 }
@@ -40,17 +40,21 @@ const generateTitle: GenerateTitle<Article | Page | Subject | Contact> = ({ doc 
 const generateDescription: (args: { doc: Record<string, unknown> }) => string = ({ doc }) => {
   if (!doc) return ''
 
-  // Subject: use learningOutcomes
+  // subject use learningOutcomes
   if (doc.learningOutcomes && typeof doc.learningOutcomes === 'string') {
     const text = doc.learningOutcomes as string
     return text.length > 150 ? text.slice(0, 147) + '...' : text
   }
 
-  // Contact: build from subtitle + category + contact info
+  // contact -> build from subtitle + category + contact info
   if (doc.firstName || doc.lastName || doc.fullName) {
     const parts: string[] = []
     if (doc.subtitle && typeof doc.subtitle === 'string') parts.push(doc.subtitle)
-    if (doc.category && typeof doc.category === 'object' && (doc.category as Record<string, unknown>).title) {
+    if (
+      doc.category &&
+      typeof doc.category === 'object' &&
+      (doc.category as Record<string, unknown>).title
+    ) {
       parts.push(String((doc.category as Record<string, unknown>).title))
     }
     if (doc.office && typeof doc.office === 'string') parts.push(doc.office)
@@ -62,13 +66,16 @@ const generateDescription: (args: { doc: Record<string, unknown> }) => string = 
     }
   }
 
-  // Events: extract from richText description field
-  if (doc.description && typeof doc.description === 'object' && 'root' in (doc.description as object)) {
+  // events ->  description
+  if (
+    doc.description &&
+    typeof doc.description === 'object' &&
+    'root' in (doc.description as object)
+  ) {
     const text = extractTextFromLexical(doc.description, 150)
     if (text) return text
   }
 
-  // Pages, Articles, Contacts, Subjects (extra content): extract from layout blocks
   if (doc.layout && Array.isArray(doc.layout)) {
     const text = extractTextFromBlocks(doc.layout, 150)
     if (text) return text

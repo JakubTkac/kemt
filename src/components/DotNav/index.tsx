@@ -7,13 +7,7 @@ interface DotNavProps {
   total: number
   active: number
   onSelect: (index: number) => void
-  /** Label for the nav element (accessibility) */
   ariaLabel?: string
-  /**
-   * Color variant:
-   * - 'default' → active: bg-primary, inactive: bg-foreground (for light backgrounds)
-   * - 'inverted' → active: bg-primary-foreground, inactive: bg-primary-foreground/30 (for primary/dark backgrounds)
-   */
   variant?: 'default' | 'inverted'
   className?: string
 }

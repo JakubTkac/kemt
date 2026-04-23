@@ -1,12 +1,3 @@
-/**
- * Shared sizing utilities for media-bearing blocks (Image, MediaBlock, Map, ImageText).
- *
- * The blocks share a unified `sizeMode` field with three options:
- *   - 'original'  — display at the file's natural dimensions (optionally capped by maxWidth)
- *   - 'fixed'     — explicit width × height in pixels; uses `fit` (cover/contain) and focal point
- *   - 'ratio'     — fixed aspect ratio + width as a % of the container; uses `fit` + focal point
- */
-
 export type SizeMode = 'original' | 'fixed' | 'ratio'
 export type Fit = 'crop' | 'contain'
 
@@ -21,7 +12,6 @@ export const ASPECT_RATIO_OPTIONS = [
   { value: 'custom', label: 'Custom (W:H)' },
 ] as const
 
-/** Parse "16:9" or "5:7" into a CSS aspect-ratio value like "16 / 9". Falls back to "16 / 9". */
 export function parseAspectRatio(input?: string | null): string {
   if (!input) return '16 / 9'
   const m = input.match(/^(\d+(?:\.\d+)?)\s*[:/]\s*(\d+(?:\.\d+)?)$/)
@@ -29,21 +19,16 @@ export function parseAspectRatio(input?: string | null): string {
   return `${m[1]} / ${m[2]}`
 }
 
-/** CSS `object-position` from media's focal point (Payload sets focalX/Y as 0-100%). */
 export function focalObjectPosition(focalX?: number | null, focalY?: number | null): string {
   const x = typeof focalX === 'number' ? focalX : 50
   const y = typeof focalY === 'number' ? focalY : 50
   return `${x}% ${y}%`
 }
 
-/**
- * Compute Next.js Image `sizes` prop based on the chosen mode.
- * Accurate sizes let the browser pick the right srcset variant — important on mobile.
- */
 export function computeSizes(opts: {
   mode: SizeMode
-  width?: number | null // px (fixed mode) or maxWidth (original mode)
-  widthPercent?: number | null // % of container (ratio mode), 10-100
+  width?: number | null
+  widthPercent?: number | null
 }): string {
   const { mode, width, widthPercent } = opts
   if (mode === 'fixed' && width) {
@@ -51,9 +36,7 @@ export function computeSizes(opts: {
   }
   if (mode === 'ratio') {
     const pct = Math.max(10, Math.min(100, widthPercent ?? 100))
-    return pct === 100
-      ? '(max-width: 768px) 100vw, 100vw'
-      : `(max-width: 768px) 100vw, ${pct}vw`
+    return pct === 100 ? '(max-width: 768px) 100vw, 100vw' : `(max-width: 768px) 100vw, ${pct}vw`
   }
   if (mode === 'original' && width) {
     return `(max-width: ${width}px) 100vw, ${width}px`
@@ -61,14 +44,6 @@ export function computeSizes(opts: {
   return '(max-width: 768px) 100vw, 100vw'
 }
 
-/**
- * Build a wrapper-style + img-className combo for a given mode.
- *
- * Returns:
- *   wrapperStyle: inline style for the outer div (sets max-width / aspect ratio)
- *   imgStyle: inline style for the <img>/iframe (object-fit + object-position)
- *   imgClassName: tailwind classes for the <img>/iframe
- */
 export function getModeStyles(opts: {
   mode: SizeMode
   width?: number | null
@@ -101,9 +76,6 @@ export function getModeStyles(opts: {
 
   if (mode === 'fixed' && width && height) {
     const objectFit = fit === 'contain' ? 'contain' : 'cover'
-    // `max-width` (not `width`) + `aspect-ratio` lets the wrapper shrink below the
-    // configured size on narrow viewports without overflowing the column. Aspect
-    // ratio holds the proportions, so height tracks the actual rendered width.
     return {
       wrapperStyle: {
         width: '100%',
@@ -134,7 +106,6 @@ export function getModeStyles(opts: {
     }
   }
 
-  // 'original' — natural dimensions, optional max-width cap
   return {
     wrapperStyle: maxWidth ? { maxWidth: `${maxWidth}px` } : {},
     wrapperClassName: '',

@@ -120,7 +120,6 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
     DPP: t.profileDPP || 'Ďalší prof.',
   }
 
-  // Local filter state
   const [subjects, setSubjects] = useState(initialSubjects)
   const [totalPages, setTotalPages] = useState(initialTotalPages)
   const [page, setPage] = useState(initialPage)
@@ -157,12 +156,10 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
         setTotalPages(result.totalPages)
         setPage(result.page)
       } catch {
-        // keep current state
       } finally {
         setLoading(false)
       }
 
-      // Update URL without navigation
       const params = new URLSearchParams()
       if (filters.search) params.set('search', filters.search)
       if (filters.program) params.set('program', filters.program)
@@ -234,13 +231,9 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
 
   return (
     <section className="container mx-auto px-4" aria-label={listingHeading}>
-      <h1 className="text-3xl lg:text-4xl font-bold text-foreground mb-6">
-        {listingHeading}
-      </h1>
+      <h1 className="text-3xl lg:text-4xl font-bold text-foreground mb-6">{listingHeading}</h1>
 
-      {/* Filters */}
       <div className="flex w-full flex-col border-b pb-8 gap-6">
-        {/* Search row */}
         <form onSubmit={handleSearchSubmit} className="flex w-full max-w-md">
           <input
             type="search"
@@ -258,7 +251,6 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
           </button>
         </form>
 
-        {/* Dropdowns row */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="relative">
             <select
@@ -275,7 +267,10 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
                 </option>
               ))}
             </select>
-            <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground" aria-hidden="true" />
+            <ChevronDown
+              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground"
+              aria-hidden="true"
+            />
           </div>
 
           <div className="relative">
@@ -293,7 +288,10 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
                 </option>
               ))}
             </select>
-            <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground" aria-hidden="true" />
+            <ChevronDown
+              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground"
+              aria-hidden="true"
+            />
           </div>
 
           <div className="relative">
@@ -311,7 +309,10 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
                 </option>
               ))}
             </select>
-            <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground" aria-hidden="true" />
+            <ChevronDown
+              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground"
+              aria-hidden="true"
+            />
           </div>
 
           <div className="relative">
@@ -329,11 +330,13 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
                 </option>
               ))}
             </select>
-            <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground" aria-hidden="true" />
+            <ChevronDown
+              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground"
+              aria-hidden="true"
+            />
           </div>
         </div>
 
-        {/* Pills row — each group is an atomic flex unit so the label wraps with its pills */}
         <div className="flex flex-wrap gap-x-6 gap-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-medium text-foreground mr-1">
@@ -405,7 +408,6 @@ export const SubjectListingClient: React.FC<SubjectListingClientProps> = ({
         </div>
       </div>
 
-      {/* Subject grid */}
       <div
         className={`bg-secondary flex h-fit w-full flex-col gap-4 py-5 mt-6 transition-opacity ${loading ? 'opacity-50' : ''}`}
       >

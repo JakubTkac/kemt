@@ -22,7 +22,8 @@ export const ContactTranslations: GlobalConfig = {
               name: 'breadcrumb',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Kontakty', en: 'Contacts' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Kontakty', en: 'Contacts' })[locale],
               label: { en: 'Breadcrumb', sk: 'Drobčeková navigácia' },
               admin: {
                 description: {
@@ -35,7 +36,8 @@ export const ContactTranslations: GlobalConfig = {
               name: 'contactDetailsHeading',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Kontaktné údaje', en: 'Contact details' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Kontaktné údaje', en: 'Contact details' })[locale],
               label: { en: 'Contact Details heading', sk: 'Nadpis kontaktných údajov' },
               admin: {
                 description: {
@@ -48,7 +50,8 @@ export const ContactTranslations: GlobalConfig = {
               name: 'phoneNumberLabel',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Telefónne číslo', en: 'Phone number' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Telefónne číslo', en: 'Phone number' })[locale],
               label: { en: 'Phone Number label', sk: 'Popis telefónneho čísla' },
               admin: {
                 description: {
@@ -61,7 +64,8 @@ export const ContactTranslations: GlobalConfig = {
               name: 'emailLabel',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'E-mail', en: 'Email' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'E-mail', en: 'Email' })[locale],
               label: { en: 'Email label', sk: 'Popis e-mailu' },
               admin: {
                 description: {
@@ -74,7 +78,8 @@ export const ContactTranslations: GlobalConfig = {
               name: 'officeLabel',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Kancelária', en: 'Office' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Kancelária', en: 'Office' })[locale],
               label: { en: 'Office label', sk: 'Popis kancelárie' },
               admin: {
                 description: {
@@ -87,7 +92,8 @@ export const ContactTranslations: GlobalConfig = {
               name: 'publicationsHeading',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Publikácie', en: 'Publications' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Publikácie', en: 'Publications' })[locale],
               label: { en: 'Publications heading', sk: 'Nadpis publikácií' },
               admin: {
                 description: {
@@ -100,7 +106,8 @@ export const ContactTranslations: GlobalConfig = {
               name: 'taughtSubjectsHeading',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Vyučované predmety', en: 'Taught subjects' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Vyučované predmety', en: 'Taught subjects' })[locale],
               label: { en: 'Taught Subjects heading', sk: 'Nadpis vyučovaných predmetov' },
               admin: {
                 description: {
@@ -113,7 +120,8 @@ export const ContactTranslations: GlobalConfig = {
               name: 'scheduleHeading',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Rozvrh', en: 'Schedule' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Rozvrh', en: 'Schedule' })[locale],
               label: { en: 'Schedule heading', sk: 'Nadpis rozvrhu' },
               admin: {
                 description: {
@@ -133,63 +141,72 @@ export const ContactTranslations: GlobalConfig = {
               name: 'scheduleTypeLecture',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Prednáška', en: 'Lecture' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Prednáška', en: 'Lecture' })[locale],
               label: { en: 'Lecture type label', sk: 'Popis typu Prednáška' },
             },
             {
               name: 'scheduleTypeLab',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Laboratórne cvičenie', en: 'Lab' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Laboratórne cvičenie', en: 'Lab' })[locale],
               label: { en: 'Lab type label', sk: 'Popis typu Laboratórne cvičenie' },
             },
             {
               name: 'scheduleTypeNumerical',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Numerické cvičenie', en: 'Numerical Exercise' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Numerické cvičenie', en: 'Numerical Exercise' })[locale],
               label: { en: 'Numerical exercise type label', sk: 'Popis typu Numerické cvičenie' },
             },
             {
               name: 'scheduleTypeSeminar',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Seminár', en: 'Seminar' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Seminár', en: 'Seminar' })[locale],
               label: { en: 'Seminar type label', sk: 'Popis typu Seminár' },
             },
             {
               name: 'scheduleTypeProject',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Projektová práca', en: 'Project Work' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Projektová práca', en: 'Project Work' })[locale],
               label: { en: 'Project work type label', sk: 'Popis typu Projektová práca' },
             },
             {
               name: 'scheduleLoadError',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Nepodarilo sa načítať rozvrh', en: 'Failed to load schedule' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Nepodarilo sa načítať rozvrh', en: 'Failed to load schedule' })[locale],
               label: { en: 'Schedule load error', sk: 'Chyba načítania rozvrhu' },
             },
             {
               name: 'scheduleNotAvailable',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Rozvrh nie je k dispozícii', en: 'Schedule not available' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Rozvrh nie je k dispozícii', en: 'Schedule not available' })[locale],
               label: { en: 'Schedule not available', sk: 'Rozvrh nie je k dispozícii' },
             },
             {
               name: 'scheduleNoClasses',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Žiadne hodiny v rozvrhu', en: 'No classes in schedule' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Žiadne hodiny v rozvrhu', en: 'No classes in schedule' })[locale],
               label: { en: 'No classes message', sk: 'Správa o žiadnych hodinách' },
             },
             {
               name: 'scheduleSource',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Zdroj', en: 'Source' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Zdroj', en: 'Source' })[locale],
               label: { en: 'Source label', sk: 'Popis zdroja' },
             },
           ],
@@ -201,7 +218,8 @@ export const ContactTranslations: GlobalConfig = {
               name: 'listingHeading',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Kontakty', en: 'Contacts' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Kontakty', en: 'Contacts' })[locale],
               label: { en: 'Page heading', sk: 'Nadpis stránky' },
               admin: {
                 description: {
@@ -214,7 +232,8 @@ export const ContactTranslations: GlobalConfig = {
               name: 'searchPlaceholder',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Hľadať kontakt...', en: 'Search contacts...' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Hľadať kontakt...', en: 'Search contacts...' })[locale],
               label: { en: 'Search placeholder', sk: 'Placeholder vyhľadávania' },
               admin: {
                 description: {
@@ -227,7 +246,8 @@ export const ContactTranslations: GlobalConfig = {
               name: 'uncategorizedLabel',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Nezaradené', en: 'Uncategorized' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Nezaradené', en: 'Uncategorized' })[locale],
               label: { en: 'Uncategorized label', sk: 'Popis nezaradených' },
               admin: {
                 description: {
@@ -240,7 +260,8 @@ export const ContactTranslations: GlobalConfig = {
               name: 'noResults',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Žiadne kontakty.', en: 'No contacts found.' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Žiadne kontakty.', en: 'No contacts found.' })[locale],
               label: { en: 'No results message', sk: 'Správa bez výsledkov' },
               admin: {
                 description: {

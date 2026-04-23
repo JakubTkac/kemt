@@ -19,7 +19,8 @@ const labels = {
     close: 'Close',
     log: 'Log',
     error: 'An error occurred.',
-    pagesSuccess: (created: number, skipped: number) => `Done! Created: ${created}, Skipped: ${skipped}`,
+    pagesSuccess: (created: number, skipped: number) =>
+      `Done! Created: ${created}, Skipped: ${skipped}`,
     navSuccess: (count: number) => `Done! ${count} navigation items created.`,
   },
   sk: {
@@ -37,7 +38,8 @@ const labels = {
     close: 'Zavrieť',
     log: 'Log',
     error: 'Nastala chyba.',
-    pagesSuccess: (created: number, skipped: number) => `Hotovo! Vytvorených: ${created}, Preskočených: ${skipped}`,
+    pagesSuccess: (created: number, skipped: number) =>
+      `Hotovo! Vytvorených: ${created}, Preskočených: ${skipped}`,
     navSuccess: (count: number) => `Hotovo! ${count} položiek navigácie vytvorených.`,
   },
 } as const
@@ -57,18 +59,45 @@ function ScrapeModal({
 }) {
   return (
     <div
-      style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10000 }}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 10000,
+      }}
       onClick={onCancel}
     >
       <div
-        style={{ backgroundColor: 'var(--theme-bg)', border: '1px solid var(--theme-elevation-150)', borderRadius: '4px', padding: '2rem', maxWidth: '480px', width: '90%' }}
+        style={{
+          backgroundColor: 'var(--theme-bg)',
+          border: '1px solid var(--theme-elevation-150)',
+          borderRadius: '4px',
+          padding: '2rem',
+          maxWidth: '480px',
+          width: '90%',
+        }}
         onClick={(e) => e.stopPropagation()}
       >
         <h3 style={{ margin: '0 0 1rem', fontSize: '1.25rem' }}>{title}</h3>
         <p style={{ margin: '0 0 1.5rem', color: 'var(--theme-elevation-600)' }}>{message}</p>
         <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
-          <button type="button" className="btn btn--style-secondary btn--size-medium" onClick={onCancel}>{t.cancel}</button>
-          <button type="button" className="btn btn--style-primary btn--size-medium" onClick={onConfirm}>{t.confirm}</button>
+          <button
+            type="button"
+            className="btn btn--style-secondary btn--size-medium"
+            onClick={onCancel}
+          >
+            {t.cancel}
+          </button>
+          <button
+            type="button"
+            className="btn btn--style-primary btn--size-medium"
+            onClick={onConfirm}
+          >
+            {t.confirm}
+          </button>
         </div>
       </div>
     </div>
@@ -76,29 +105,77 @@ function ScrapeModal({
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function ResultModal({ result, onClose, t }: { result: any; onClose: () => void; t: (typeof labels)[keyof typeof labels] }) {
+function ResultModal({
+  result,
+  onClose,
+  t,
+}: {
+  result: any
+  onClose: () => void
+  t: (typeof labels)[keyof typeof labels]
+}) {
   return (
     <div
-      style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10000 }}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 10000,
+      }}
       onClick={onClose}
     >
       <div
-        style={{ backgroundColor: 'var(--theme-bg)', border: '1px solid var(--theme-elevation-150)', borderRadius: '4px', padding: '2rem', maxWidth: '600px', width: '90%', maxHeight: '80vh', overflow: 'auto' }}
+        style={{
+          backgroundColor: 'var(--theme-bg)',
+          border: '1px solid var(--theme-elevation-150)',
+          borderRadius: '4px',
+          padding: '2rem',
+          maxWidth: '600px',
+          width: '90%',
+          maxHeight: '80vh',
+          overflow: 'auto',
+        }}
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 style={{ margin: '0 0 1rem', fontSize: '1.25rem', color: result.success ? 'var(--theme-success-500)' : 'var(--theme-error-500)' }}>
+        <h3
+          style={{
+            margin: '0 0 1rem',
+            fontSize: '1.25rem',
+            color: result.success ? 'var(--theme-success-500)' : 'var(--theme-error-500)',
+          }}
+        >
           {result.success ? result.message : result.error || t.error}
         </h3>
         {result.log?.length > 0 && (
           <details style={{ marginBottom: '1rem' }}>
             <summary style={{ cursor: 'pointer', marginBottom: '0.5rem' }}>{t.log}</summary>
-            <pre style={{ fontSize: '0.75rem', maxHeight: '300px', overflow: 'auto', backgroundColor: 'var(--theme-elevation-50)', padding: '0.75rem', borderRadius: '4px', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+            <pre
+              style={{
+                fontSize: '0.75rem',
+                maxHeight: '300px',
+                overflow: 'auto',
+                backgroundColor: 'var(--theme-elevation-50)',
+                padding: '0.75rem',
+                borderRadius: '4px',
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word',
+              }}
+            >
               {result.log.join('\n')}
             </pre>
           </details>
         )}
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <button type="button" className="btn btn--style-primary btn--size-medium" onClick={onClose}>{t.close}</button>
+          <button
+            type="button"
+            className="btn btn--style-primary btn--size-medium"
+            onClick={onClose}
+          >
+            {t.close}
+          </button>
         </div>
       </div>
     </div>
@@ -115,20 +192,23 @@ const ScrapePagesButtons: React.FC = () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [result, setResult] = useState<any>(null)
 
-  const scrape = useCallback(async (endpoint: string, successFn: (data: Record<string, number>) => string) => {
-    setConfirm(null)
-    setRunning(endpoint)
-    setResult(null)
-    try {
-      const res = await fetch(`/api/${endpoint}`, { method: 'POST' })
-      const data = await res.json()
-      setResult({ ...data, message: data.success ? successFn(data) : undefined })
-    } catch {
-      setResult({ success: false })
-    } finally {
-      setRunning(null)
-    }
-  }, [])
+  const scrape = useCallback(
+    async (endpoint: string, successFn: (data: Record<string, number>) => string) => {
+      setConfirm(null)
+      setRunning(endpoint)
+      setResult(null)
+      try {
+        const res = await fetch(`/api/${endpoint}`, { method: 'POST' })
+        const data = await res.json()
+        setResult({ ...data, message: data.success ? successFn(data) : undefined })
+      } catch {
+        setResult({ success: false })
+      } finally {
+        setRunning(null)
+      }
+    },
+    [],
+  )
 
   return (
     <div style={{ marginBottom: '1rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -153,7 +233,9 @@ const ScrapePagesButtons: React.FC = () => {
         <ScrapeModal
           title={t.confirmPages}
           message={t.confirmPagesMsg}
-          onConfirm={() => scrape('scrape-pages', (d) => t.pagesSuccess(d.created || 0, d.skipped || 0))}
+          onConfirm={() =>
+            scrape('scrape-pages', (d) => t.pagesSuccess(d.created || 0, d.skipped || 0))
+          }
           onCancel={() => setConfirm(null)}
           t={t}
         />

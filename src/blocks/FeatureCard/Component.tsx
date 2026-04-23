@@ -7,8 +7,6 @@ import { getMediaAlt, getMediaUrl } from '@/utilities/getMediaUrl'
 import RichText from '@/components/RichText'
 import { getBlockVariant } from '@/utilities/blockStyles'
 
-// All values resolve through tailwind config tokens (`element-*`, `px-*`, `py-*`).
-// `minH` applies to ALL breakpoints (image div needs height even on mobile so `fill` works).
 const featureSizes: Record<string, { minH: string; pad: string }> = {
   xs: { minH: 'min-h-element-xl', pad: 'px-px-sm py-py-sm lg:px-px lg:py-py' }, // 160
   sm: { minH: 'min-h-element-xl', pad: 'px-px py-py lg:px-px-md lg:py-py-md' }, // 160
@@ -33,7 +31,7 @@ export const FeatureCardBlockComponent: React.FC<FeatureCardBlock & { locale?: s
     .filter((c: string) => !c.startsWith('border'))
     .join(' ')
   const isRight = imagePosition === 'right'
-  const s = featureSizes[(size as keyof typeof featureSizes)] || featureSizes.md
+  const s = featureSizes[size as keyof typeof featureSizes] || featureSizes.md
   const focalX = media?.focalX ?? 50
   const focalY = media?.focalY ?? 50
 

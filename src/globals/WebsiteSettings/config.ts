@@ -83,7 +83,10 @@ export const WebsiteSettings: GlobalConfig = {
               type: 'text',
               label: { en: 'Department Full Name', sk: 'Celý názov katedry' },
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Katedra počítačových sietí', en: 'Department of Computer Networks' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Katedra počítačových sietí', en: 'Department of Computer Networks' })[
+                  locale
+                ],
               admin: {
                 description: {
                   en: 'Full name for Open Graph site name and other places',
@@ -136,7 +139,11 @@ export const WebsiteSettings: GlobalConfig = {
               type: 'textarea',
               label: { en: 'Default Meta Description', sk: 'Predvolený meta popis' },
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Katedra počítačových sietí | KPS | Fakulta elektrotechniky a informatiky | FEI | TUKE', en: 'Department of Computer Networks | DCN | Faculty of Electrical Engineering and Informatics | FEI | TUKE' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({
+                  sk: 'Katedra počítačových sietí | KPS | Fakulta elektrotechniky a informatiky | FEI | TUKE',
+                  en: 'Department of Computer Networks | DCN | Faculty of Electrical Engineering and Informatics | FEI | TUKE',
+                })[locale],
               admin: {
                 description: {
                   en: 'Fallback description for pages without their own meta description',
@@ -165,9 +172,21 @@ export const WebsiteSettings: GlobalConfig = {
             sk: 'SEO metadáta pre archívne výpisy (/archive/clanky, /archive/kontakty, …). Použijú sa len ak neexistuje vlastná stránka s daným typom.',
           },
           fields: [
-            archiveSeoGroup({ name: 'archiveArticles', en: 'Articles listing', sk: 'Výpis článkov' }),
-            archiveSeoGroup({ name: 'archiveContacts', en: 'Contacts listing', sk: 'Výpis kontaktov' }),
-            archiveSeoGroup({ name: 'archiveSubjects', en: 'Subjects listing', sk: 'Výpis predmetov' }),
+            archiveSeoGroup({
+              name: 'archiveArticles',
+              en: 'Articles listing',
+              sk: 'Výpis článkov',
+            }),
+            archiveSeoGroup({
+              name: 'archiveContacts',
+              en: 'Contacts listing',
+              sk: 'Výpis kontaktov',
+            }),
+            archiveSeoGroup({
+              name: 'archiveSubjects',
+              en: 'Subjects listing',
+              sk: 'Výpis predmetov',
+            }),
             archiveSeoGroup({ name: 'archiveEvents', en: 'Events listing', sk: 'Výpis udalostí' }),
           ],
         },

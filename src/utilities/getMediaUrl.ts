@@ -1,7 +1,11 @@
 export const getMediaAlt = (media: { alt?: string | null; filename?: string | null }): string => {
   if (media.alt) return media.alt
   if (media.filename) {
-    return media.filename.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim()
+    return media.filename
+      .replace(/\.[^.]+$/, '')
+      .replace(/[-_]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
   }
   return ''
 }

@@ -9,7 +9,7 @@ const labels = {
     buttonRunning: 'Assigning...',
     confirmTitle: 'Auto-assign subjects to contacts?',
     confirmMessage:
-      'This will scan all subjects\' teacher names and automatically link matching contacts. Existing assignments will be preserved.',
+      "This will scan all subjects' teacher names and automatically link matching contacts. Existing assignments will be preserved.",
     confirm: 'Yes, assign',
     cancel: 'Cancel',
     success: (matches: number, subjects: number, contacts: number) =>

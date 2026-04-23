@@ -28,7 +28,9 @@ export const TimelineBlockComponent: React.FC<TimelineBlock> = ({ items }) => {
               const dot = dotStyles[(item.dotStyle as string) || 'dark'] || dotStyles.dark
               return (
                 <li key={item.id || i} className="flex flex-col items-center">
-                  <div className={`relative z-10 w-4 h-4 rounded-full shrink-0 md:w-5 md:h-5 -mt-2 md:-mt-2.5 ${dot}`} />
+                  <div
+                    className={`relative z-10 w-4 h-4 rounded-full shrink-0 md:w-5 md:h-5 -mt-2 md:-mt-2.5 ${dot}`}
+                  />
                   <span className="mt-2 text-xs font-semibold text-foreground whitespace-nowrap md:text-sm lg:text-base">
                     {item.label}
                   </span>

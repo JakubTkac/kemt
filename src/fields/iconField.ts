@@ -1,11 +1,7 @@
 import type { SelectField } from 'payload'
 
-/**
- * All available icons for block icon pickers.
- * When adding a new icon, add it here AND in src/components/Icon/index.tsx
- */
 export const iconOptions = [
-  // ── People & Community ──
+  // people, community
   { label: { en: 'Users', sk: 'Ľudia' }, value: 'users' },
   { label: { en: 'Users Round', sk: 'Ľudia (okrúhle)' }, value: 'usersRound' },
   { label: { en: 'User', sk: 'Osoba' }, value: 'user' },
@@ -22,7 +18,7 @@ export const iconOptions = [
   { label: { en: 'Baby', sk: 'Dieťa' }, value: 'baby' },
   { label: { en: 'Person Standing', sk: 'Stojaca osoba' }, value: 'personStanding' },
 
-  // ── Education & Science ──
+  // education, science
   { label: { en: 'Graduation Cap', sk: 'Promočný klobúk' }, value: 'graduationCap' },
   { label: { en: 'Book Open', sk: 'Otvorená kniha' }, value: 'bookOpen' },
   { label: { en: 'Book Open Text', sk: 'Otvorená kniha s textom' }, value: 'bookOpenText' },
@@ -49,7 +45,7 @@ export const iconOptions = [
   { label: { en: 'Presentation', sk: 'Prezentácia' }, value: 'presentation' },
   { label: { en: 'Clipboard List', sk: 'Zoznam úloh' }, value: 'clipboardList' },
 
-  // ── Technology & Computing ──
+  // technology, computing
   { label: { en: 'Monitor', sk: 'Monitor' }, value: 'monitor' },
   { label: { en: 'Monitor Smartphone', sk: 'Monitor a telefón' }, value: 'monitorSmartphone' },
   { label: { en: 'Laptop', sk: 'Notebook' }, value: 'laptop' },
@@ -82,7 +78,7 @@ export const iconOptions = [
   { label: { en: 'Power', sk: 'Napájanie' }, value: 'power' },
   { label: { en: 'Bot', sk: 'Robot' }, value: 'bot' },
 
-  // ── Security ──
+  // security
   { label: { en: 'Shield', sk: 'Štít' }, value: 'shield' },
   { label: { en: 'Shield Check', sk: 'Štít – overený' }, value: 'shieldCheck' },
   { label: { en: 'Shield Alert', sk: 'Štít – výstraha' }, value: 'shieldAlert' },
@@ -94,7 +90,7 @@ export const iconOptions = [
   { label: { en: 'Eye', sk: 'Oko' }, value: 'eye' },
   { label: { en: 'Eye Off', sk: 'Oko – skryté' }, value: 'eyeOff' },
 
-  // ── Communication ──
+  // communication
   { label: { en: 'Mail', sk: 'E-mail' }, value: 'mail' },
   { label: { en: 'Mail Open', sk: 'Otvorený e-mail' }, value: 'mailOpen' },
   { label: { en: 'Mail Plus', sk: 'E-mail – pridať' }, value: 'mailPlus' },
@@ -115,7 +111,7 @@ export const iconOptions = [
   { label: { en: 'Antenna', sk: 'Anténa' }, value: 'antenna' },
   { label: { en: 'Share', sk: 'Zdieľať' }, value: 'share2' },
 
-  // ── Achievement & Charts ──
+  // achievement, charts
   { label: { en: 'Trophy', sk: 'Trofej' }, value: 'trophy' },
   { label: { en: 'Award', sk: 'Ocenenie' }, value: 'award' },
   { label: { en: 'Medal', sk: 'Medaila' }, value: 'medal' },
@@ -138,7 +134,7 @@ export const iconOptions = [
   { label: { en: 'Badge Info', sk: 'Informačný odznak' }, value: 'badgeInfo' },
   { label: { en: 'Badge Alert', sk: 'Varovný odznak' }, value: 'badgeAlert' },
 
-  // ── Arrows & Navigation ──
+  // arrows, navigation
   { label: { en: 'Arrow Right', sk: 'Šípka doprava' }, value: 'arrowRight' },
   { label: { en: 'Arrow Left', sk: 'Šípka doľava' }, value: 'arrowLeft' },
   { label: { en: 'Arrow Up', sk: 'Šípka hore' }, value: 'arrowUp' },
@@ -153,7 +149,7 @@ export const iconOptions = [
   { label: { en: 'Refresh', sk: 'Obnoviť' }, value: 'refreshCcw' },
   { label: { en: 'Repeat', sk: 'Opakovať' }, value: 'repeat' },
 
-  // ── Time & Calendar ──
+  // time, calendar
   { label: { en: 'Calendar', sk: 'Kalendár' }, value: 'calendar' },
   { label: { en: 'Calendar Days', sk: 'Kalendár – dni' }, value: 'calendarDays' },
   { label: { en: 'Calendar Check', sk: 'Kalendár – overený' }, value: 'calendarCheck' },
@@ -166,7 +162,7 @@ export const iconOptions = [
   { label: { en: 'Alarm Clock', sk: 'Budík' }, value: 'alarmClock' },
   { label: { en: 'History', sk: 'História' }, value: 'history' },
 
-  // ── Places & Buildings ──
+  // places, buildings
   { label: { en: 'Map Pin', sk: 'Špendlík na mape' }, value: 'mapPin' },
   { label: { en: 'Map', sk: 'Mapa' }, value: 'map' },
   { label: { en: 'Compass', sk: 'Kompas' }, value: 'compass' },
@@ -182,7 +178,7 @@ export const iconOptions = [
   { label: { en: 'Home', sk: 'Domov' }, value: 'home' },
   { label: { en: 'Store', sk: 'Obchod' }, value: 'store' },
 
-  // ── Files & Documents ──
+  // files, documents
   { label: { en: 'File', sk: 'Súbor' }, value: 'file' },
   { label: { en: 'File Text', sk: 'Textový súbor' }, value: 'fileText' },
   { label: { en: 'File Check', sk: 'Súbor – overený' }, value: 'fileCheck' },
@@ -197,7 +193,7 @@ export const iconOptions = [
   { label: { en: 'Scroll', sk: 'Zvitok' }, value: 'scroll' },
   { label: { en: 'Scroll Text', sk: 'Zvitok s textom' }, value: 'scrollText' },
 
-  // ── Media ──
+  // media
   { label: { en: 'Image', sk: 'Obrázok' }, value: 'image' },
   { label: { en: 'Camera', sk: 'Fotoaparát' }, value: 'camera' },
   { label: { en: 'Video', sk: 'Video' }, value: 'video' },
@@ -210,7 +206,7 @@ export const iconOptions = [
   { label: { en: 'Pause', sk: 'Pozastaviť' }, value: 'pause' },
   { label: { en: 'Gallery Horizontal', sk: 'Galéria' }, value: 'galleryHorizontal' },
 
-  // ── Actions & UI ──
+  // actions, ui
   { label: { en: 'Link', sk: 'Odkaz' }, value: 'link' },
   { label: { en: 'External Link', sk: 'Externý odkaz' }, value: 'externalLink' },
   { label: { en: 'Download', sk: 'Stiahnuť' }, value: 'download' },
@@ -233,7 +229,7 @@ export const iconOptions = [
   { label: { en: 'Copy', sk: 'Kopírovať' }, value: 'copy' },
   { label: { en: 'Scissors', sk: 'Nožnice' }, value: 'scissors' },
 
-  // ── Status & Feedback ──
+  // status, feedback
   { label: { en: 'Check', sk: 'Fajka' }, value: 'check' },
   { label: { en: 'Check Circle', sk: 'Fajka v kruhu' }, value: 'checkCircle2' },
   { label: { en: 'X Circle', sk: 'Krížik v kruhu' }, value: 'xCircle' },
@@ -246,7 +242,7 @@ export const iconOptions = [
   { label: { en: 'Circle Dot', sk: 'Bodka v kruhu' }, value: 'circleDot' },
   { label: { en: 'Loader', sk: 'Načítavanie' }, value: 'loader' },
 
-  // ── Business & Work ──
+  // business, work
   { label: { en: 'Briefcase', sk: 'Kufrík' }, value: 'briefcase' },
   { label: { en: 'Briefcase Business', sk: 'Pracovný kufrík' }, value: 'briefcaseBusiness' },
   { label: { en: 'Briefcase Medical', sk: 'Lekársky kufrík' }, value: 'briefcaseMedical' },
@@ -262,7 +258,7 @@ export const iconOptions = [
   { label: { en: 'Calculator', sk: 'Kalkulačka' }, value: 'calculator' },
   { label: { en: 'Scale', sk: 'Váhy' }, value: 'scale' },
 
-  // ── Creative & Design ──
+  // creative, design
   { label: { en: 'Lightbulb', sk: 'Žiarovka' }, value: 'lightbulb' },
   { label: { en: 'Palette', sk: 'Paleta' }, value: 'palette' },
   { label: { en: 'Puzzle', sk: 'Puzzle' }, value: 'puzzle' },
@@ -275,7 +271,7 @@ export const iconOptions = [
   { label: { en: 'Shapes', sk: 'Tvary' }, value: 'shapes' },
   { label: { en: 'Wand', sk: 'Čarovný prútik' }, value: 'wand2' },
 
-  // ── Transportation ──
+  // transportation
   { label: { en: 'Car', sk: 'Auto' }, value: 'car' },
   { label: { en: 'Bus', sk: 'Autobus' }, value: 'bus' },
   { label: { en: 'Train', sk: 'Vlak' }, value: 'trainFront' },
@@ -285,7 +281,7 @@ export const iconOptions = [
   { label: { en: 'Truck', sk: 'Kamión' }, value: 'truck' },
   { label: { en: 'Rocket', sk: 'Raketa' }, value: 'rocket' },
 
-  // ── Nature & Weather ──
+  // nature, weather
   { label: { en: 'Sun', sk: 'Slnko' }, value: 'sun' },
   { label: { en: 'Moon', sk: 'Mesiac' }, value: 'moon' },
   { label: { en: 'Cloud Rain', sk: 'Oblak s dažďom' }, value: 'cloudRain' },
@@ -301,7 +297,7 @@ export const iconOptions = [
   { label: { en: 'Earth', sk: 'Zem' }, value: 'earth' },
   { label: { en: 'Recycle', sk: 'Recyklovať' }, value: 'recycle' },
 
-  // ── Health & Wellness ──
+  // health, wellness
   { label: { en: 'Heart Pulse', sk: 'Tep srdca' }, value: 'heartPulse' },
   { label: { en: 'Activity', sk: 'Aktivita' }, value: 'activity' },
   { label: { en: 'Stethoscope', sk: 'Stetoskop' }, value: 'stethoscope' },
@@ -310,7 +306,7 @@ export const iconOptions = [
   { label: { en: 'Cross', sk: 'Kríž (zdravie)' }, value: 'cross' },
   { label: { en: 'Ambulance', sk: 'Sanitka' }, value: 'ambulance' },
 
-  // ── Food & Drink ──
+  // food, drink
   { label: { en: 'Coffee', sk: 'Káva' }, value: 'coffee' },
   { label: { en: 'Utensils', sk: 'Príbor' }, value: 'utensils' },
   { label: { en: 'Wine', sk: 'Víno' }, value: 'wine' },
@@ -318,7 +314,7 @@ export const iconOptions = [
   { label: { en: 'Apple', sk: 'Jablko' }, value: 'apple' },
   { label: { en: 'Cake', sk: 'Torta' }, value: 'cake' },
 
-  // ── Social Media & Brands ──
+  // social media, brands
   { label: { en: 'Facebook', sk: 'Facebook' }, value: 'facebook' },
   { label: { en: 'Instagram', sk: 'Instagram' }, value: 'instagram' },
   { label: { en: 'Twitter / X', sk: 'Twitter / X' }, value: 'twitter' },
@@ -331,7 +327,7 @@ export const iconOptions = [
   { label: { en: 'Dribbble', sk: 'Dribbble' }, value: 'dribbble' },
   { label: { en: 'Chrome', sk: 'Chrome' }, value: 'chrome' },
 
-  // ── Address & Location (extended) ──
+  // address, location (extended)
   { label: { en: 'Map Pinned', sk: 'Pripnuté na mape' }, value: 'mapPinned' },
   { label: { en: 'Locate', sk: 'Nájsť polohu' }, value: 'locate' },
   { label: { en: 'Locate Fixed', sk: 'Presná poloha' }, value: 'locateFixed' },
@@ -344,7 +340,7 @@ export const iconOptions = [
   { label: { en: 'Parking', sk: 'Parkovanie' }, value: 'parkingSquare' },
   { label: { en: 'Fuel', sk: 'Palivo' }, value: 'fuel' },
 
-  // ── Identity & Users (extended) ──
+  // identity, users (extended)
   { label: { en: 'Circle User', sk: 'Používateľ (kruh)' }, value: 'circleUser' },
   { label: { en: 'Circle User Round', sk: 'Používateľ (okrúhly kruh)' }, value: 'circleUserRound' },
   { label: { en: 'Square User', sk: 'Používateľ (štvorec)' }, value: 'squareUser' },
@@ -352,7 +348,7 @@ export const iconOptions = [
   { label: { en: 'User X', sk: 'Osoba – zrušiť' }, value: 'userX' },
   { label: { en: 'User Search', sk: 'Hľadať osobu' }, value: 'userSearch' },
 
-  // ── Documents (extended) ──
+  // documents (extended)
   { label: { en: 'File Pen', sk: 'Súbor – upraviť' }, value: 'filePen' },
   { label: { en: 'File Output', sk: 'Súbor – výstup' }, value: 'fileOutput' },
   { label: { en: 'File Input', sk: 'Súbor – vstup' }, value: 'fileInput' },
@@ -365,7 +361,7 @@ export const iconOptions = [
   { label: { en: 'Book Open Check', sk: 'Kniha – overená' }, value: 'bookOpenCheck' },
   { label: { en: 'Book A', sk: 'Kniha A' }, value: 'bookA' },
 
-  // ── Tech (extended) ──
+  // tech (extended)
   { label: { en: 'Workflow', sk: 'Pracovný tok' }, value: 'workflow' },
   { label: { en: 'Git Branch', sk: 'Git vetva' }, value: 'gitBranch' },
   { label: { en: 'Git Fork', sk: 'Git fork' }, value: 'gitFork' },
@@ -388,13 +384,13 @@ export const iconOptions = [
   { label: { en: 'Wifi Off', sk: 'Wifi vypnuté' }, value: 'wifiOff' },
   { label: { en: 'TV', sk: 'Televízor' }, value: 'tv' },
 
-  // ── Security (extended) ──
+  // security (extended)
   { label: { en: 'Shield Half', sk: 'Polovičný štít' }, value: 'shieldHalf' },
   { label: { en: 'Shield Plus', sk: 'Štít – pridať' }, value: 'shieldPlus' },
   { label: { en: 'Lock Keyhole', sk: 'Zámok s kľúčovou dierkou' }, value: 'lockKeyhole' },
   { label: { en: 'Unlock Keyhole', sk: 'Odomknúť kľúčovou dierkou' }, value: 'unlockKeyhole' },
 
-  // ── Communication (extended) ──
+  // communication (extended)
   { label: { en: 'Mail Check', sk: 'E-mail – overený' }, value: 'mailCheck' },
   { label: { en: 'Mail Warning', sk: 'E-mail – varovanie' }, value: 'mailWarning' },
   { label: { en: 'Phone Incoming', sk: 'Prichádzajúci hovor' }, value: 'phoneIncoming' },
@@ -403,7 +399,7 @@ export const iconOptions = [
   { label: { en: 'Bell Plus', sk: 'Zvonček – pridať' }, value: 'bellPlus' },
   { label: { en: 'Mic Off', sk: 'Mikrofón – vypnutý' }, value: 'micOff' },
 
-  // ── Writing & Text ──
+  // writing, text
   { label: { en: 'Pencil Line', sk: 'Čiara ceruzkou' }, value: 'pencilLine' },
   { label: { en: 'Pencil Ruler', sk: 'Ceruzka a pravítko' }, value: 'pencilRuler' },
   { label: { en: 'Eraser', sk: 'Guma' }, value: 'eraser' },
@@ -412,13 +408,13 @@ export const iconOptions = [
   { label: { en: 'Type', sk: 'Písmo' }, value: 'type' },
   { label: { en: 'Quote', sk: 'Citácia' }, value: 'quote' },
 
-  // ── Math & Science (extended) ──
+  // math, science (extended)
   { label: { en: 'Pi', sk: 'Pí' }, value: 'pi' },
   { label: { en: 'Sigma', sk: 'Sigma' }, value: 'sigma' },
   { label: { en: 'Function', sk: 'Funkcia' }, value: 'functionSquare' },
   { label: { en: 'Gauge', sk: 'Ukazovateľ' }, value: 'gauge' },
 
-  // ── Misc (extended) ──
+  // misc (extended)
   { label: { en: 'Backpack', sk: 'Batoh' }, value: 'backpack' },
   { label: { en: 'Armchair', sk: 'Kreslo' }, value: 'armchair' },
   { label: { en: 'Lamp Desk', sk: 'Stolová lampa' }, value: 'lampDesk' },
@@ -445,7 +441,7 @@ export const iconOptions = [
   { label: { en: 'Group', sk: 'Zoskupiť' }, value: 'group' },
   { label: { en: 'Ungroup', sk: 'Oddeliť skupinu' }, value: 'ungroup' },
 
-  // ── Laboratory & Research ──
+  // laboratory, research
   { label: { en: 'DNA', sk: 'DNA' }, value: 'dna' },
   { label: { en: 'Test Tube', sk: 'Skúmavka' }, value: 'testTube' },
   { label: { en: 'Test Tube 2', sk: 'Skúmavka 2' }, value: 'testTube2' },
@@ -455,7 +451,7 @@ export const iconOptions = [
   { label: { en: 'Radiation', sk: 'Radiácia' }, value: 'radiation' },
   { label: { en: 'Hospital', sk: 'Nemocnica' }, value: 'hospital' },
 
-  // ── Electronics & Power ──
+  // electronics, power
   { label: { en: 'Battery', sk: 'Batéria' }, value: 'battery' },
   { label: { en: 'Battery Charging', sk: 'Batéria – nabíjanie' }, value: 'batteryCharging' },
   { label: { en: 'Battery Full', sk: 'Batéria – plná' }, value: 'batteryFull' },
@@ -466,24 +462,30 @@ export const iconOptions = [
   { label: { en: 'Circle Power', sk: 'Napájanie (kruh)' }, value: 'circlePower' },
   { label: { en: 'Nut', sk: 'Matica' }, value: 'nut' },
 
-  // ── Dev Tools (extended) ──
+  // dev tools (extended)
   { label: { en: 'Git Compare', sk: 'Git porovnanie' }, value: 'gitCompare' },
   { label: { en: 'Git Commit', sk: 'Git commit' }, value: 'gitCommit' },
-  { label: { en: 'Git Commit Vertical', sk: 'Git commit (vertikálne)' }, value: 'gitCommitVertical' },
+  {
+    label: { en: 'Git Commit Vertical', sk: 'Git commit (vertikálne)' },
+    value: 'gitCommitVertical',
+  },
   { label: { en: 'Code 2', sk: 'Kód 2' }, value: 'code2' },
   { label: { en: 'CodePen', sk: 'CodePen' }, value: 'codepen' },
   { label: { en: 'CodeSandbox', sk: 'CodeSandbox' }, value: 'codesandbox' },
   { label: { en: 'Bug Off', sk: 'Chyba – opravená' }, value: 'bugOff' },
   { label: { en: 'Bug Play', sk: 'Chyba – ladiť' }, value: 'bugPlay' },
 
-  // ── Charts (extended) ──
-  { label: { en: 'Bar Chart Horizontal', sk: 'Vodorovný stĺpcový graf' }, value: 'barChartHorizontal' },
+  // charts (extended)
+  {
+    label: { en: 'Bar Chart Horizontal', sk: 'Vodorovný stĺpcový graf' },
+    value: 'barChartHorizontal',
+  },
   { label: { en: 'Bar Chart Big', sk: 'Veľký stĺpcový graf' }, value: 'barChartBig' },
   { label: { en: 'Gantt Chart', sk: 'Ganttov diagram' }, value: 'ganttChart' },
   { label: { en: 'Circle Gauge', sk: 'Kruhový ukazovateľ' }, value: 'circleGauge' },
   { label: { en: 'Candlestick Chart', sk: 'Sviečkový graf' }, value: 'candlestickChart' },
 
-  // ── Search & Filter (extended) ──
+  // search, filter (extended)
   { label: { en: 'Zoom In', sk: 'Priblížiť' }, value: 'zoomIn' },
   { label: { en: 'Zoom Out', sk: 'Oddialiť' }, value: 'zoomOut' },
   { label: { en: 'Search Check', sk: 'Hľadať – overené' }, value: 'searchCheck' },
@@ -492,19 +494,19 @@ export const iconOptions = [
   { label: { en: 'Sort Ascending', sk: 'Zoradiť vzostupne' }, value: 'sortAsc' },
   { label: { en: 'Sort Descending', sk: 'Zoradiť zostupne' }, value: 'sortDesc' },
 
-  // ── 3D Shapes & Engineering ──
+  // 3d shapes, engineering
   { label: { en: 'Cone', sk: 'Kužeľ' }, value: 'cone' },
   { label: { en: 'Cylinder', sk: 'Valec' }, value: 'cylinder' },
   { label: { en: 'Cuboid', sk: 'Kváder' }, value: 'cuboid' },
   { label: { en: 'Pyramid', sk: 'Pyramída' }, value: 'pyramid' },
 
-  // ── Security (extended) ──
+  // security (extended)
   { label: { en: 'Keyboard', sk: 'Klávesnica' }, value: 'keyboard' },
   { label: { en: 'Key Square', sk: 'Kľúč (štvorec)' }, value: 'keySquare' },
   { label: { en: 'Lock Open', sk: 'Otvorený zámok' }, value: 'lockOpen' },
   { label: { en: 'Earth Lock', sk: 'Zemeguľa – zabezpečená' }, value: 'earthLock' },
 
-  // ── Expressions (extended) ──
+  // expressions (extended)
   { label: { en: 'Smile', sk: 'Úsmev' }, value: 'smile' },
   { label: { en: 'Smile Plus', sk: 'Úsmev – pridať' }, value: 'smilePlus' },
   { label: { en: 'Frown', sk: 'Zamračenie' }, value: 'frown' },
@@ -516,7 +518,7 @@ export const iconOptions = [
   { label: { en: 'Heart Off', sk: 'Srdce – vypnuté' }, value: 'heartOff' },
   { label: { en: 'Party Popper', sk: 'Konfety' }, value: 'partyPopper' },
 
-  // ── Campus & Events ──
+  // campus, events
   { label: { en: 'Gamepad', sk: 'Gamepad' }, value: 'gamepad2' },
   { label: { en: 'Drama', sk: 'Dráma' }, value: 'drama' },
   { label: { en: 'Theater', sk: 'Divadlo' }, value: 'theater' },
@@ -530,7 +532,7 @@ export const iconOptions = [
   { label: { en: 'Clover', sk: 'Ďatelina' }, value: 'clover' },
   { label: { en: 'Shrub', sk: 'Ker' }, value: 'shrub' },
 
-  // ── Layout & Structure ──
+  // layout, structure
   { label: { en: 'List', sk: 'Zoznam' }, value: 'list' },
   { label: { en: 'List Ordered', sk: 'Číslovaný zoznam' }, value: 'listOrdered' },
   { label: { en: 'List Checks', sk: 'Kontrolný zoznam' }, value: 'listChecks' },
@@ -554,13 +556,7 @@ export const iconOptions = [
 
 export type IconName = (typeof iconOptions)[number]['value']
 
-/**
- * Reusable icon select field for Payload blocks.
- * Usage: iconField({ name: 'icon', required: true })
- */
-export function iconField(
-  overrides?: Partial<SelectField> & { name?: string },
-): SelectField {
+export function iconField(overrides?: Partial<SelectField> & { name?: string }): SelectField {
   return {
     name: 'icon',
     type: 'select',

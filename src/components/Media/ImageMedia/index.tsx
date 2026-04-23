@@ -8,7 +8,6 @@ import type { Props as MediaProps } from '../types'
 
 import { getMediaUrl, getMediaAlt } from '@/utilities/getMediaUrl'
 
-// Payload image sizes ordered by width — used to pick the best cropped source
 const payloadSizeKeys = ['xlarge', 'large', 'medium', 'small'] as const
 
 export const ImageMedia: React.FC<MediaProps> = (props) => {
@@ -31,18 +30,13 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
   let src: StaticImageData | string = srcFromProps || ''
 
   if (!src && resource && typeof resource === 'object') {
-    const { sizes: mediaSizes, url, width: fullWidth, height: fullHeight } =
-      resource
+    const { sizes: mediaSizes, url, width: fullWidth, height: fullHeight } = resource
 
     alt = getMediaAlt(resource)
 
     const cacheTag = resource.updatedAt
 
-    // Use the largest available cropped size so editor crops are respected
-    // next/image will then optimize & resize from this cropped source
-    const bestSize = mediaSizes
-      ? payloadSizeKeys.find((key) => mediaSizes[key]?.url) || null
-      : null
+    const bestSize = mediaSizes ? payloadSizeKeys.find((key) => mediaSizes[key]?.url) || null : null
 
     if (bestSize && mediaSizes?.[bestSize]) {
       src = getMediaUrl(mediaSizes[bestSize]!.url, cacheTag)

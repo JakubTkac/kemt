@@ -22,8 +22,7 @@ export const BlockTranslations: GlobalConfig = {
               name: 'mapPlaceholderTitle',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) =>
-                ({ sk: 'Mapa', en: 'Map' })[locale],
+              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Mapa', en: 'Map' })[locale],
               label: { en: 'Placeholder title', sk: 'Nadpis zástupcu' },
             },
             {

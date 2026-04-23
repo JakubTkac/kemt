@@ -54,85 +54,71 @@ const config = {
       },
     },
     extend: {
-      /* ── Unified design token scale ──
-       * All blocks use these tokens for consistent sizing.
-       * Works with ALL Tailwind utilities: p-, m-, gap-, w-, h-, min-h-, max-w-, etc.
-       *
-       * Spacing scale (padding, margin, gap):
-       *   p-block-xs, gap-block-sm, py-block-xl, etc.
-       *
-       * Fixed sizes (width, height, min/max):
-       *   w-element-xs, h-element-md, min-h-element-lg, etc.
-       */
+      // Works with ALL Tailwind utilities: p-, m-, gap-, w-, h-, min-h-, max-w-, etc.
       spacing: {
-        /* ── Horizontal padding scale ──
-         * Usage: px-px-xs, px-px, px-px-lg, etc.
-         */
-        'px-xs': '0.75rem' /* 12px */,
-        'px-sm': '1rem' /* 16px — matches container px-4 */,
-        px: '1.25rem' /* 20px — default card/block padding */,
-        'px-md': '1.5rem' /* 24px */,
-        'px-lg': '2rem' /* 32px — large cards, collapsible body */,
-        'px-xl': '2.5rem' /* 40px */,
+        // horizontal padding scale
+        // Usage: px-px-xs, px-px, px-px-lg, etc.
+        'px-xs': '0.75rem',       // 12px
+        'px-sm': '1rem',          // 16px — matches container px-4
+        px: '1.25rem',            // 20px — default card/block padding
+        'px-md': '1.5rem',        // 24px
+        'px-lg': '2rem',          // 32px — large cards, collapsible body
+        'px-xl': '2.5rem',        // 40px
 
-        /* ── Vertical padding scale ──
-         * Usage: py-py-xs, py-py, py-py-lg, etc.
-         */
-        'py-xs': '0.5rem' /*  8px */,
-        'py-sm': '0.75rem' /* 12px */,
-        py: '1rem' /* 16px — default card vertical padding */,
-        'py-md': '1.25rem' /* 20px */,
-        'py-lg': '1.5rem' /* 24px */,
-        'py-xl': '2.5rem' /* 40px — section vertical rhythm */,
+        // vertical padding scale
+        // Usage: py-py-xs, py-py, py-py-lg, etc.
+        'py-xs': '0.5rem',        //  8px
+        'py-sm': '0.75rem',       // 12px
+        py: '1rem',               // 16px — default card vertical padding
+        'py-md': '1.25rem',       // 20px
+        'py-lg': '1.5rem',        // 24px
+        'py-xl': '2.5rem',        // 40px — section vertical rhythm
 
-        /* ── Gap / margin scale ──
-         * Usage: gap-sp-xs, gap-sp, mb-sp-lg, etc.
-         * For gaps between elements, margins.
-         */
-        'sp-xs': '0.75rem' /* 12px */,
-        'sp-sm': '1rem' /* 16px */,
-        sp: '1.25rem' /* 20px */,
-        'sp-md': '1.5rem' /* 24px */,
-        'sp-lg': '2rem' /* 32px */,
-        'sp-xl': '2.5rem' /* 40px */,
+        // gap / margin scale
+        // Usage: gap-sp-xs, gap-sp, mb-sp-lg, etc.
+        'sp-xs': '0.75rem',       // 12px
+        'sp-sm': '1rem',          // 16px
+        sp: '1.25rem',            // 20px
+        'sp-md': '1.5rem',        // 24px
+        'sp-lg': '2rem',          // 32px
+        'sp-xl': '2.5rem',        // 40px
 
-        /* ── Section vertical rhythm ── */
-        section: '2.5rem' /* 40px */,
-        'section-lg': '4rem' /* 64px */,
+        // Section vertical rhythm
+        section: '2.5rem',        // 40px
+        'section-lg': '4rem',     // 64px
 
-        /* ── Element size scale (w-, h-, min-w-, min-h-) ── */
-        'element-xs': '2.5rem' /* 40px */,
-        'element-sm': '3.5rem' /* 56px */,
-        element: '3.75rem' /* 60px */,
-        'element-md': '5rem' /* 80px */,
-        'element-lg': '6.25rem' /* 100px */,
-        'element-xl': '10rem' /* 160px */,
-        'element-2xl': '16rem' /* 256px */,
+        // element size scale
+        'element-xs': '2.5rem',   // 40px
+        'element-sm': '3.5rem',   // 56px
+        element: '3.75rem',       // 60px
+        'element-md': '5rem',     // 80px
+        'element-lg': '6.25rem',  // 100px
+        'element-xl': '10rem',    // 160px
+        'element-2xl': '16rem',   // 256px
 
-        /* ── Accent border indent ── */
-        'accent-indent': '0.75rem' /* 12px */,
+        // accent border indent
+        'accent-indent': '0.75rem', // 12px
 
-        /* ── Semantic aliases ── */
-        'avatar-sm': '3.75rem' /* = element */,
-        avatar: '5rem' /* = element-md */,
-        'avatar-lg': '6.25rem' /* = element-lg */,
-        'icon-circle': '3.5rem' /* = element-sm */,
+        // semantic aliases
+        'avatar-sm': '3.75rem',   // = element
+        avatar: '5rem',           // = element-md
+        'avatar-lg': '6.25rem',   // = element-lg
+        'icon-circle': '3.5rem',  // = element-sm
       },
-      /* ── Border width scale ──
-       * Usage: border-bw-thin, border-bw-medium, border-l-bw-thick, etc.
-       */
+      // border width scale
+      //  Usage: border-bw-thin, border-bw-medium, border-l-bw-thick, etc.
       borderWidth: {
         'bw-thin': '1px',
         'bw-medium': '2px',
         'bw-thick': '4px',
         'bw-extra': '8px',
       },
-      /* ── Icon sizes (used in PageLinks, arrows, etc.) ── */
+      // icon sizes
       size: {
-        'icon-xs': '1rem' /* 16px */,
-        'icon-sm': '1.25rem' /* 20px */,
-        icon: '1.5rem' /* 24px */,
-        'icon-lg': '1.75rem' /* 28px */,
+        'icon-xs': '1rem',        // 16px
+        'icon-sm': '1.25rem',     // 20px
+        icon: '1.5rem',           // 24px
+        'icon-lg': '1.75rem',     // 28px
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -144,7 +130,6 @@ const config = {
         sm: 'calc(var(--radius) - 4px)',
       },
       colors: {
-        /* ── University brand tokens ── */
         primary: {
           DEFAULT: '#EAAA00',
           foreground: '#000000',
@@ -168,7 +153,7 @@ const config = {
           hover: '#0a3268',
         },
 
-        /* ── Base palette (used by calendar event colors, etc.) ── */
+        // base pallenete
         red: '#EF4444',
         blue: '#3B82F6',
         green: '#22C55E',
@@ -178,7 +163,7 @@ const config = {
         cyan: '#06B6D4',
         orange: '#F97316',
 
-        /* ── Payload / shadcn variable-based tokens ── */
+        // Payload / shadcn variable-based tokens
         accent: {
           DEFAULT: 'hsl(var(--accent))',
           foreground: 'hsl(var(--accent-foreground))',
@@ -212,26 +197,21 @@ const config = {
         mono: ['var(--font-geist-mono)'],
         sans: ['var(--font-onest)', 'sans-serif'],
       },
-      /* ── Block font size tokens ──
-       * Consistent text sizing across all blocks.
-       * Usage: text-block-xs, text-block-title, text-block-heading, etc.
-       */
+      // consistent text sizing across all blocks
+      // Usage: text-block-xs, text-block-title, text-block-heading, etc.
       fontSize: {
-        'block-xs': ['0.75rem', { lineHeight: '1rem' }] /* 12px — meta, labels */,
-        'block-sm': ['0.875rem', { lineHeight: '1.25rem' }] /* 14px — descriptions */,
-        'block-base': ['1rem', { lineHeight: '1.5rem' }] /* 16px — body text */,
-        'block-md': ['1.125rem', { lineHeight: '1.75rem' }] /* 18px — emphasized body */,
-        'block-lg': ['1.25rem', { lineHeight: '1.75rem' }] /* 20px — card titles */,
-        'block-xl': [
-          '1.375rem',
-          { lineHeight: '1.8rem' },
-        ] /* 22px — default content / admin base */,
-        'block-2xl': ['1.5rem', { lineHeight: '2rem' }] /* 24px */,
-        'block-3xl': ['1.75rem', { lineHeight: '2.25rem' }] /* 28px */,
-        'block-4xl': ['1.875rem', { lineHeight: '2.25rem' }] /* 30px — section headings */,
-        'block-5xl': ['2rem', { lineHeight: '2.5rem' }] /* 32px */,
-        'block-6xl': ['2.25rem', { lineHeight: '2.75rem' }] /* 36px */,
-        'block-7xl': ['2.625rem', { lineHeight: '3rem' }] /* 42px */,
+        'block-xs': ['0.75rem', { lineHeight: '1rem' }],          // 12px — meta, labels
+        'block-sm': ['0.875rem', { lineHeight: '1.25rem' }],      // 14px — descriptions
+        'block-base': ['1rem', { lineHeight: '1.5rem' }],         // 16px — body text
+        'block-md': ['1.125rem', { lineHeight: '1.75rem' }],      // 18px — emphasized body
+        'block-lg': ['1.25rem', { lineHeight: '1.75rem' }],       // 20px — card titles
+        'block-xl': ['1.375rem', { lineHeight: '1.8rem' }],       // 22px — default content / admin base
+        'block-2xl': ['1.5rem', { lineHeight: '2rem' }],          // 24px
+        'block-3xl': ['1.75rem', { lineHeight: '2.25rem' }],      // 28px
+        'block-4xl': ['1.875rem', { lineHeight: '2.25rem' }],     // 30px — section headings
+        'block-5xl': ['2rem', { lineHeight: '2.5rem' }],          // 32px
+        'block-6xl': ['2.25rem', { lineHeight: '2.75rem' }],      // 36px
+        'block-7xl': ['2.625rem', { lineHeight: '3rem' }],        // 42px
       },
       keyframes: {
         'accordion-down': {

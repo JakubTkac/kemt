@@ -51,9 +51,7 @@ export const NoticeCardBlockComponent: React.FC<NoticeCardBlock & { locale?: str
               key={index}
               className={`flex h-full flex-col justify-between overflow-hidden ${v.card}`}
             >
-              {/* Content area */}
               <div className="flex flex-col gap-sp-xs px-px pt-8 md:gap-sp-md md:px-px-lg">
-                {/* Icon or Image circle + Title row */}
                 <div className="flex items-center gap-sp">
                   {imageMedia?.url ? (
                     <div className="relative h-element w-element shrink-0 overflow-hidden rounded-full">
@@ -66,7 +64,9 @@ export const NoticeCardBlockComponent: React.FC<NoticeCardBlock & { locale?: str
                       />
                     </div>
                   ) : card.icon ? (
-                    <div className={`flex h-element w-element shrink-0 items-center justify-center rounded-full ${v.iconCircle}`}>
+                    <div
+                      className={`flex h-element w-element shrink-0 items-center justify-center rounded-full ${v.iconCircle}`}
+                    >
                       <Icon name={card.icon} className={`h-4 w-4 ${v.iconColor}`} />
                     </div>
                   ) : null}
@@ -77,7 +77,6 @@ export const NoticeCardBlockComponent: React.FC<NoticeCardBlock & { locale?: str
                   )}
                 </div>
 
-                {/* Rich text content */}
                 {card.content && (
                   <div className="pb-4">
                     <RichText data={card.content} enableGutter={false} enableProse={false} />
@@ -85,7 +84,6 @@ export const NoticeCardBlockComponent: React.FC<NoticeCardBlock & { locale?: str
                 )}
               </div>
 
-              {/* Footer link */}
               {href && (
                 <Link
                   href={href}

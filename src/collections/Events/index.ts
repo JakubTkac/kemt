@@ -7,7 +7,10 @@ import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { populateMeta } from '../../hooks/populateMeta'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { revalidateEvent, revalidateEventDelete } from './hooks/revalidateEvent'
-import { createPublishNewsletterHook, createEventChangeHook } from '@/utilities/newsletter/createPublishHook'
+import {
+  createPublishNewsletterHook,
+  createEventChangeHook,
+} from '@/utilities/newsletter/createPublishHook'
 import { createBlockEditor } from '@/fields/blockLexical'
 
 import {
@@ -98,7 +101,6 @@ export const Events: CollectionConfig = {
               required: true,
               label: { en: 'Calendar', sk: 'Kalendár' },
             },
-            // ─── Color ───
             {
               type: 'row',
               fields: [
@@ -129,7 +131,10 @@ export const Events: CollectionConfig = {
                     width: '50%',
                     condition: (_, siblingData) => siblingData?.color === 'custom',
                   },
-                  validate: (value: string | null | undefined, { siblingData }: { siblingData: Record<string, unknown> }) => {
+                  validate: (
+                    value: string | null | undefined,
+                    { siblingData }: { siblingData: Record<string, unknown> },
+                  ) => {
                     if (siblingData?.color !== 'custom') return true
                     if (!value) return 'Hex color is required when using custom color'
                     if (!/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(value)) {
@@ -140,7 +145,6 @@ export const Events: CollectionConfig = {
                 },
               ],
             },
-            // ─── Date & Time ───
             {
               type: 'row',
               fields: [
@@ -200,7 +204,6 @@ export const Events: CollectionConfig = {
                 },
               ],
             },
-            // ─── Content ───
             {
               name: 'description',
               type: 'richText',
@@ -208,7 +211,6 @@ export const Events: CollectionConfig = {
               localized: true,
               editor: createBlockEditor({ headings: ['h2', 'h3', 'h4', 'h5', 'h6'] }),
             },
-            // ─── Links ───
             {
               type: 'collapsible',
               label: { en: 'Related Content', sk: 'Súvisiaci obsah' },
@@ -264,7 +266,6 @@ export const Events: CollectionConfig = {
         },
       ],
     },
-    // ─── Sidebar ───
     {
       name: 'publishedAt',
       type: 'date',

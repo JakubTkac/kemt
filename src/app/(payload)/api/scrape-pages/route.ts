@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
 import configPromise from '@payload-config'
 
-// ─── Types ───
-
 interface WPPost {
   id: number
   title: { rendered: string }
@@ -18,14 +16,10 @@ interface WPMedia {
   source_url: string
 }
 
-// ─── Targets ───
-
 const WP_BASE = 'https://kps.fei.tuke.sk/wp-json/wp/v2'
 
-// Standard `pages` to import — rest of /pages are unused theme demos
 const ALLOWED_PAGE_IDS = new Set([447, 1221])
 
-// Custom slug overrides for nicer URLs (WP slugs are noisy: `bakalarske-vzdelanie-2`, `rd`)
 const SLUG_OVERRIDES: Record<number, string> = {
   447: 'o-katedre',
   1221: 'odkazy',
@@ -34,16 +28,13 @@ const SLUG_OVERRIDES: Record<number, string> = {
   565: 'doktorandske-studium',
 }
 
-// English title fallbacks (WP only has SK content; add basic EN for these)
 const TITLE_EN: Record<number, string> = {
   447: 'About the Department',
   1221: 'Links',
   561: "Bachelor's Programme",
-  563: "Engineering Programme",
+  563: 'Engineering Programme',
   565: 'Doctoral Programme',
 }
-
-// ─── HTML helpers ───
 
 function decodeEntities(html: string): string {
   return html
@@ -66,9 +57,6 @@ function stripTags(html: string): string {
   return html.replace(/<[^>]+>/g, '').trim()
 }
 
-/**
- * Parse inline HTML content (bold, italic, links) into Lexical text nodes.
- */
 function parseInlineContent(html: string): Record<string, unknown>[] {
   const nodes: Record<string, unknown>[] = []
   const parts = html.split(
@@ -122,10 +110,6 @@ function parseInlineContent(html: string): Record<string, unknown>[] {
   return nodes
 }
 
-/**
- * Strip noise (scripts, comments, figures, iframes) from WordPress HTML and
- * normalise <br> into paragraph breaks so each line becomes its own paragraph.
- */
 function preCleanHtml(html: string): string {
   return html
     .replace(/<script[\s\S]*?<\/script>/gi, '')
@@ -137,12 +121,6 @@ function preCleanHtml(html: string): string {
     .trim()
 }
 
-/**
- * Convert WordPress content HTML to Lexical JSON. Block-level matcher finds
- * <p>, <hN>, <ul>, <ol>, <blockquote> anywhere in the tree (regex doesn't care
- * about wrapping divs, so the WP/Bootstrap section/container/row/col wrappers
- * used by lab pages are transparent).
- */
 function htmlToLexical(html: string): Record<string, unknown> {
   html = preCleanHtml(html)
   const children: Record<string, unknown>[] = []
@@ -264,20 +242,16 @@ function htmlToLexical(html: string): Record<string, unknown> {
   }
 }
 
-/** Extract all <img src="..."> URLs (full-size, deduped). */
 function extractImageUrls(html: string): string[] {
   const urls = new Set<string>()
   const re = /<img[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi
   let m: RegExpExecArray | null
   while ((m = re.exec(html)) !== null) {
-    // Strip WP size suffix like -180x120 to get the original
     const full = m[1].replace(/-\d+x\d+\./, '.')
     urls.add(full)
   }
   return [...urls]
 }
-
-// ─── Fetch helpers ───
 
 async function externalFetch(url: string): Promise<Response> {
   return fetch(url, { cache: 'no-store', next: { revalidate: 0 } } as RequestInit)
@@ -331,10 +305,6 @@ function mimeFor(url: string): string {
   return 'image/jpeg'
 }
 
-/**
- * Upload an image into the media collection (idempotent by filename).
- * Returns the media doc id, or null on failure.
- */
 async function ensureMedia(
   payload: Awaited<ReturnType<typeof getPayload>>,
   imageUrl: string,
@@ -366,8 +336,6 @@ async function ensureMedia(
     return null
   }
 }
-
-// ─── Block builders ───
 
 type Block = Record<string, unknown>
 
@@ -440,8 +408,6 @@ function galleryBlock(mediaIds: number[]): Block {
   }
 }
 
-// ─── Per-page-type builders ───
-
 interface BuildResult {
   title: string
   slug: string
@@ -458,7 +424,6 @@ async function buildSimplePage(
   const slug = SLUG_OVERRIDES[wp.id] || wp.slug
   const lexical = htmlToLexical(wp.content.rendered)
 
-  // Optional featured image as Hero
   const layout: Block[] = []
   let heroId: number | undefined
   if (wp.featured_media) {
@@ -481,7 +446,6 @@ async function buildLabPage(
   const title = decodeEntities(stripTags(wp.title.rendered))
   const slug = wp.slug
 
-  // Featured image → Hero
   let heroId: number | undefined
   if (wp.featured_media) {
     const url = await getMediaUrl(wp.featured_media)
@@ -491,7 +455,6 @@ async function buildLabPage(
     }
   }
 
-  // Inline images → Gallery (download each, dedup featured)
   const inlineUrls = extractImageUrls(wp.content.rendered)
   const galleryIds: number[] = []
   let i = 0
@@ -500,7 +463,6 @@ async function buildLabPage(
     if (id && id !== heroId) galleryIds.push(id)
   }
 
-  // Strip <img> tags from content before lexical conversion
   const cleanedHtml = wp.content.rendered.replace(/<img[^>]*>/gi, '')
   const lexical = htmlToLexical(cleanedHtml)
 
@@ -511,8 +473,6 @@ async function buildLabPage(
 
   return { title, slug, layout, pageType: 'default' }
 }
-
-// ─── Main route ───
 
 export async function POST(request: NextRequest) {
   const payload = await getPayload({ config: configPromise })
@@ -531,8 +491,6 @@ export async function POST(request: NextRequest) {
   const addLog = (m: string) => log.push(m)
 
   try {
-
-    // ─── Step 1: Collect target posts from WP REST API ───
     addLog('Step 1: Fetching WordPress posts...')
 
     const [pages, vzdelanie, labs] = await Promise.all([
@@ -554,13 +512,11 @@ export async function POST(request: NextRequest) {
       }
     }
     for (const v of vzdelanie) {
-      // Keep only the explicitly mapped ones — others are theme-import duplicates
       if (SLUG_OVERRIDES[v.id] && v.status === 'publish') {
         targets.push({ wp: v, kind: 'vzdelanie' })
       }
     }
     for (const l of labs) {
-      // Skip empty drafts and entries with no real content
       const text = stripTags(l.content.rendered).trim()
       if (l.status === 'publish' && text.length > 50) {
         targets.push({ wp: l, kind: 'lab' })
@@ -569,8 +525,6 @@ export async function POST(request: NextRequest) {
 
     addLog(`Total targets: ${targets.length}`)
 
-    // Pre-load every existing page slug across both locales so the per-target
-    // skip check is in-memory (and works whether the slug lives in SK or EN).
     const existingSlugs = new Set<string>()
     for (const locale of ['sk', 'en'] as const) {
       const all = await payload.find({
@@ -586,7 +540,6 @@ export async function POST(request: NextRequest) {
     }
     addLog(`Pre-loaded ${existingSlugs.size} existing slugs across locales`)
 
-    // ─── Step 2: Build & upsert pages ───
     addLog('Step 2: Creating pages in Payload...')
 
     let created = 0
@@ -622,7 +575,6 @@ export async function POST(request: NextRequest) {
           },
         })
 
-        // English title fallback if we have one (content stays in SK — same locale)
         if (TITLE_EN[wp.id]) {
           await payload.update({
             collection: 'pages',

@@ -34,12 +34,11 @@ const dayTranslations: Record<string, string> = {
   Nedeľa: 'Sunday',
 }
 
-// Inline color styles — Tailwind config uses flat colors without shade scales
 const typeColors: Record<string, { bg: string; border: string; text: string; legend: string }> = {
-  P:  { bg: '#EFF6FF', border: '#93C5FD', text: '#1E3A5F', legend: '#60A5FA' },
+  P: { bg: '#EFF6FF', border: '#93C5FD', text: '#1E3A5F', legend: '#60A5FA' },
   CL: { bg: '#DCFCE7', border: '#4ADE80', text: '#14532D', legend: '#22C55E' },
   CN: { bg: '#F0FDF4', border: '#BBF7D0', text: '#166534', legend: '#86EFAC' },
-  S:  { bg: '#FEF2F2', border: '#FCA5A5', text: '#7F1D1D', legend: '#F87171' },
+  S: { bg: '#FEF2F2', border: '#FCA5A5', text: '#7F1D1D', legend: '#F87171' },
   PP: { bg: '#FFFBEB', border: '#FCD34D', text: '#78350F', legend: '#FBBF24' },
 }
 
@@ -52,7 +51,6 @@ function getTypeStyles(type: string): { cellStyle: React.CSSProperties; legendBg
   }
 }
 
-/** Split entries into non-overlapping rows */
 function splitIntoRows(entries: ScheduleEntry[]): ScheduleEntry[][] {
   const sorted = [...entries].sort((a, b) => a.startSlot - b.startSlot)
   const rows: ScheduleEntry[][] = []
@@ -75,7 +73,13 @@ function splitIntoRows(entries: ScheduleEntry[]): ScheduleEntry[][] {
   return rows
 }
 
-export function ScheduleTable({ maisId, locale, type, semester, translations: t = {} }: ScheduleTableProps) {
+export function ScheduleTable({
+  maisId,
+  locale,
+  type,
+  semester,
+  translations: t = {},
+}: ScheduleTableProps) {
   const [data, setData] = useState<ScheduleData | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -122,18 +126,14 @@ export function ScheduleTable({ maisId, locale, type, semester, translations: t 
     )
   }
 
-  // Filter to only days that have entries
   const activeDays = data.days.filter((d) => d.entries.length > 0)
 
   if (activeDays.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
-        {t.noClasses || 'Žiadne hodiny v rozvrhu'}
-      </p>
+      <p className="text-sm text-muted-foreground">{t.noClasses || 'Žiadne hodiny v rozvrhu'}</p>
     )
   }
 
-  // Find the min and max time slot indices used
   let minSlot = data.timeSlots.length
   let maxSlot = 0
   for (const day of activeDays) {
@@ -144,7 +144,6 @@ export function ScheduleTable({ maisId, locale, type, semester, translations: t 
     }
   }
 
-  // Clamp maxSlot to timeSlots length
   if (maxSlot > data.timeSlots.length) maxSlot = data.timeSlots.length
 
   const visibleSlots = data.timeSlots.slice(minSlot, maxSlot)
@@ -183,7 +182,6 @@ export function ScheduleTable({ maisId, locale, type, semester, translations: t 
         </table>
       </div>
 
-      {/* Legend — only show types present in the schedule */}
       <figcaption className="flex flex-wrap gap-4 text-xs text-muted-foreground">
         {(() => {
           const usedTypes = new Set<string>()
@@ -239,7 +237,6 @@ function ScheduleDayRows({
   const totalCols = maxSlot - minSlot
   const dayLabel = locale === 'sk' ? day.name : dayTranslations[day.name] || day.name
 
-  // Split overlapping entries into non-overlapping rows
   const entryRows = splitIntoRows(day.entries)
 
   return (
@@ -278,7 +275,6 @@ function buildRowCells(
     const relStart = entry.startSlot - minSlot
     const span = Math.min(entry.span, totalCols - relStart)
 
-    // Fill empty cells before this entry
     if (relStart > col) {
       cells.push(
         <td
@@ -309,7 +305,6 @@ function buildRowCells(
     col = relStart + span
   }
 
-  // Fill remaining empty cells
   if (col < totalCols) {
     cells.push(
       <td

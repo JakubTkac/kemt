@@ -21,8 +21,6 @@ const degreeLabels: Record<string, Record<string, string>> = {
   en: { '1': 'Bc.', '2': 'Eng.', '3': 'PhD.' },
 }
 
-// obligationType is now a relationship, labels come from the collection
-
 const profileLabels: Record<string, Record<string, string>> = {
   sk: { PP: 'Profilový', DPP: 'Ďalší profilový' },
   en: { PP: 'Profile', DPP: 'Further profile' },
@@ -54,17 +52,15 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({ subject, className, cr
       className={cn('block group h-full', className)}
     >
       <div className="h-full bg-white p-4 sm:px-6 sm:py-5 hover:shadow-md transition-shadow">
-        {/* Top: name (left) + abbreviation (right) — wraps so abbr drops under name on narrow viewports */}
         <div className="mb-3 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-          <h3 className="min-w-0 break-words font-bold text-foreground leading-tight">{subject.name}</h3>
+          <h3 className="min-w-0 break-words font-bold text-foreground leading-tight">
+            {subject.name}
+          </h3>
           {subject.abbreviation && (
-            <span className="break-all text-sm text-muted-foreground">
-              {subject.abbreviation}
-            </span>
+            <span className="break-all text-sm text-muted-foreground">{subject.abbreviation}</span>
           )}
         </div>
 
-        {/* Badges */}
         <div className="flex flex-wrap gap-2">
           {subject.credits != null && (
             <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-primary text-primary-foreground">

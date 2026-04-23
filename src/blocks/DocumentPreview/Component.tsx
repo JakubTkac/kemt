@@ -11,13 +11,35 @@ const colClasses: Record<string, string> = {
 }
 
 const PdfIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 100" className={cn('text-primary', className)}>
-    <path d="M10,0 L55,0 L70,15 L70,100 L10,100 Z" className="fill-secondary stroke-secondary-foreground/20" strokeWidth="1" />
-    <path d="M55,0 L55,15 L70,15" className="fill-secondary/80 stroke-secondary-foreground/20" strokeWidth="1" />
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 80 100"
+    className={cn('text-primary', className)}
+  >
+    <path
+      d="M10,0 L55,0 L70,15 L70,100 L10,100 Z"
+      className="fill-secondary stroke-secondary-foreground/20"
+      strokeWidth="1"
+    />
+    <path
+      d="M55,0 L55,15 L70,15"
+      className="fill-secondary/80 stroke-secondary-foreground/20"
+      strokeWidth="1"
+    />
     <rect x="18" y="35" width="34" height="6" rx="1" className="fill-muted-foreground/40" />
     <rect x="18" y="47" width="28" height="6" rx="1" className="fill-muted-foreground/40" />
     <rect x="18" y="59" width="32" height="6" rx="1" className="fill-muted-foreground/40" />
-    <text x="40" y="85" textAnchor="middle" fill="currentColor" fontSize="14" fontWeight="bold" fontFamily="sans-serif">PDF</text>
+    <text
+      x="40"
+      y="85"
+      textAnchor="middle"
+      fill="currentColor"
+      fontSize="14"
+      fontWeight="bold"
+      fontFamily="sans-serif"
+    >
+      PDF
+    </text>
   </svg>
 )
 
@@ -39,10 +61,7 @@ export const DocumentPreviewBlockComponent: React.FC<DocumentPreviewBlockProps> 
           if (!file?.url) return null
 
           const previewSrc = preview?.url
-            ? getMediaUrl(
-                preview.sizes?.medium?.url || preview.url,
-                preview.updatedAt,
-              )
+            ? getMediaUrl(preview.sizes?.medium?.url || preview.url, preview.updatedAt)
             : null
 
           const label = doc.label || file.filename || 'Document'

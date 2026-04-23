@@ -153,6 +153,7 @@ export const NewsletterSubscriptions: CollectionConfig = {
       },
     },
   ],
+
   timestamps: true,
 }
 

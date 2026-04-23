@@ -12,8 +12,7 @@ const labels = {
       'This will fetch all articles from kps.fei.tuke.sk (oznamy + novinky), download hero images, and create articles. Existing articles (by slug) will be skipped.',
     confirm: 'Yes, scrape articles',
     cancel: 'Cancel',
-    success: (created: number, skipped: number) =>
-      `Done! Created: ${created}, Skipped: ${skipped}`,
+    success: (created: number, skipped: number) => `Done! Created: ${created}, Skipped: ${skipped}`,
     error: 'An error occurred while scraping articles.',
     close: 'Close',
     log: 'Log',

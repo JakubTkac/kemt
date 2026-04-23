@@ -12,8 +12,7 @@ const labels = {
       'This will fetch all contact data from kps.fei.tuke.sk, create/update contacts and categories. Existing data will be preserved.',
     confirm: 'Yes, scrape contacts',
     cancel: 'Cancel',
-    success: (created: number, updated: number) =>
-      `Done! Created: ${created}, Updated: ${updated}`,
+    success: (created: number, updated: number) => `Done! Created: ${created}, Updated: ${updated}`,
     error: 'An error occurred while scraping contacts.',
     close: 'Close',
     log: 'Log',

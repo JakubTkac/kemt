@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 
-// ─── Types ───
-
 type NavItem = {
   label: string
   type: 'reference' | 'custom' | 'group'
@@ -15,11 +13,8 @@ type NavItem = {
 }
 
 type PageMatch = {
-  /** Match by `pageType` (e.g. 'home', 'contactIndex'). Tried first. */
   pageType?: string
-  /** Slug candidates tried in order. Exact match first, then `startsWith`. */
   slugs?: string[]
-  /** Title substrings tried last (case-insensitive, matched against title in any locale). */
   titleContains?: string[]
 }
 
@@ -28,16 +23,12 @@ type NavSpec = {
   type: 'reference' | 'custom' | 'group'
   labelSk: string
   labelEn: string
-  /** Multi-strategy page matcher; if all strategies fail, item degrades to `group`. */
   match?: PageMatch
-  /** Pre-resolved page id — bypasses `match` (used for dynamically-built items). */
   pageId?: number
   url?: string
   newTab?: boolean
   children?: NavSpec[]
 }
-
-// ─── Source-site menu, faithful to https://kps.fei.tuke.sk/ ───
 
 const NAV_SPEC: NavSpec[] = [
   {
@@ -58,7 +49,12 @@ const NAV_SPEC: NavSpec[] = [
       titleContains: ['kontakt', 'pracovn', 'staff'],
     },
     children: [
-      { key: 'staff-management', type: 'group', labelSk: 'Vedenie katedry', labelEn: 'Department Management' },
+      {
+        key: 'staff-management',
+        type: 'group',
+        labelSk: 'Vedenie katedry',
+        labelEn: 'Department Management',
+      },
       { key: 'staff-profs', type: 'group', labelSk: 'Profesori', labelEn: 'Professors' },
       { key: 'staff-docents', type: 'group', labelSk: 'Docenti', labelEn: 'Associate Professors' },
       { key: 'staff-vav', type: 'group', labelSk: 'Výskumníci', labelEn: 'Researchers' },
@@ -71,7 +67,6 @@ const NAV_SPEC: NavSpec[] = [
     type: 'group',
     labelSk: 'Laboratóriá',
     labelEn: 'Laboratories',
-    // children injected dynamically from DB by buildLabChildren()
   },
   {
     key: 'about',
@@ -95,8 +90,6 @@ const NAV_SPEC: NavSpec[] = [
   },
 ]
 
-// ─── Page snapshot loader (locale-aware) ───
-
 type PageSnapshot = {
   id: number
   slug: string | null
@@ -112,7 +105,7 @@ async function loadAllPages(
   for (const locale of ['sk', 'en'] as const) {
     const res = await payload.find({
       collection: 'pages',
-      limit: 0, // disable internal limit; rely on pagination:false
+      limit: 0,
       depth: 0,
       pagination: false,
       locale,
@@ -130,10 +123,6 @@ async function loadAllPages(
   return all
 }
 
-/**
- * Pulls every "lab" page (slug starts with `laboratorium`) from the snapshot,
- * dedupes across locales, alphabetises, and turns each into a NavSpec child.
- */
 function buildLabChildren(pages: PageSnapshot[]): NavSpec[] {
   const byId = new Map<number, { titleSk: string; titleEn: string }>()
   for (const p of pages) {
@@ -155,29 +144,23 @@ function buildLabChildren(pages: PageSnapshot[]): NavSpec[] {
     }))
 }
 
-// ─── Page matcher ───
-
 function findPage(pages: PageSnapshot[], match: PageMatch): number | null {
-  // 1) pageType (most reliable for typed pages like 'home', 'contactIndex')
   if (match.pageType) {
     const hit = pages.find((p) => p.pageType === match.pageType)
     if (hit) return hit.id
   }
 
-  // 2) Exact slug match (any locale)
   if (match.slugs?.length) {
     for (const slug of match.slugs) {
       const exact = pages.find((p) => p.slug === slug)
       if (exact) return exact.id
     }
-    // 3) Slug startsWith (catches uniqueness suffixes like `o-katedre-1`)
     for (const slug of match.slugs) {
       const starts = pages.find((p) => p.slug?.startsWith(slug))
       if (starts) return starts.id
     }
   }
 
-  // 4) Title contains (case-insensitive, any locale)
   if (match.titleContains?.length) {
     for (const needle of match.titleContains) {
       const lc = needle.toLowerCase()
@@ -188,8 +171,6 @@ function findPage(pages: PageSnapshot[], match: PageMatch): number | null {
 
   return null
 }
-
-// ─── Tree builder ───
 
 function buildNavTree(
   spec: NavSpec[],
@@ -228,8 +209,6 @@ function buildNavTree(
   })
 }
 
-// ─── EN pass: reuse SK row ids so Payload UPDATES rows instead of recreating them ───
-
 type ResultRow = {
   id?: string
   c1?: ResultRow[]
@@ -246,7 +225,6 @@ function buildEnItemsFromResult(
     const out: Record<string, unknown> = {
       label: s.labelEn,
     }
-    // Preserve the row identity assigned by the SK pass
     if (row.id) out.id = row.id
 
     if (s.children?.length) {
@@ -257,8 +235,6 @@ function buildEnItemsFromResult(
     return out
   })
 }
-
-// ─── Main route ───
 
 export async function POST(request: NextRequest) {
   const payload = await getPayload({ config: configPromise })
@@ -277,11 +253,9 @@ export async function POST(request: NextRequest) {
   const addLog = (m: string) => log.push(m)
 
   try {
-
     const pages = await loadAllPages(payload)
     addLog(`Loaded ${pages.length} page snapshots (across SK + EN locales)`)
 
-    // Inject lab pages dynamically as children of the Laboratóriá item
     const spec = NAV_SPEC.map((s) => {
       if (s.key === 'labs') {
         const labChildren = buildLabChildren(pages)
@@ -291,7 +265,6 @@ export async function POST(request: NextRequest) {
       return s
     })
 
-    // Resolve top-level spec entries; report what we matched (or didn't)
     const resolution: Record<string, number | 'group'> = {}
     const walkSpec = (items: NavSpec[]) => {
       for (const s of items) {
@@ -310,8 +283,6 @@ export async function POST(request: NextRequest) {
 
     addLog(`Writing navigation: ${itemsSk.length} top-level items...`)
 
-    // Pass 1 — write SK labels and the full structure. Payload assigns a unique
-    // `id` to every array row, returned in the result.
     const skResult = await payload.updateGlobal({
       slug: 'main-navigation',
       locale: 'sk',
@@ -320,8 +291,6 @@ export async function POST(request: NextRequest) {
     })
     addLog('  SK navigation updated')
 
-    // Pass 2 — re-write items in EN locale, but reuse the row `id`s from pass 1.
-    // Without `id`, Payload would delete + recreate every row, wiping SK labels.
     const itemsEn = buildEnItemsFromResult(spec, (skResult.items as ResultRow[]) ?? [])
     await payload.updateGlobal({
       slug: 'main-navigation',

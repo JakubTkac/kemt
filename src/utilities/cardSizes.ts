@@ -1,6 +1,5 @@
 import type { Field } from 'payload'
 
-/** Size options shared across card blocks. Cards with images can include `original`. */
 export const CARD_SIZE_OPTIONS = [
   { label: { en: 'Extra Small', sk: 'Extra malé' }, value: 'xs' },
   { label: { en: 'Small', sk: 'Malé' }, value: 'sm' },
@@ -13,7 +12,6 @@ export const CARD_SIZE_ORIGINAL = {
   value: 'original',
 } as const
 
-/** Generate a `size` select field for a card config. Pass `withOriginal: true` to include "original". */
 export function cardSizeField(opts?: {
   defaultValue?: 'xs' | 'sm' | 'md' | 'lg' | 'original'
   withOriginal?: boolean

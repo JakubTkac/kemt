@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { locales, defaultLocale, type Locale } from './i18n/config'
 
-// Map English archive paths to the actual filesystem route (Slovak)
+// map English archive paths to the actual filesystem route
 const archiveRewrites: Record<string, string> = {
   subjects: 'predmety',
   contacts: 'kontakty',
@@ -31,11 +31,11 @@ export function middleware(request: NextRequest) {
     (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`,
   )
   if (pathnameLocale) {
-    // Sync the locale cookie to match the URL locale
+    // sync the locale cookie to match the URL locale
     const currentCookie = request.cookies.get('locale')?.value
     const needsCookieUpdate = currentCookie !== pathnameLocale
 
-    // Rewrite localized archive paths to filesystem routes
+    // rewrite localized archive paths to filesystem routes
     const archiveMatch = pathname.match(
       new RegExp(`^/${pathnameLocale}/archive/(${Object.keys(archiveRewrites).join('|')})(/.*)?\$`),
     )
@@ -58,11 +58,10 @@ export function middleware(request: NextRequest) {
     return response
   }
 
-  // Get locale from cookie
+  // get locale from cookie
   const localeCookie = request.cookies.get('locale')?.value as Locale | undefined
   const locale = localeCookie && locales.includes(localeCookie) ? localeCookie : defaultLocale
 
-  // Rewrite to [locale] route internally
   // return NextResponse.rewrite(new URL(`/${locale}${pathname}`, request.url))
   return NextResponse.redirect(new URL(`/${locale}${pathname}`, request.url))
 }

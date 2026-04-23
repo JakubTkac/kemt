@@ -10,12 +10,8 @@ import * as Separator from '@radix-ui/react-separator'
 import { type NavItem, resolveNavItemUrl, getNavChildren } from '@/utilities/resolveNavUrl'
 import { useUiTranslations } from '@/providers/UiTranslationContext'
 
-// Strip locale prefix and trailing slash so /sk/o-nas matches "/o-nas"
 function normalizePath(p: string): string {
-  return p
-    .replace(/^\/(sk|en)(?=\/|$)/, '')
-    .replace(/\/$/, '')
-    || '/'
+  return p.replace(/^\/(sk|en)(?=\/|$)/, '').replace(/\/$/, '') || '/'
 }
 
 interface MenuProps {
@@ -37,7 +33,6 @@ export const Menu: React.FC<MenuProps> = ({ navigation, isOpen, onClose, locale 
 
   return (
     <>
-      {/* Backdrop */}
       <div
         className="fixed inset-0 bg-overlay"
         style={{ zIndex: 'var(--z-overlay)' as string }}
@@ -45,7 +40,6 @@ export const Menu: React.FC<MenuProps> = ({ navigation, isOpen, onClose, locale 
         aria-hidden="true"
       />
 
-      {/* Menu Panel */}
       <div
         id="main-menu-panel"
         role="dialog"
@@ -58,7 +52,13 @@ export const Menu: React.FC<MenuProps> = ({ navigation, isOpen, onClose, locale 
         }}
       >
         <nav aria-label={ui.siteMenuAriaLabel || 'Site menu'} className="p-6">
-          <NavLevel items={items} onClose={onClose} level={1} currentPath={currentPath} locale={locale} />
+          <NavLevel
+            items={items}
+            onClose={onClose}
+            level={1}
+            currentPath={currentPath}
+            locale={locale}
+          />
         </nav>
       </div>
     </>
@@ -123,10 +123,7 @@ function NavLevel({
               <h3>
                 <Accordion.Trigger className="group flex items-center justify-between w-full py-4 text-primary-foreground transition-all duration-200 hover:bg-surface/80 hover:scale-[0.98] px-3 -mx-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary">
                   <span className={level === 1 ? 'font-medium' : 'text-sm'}>{item.label}</span>
-                  <Plus
-                    className="w-5 h-5 group-data-[state=open]:hidden"
-                    aria-hidden="true"
-                  />
+                  <Plus className="w-5 h-5 group-data-[state=open]:hidden" aria-hidden="true" />
                   <Minus
                     className="w-5 h-5 hidden group-data-[state=open]:block"
                     aria-hidden="true"

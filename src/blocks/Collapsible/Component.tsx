@@ -16,8 +16,16 @@ const headerStyles: Record<string, { bg: string; hover: string; text: string }> 
   primary: { bg: 'bg-primary', hover: 'hover:bg-primary/85', text: 'text-primary-foreground' },
   primaryLight: { bg: 'bg-primary/15', hover: 'hover:bg-primary/25', text: 'text-foreground' },
   secondary: { bg: 'bg-secondary', hover: 'hover:bg-secondary/70', text: 'text-foreground' },
-  outline: { bg: 'bg-surface border border-secondary', hover: 'hover:bg-secondary/30', text: 'text-foreground' },
-  outlinePrimary: { bg: 'bg-surface border border-primary', hover: 'hover:bg-primary/10', text: 'text-foreground' },
+  outline: {
+    bg: 'bg-surface border border-secondary',
+    hover: 'hover:bg-secondary/30',
+    text: 'text-foreground',
+  },
+  outlinePrimary: {
+    bg: 'bg-surface border border-primary',
+    hover: 'hover:bg-primary/10',
+    text: 'text-foreground',
+  },
 }
 
 const bodyStyles: Record<string, string> = {

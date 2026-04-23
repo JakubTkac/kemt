@@ -50,7 +50,6 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
   const event = await queryEventBySlug({ slug: decodedSlug, locale })
 
   if (!event) {
-    // Slug might be from another locale — find and redirect
     const payload = await getPayload({ config: configPromise })
     for (const otherLocale of locales) {
       if (otherLocale === locale) continue
@@ -78,7 +77,9 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
           redirect(`/${locale}/archive/${pathSegment}/${currentSlug}`)
         } else {
           const otherPathSegment = eventsPath[otherLocale] || 'udalosti'
-          redirect(`/${otherLocale}/archive/${otherPathSegment}/${decodedSlug}?localeFallback=${locale}`)
+          redirect(
+            `/${otherLocale}/archive/${otherPathSegment}/${decodedSlug}?localeFallback=${locale}`,
+          )
         }
       }
     }
@@ -88,8 +89,8 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
   const t = (await getCachedGlobal('event-translations', 0, locale as Locale)()) as EventTranslation
   const payload = await getPayload({ config: configPromise })
 
-  // Fetch all events from the same calendar for the mini calendar
-  const calendarId = typeof event.calendar === 'number' ? event.calendar : (event.calendar as Calendar)?.id
+  const calendarId =
+    typeof event.calendar === 'number' ? event.calendar : (event.calendar as Calendar)?.id
   let calendarEvents: Event[] = []
   if (calendarId) {
     const result = await payload.find({
@@ -109,26 +110,36 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
     return `${String(date.getDate()).padStart(2, '0')}.${String(date.getMonth() + 1).padStart(2, '0')}.${date.getFullYear()}`
   }
 
-  const startDateStr = event.startDate?.includes('T') ? event.startDate.split('T')[0] : event.startDate
-  const endDateStr = event.endDate ? (event.endDate.includes('T') ? event.endDate.split('T')[0] : event.endDate) : null
+  const startDateStr = event.startDate?.includes('T')
+    ? event.startDate.split('T')[0]
+    : event.startDate
+  const endDateStr = event.endDate
+    ? event.endDate.includes('T')
+      ? event.endDate.split('T')[0]
+      : event.endDate
+    : null
   const isMultiDay = endDateStr && endDateStr !== startDateStr
   const hasTime = !event.allDay && event.startTime
 
   const breadcrumbs = [
-    { label: t.breadcrumb || 'Udalosti', href: `/archive/${locale === 'en' ? 'events' : 'udalosti'}` },
+    {
+      label: t.breadcrumb || 'Udalosti',
+      href: `/archive/${locale === 'en' ? 'events' : 'udalosti'}`,
+    },
     { label: event.title, href: null },
   ]
 
   const dayNames = (t.dayNames || 'ne,po,ut,st,št,pi,so').split(',')
-  const monthNames = (t.monthNames || 'január,február,marec,apríl,máj,jún,júl,august,september,október,november,december').split(',')
+  const monthNames = (
+    t.monthNames ||
+    'január,február,marec,apríl,máj,jún,júl,august,september,október,november,december'
+  ).split(',')
 
-  // Related contacts
   const relatedContacts = event.relatedContacts as Contact[] | undefined
 
   return (
     <div className="container mx-auto px-4">
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-8 lg:gap-12">
-        {/* Left — Mini Calendar */}
         <aside className="py-6">
           <MiniCalendar
             events={calendarEvents}
@@ -140,7 +151,6 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
             locale={locale}
           />
 
-          {/* Event subscription */}
           <div className="mt-sp-xl pt-sp-lg pb-sp-md border-t border-border">
             <NewsletterSection
               scope="event"
@@ -156,7 +166,6 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
           </div>
         </aside>
 
-        {/* Right — Event Detail */}
         <article className="py-6">
           <Breadcrumbs items={breadcrumbs} locale={locale} />
 
@@ -164,7 +173,6 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
 
           <hr className="border-border mb-6" />
 
-          {/* Published date */}
           {event.publishedAt && (
             <div className="flex justify-end mb-4">
               <span className="flex items-center gap-1.5 text-sm md:text-base font-medium">
@@ -174,7 +182,6 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
             </div>
           )}
 
-          {/* Date & Time + ICS */}
           <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
             <div className="flex gap-8">
               {isMultiDay ? (
@@ -208,46 +215,56 @@ export default async function EventDetailPage({ params: paramsPromise }: Args) {
             <EventIcsButton event={event} label={t.addToCalendar || 'Pridať do kalendára'} />
           </div>
 
-          {/* Description */}
           {event.description && (
             <div className="mb-8">
               <RichText data={event.description} enableGutter={false} />
             </div>
           )}
 
-          {/* Related article */}
           {event.relatedArticle && typeof event.relatedArticle === 'object' && (
             <div className="mb-8">
-              <h3 className="text-lg font-bold mb-4">{t.relatedArticleHeading || 'Súvisiaci článok'}</h3>
+              <h3 className="text-lg font-bold mb-4">
+                {t.relatedArticleHeading || 'Súvisiaci článok'}
+              </h3>
               <div className="max-w-sm">
                 <ArticleReferenceCard article={event.relatedArticle as Article} locale={locale} />
               </div>
             </div>
           )}
 
-          {/* Related contacts */}
           {relatedContacts && relatedContacts.length > 0 && (
             <div className="mb-8">
-              <h3 className="text-lg font-bold mb-4">{t.relatedContactsHeading || 'Súvisiace kontakty'}</h3>
+              <h3 className="text-lg font-bold mb-4">
+                {t.relatedContactsHeading || 'Súvisiace kontakty'}
+              </h3>
               <div className="grid gap-4 sm:grid-cols-2">
                 {relatedContacts.map((contact) => (
-                  <ContactReferenceCard key={contact.id} contact={contact as Contact} locale={locale} />
+                  <ContactReferenceCard
+                    key={contact.id}
+                    contact={contact as Contact}
+                    locale={locale}
+                  />
                 ))}
               </div>
             </div>
           )}
 
-          {/* Related subjects */}
-          {event.relatedSubjects && Array.isArray(event.relatedSubjects) && event.relatedSubjects.length > 0 && (
-            <div className="mb-8">
-              <h3 className="text-lg font-bold mb-4">{t.relatedSubjectsHeading || 'Súvisiace predmety'}</h3>
-              <div className="grid gap-4 sm:grid-cols-2">
-                {(event.relatedSubjects as Subject[]).filter((s) => typeof s === 'object').map((subject) => (
-                  <SubjectReferenceCard key={subject.id} subject={subject} locale={locale} />
-                ))}
+          {event.relatedSubjects &&
+            Array.isArray(event.relatedSubjects) &&
+            event.relatedSubjects.length > 0 && (
+              <div className="mb-8">
+                <h3 className="text-lg font-bold mb-4">
+                  {t.relatedSubjectsHeading || 'Súvisiace predmety'}
+                </h3>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {(event.relatedSubjects as Subject[])
+                    .filter((s) => typeof s === 'object')
+                    .map((subject) => (
+                      <SubjectReferenceCard key={subject.id} subject={subject} locale={locale} />
+                    ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
         </article>
       </div>
     </div>
@@ -258,14 +275,23 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   const { slug, locale = defaultLocale } = await paramsPromise
   const event = await queryEventBySlug({ slug, locale })
   const eventsSegment = locale === 'en' ? 'events' : 'udalosti'
-  const meta = await generateMeta({ doc: event, pathname: `/${locale}/archive/${eventsSegment}/${slug}` })
+  const meta = await generateMeta({
+    doc: event,
+    pathname: `/${locale}/archive/${eventsSegment}/${slug}`,
+  })
 
   if (event?.id) {
     const serverUrl = getServerSideURL()
     const languages: Record<string, string> = {}
     for (const loc of locales) {
       const doc = await getPayload({ config: configPromise }).then((p) =>
-        p.findByID({ collection: 'events', id: event.id, locale: loc, fallbackLocale: false, select: { slug: true } }),
+        p.findByID({
+          collection: 'events',
+          id: event.id,
+          locale: loc,
+          fallbackLocale: false,
+          select: { slug: true },
+        }),
       )
       if (doc?.slug) {
         const segment = loc === 'en' ? 'events' : 'udalosti'

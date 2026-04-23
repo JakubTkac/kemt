@@ -27,9 +27,7 @@ export function SubjectReferenceCard({
   const href = subject.slug ? `/archive/${pathSegment}/${subject.slug}` : null
   const abbr = subject.abbreviation || subject.code || '?'
   const semLabelsToUse = translatedSemesterLabels || semesterLabels[locale] || semesterLabels.sk
-  const semLabel = subject.semester
-    ? semLabelsToUse[subject.semester]
-    : null
+  const semLabel = subject.semester ? semLabelsToUse[subject.semester] : null
 
   const meta = [
     subject.credits != null ? `${subject.credits} ${creditsShort || 'kr.'}` : null,
@@ -57,7 +55,9 @@ export function SubjectReferenceCard({
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="break-words text-block-base font-bold text-foreground leading-tight">{subject.name}</span>
+        <span className="break-words text-block-base font-bold text-foreground leading-tight">
+          {subject.name}
+        </span>
         {meta && <span className="break-words text-block-sm text-muted-foreground">{meta}</span>}
       </div>
     </div>

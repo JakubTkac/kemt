@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
 import configPromise from '@payload-config'
 
-// ─── Types ───
-
 interface WPArticle {
   id: number
   title: { rendered: string }
@@ -22,8 +20,6 @@ interface WPMedia {
   }
 }
 
-// ─── Category definitions ───
-
 const CATEGORIES: Record<string, { sk: string; en: string }> = {
   oznamy: { sk: 'Oznamy', en: 'Announcements' },
   novinky: { sk: 'Katedrové aktivity', en: 'Department Activities' },
@@ -33,8 +29,6 @@ const API_ENDPOINTS: { url: string; category: 'oznamy' | 'novinky' }[] = [
   { url: 'https://kps.fei.tuke.sk/wp-json/wp/v2/oznamy_kemt', category: 'oznamy' },
   { url: 'https://kps.fei.tuke.sk/wp-json/wp/v2/novinky_kemt', category: 'novinky' },
 ]
-
-// ─── HTML → Lexical Helpers ───
 
 function decodeEntities(html: string): string {
   return html
@@ -64,9 +58,6 @@ function stripTags(html: string): string {
   return html.replace(/<[^>]+>/g, '').trim()
 }
 
-/**
- * Parse inline HTML content (bold, italic, links) into Lexical text nodes
- */
 function parseInlineContent(html: string): Record<string, unknown>[] {
   const nodes: Record<string, unknown>[] = []
   const parts = html.split(
@@ -126,22 +117,17 @@ function parseInlineContent(html: string): Record<string, unknown>[] {
   return nodes
 }
 
-/**
- * Convert WordPress content HTML to Lexical JSON for Payload richText
- */
 function htmlToLexical(html: string): Record<string, unknown> {
-  // Clean up WordPress-specific markup
   html = html
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<style[\s\S]*?<\/style>/gi, '')
     .replace(/<!-- .*? -->/g, '')
-    .replace(/<figure[^>]*>[\s\S]*?<\/figure>/gi, '') // remove figure/image blocks (we use heroImage)
+    .replace(/<figure[^>]*>[\s\S]*?<\/figure>/gi, '')
     .replace(/<iframe[\s\S]*?<\/iframe>/gi, '')
     .trim()
 
   const children: Record<string, unknown>[] = []
 
-  // Match block-level elements
   const blockRegex = /<(p|h[1-6]|ul|ol|blockquote)([^>]*)>([\s\S]*?)<\/\1>/gi
   let match: RegExpExecArray | null
 
@@ -222,11 +208,9 @@ function htmlToLexical(html: string): Record<string, unknown> {
     }
   }
 
-  // Fallback: if no block elements found, treat as plain text paragraphs
   if (children.length === 0) {
     const text = decodeEntities(stripTags(html)).trim()
     if (text) {
-      // Split by double newlines into paragraphs
       const paragraphs = text.split(/\n\s*\n/).filter((p) => p.trim())
       for (const p of paragraphs) {
         children.push({
@@ -241,7 +225,6 @@ function htmlToLexical(html: string): Record<string, unknown> {
     }
   }
 
-  // Ensure at least one empty paragraph
   if (children.length === 0) {
     children.push({
       type: 'paragraph',
@@ -265,13 +248,9 @@ function htmlToLexical(html: string): Record<string, unknown> {
   }
 }
 
-// ─── External fetch wrapper (bypasses Next.js fetch patching) ───
-
 async function externalFetch(url: string): Promise<Response> {
   return fetch(url, { cache: 'no-store', next: { revalidate: 0 } } as RequestInit)
 }
-
-// ─── Image Download Helper ───
 
 async function downloadImage(imageUrl: string): Promise<Buffer | null> {
   try {
@@ -284,8 +263,6 @@ async function downloadImage(imageUrl: string): Promise<Buffer | null> {
   }
 }
 
-// ─── Fetch featured image URL from WP media endpoint ───
-
 async function getMediaUrl(mediaId: number): Promise<string | null> {
   if (!mediaId || mediaId === 0) return null
   try {
@@ -297,8 +274,6 @@ async function getMediaUrl(mediaId: number): Promise<string | null> {
     return null
   }
 }
-
-// ─── Main Scraper Route ───
 
 export async function POST(request: NextRequest) {
   const payload = await getPayload({ config: configPromise })
@@ -317,8 +292,6 @@ export async function POST(request: NextRequest) {
   const addLog = (msg: string) => log.push(msg)
 
   try {
-
-    // ─── Step 1: Ensure article categories exist ───
     addLog('Step 1: Ensuring article categories exist...')
     const categoryIds: Record<string, number> = {}
 
@@ -349,7 +322,6 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // ─── Step 2: Fetch all articles via WordPress REST API ───
     addLog('Step 2: Fetching articles via WordPress REST API...')
 
     const allArticles: { article: WPArticle; category: 'oznamy' | 'novinky' }[] = []
@@ -365,7 +337,6 @@ export async function POST(request: NextRequest) {
 
         if (!res.ok) {
           if (res.status === 400) {
-            // No more pages
             hasMore = false
             continue
           }
@@ -386,7 +357,6 @@ export async function POST(request: NextRequest) {
 
         addLog(`  Found ${articles.length} articles on page ${page}`)
 
-        // Check if there are more pages
         const totalPages = parseInt(res.headers.get('x-wp-totalpages') || '1')
         hasMore = page < totalPages
         page++
@@ -397,7 +367,6 @@ export async function POST(request: NextRequest) {
 
     addLog(`Total articles from API: ${allArticles.length}`)
 
-    // ─── Step 3: Create articles in Payload ───
     addLog('Step 3: Creating articles in Payload...')
 
     let created = 0
@@ -408,7 +377,6 @@ export async function POST(request: NextRequest) {
       try {
         const slug = wpArticle.slug
 
-        // Check if already exists
         const existing = await payload.find({
           collection: 'articles',
           where: { slug: { equals: slug } },
@@ -422,7 +390,6 @@ export async function POST(request: NextRequest) {
           continue
         }
 
-        // Clean title
         const title = decodeEntities(stripTags(wpArticle.title.rendered)).trim()
         if (!title) {
           addLog(`  ERROR: Empty title for slug ${slug}`)
@@ -430,16 +397,13 @@ export async function POST(request: NextRequest) {
           continue
         }
 
-        // Date
         const publishedAt = new Date(wpArticle.date).toISOString()
 
-        // Download hero image via WP media API
         let heroImageId: number | undefined
         if (wpArticle.featured_media && wpArticle.featured_media > 0) {
           try {
             const imageUrl = await getMediaUrl(wpArticle.featured_media)
             if (imageUrl) {
-              // Get full-size URL (remove WP size suffix like -1024x860)
               const fullImageUrl = imageUrl.replace(/-\d+x\d+\./, '.')
               const imageBuffer = await downloadImage(fullImageUrl)
 
@@ -477,10 +441,8 @@ export async function POST(request: NextRequest) {
           }
         }
 
-        // Convert WP content HTML to Lexical JSON
         const lexicalContent = htmlToLexical(wpArticle.content.rendered)
 
-        // Create article
         await payload.create({
           collection: 'articles',
           data: {
@@ -502,7 +464,6 @@ export async function POST(request: NextRequest) {
         created++
         addLog(`  Created: "${title}" (${publishedAt.slice(0, 10)})`)
 
-        // Rate limit
         await new Promise((r) => setTimeout(r, 200))
       } catch (e) {
         errors++

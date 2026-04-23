@@ -1,10 +1,5 @@
 import { extractTextFromLexical } from './extractTextFromLexical'
 
-/**
- * Extracts plain text from a layout blocks array.
- * Recursively walks all block data and extracts text from any Lexical richText objects found.
- * Generic — works with any block type without block-specific code.
- */
 export function extractTextFromBlocks(
   blocks: unknown[] | null | undefined,
   maxLength: number = 200,

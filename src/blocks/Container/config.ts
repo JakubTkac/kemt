@@ -78,7 +78,10 @@ export const Container: Block = {
         placeholder: '#333333',
         condition: (_, siblingData) => siblingData?.backgroundOverride === 'custom',
       },
-      validate: (value: string | null | undefined, { siblingData }: { siblingData: Record<string, unknown> }) => {
+      validate: (
+        value: string | null | undefined,
+        { siblingData }: { siblingData: Record<string, unknown> },
+      ) => {
         if (siblingData?.backgroundOverride !== 'custom') return true
         if (!value) return 'Hex color is required when using custom background'
         if (!/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(value)) {

@@ -7,8 +7,6 @@ const cellEditor = createBlockEditor({
   depth: 1,
 })
 
-/* ── Shared option arrays ── */
-
 const bgColorOptions: SelectField['options'] = [
   { label: { en: 'None', sk: 'Žiadna' }, value: 'none' },
   { label: { en: 'Primary', sk: 'Primárna' }, value: 'primary' },
@@ -86,7 +84,10 @@ const borderSidesFields = (prefix: string, conditionField?: string) => [
     admin: {
       width: '25%',
       ...(conditionField
-        ? { condition: (_: unknown, s: Record<string, unknown>) => !!s?.[conditionField] && s?.[conditionField] !== 'none' }
+        ? {
+            condition: (_: unknown, s: Record<string, unknown>) =>
+              !!s?.[conditionField] && s?.[conditionField] !== 'none',
+          }
         : {}),
     },
   },
@@ -98,7 +99,10 @@ const borderSidesFields = (prefix: string, conditionField?: string) => [
     admin: {
       width: '25%',
       ...(conditionField
-        ? { condition: (_: unknown, s: Record<string, unknown>) => !!s?.[conditionField] && s?.[conditionField] !== 'none' }
+        ? {
+            condition: (_: unknown, s: Record<string, unknown>) =>
+              !!s?.[conditionField] && s?.[conditionField] !== 'none',
+          }
         : {}),
     },
   },
@@ -110,7 +114,10 @@ const borderSidesFields = (prefix: string, conditionField?: string) => [
     admin: {
       width: '25%',
       ...(conditionField
-        ? { condition: (_: unknown, s: Record<string, unknown>) => !!s?.[conditionField] && s?.[conditionField] !== 'none' }
+        ? {
+            condition: (_: unknown, s: Record<string, unknown>) =>
+              !!s?.[conditionField] && s?.[conditionField] !== 'none',
+          }
         : {}),
     },
   },
@@ -122,13 +129,15 @@ const borderSidesFields = (prefix: string, conditionField?: string) => [
     admin: {
       width: '25%',
       ...(conditionField
-        ? { condition: (_: unknown, s: Record<string, unknown>) => !!s?.[conditionField] && s?.[conditionField] !== 'none' }
+        ? {
+            condition: (_: unknown, s: Record<string, unknown>) =>
+              !!s?.[conditionField] && s?.[conditionField] !== 'none',
+          }
         : {}),
     },
   },
 ]
 
-/* ── Reusable custom color field ── */
 const customColorField = (conditionField: string) => ({
   name: 'customBackgroundColor',
   type: 'text' as const,
@@ -155,8 +164,6 @@ const customColorField = (conditionField: string) => ({
   },
 })
 
-/* ── Table Block ── */
-
 export const Table: Block = {
   slug: 'table',
   imageURL: '/blocks/table.svg',
@@ -167,13 +174,11 @@ export const Table: Block = {
   },
   admin: { group: { en: 'Text', sk: 'Text' } },
   fields: [
-    /* ── Table-level settings ── */
     {
       type: 'collapsible',
       label: { en: 'Table Style', sk: 'Štýl tabuľky' },
       admin: { initCollapsed: false },
       fields: [
-        /* Row 1: Table Background | Default Cell Padding | Default Row Height */
         {
           type: 'row',
           fields: [
@@ -193,7 +198,10 @@ export const Table: Block = {
               options: paddingOptions,
               admin: {
                 width: '25%',
-                description: { en: 'Applied to all cells unless overridden by row or cell', sk: 'Platí pre všetky bunky, pokiaľ riadok alebo bunka nemá vlastnú výplň' },
+                description: {
+                  en: 'Applied to all cells unless overridden by row or cell',
+                  sk: 'Platí pre všetky bunky, pokiaľ riadok alebo bunka nemá vlastnú výplň',
+                },
               },
             },
             {
@@ -204,12 +212,14 @@ export const Table: Block = {
               options: heightOptions,
               admin: {
                 width: '25%',
-                description: { en: 'Applied to all rows unless overridden per row', sk: 'Platí pre všetky riadky, pokiaľ riadok nemá vlastnú výšku' },
+                description: {
+                  en: 'Applied to all rows unless overridden per row',
+                  sk: 'Platí pre všetky riadky, pokiaľ riadok nemá vlastnú výšku',
+                },
               },
             },
           ],
         },
-        /* Custom Table Background — directly below Table Background row */
         {
           name: 'tableCustomBackgroundColor',
           type: 'text',
@@ -219,7 +229,6 @@ export const Table: Block = {
             condition: (_, siblingData) => siblingData?.tableBackgroundColor === 'custom',
           },
         },
-        /* Row 1b: Default Vertical Align | Default Horizontal Align */
         {
           type: 'row',
           fields: [
@@ -231,7 +240,10 @@ export const Table: Block = {
               admin: {
                 width: '50%',
                 isClearable: true,
-                description: { en: 'Default: middle. Overridden per cell.', sk: 'Predvolené: stred. Prepísateľné na bunke.' },
+                description: {
+                  en: 'Default: middle. Overridden per cell.',
+                  sk: 'Predvolené: stred. Prepísateľné na bunke.',
+                },
               },
             },
             {
@@ -242,12 +254,14 @@ export const Table: Block = {
               admin: {
                 width: '50%',
                 isClearable: true,
-                description: { en: 'Default: left. Overridden per cell.', sk: 'Predvolené: vľavo. Prepísateľné na bunke.' },
+                description: {
+                  en: 'Default: left. Overridden per cell.',
+                  sk: 'Predvolené: vľavo. Prepísateľné na bunke.',
+                },
               },
             },
           ],
         },
-        /* Column Widths — below alignment */
         {
           name: 'columnWidths',
           type: 'text',
@@ -262,7 +276,6 @@ export const Table: Block = {
             },
           },
         },
-        /* Row 2: Table Outline | Border Width */
         {
           type: 'row',
           fields: [
@@ -287,7 +300,6 @@ export const Table: Block = {
             },
           ],
         },
-        /* Table Outer Border Sides */
         {
           type: 'collapsible',
           label: { en: 'Table Outer Border Sides', sk: 'Strany vonkajšieho okraja tabuľky' },
@@ -298,7 +310,6 @@ export const Table: Block = {
           },
           fields: [{ type: 'row', fields: borderSidesFields('table') }],
         },
-        /* Row 3: Cell Border Color | Cell Border Width */
         {
           type: 'row',
           fields: [
@@ -323,7 +334,6 @@ export const Table: Block = {
             },
           ],
         },
-        /* Cell Border Sides */
         {
           type: 'collapsible',
           label: { en: 'Cell Border Sides', sk: 'Strany okraja buniek' },
@@ -334,7 +344,6 @@ export const Table: Block = {
           },
           fields: [{ type: 'row', fields: borderSidesFields('cell') }],
         },
-        /* Row 4: First row is header | Header Background */
         {
           type: 'row',
           fields: [
@@ -381,7 +390,6 @@ export const Table: Block = {
             },
           ],
         },
-        /* Row 5: Striped rows | Enable column sorting */
         {
           type: 'row',
           fields: [
@@ -440,14 +448,12 @@ export const Table: Block = {
       ],
     },
 
-    /* ── Rows ── */
     {
       name: 'rows',
       type: 'array',
       label: { en: 'Rows', sk: 'Riadky' },
       minRows: 1,
       fields: [
-        /* ── Row-level settings ── */
         {
           type: 'collapsible',
           label: { en: 'Row Style', sk: 'Štýl riadku' },
@@ -499,7 +505,10 @@ export const Table: Block = {
                   admin: {
                     width: '33%',
                     isClearable: true,
-                    description: { en: 'Leave empty to inherit table padding', sk: 'Nechajte prázdne pre zdedenie výplne tabuľky' },
+                    description: {
+                      en: 'Leave empty to inherit table padding',
+                      sk: 'Nechajte prázdne pre zdedenie výplne tabuľky',
+                    },
                   },
                 },
                 {
@@ -529,14 +538,14 @@ export const Table: Block = {
               label: { en: 'Row Border Sides', sk: 'Strany okraja riadku' },
               admin: {
                 initCollapsed: false,
-                condition: (_, siblingData) => !!siblingData?.rowOutline && siblingData?.rowOutline !== 'none',
+                condition: (_, siblingData) =>
+                  !!siblingData?.rowOutline && siblingData?.rowOutline !== 'none',
               },
               fields: [{ type: 'row', fields: borderSidesFields('row', 'rowOutline') }],
             },
           ],
         },
 
-        /* ── Cells ── */
         {
           name: 'cells',
           type: 'array',
@@ -656,9 +665,12 @@ export const Table: Block = {
                   label: { en: 'Cell Border Sides', sk: 'Strany okraja bunky' },
                   admin: {
                     initCollapsed: false,
-                    condition: (_, siblingData) => !!siblingData?.cellOutline && siblingData?.cellOutline !== 'none',
+                    condition: (_, siblingData) =>
+                      !!siblingData?.cellOutline && siblingData?.cellOutline !== 'none',
                   },
-                  fields: [{ type: 'row', fields: borderSidesFields('cellOutline', 'cellOutline') }],
+                  fields: [
+                    { type: 'row', fields: borderSidesFields('cellOutline', 'cellOutline') },
+                  ],
                 },
               ],
             },

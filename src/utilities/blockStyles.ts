@@ -1,10 +1,6 @@
 import type React from 'react'
 
-/**
- * Shared style variants for blocks.
- * Every block that supports dark/primary/secondary/outline uses these.
- * Pick only the keys your block needs: `blockVariants.dark.bg`, etc.
- */
+// variants
 export const blockVariants = {
   none: {
     bg: '',
@@ -97,9 +93,6 @@ export function getBlockVariant(variant?: string | null) {
   return blockVariants[(variant as BlockVariant) || 'dark'] || blockVariants.dark
 }
 
-/**
- * Shared style select field options — use in any block config.
- */
 export const styleOptions = [
   { label: { en: 'None', sk: 'Žiadny' }, value: 'none' },
   { label: { en: 'Dark', sk: 'Tmavý' }, value: 'dark' },
@@ -110,13 +103,8 @@ export const styleOptions = [
   { label: { en: 'Outline Primary', sk: 'Obrys primárny' }, value: 'outlinePrimary' },
 ] as const
 
-/** Style options without 'none' — for buttons, badges, etc. */
 export const styleOptionsNoNone = styleOptions.filter((o) => o.value !== 'none')
 
-/**
- * Button variant styles — bg + text + border for interactive elements.
- * Use for Gallery "show more", CTA buttons on colored backgrounds, etc.
- */
 export const buttonVariants = {
   dark: 'bg-dark text-white border border-dark hover:bg-dark-deep',
   primary: 'bg-primary text-primary-foreground border border-primary hover:bg-primary/90',

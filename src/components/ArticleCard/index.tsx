@@ -44,7 +44,6 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
         href={`/archive/${pathSegment}/${article.slug}`}
         className="flex h-full cursor-pointer flex-col items-stretch justify-start bg-white md:min-h-element-2xl md:flex-row hover:shadow-md transition-shadow"
       >
-        {/* Image — left 40% */}
         <div className="relative aspect-[16/10] md:aspect-auto md:w-[40%] bg-muted overflow-hidden flex-shrink-0">
           {image?.url ? (
             <Image
@@ -56,17 +55,22 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({ article }) => {
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center bg-primary">
-              <span className="text-primary-foreground text-4xl font-bold" aria-hidden="true">{placeholder}</span>
+              <span className="text-primary-foreground text-4xl font-bold" aria-hidden="true">
+                {placeholder}
+              </span>
             </div>
           )}
         </div>
 
-        {/* Content — right 60% */}
         <div className="flex h-auto w-full grow flex-col justify-between gap-3 bg-white p-3 sm:p-4 lg:gap-4 lg:p-5">
           <div className="flex flex-col gap-2 min-w-0">
-            <h3 className="text-lg font-bold text-foreground line-clamp-2 break-words">{article.title}</h3>
+            <h3 className="text-lg font-bold text-foreground line-clamp-2 break-words">
+              {article.title}
+            </h3>
             {description && (
-              <p className="text-muted-foreground text-sm line-clamp-3 break-words">{description}</p>
+              <p className="text-muted-foreground text-sm line-clamp-3 break-words">
+                {description}
+              </p>
             )}
           </div>
           {article.publishedAt && (

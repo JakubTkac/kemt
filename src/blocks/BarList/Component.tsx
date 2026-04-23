@@ -9,7 +9,6 @@ export const BarListBlockComponent: React.FC<BarListBlock> = ({ items }) => {
       <ul className="flex flex-col gap-sp list-none m-0 p-0">
         {items.map((item, i) => {
           const lightness = item.lightness ?? 50
-          // 0% = darkest shade (80% black + 20% primary), 50% = pure primary, 100% = lightest shade (80% white + 20% primary)
           const bgColor =
             lightness <= 50
               ? `color-mix(in srgb, var(--brand-primary) ${20 + lightness * 1.6}%, black)`

@@ -17,7 +17,14 @@ const semanticStyles: Record<string, { border: string; bg: string; text: string 
   success: { border: 'border-success', bg: 'bg-success/15', text: 'text-foreground' },
 }
 
-const variantKeys = new Set(['dark', 'primary', 'primaryLight', 'secondary', 'outline', 'outlinePrimary'])
+const variantKeys = new Set([
+  'dark',
+  'primary',
+  'primaryLight',
+  'secondary',
+  'outline',
+  'outlinePrimary',
+])
 
 export const BannerBlock: React.FC<Props> = ({ className, content, style = 'info' }) => {
   const isSemantic = !variantKeys.has(style)
@@ -41,7 +48,10 @@ export const BannerBlock: React.FC<Props> = ({ className, content, style = 'info
   }
 
   const v = getBlockVariant(style as BlockVariant)
-  const bgOnly = v.bg.split(' ').filter(c => !c.startsWith('border')).join(' ')
+  const bgOnly = v.bg
+    .split(' ')
+    .filter((c) => !c.startsWith('border'))
+    .join(' ')
   return (
     <div
       className={cn(

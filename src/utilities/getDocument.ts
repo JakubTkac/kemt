@@ -23,9 +23,6 @@ async function getDocument(collection: Collection, slug: string, depth = 0, loca
   return page.docs[0]
 }
 
-/**
- * Returns a unstable_cache function mapped with the cache tag for the slug
- */
 export const getCachedDocument = (collection: Collection, slug: string, locale?: string) =>
   unstable_cache(
     async () => getDocument(collection, slug, 0, locale),

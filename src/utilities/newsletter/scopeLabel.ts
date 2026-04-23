@@ -10,7 +10,6 @@ const DEFAULTS: Record<string, Record<'sk' | 'en', string>> = {
   event: { sk: 'Udalosť', en: 'Event' },
 }
 
-/** Returns a human-readable description of what the subscription covers. */
 export async function resolveScopeLabel(
   payload: Payload,
   scope: Scope,
@@ -37,9 +36,7 @@ export async function resolveScopeLabel(
     if (title) {
       return { scopeType, scopeLabel: `${scopeType}: ${title}` }
     }
-  } catch {
-    // fall through to default
-  }
+  } catch {}
 
   return { scopeType, scopeLabel: scopeType }
 }

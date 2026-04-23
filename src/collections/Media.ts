@@ -63,9 +63,7 @@ export const Media: CollectionConfig = {
           const filePath = path.join(mediaDir, file)
           try {
             fs.unlinkSync(filePath)
-          } catch {
-            // file already gone
-          }
+          } catch {}
         }
       },
     ],
@@ -87,7 +85,6 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
-    // Upload to the public/media directory in Next.js making them publicly accessible even outside of Payload
     staticDir: path.resolve(dirname, '../../public/media'),
     adminThumbnail: 'thumbnail',
     focalPoint: true,

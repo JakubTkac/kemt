@@ -29,7 +29,6 @@ export const ArticlesPagination: React.FC<ArticlesPaginationProps> = ({
 
   return (
     <nav aria-label={navAriaLabel}>
-      {/* Scrolls horizontally inside its own container; mobile starts from page 1 (scroll → for more), desktop keeps the right-aligned design when buttons fit. */}
       <div className="flex justify-start overflow-x-auto py-6 md:justify-end">
         <div className="flex gap-1">
           {pages.map((page) => (

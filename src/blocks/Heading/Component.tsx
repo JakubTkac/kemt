@@ -49,11 +49,7 @@ export const HeadingBlockComponent: React.FC<HeadingBlock> = ({
   const underlineBg = accentColor && accentColor !== 'none' ? v.bg.split(' ')[0] : 'bg-primary'
   const mb = margins[marginBottom as keyof typeof margins] ?? margins.none
 
-  const headingContent = isAnchored ? (
-    <a href={`#${id}`}>{text}</a>
-  ) : (
-    text
-  )
+  const headingContent = isAnchored ? <a href={`#${id}`}>{text}</a> : text
 
   return (
     <div className={cn('container mx-auto px-px-sm', alignmentStyles[alignment ?? 'left'], mb)}>
@@ -68,9 +64,7 @@ export const HeadingBlockComponent: React.FC<HeadingBlock> = ({
         >
           {headingContent}
         </Tag>
-        {effectiveStyle === 'underline' && (
-          <div className={cn('h-1 mt-sp-sm', underlineBg)} />
-        )}
+        {effectiveStyle === 'underline' && <div className={cn('h-1 mt-sp-sm', underlineBg)} />}
       </div>
     </div>
   )

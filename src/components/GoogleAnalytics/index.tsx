@@ -28,7 +28,6 @@ export const GoogleAnalytics: React.FC<GoogleAnalyticsProps> = ({ gaId }) => {
     }
     check()
 
-    // Listen for consent changes instead of polling
     const handleConsentChange = () => check()
     window.addEventListener('cookie-consent-change', handleConsentChange)
     return () => window.removeEventListener('cookie-consent-change', handleConsentChange)
@@ -38,10 +37,7 @@ export const GoogleAnalytics: React.FC<GoogleAnalyticsProps> = ({ gaId }) => {
 
   return (
     <>
-      <Script
-        src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-        strategy="lazyOnload"
-      />
+      <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="lazyOnload" />
       <Script id="google-analytics" strategy="lazyOnload">
         {`
           window.dataLayer = window.dataLayer || [];

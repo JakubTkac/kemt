@@ -68,11 +68,7 @@ export const FlexContentBlockComponent: React.FC<FlexContentBlockProps> = (props
               style={{ flex: `0 0 ${basis}`, maxWidth: basis }}
             >
               {col.richText && (
-                <RichText
-                  data={col.richText}
-                  enableGutter={false}
-                  enableProse={style === 'none'}
-                />
+                <RichText data={col.richText} enableGutter={false} enableProse={style === 'none'} />
               )}
             </div>
           )

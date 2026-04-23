@@ -15,7 +15,6 @@ interface TableOfContentsProps {
 }
 
 export const TableOfContents: React.FC<TableOfContentsProps> = ({ blocks, ariaLabel }) => {
-  // Block types whose `heading` field marks a page section (goes into TOC).
   const HEADING_BLOCKS = new Set([
     'section',
     'cta',
@@ -53,7 +52,6 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ blocks, ariaLa
       .filter((el): el is HTMLElement => el !== null)
     if (targets.length === 0) return
 
-    // Track which sections are currently in view; pick the topmost-visible one.
     const visible = new Map<string, number>()
     const observer = new IntersectionObserver(
       (records) => {

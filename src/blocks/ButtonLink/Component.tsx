@@ -44,7 +44,13 @@ export const ButtonLinkBlockComponent: React.FC<ButtonLinkBlockProps> = ({
   )
 
   return (
-    <div className={cn('container mx-auto px-px-sm', !isFullWidth && 'flex', !isFullWidth && alignClasses[align || 'left'])}>
+    <div
+      className={cn(
+        'container mx-auto px-px-sm',
+        !isFullWidth && 'flex',
+        !isFullWidth && alignClasses[align || 'left'],
+      )}
+    >
       {content}
     </div>
   )

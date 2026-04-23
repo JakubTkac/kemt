@@ -1,7 +1,6 @@
 import type { Block } from 'payload'
 import { registerInlineBlocks } from '@/fields/inlineBlocksRegistry'
 
-/* ── All block imports (alphabetical) ── */
 import { ArticleListing } from '@/blocks/ArticleListing/config'
 import { ArticleReference } from '@/blocks/ArticleReference/config'
 import { Banner } from '@/blocks/Banner/config'
@@ -46,9 +45,6 @@ import { Table } from '@/blocks/Table/config'
 import { Testimonial } from '@/blocks/Testimonial/config'
 import { Timeline } from '@/blocks/Timeline/config'
 
-/* ── Register ALL blocks for inline use in rich text editors ── */
-/* The default exclude list in blockLexical.ts filters out layout wrappers */
-/* and full-page components. Everything else is available as inline blocks. */
 registerInlineBlocks([
   ArticleListing,
   ArticleReference,
@@ -94,8 +90,6 @@ registerInlineBlocks([
   Testimonial,
   Timeline,
 ])
-
-/* ── Block sets per collection ── */
 
 const allContentBlocks: Block[] = [
   Heading,

@@ -37,10 +37,8 @@ export const ArticleListingBlockComponent: React.FC<Props> = async (props) => {
   const dateFrom = searchParams?.startDate || null
   const dateTo = searchParams?.endDate || null
 
-  // Build where clause
   const conditions: Where[] = [{ _status: { equals: 'published' } }]
 
-  // Category filter by slug
   if (categorySlug) {
     const catResult = await payload.find({
       collection: 'article-categories',
@@ -53,12 +51,10 @@ export const ArticleListingBlockComponent: React.FC<Props> = async (props) => {
     }
   }
 
-  // Search filter
   if (searchQuery) {
     conditions.push({ title: { like: searchQuery } })
   }
 
-  // Date range filters
   if (dateFrom) {
     conditions.push({ publishedAt: { greater_than_equal: dateFrom } })
   }

@@ -24,7 +24,10 @@ function getItemHref(link?: LogoGridItem['link']): string | undefined {
     typeof link.reference?.value === 'object' &&
     link.reference.value.slug
   ) {
-    return getCollectionUrl(link.reference.relationTo as LinkableCollection, link.reference.value.slug)
+    return getCollectionUrl(
+      link.reference.relationTo as LinkableCollection,
+      link.reference.value.slug,
+    )
   }
   return link.url || undefined
 }
@@ -68,7 +71,9 @@ export const LogoGridBlockComponent: React.FC<LogoGridBlock> = ({
                 />
               </div>
               {showDescriptions && item.description && (
-                <p className="text-center text-block-sm text-muted-foreground">{item.description}</p>
+                <p className="text-center text-block-sm text-muted-foreground">
+                  {item.description}
+                </p>
               )}
             </div>
           )
@@ -81,11 +86,7 @@ export const LogoGridBlockComponent: React.FC<LogoGridBlock> = ({
             )
           }
 
-          return (
-            <div key={item.id || i}>
-              {imageContent}
-            </div>
-          )
+          return <div key={item.id || i}>{imageContent}</div>
         })}
       </div>
     </div>

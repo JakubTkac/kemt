@@ -25,6 +25,7 @@ function ContentBlockFallback() {
     </div>
   )
 }
+
 function HeroFallback() {
   return (
     <div className="relative overflow-hidden bg-secondary/40">
@@ -122,7 +123,10 @@ function TableFallback() {
           ))}
         </div>
         {Array.from({ length: 5 }).map((_, rowIndex) => (
-          <div key={rowIndex} className="grid grid-cols-4 gap-4 border-b border-border/40 p-4 last:border-b-0">
+          <div
+            key={rowIndex}
+            className="grid grid-cols-4 gap-4 border-b border-border/40 p-4 last:border-b-0"
+          >
             {Array.from({ length: 4 }).map((_, cellIndex) => (
               <SkeletonLine key={cellIndex} className="h-4 w-full" />
             ))}
@@ -197,8 +201,19 @@ export function GenericPageLoading() {
         fill="none"
         aria-hidden="true"
       >
-        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
-        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+        <circle
+          className="opacity-25"
+          cx="12"
+          cy="12"
+          r="10"
+          stroke="currentColor"
+          strokeWidth="3"
+        />
+        <path
+          className="opacity-75"
+          fill="currentColor"
+          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+        />
       </svg>
     </div>
   )

@@ -22,7 +22,8 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'breadcrumb',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Články', en: 'Articles' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Články', en: 'Articles' })[locale],
               label: { en: 'Breadcrumb', sk: 'Drobčeková navigácia' },
               admin: {
                 description: {
@@ -40,7 +41,8 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'listingHeading',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Články', en: 'Articles' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Články', en: 'Articles' })[locale],
               label: { en: 'Page heading', sk: 'Nadpis stránky' },
               admin: {
                 description: {
@@ -53,7 +55,8 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'searchPlaceholder',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Hľadať články', en: 'Search articles' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Hľadať články', en: 'Search articles' })[locale],
               label: { en: 'Search placeholder', sk: 'Placeholder vyhľadávania' },
               admin: {
                 description: {
@@ -66,7 +69,8 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'datePublishedLabel',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Dátum publikovania', en: 'Publication date' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Dátum publikovania', en: 'Publication date' })[locale],
               label: { en: 'Date Published label', sk: 'Popis dátumu publikovania' },
               admin: {
                 description: {
@@ -105,7 +109,8 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'noResults',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Žiadne články.', en: 'No articles found.' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Žiadne články.', en: 'No articles found.' })[locale],
               label: { en: 'No results message', sk: 'Správa bez výsledkov' },
               admin: {
                 description: {
@@ -118,7 +123,8 @@ export const ArticleTranslations: GlobalConfig = {
               name: 'categoriesLabel',
               type: 'text',
               localized: true,
-              defaultValue: ({ locale }: { locale: string }) => ({ sk: 'Kategórie', en: 'Categories' })[locale],
+              defaultValue: ({ locale }: { locale: string }) =>
+                ({ sk: 'Kategórie', en: 'Categories' })[locale],
               label: { en: 'Categories label', sk: 'Popis kategórií' },
               admin: {
                 description: {

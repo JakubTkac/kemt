@@ -43,7 +43,10 @@ export const StatsBlock: Block = {
       label: { en: 'Item Alignment', sk: 'Zarovnanie položiek' },
       defaultValue: 'spread',
       options: [
-        { label: { en: 'Spread (edge to edge)', sk: 'Rozprestierané (od kraja po kraj)' }, value: 'spread' },
+        {
+          label: { en: 'Spread (edge to edge)', sk: 'Rozprestierané (od kraja po kraj)' },
+          value: 'spread',
+        },
         { label: { en: 'Center', sk: 'Na stred' }, value: 'center' },
         { label: { en: 'Left', sk: 'Vľavo' }, value: 'left' },
         { label: { en: 'Right', sk: 'Vpravo' }, value: 'right' },
@@ -64,7 +67,10 @@ export const StatsBlock: Block = {
         { label: { en: 'Huge', sk: 'Obrovská' }, value: 'section-lg' },
       ],
       admin: {
-        condition: (_, siblingData) => siblingData?.alignment === 'left' || siblingData?.alignment === 'right' || siblingData?.alignment === 'center',
+        condition: (_, siblingData) =>
+          siblingData?.alignment === 'left' ||
+          siblingData?.alignment === 'right' ||
+          siblingData?.alignment === 'center',
         description: {
           en: 'Space between stat items.',
           sk: 'Medzera medzi položkami.',

@@ -13,21 +13,15 @@ import {
 
 const EVENT_CHANGE_FIELDS = ['startDate', 'endDate', 'startTime', 'endTime', 'allDay'] as const
 
-function eventDateTimeChanged(prev: Record<string, unknown>, curr: Record<string, unknown>): boolean {
+function eventDateTimeChanged(
+  prev: Record<string, unknown>,
+  curr: Record<string, unknown>,
+): boolean {
   return EVENT_CHANGE_FIELDS.some((f) => prev[f] !== curr[f])
 }
 
 const LOCALES: Locale[] = ['sk', 'en']
 
-/**
- * Factory: returns an afterChange hook that sends newsletter emails
- * when the doc transitions from non-published to published.
- * Fire-and-forget — never blocks the admin save.
- */
-/**
- * Events-specific hook: fires `event-updated` template when a published event's
- * date/time fields change. Does not fire on description/title/layout changes.
- */
 export function createEventChangeHook(): CollectionAfterChangeHook {
   return async ({ doc, previousDoc, req, operation }) => {
     try {
@@ -68,7 +62,7 @@ export function createPublishNewsletterHook<Doc extends { id: number | string; _
       if (operation === 'update' && wasPublished) return doc
       if (!req.payload.email) return doc
 
-      // Fire-and-forget
+      // fire  and forget
       void dispatchNewsletter(subjectKey, doc, req.payload).catch((err) => {
         req.payload.logger.error(
           { err: err?.message || err, subjectKey, docId: doc.id },
@@ -131,13 +125,15 @@ async function dispatchNewsletter<Doc extends { id: number | string }>(
     ])
 
     const siteName = (settings as { departmentName?: string })?.departmentName || 'KPS'
-    const tpl = getTemplateFields(effectiveTemplateKey, templates as Parameters<typeof getTemplateFields>[1])
+    const tpl = getTemplateFields(
+      effectiveTemplateKey,
+      templates as Parameters<typeof getTemplateFields>[1],
+    )
     const baseVars = config.buildVars(localizedDoc, locale, siteUrl)
     const unsubLabel =
       (templates as { unsubscribeLabel?: string })?.unsubscribeLabel || 'Unsubscribe'
     const footer = (templates as { footerText?: unknown })?.footerText
 
-    // Batch sends — 25 per minute to respect typical SMTP rate limits
     const BATCH_SIZE = 25
     const BATCH_DELAY_MS = 60_000
 

@@ -40,7 +40,6 @@ export async function GET(req: Request): Promise<NextResponse> {
       })
     }
 
-    // Pass the token through so the success page can offer "unsubscribe from all"
     return NextResponse.redirect(
       `${siteUrl}/${locale}/newsletter/odhlasene?token=${encodeURIComponent(token)}`,
     )

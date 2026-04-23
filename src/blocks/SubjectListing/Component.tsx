@@ -16,7 +16,11 @@ export const SubjectListingBlockComponent: React.FC<Props> = async (props) => {
   const { perPage, locale, searchParams } = props
 
   const payload = await getPayload({ config: configPromise })
-  const translations = (await getCachedGlobal('subject-translations', 0, locale)()) as SubjectTranslation
+  const translations = (await getCachedGlobal(
+    'subject-translations',
+    0,
+    locale,
+  )()) as SubjectTranslation
 
   const currentPage = Math.max(1, parseInt(searchParams?.page || '1', 10))
   const searchQuery = searchParams?.search || null
@@ -49,52 +53,54 @@ export const SubjectListingBlockComponent: React.FC<Props> = async (props) => {
   if (obligation) conditions.push({ obligationType: { equals: obligation } })
   if (profile) conditions.push({ profileSubjectType: { equals: profile } })
 
-  const where: Where = conditions.length > 1
-    ? { and: conditions }
-    : conditions.length === 1
-      ? conditions[0]
-      : {}
+  const where: Where =
+    conditions.length > 1 ? { and: conditions } : conditions.length === 1 ? conditions[0] : {}
 
-  const [subjectsResult, programsResult, completionTypesResult, subjectTypesResult, obligationTypesResult] =
-    await Promise.all([
-      payload.find({
-        collection: 'subjects',
-        where,
-        sort: 'code',
-        limit: perPage ?? 12,
-        page: currentPage,
-        depth: 1,
-        locale: locale || undefined,
-      }),
-      payload.find({
-        collection: 'study-programs',
-        limit: 0,
-        pagination: false,
-        sort: 'title',
-        locale: locale || undefined,
-      }),
-      payload.find({
-        collection: 'completion-types',
-        limit: 0,
-        pagination: false,
-        sort: 'title',
-        locale: locale || undefined,
-      }),
-      payload.find({
-        collection: 'subject-types',
-        limit: 0,
-        pagination: false,
-        sort: 'title',
-        locale: locale || undefined,
-      }),
-      payload.find({
-        collection: 'obligation-types',
-        limit: 0,
-        pagination: false,
-        sort: 'title',
-        locale: locale || undefined,
-      }),
-    ])
+  const [
+    subjectsResult,
+    programsResult,
+    completionTypesResult,
+    subjectTypesResult,
+    obligationTypesResult,
+  ] = await Promise.all([
+    payload.find({
+      collection: 'subjects',
+      where,
+      sort: 'code',
+      limit: perPage ?? 12,
+      page: currentPage,
+      depth: 1,
+      locale: locale || undefined,
+    }),
+    payload.find({
+      collection: 'study-programs',
+      limit: 0,
+      pagination: false,
+      sort: 'title',
+      locale: locale || undefined,
+    }),
+    payload.find({
+      collection: 'completion-types',
+      limit: 0,
+      pagination: false,
+      sort: 'title',
+      locale: locale || undefined,
+    }),
+    payload.find({
+      collection: 'subject-types',
+      limit: 0,
+      pagination: false,
+      sort: 'title',
+      locale: locale || undefined,
+    }),
+    payload.find({
+      collection: 'obligation-types',
+      limit: 0,
+      pagination: false,
+      sort: 'title',
+      locale: locale || undefined,
+    }),
+  ])
 
   return (
     <SubjectListingClient

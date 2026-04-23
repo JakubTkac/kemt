@@ -35,7 +35,6 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
   const searchParams = useSearchParams()
   const ui = useUiTranslations()
 
-  // Read initial category from URL
   const categoryParam = searchParams.get('category')
   const [selectedCategory, setSelectedCategory] = useState<number | string | null>(
     categoryParam === UNCATEGORIZED_ID
@@ -61,7 +60,6 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
     [router, searchParams],
   )
 
-  // Sync with browser back/forward
   useEffect(() => {
     const param = searchParams.get('category')
     if (param === UNCATEGORIZED_ID) {
@@ -76,7 +74,6 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
   const filteredContacts = useMemo(() => {
     let result = contacts
 
-    // Filter by category
     if (selectedCategory === UNCATEGORIZED_ID) {
       result = result.filter((contact) => {
         if (!contact.category) return true
@@ -94,7 +91,6 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
       })
     }
 
-    // Filter by search query
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim()
       result = result.filter((contact) => {
@@ -160,10 +156,15 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
   }
 
   return (
-    <section className="container mx-auto px-px-sm" aria-label={heading || ui.contactCategoriesAriaLabel || 'Contacts'}>
-      {/* Heading + search */}
+    <section
+      className="container mx-auto px-px-sm"
+      aria-label={heading || ui.contactCategoriesAriaLabel || 'Contacts'}
+    >
       <div className="flex flex-col gap-sp-xl sm:flex-row sm:items-end sm:justify-between">
-        <h2 id={heading ? toSlug(heading) : undefined} className="text-2xl lg:text-3xl font-bold text-foreground sr-only sm:not-sr-only">
+        <h2
+          id={heading ? toSlug(heading) : undefined}
+          className="text-2xl lg:text-3xl font-bold text-foreground sr-only sm:not-sr-only"
+        >
           {heading}
         </h2>
 
@@ -193,8 +194,10 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
         </form>
       </div>
 
-      {/* Mobile: horizontal scrollable categories */}
-      <nav aria-label={ui.contactCategoriesAriaLabel || 'Contact categories'} className="sm:hidden mt-sp-md">
+      <nav
+        aria-label={ui.contactCategoriesAriaLabel || 'Contact categories'}
+        className="sm:hidden mt-sp-md"
+      >
         <ul className="flex flex-row gap-sp overflow-auto pb-2">
           {categories.map((cat) => (
             <MobileCategoryButton key={cat.id} id={cat.id} label={cat.title} />
@@ -203,9 +206,7 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
         </ul>
       </nav>
 
-      {/* Sidebar fluidly scales between 140px and 280px so it doesn't eat half the row at narrow sm viewports (640px). */}
       <div className="grid grid-cols-1 gap-sp-lg sm:grid-cols-[clamp(140px,22vw,280px)_1fr] mt-sp-md sm:mt-sp-xl lg:gap-sp-xl">
-        {/* Desktop sidebar */}
         <aside className="hidden sm:block">
           <nav aria-label={ui.contactCategoriesAriaLabel || 'Contact categories'}>
             <div className="flex flex-col border-b border-border">
@@ -217,7 +218,6 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
           </nav>
         </aside>
 
-        {/* Contact cards */}
         <div className="min-w-0">
           <div className="rounded-lg bg-card px-px py-py-md">
             <h3 className="text-block-lg font-bold text-foreground mb-sp-md">{heading}</h3>
@@ -225,11 +225,18 @@ export const ContactListingClient: React.FC<ContactListingClientProps> = ({
             {filteredContacts.length > 0 ? (
               <div className="flex flex-col gap-sp-md">
                 {filteredContacts.map((contact) => (
-                  <ContactCard key={contact.id} contact={contact} phoneLabel={phoneLabel} emailLabel={emailLabel} />
+                  <ContactCard
+                    key={contact.id}
+                    contact={contact}
+                    phoneLabel={phoneLabel}
+                    emailLabel={emailLabel}
+                  />
                 ))}
               </div>
             ) : (
-              <p className="text-muted-foreground py-section text-center">{noResultsLabel || 'Žiadne kontakty.'}</p>
+              <p className="text-muted-foreground py-section text-center">
+                {noResultsLabel || 'Žiadne kontakty.'}
+              </p>
             )}
           </div>
         </div>

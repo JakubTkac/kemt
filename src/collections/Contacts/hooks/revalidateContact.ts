@@ -36,5 +36,6 @@ export const revalidateContactDelete: CollectionAfterDeleteHook<Contact> = ({
     }
     revalidateTag('contacts-sitemap')
   }
+
   return doc
 }

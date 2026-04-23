@@ -74,7 +74,6 @@ const ScrapeButton: React.FC = () => {
         {running ? t.buttonRunning : t.button}
       </button>
 
-      {/* Confirmation dialog */}
       {showConfirm && (
         <div
           style={{
@@ -123,7 +122,6 @@ const ScrapeButton: React.FC = () => {
         </div>
       )}
 
-      {/* Result dialog */}
       {result && (
         <div
           style={{
@@ -157,9 +155,7 @@ const ScrapeButton: React.FC = () => {
                 color: result.success ? 'var(--theme-success-500)' : 'var(--theme-error-500)',
               }}
             >
-              {result.success
-                ? t.success(result.processed || 0)
-                : result.error || t.error}
+              {result.success ? t.success(result.processed || 0) : result.error || t.error}
             </h3>
             {result.errors !== undefined && result.errors > 0 && (
               <p style={{ color: 'var(--theme-error-500)', margin: '0 0 1rem' }}>

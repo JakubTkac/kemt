@@ -60,7 +60,9 @@ export const ContentBlock: React.FC<ContentBlockProps> = (props) => {
               })}
               key={index}
             >
-              {richText && <RichText data={richText} enableGutter={false} enableProse={style === 'none'} />}
+              {richText && (
+                <RichText data={richText} enableGutter={false} enableProse={style === 'none'} />
+              )}
             </div>
           )
         })}

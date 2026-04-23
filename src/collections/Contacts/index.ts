@@ -17,16 +17,15 @@ import {
 const TITLE_REGEX =
   /(prof\.|doc\.|Ing\.|Mgr\.|RNDr\.|PhD\.|CSc\.|DrSc\.|PaedDr\.|JUDr\.|MUDr\.|PhDr\.)\s*/gi
 
-/**
- * After a contact is created or updated, scan subjects' teacherNames
- * for a match and auto-assign the subject to this contact (and vice versa).
- */
-const autoAssignSubjects: CollectionAfterChangeHook = async ({ doc, req, operation: _operation }) => {
+const autoAssignSubjects: CollectionAfterChangeHook = async ({
+  doc,
+  req,
+  operation: _operation,
+}) => {
   const lastName = (doc.lastName || '').trim()
   if (!lastName) return doc
 
   try {
-    // Find subjects where teacherNames contains this contact's last name
     const subjects = await req.payload.find({
       collection: 'subjects',
       where: { teacherNames: { contains: lastName } },
@@ -50,7 +49,6 @@ const autoAssignSubjects: CollectionAfterChangeHook = async ({ doc, req, operati
         const parsedLastName = parts[parts.length - 1]
         if (!parsedLastName || parsedLastName.toLowerCase() !== lastName.toLowerCase()) continue
 
-        // Check first name if available for disambiguation
         if (parts.length >= 2 && doc.firstName) {
           const parsedFirstName = parts[parts.length - 2]
           if (parsedFirstName.toLowerCase() !== (doc.firstName as string).toLowerCase()) continue
@@ -58,7 +56,6 @@ const autoAssignSubjects: CollectionAfterChangeHook = async ({ doc, req, operati
 
         matchedSubjectIds.push(subject.id)
 
-        // Add this contact to the subject's teachers if not already there
         const existingTeacherIds = Array.isArray(subject.teachers)
           ? (subject.teachers as (number | { id: number })[]).map((t) =>
               typeof t === 'number' ? t : t.id,
@@ -73,11 +70,10 @@ const autoAssignSubjects: CollectionAfterChangeHook = async ({ doc, req, operati
             depth: 0,
           })
         }
-        break // One match per subject is enough
+        break
       }
     }
 
-    // Update this contact's subjects list
     if (matchedSubjectIds.length > 0) {
       const existingSubjectIds = Array.isArray(doc.subjects)
         ? (doc.subjects as (number | { id: number })[]).map((s) =>
@@ -96,9 +92,7 @@ const autoAssignSubjects: CollectionAfterChangeHook = async ({ doc, req, operati
         })
       }
     }
-  } catch {
-    // Don't block the save if auto-assign fails
-  }
+  } catch {}
 
   return doc
 }
@@ -120,11 +114,8 @@ export const Contacts: CollectionConfig = {
     afterChange: [
       revalidateContact,
       (args) => {
-        // Only auto-assign on create, not on every update
         if (args.operation !== 'create') return args.doc
-        // Skip if locked or triggered by autoAssignSubjects itself
         if (args.doc.locked || args.req.context?.skipAutoAssign) return args.doc
-        // Run in background — don't block the save response
         autoAssignSubjects(args).catch(() => {})
         return args.doc
       },

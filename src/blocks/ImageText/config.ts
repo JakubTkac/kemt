@@ -61,12 +61,14 @@ export const ImageText: Block = {
       defaultValue: 'original',
       required: true,
       options: [
-        { label: { en: 'Original (natural size)', sk: 'Originál (prirodzená veľkosť)' }, value: 'original' },
+        {
+          label: { en: 'Original (natural size)', sk: 'Originál (prirodzená veľkosť)' },
+          value: 'original',
+        },
         { label: { en: 'Fixed dimensions', sk: 'Pevné rozmery' }, value: 'fixed' },
         { label: { en: 'Aspect ratio', sk: 'Pomer strán' }, value: 'ratio' },
       ],
     },
-    // ─── Original ───
     {
       name: 'maxWidth',
       type: 'number',
@@ -80,7 +82,6 @@ export const ImageText: Block = {
         },
       },
     },
-    // ─── Fixed ───
     {
       type: 'row',
       admin: { condition: (_, sd) => sd?.sizeMode === 'fixed' },
@@ -103,7 +104,6 @@ export const ImageText: Block = {
         },
       ],
     },
-    // ─── Ratio ───
     {
       type: 'row',
       admin: { condition: (_, sd) => sd?.sizeMode === 'ratio' },
@@ -136,7 +136,6 @@ export const ImageText: Block = {
         description: { en: 'e.g. 5:7', sk: 'napr. 5:7' },
       },
     },
-    // ─── Fit (fixed + ratio) ───
     {
       name: 'fit',
       type: 'select',

@@ -36,7 +36,7 @@ export const ContainerBlockComponent: React.FC<ContainerBlock> = ({
   const isCustom = backgroundOverride === 'custom' && customBackgroundColor
   const override = hasOverride && !isCustom ? bgOverrides[backgroundOverride] : null
 
-  const bgClass = override ? override.className : (style !== 'none' ? v.bg : '')
+  const bgClass = override ? override.className : style !== 'none' ? v.bg : ''
   const textClass = override ? override.textClass : v.text
   const hasBg = !!(override || isCustom || style !== 'none')
 
@@ -46,19 +46,13 @@ export const ContainerBlockComponent: React.FC<ContainerBlock> = ({
       style={isCustom ? { backgroundColor: customBackgroundColor, ...v.linkStyle } : v.linkStyle}
     >
       <div className={width === 'full' ? 'container mx-auto px-px-sm' : ''}>
-        {content && (
-          <RichText data={content} enableGutter={false} enableProse={!hasBg} />
-        )}
+        {content && <RichText data={content} enableGutter={false} enableProse={!hasBg} />}
       </div>
     </div>
   )
 
   if (width === 'contained') {
-    return (
-      <div className="container mx-auto px-px-sm">
-        {inner}
-      </div>
-    )
+    return <div className="container mx-auto px-px-sm">{inner}</div>
   }
 
   return inner

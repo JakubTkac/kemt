@@ -28,7 +28,7 @@ interface CookiePreferences {
 }
 
 const COOKIE_NAME = 'cookie-consent'
-const COOKIE_MAX_AGE = 365 * 24 * 60 * 60 // 1 year
+const COOKIE_MAX_AGE = 365 * 24 * 60 * 60
 
 function getCookieConsent(): CookiePreferences | null {
   if (typeof document === 'undefined') return null
@@ -47,7 +47,6 @@ function setCookieConsent(prefs: CookiePreferences) {
   window.dispatchEvent(new Event('cookie-consent-change'))
 }
 
-// Global event to reopen the cookie banner from anywhere (e.g. footer link)
 const REOPEN_EVENT = 'cookie-consent-reopen'
 
 export function reopenCookieConsent() {
@@ -108,7 +107,11 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
   const descriptionId = 'cookie-consent-description'
   const CheckIcon = () => (
     <svg className="w-5 h-5 mt-0.5 shrink-0 text-primary" viewBox="0 0 20 20" fill="currentColor">
-      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+      <path
+        fillRule="evenodd"
+        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+        clipRule="evenodd"
+      />
     </svg>
   )
 
@@ -128,7 +131,10 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
         <h2 id={titleId} className="sr-only">
           {t.cookieTitle || 'Cookie consent'}
         </h2>
-        <p id={descriptionId} className="text-[13px] leading-[18px] sm:text-[16px] sm:leading-[24px] text-background mb-3 sm:mb-4 text-left">
+        <p
+          id={descriptionId}
+          className="text-[13px] leading-[18px] sm:text-[16px] sm:leading-[24px] text-background mb-3 sm:mb-4 text-left"
+        >
           {t.cookieDescription ||
             'Používame cookies, ktoré pomáhajú webovej stránke fungovať, a tiež na sledovanie, ako s ňou interagujete. Cookies použijeme iba v prípade, že s tým súhlasíte kliknutím na "Prijať všetky cookies". Môžete si tiež nastaviť individuálne preferencie cookies.'}
         </p>
@@ -194,8 +200,8 @@ export const CookieConsent: React.FC<CookieConsentProps> = ({ translations: t })
             className="text-[13px] sm:text-[16px] underline underline-offset-2 text-background hover:text-primary transition-colors"
           >
             {showPreferences
-              ? (t.cookieSave || 'Uložiť nastavenia cookies')
-              : (t.cookiePreferences || 'Nastavenia cookies')}
+              ? t.cookieSave || 'Uložiť nastavenia cookies'
+              : t.cookiePreferences || 'Nastavenia cookies'}
           </button>
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">

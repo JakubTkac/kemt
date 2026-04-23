@@ -27,7 +27,6 @@ export const ImageTextBlockComponent: React.FC<ImageTextBlock & { locale?: strin
 
   const mode = (sizeMode || 'original') as SizeMode
 
-  // For ImageText, the block's `imageWidth`/`imageHeight` map to the unified sizing utility
   const styles = getModeStyles({
     mode,
     width: imageWidth,
@@ -41,8 +40,6 @@ export const ImageTextBlockComponent: React.FC<ImageTextBlock & { locale?: strin
     focalY: media.focalY,
   })
 
-  // sizes prop: in ImageText the image lives inside a column whose min-width is `minW%`
-  // In ratio/original modes that translates to ~minW vw. In fixed mode the explicit px wins.
   const sizesProp =
     mode === 'fixed' && imageWidth
       ? computeSizes({ mode, width: imageWidth })

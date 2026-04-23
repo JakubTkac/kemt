@@ -61,7 +61,7 @@ export const defaultLexical = lexicalEditor({
     SuperscriptFeature(),
     SubscriptFeature(),
     RelationshipFeature(),
-    // EXPERIMENTAL_TableFeature(), // disabled — breaks other features silently
+    // EXPERIMENTAL_TableFeature(),
     FixedToolbarFeature(),
     InlineToolbarFeature(),
     BlocksFeature({
@@ -89,7 +89,7 @@ export const defaultLexical = lexicalEditor({
             required: true,
             validate: ((value, options) => {
               if ((options?.siblingData as LinkFields)?.linkType === 'internal') {
-                return true // no validation needed, as no url should exist for internal links
+                return true // no validation needed
               }
               return value ? true : 'URL is required'
             }) as TextFieldSingleValidation,

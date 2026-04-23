@@ -133,7 +133,9 @@ export const FormBlock: React.FC<
                 {formFromProps &&
                   formFromProps.fields &&
                   formFromProps.fields?.map((field, index) => {
-                    const Field = fields?.[field.blockType as keyof typeof fields] as React.FC<Record<string, unknown>> | undefined
+                    const Field = fields?.[field.blockType as keyof typeof fields] as
+                      | React.FC<Record<string, unknown>>
+                      | undefined
                     if (Field) {
                       return (
                         <div className="mb-6 last:mb-0" key={index}>

@@ -2,12 +2,6 @@ import type { Field, GlobalConfig } from 'payload'
 import { revalidateNavigation } from './hooks/revalidateNavigation'
 import { archiveSelectOptions } from '@/utilities/getCollectionUrl'
 
-/**
- * Field names for children at each depth level.
- * Each level must have a UNIQUE name to avoid Drizzle relation name
- * collisions in Payload's Postgres adapter.
- * Short names keep Postgres identifiers under the 63-char limit.
- */
 const childFieldNames: Record<number, string> = {
   1: 'c1',
   2: 'c2',
@@ -20,16 +14,8 @@ const childFieldNames: Record<number, string> = {
   9: 'c9',
 }
 
-/**
- * Exported for use by utilities that need to resolve children
- * regardless of which depth-specific field name is used.
- */
 export const NAV_CHILD_FIELD_NAMES = Object.values(childFieldNames)
 
-/**
- * Generates navigation item fields for a given nesting depth.
- * Uses unique child field names per level to avoid DB relation conflicts.
- */
 function createNavItemFields(currentDepth: number, maxDepth: number = 10): Field[] {
   const fields: Field[] = [
     {

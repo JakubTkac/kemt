@@ -10,9 +10,6 @@ interface FooterProps {
   locale?: Locale
 }
 
-// Parallel structure to `footerData.columns`:
-//   columnsContent[columnIdx][sectionIdx][cellIdx] = pre-rendered richtext
-// For link columns and cells without content, the slot stays null/undefined.
 export type FooterColumnsContent = Array<Array<Array<React.ReactNode | null>> | null>
 
 export async function Footer({ locale = 'sk' }: FooterProps) {
@@ -22,10 +19,6 @@ export async function Footer({ locale = 'sk' }: FooterProps) {
     getCachedGlobal('website-settings', 0, locale)() as Promise<WebsiteSetting>,
   ])
 
-  // Pre-render every text cell's rich content on the server so the client
-  // component never has to import the richtext renderer (which would pull
-  // in server-only block components). Client just slots the ReactNode in
-  // place. The nesting mirrors the schema: column → section → cell.
   const columnsContent: FooterColumnsContent = (footerData?.columns ?? []).map((col) => {
     if (col.type !== 'text' || !col.sections) return null
     return col.sections.map((section) => {

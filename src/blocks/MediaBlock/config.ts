@@ -18,7 +18,10 @@ export const MediaBlock: Block = {
       defaultValue: 'upload',
       options: [
         { label: { en: 'Upload (Video)', sk: 'Nahranie (Video)' }, value: 'upload' },
-        { label: { en: 'Embed (YouTube, Vimeo, ...)', sk: 'Vloženie (YouTube, Vimeo, ...)' }, value: 'embed' },
+        {
+          label: { en: 'Embed (YouTube, Vimeo, ...)', sk: 'Vloženie (YouTube, Vimeo, ...)' },
+          value: 'embed',
+        },
       ],
     },
     {
@@ -55,7 +58,6 @@ export const MediaBlock: Block = {
         { label: { en: 'Aspect ratio', sk: 'Pomer strán' }, value: 'ratio' },
       ],
     },
-    // ─── Fixed mode ───
     {
       type: 'row',
       admin: { condition: (_, sd) => sd?.sizeMode === 'fixed' },
@@ -78,7 +80,6 @@ export const MediaBlock: Block = {
         },
       ],
     },
-    // ─── Ratio mode ───
     {
       type: 'row',
       admin: { condition: (_, sd) => sd?.sizeMode === 'ratio' },
@@ -127,6 +128,7 @@ export const MediaBlock: Block = {
         },
       },
     },
+
     {
       name: 'alignment',
       type: 'select',

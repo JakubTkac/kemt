@@ -14,13 +14,15 @@ export const SubjectReferenceBlockComponent = async ({
 }) => {
   if (!subjects || subjects.length === 0) return null
 
-  const populated = subjects.filter(
-    (s): s is Subject => typeof s !== 'number',
-  )
+  const populated = subjects.filter((s): s is Subject => typeof s !== 'number')
 
   if (populated.length === 0) return null
 
-  const t = (await getCachedGlobal('subject-translations', 0, locale as Locale)()) as SubjectTranslation
+  const t = (await getCachedGlobal(
+    'subject-translations',
+    0,
+    locale as Locale,
+  )()) as SubjectTranslation
   const translatedSemesterLabels: Record<string, string> = {
     ZS: t.semesterWinterShort || 'Zimný',
     LS: t.semesterSummerShort || 'Letný',

@@ -46,7 +46,6 @@ export const ContactCard: React.FC<ContactCardProps> = ({
         className,
       )}
     >
-      {/* Photo + name/subtitle */}
       <div className="flex w-full min-w-0 items-center gap-4 align-middle sm:gap-5">
         <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-muted min-[400px]:h-16 min-[400px]:w-16 sm:h-20 sm:w-20">
           {photo?.url ? (
@@ -66,21 +65,26 @@ export const ContactCard: React.FC<ContactCardProps> = ({
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="break-words text-base font-bold text-foreground leading-tight sm:text-lg">{fullName}</span>
+          <span className="break-words text-base font-bold text-foreground leading-tight sm:text-lg">
+            {fullName}
+          </span>
           {contact.subtitle && (
-            <span className="break-words text-sm text-muted-foreground leading-tight">{contact.subtitle}</span>
+            <span className="break-words text-sm text-muted-foreground leading-tight">
+              {contact.subtitle}
+            </span>
           )}
         </div>
       </div>
 
-      {/* Separator + phone/email */}
       {(contact.phone || contact.email) && (
         <>
           <hr className="my-4 border-border" />
           <div className="flex flex-col md:flex-row md:gap-[30px] lg:ms-[120px]">
             {contact.phone && (
               <div>
-                <h3 className="text-[10px] font-normal text-primary">{phoneLabel || 'Telefónne číslo'}</h3>
+                <h3 className="text-[10px] font-normal text-primary">
+                  {phoneLabel || 'Telefónne číslo'}
+                </h3>
                 <div className="text-sm text-foreground pt-1">{contact.phone}</div>
               </div>
             )}

@@ -12,7 +12,15 @@ import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { generateMeta } from '@/utilities/generateMeta'
 import { type Locale, locales, defaultLocale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
-import type { Contact, CompletionType, SubjectType, StudyProgram, ObligationType, SubjectTranslation, Subject } from '@/payload-types'
+import type {
+  Contact,
+  CompletionType,
+  SubjectType,
+  StudyProgram,
+  ObligationType,
+  SubjectTranslation,
+  Subject,
+} from '@/payload-types'
 import { toSlug } from '@/utilities/toSlug'
 import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
 import { ScheduleTable } from '@/components/ScheduleTable'
@@ -71,7 +79,6 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
   ])
 
   if (!subject) {
-    // Slug might be from another locale (e.g. user switched locale) — find and redirect
     const payload = await getPayload({ config: configPromise })
     for (const otherLocale of locales) {
       if (otherLocale === locale) continue
@@ -98,7 +105,9 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
           redirect(`/${locale}/archive/${pathSegment}/${currentSlug}`)
         } else {
           const otherPathSegment = subjectsPath[otherLocale] || 'predmety'
-          redirect(`/${otherLocale}/archive/${otherPathSegment}/${decodedSlug}?localeFallback=${locale}`)
+          redirect(
+            `/${otherLocale}/archive/${otherPathSegment}/${decodedSlug}?localeFallback=${locale}`,
+          )
         }
       }
     }
@@ -147,8 +156,6 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
     { label: subject.name, href: null },
   ]
 
-  // Grade distribution colors — using inline styles since we need distinct shades
-  // and the Tailwind config only defines flat color values (no shade scales)
   const gradeColors: Record<string, string> = {
     A: '#16a34a',
     B: '#4ade80',
@@ -169,7 +176,6 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
         </div>
 
         <div className="flex flex-col gap-10">
-          {/* Header */}
           <div>
             <div className="flex items-start gap-3 mb-4">
               <span className="font-mono text-lg text-muted-foreground flex-shrink-0">
@@ -181,7 +187,6 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
             </div>
             <h1 className="text-2xl lg:text-3xl font-bold text-foreground mb-4">{subject.name}</h1>
 
-            {/* Badges */}
             <div className="flex flex-wrap gap-2">
               {subject.credits != null && (
                 <span className="inline-flex items-center px-3 py-1 text-sm font-medium bg-primary text-white">
@@ -221,11 +226,18 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
             </div>
           </div>
 
-          {/* Study Programs */}
           {studyPrograms.length > 0 && (
             <div className="flex flex-col gap-4 border-b border-border pb-10">
-              <h2 id={toSlug(t.studyProgramsHeading || 'Študijné programy')} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                <a href={`#${toSlug(t.studyProgramsHeading || 'Študijné programy')}`} className="hover:text-primary transition-colors no-underline text-inherit">{t.studyProgramsHeading || 'Študijné programy'}</a>
+              <h2
+                id={toSlug(t.studyProgramsHeading || 'Študijné programy')}
+                className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground"
+              >
+                <a
+                  href={`#${toSlug(t.studyProgramsHeading || 'Študijné programy')}`}
+                  className="hover:text-primary transition-colors no-underline text-inherit"
+                >
+                  {t.studyProgramsHeading || 'Študijné programy'}
+                </a>
               </h2>
               <div className="flex flex-wrap gap-2">
                 {studyPrograms.map((prog) => (
@@ -240,15 +252,22 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
             </div>
           )}
 
-          {/* Teaching info grid */}
           {(subject.teachingForm ||
             subject.studyMethod ||
             subject.language ||
             subject.weeklyHours ||
             subject.semesterHours) && (
             <div className="flex flex-col gap-4 border-b border-border pb-10">
-              <h2 id={toSlug(t.teachingInfoHeading || 'Informácie o výučbe')} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                <a href={`#${toSlug(t.teachingInfoHeading || 'Informácie o výučbe')}`} className="hover:text-primary transition-colors no-underline text-inherit">{t.teachingInfoHeading || 'Informácie o výučbe'}</a>
+              <h2
+                id={toSlug(t.teachingInfoHeading || 'Informácie o výučbe')}
+                className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground"
+              >
+                <a
+                  href={`#${toSlug(t.teachingInfoHeading || 'Informácie o výučbe')}`}
+                  className="hover:text-primary transition-colors no-underline text-inherit"
+                >
+                  {t.teachingInfoHeading || 'Informácie o výučbe'}
+                </a>
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-5">
                 {subject.teachingForm && (
@@ -295,11 +314,18 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
             </div>
           )}
 
-          {/* Teachers */}
           {(teachers.length > 0 || subject.teacherNames) && (
             <div className="flex flex-col gap-4 border-b border-border pb-10">
-              <h2 id={toSlug(t.teachersHeading || 'Vyučujúci')} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                <a href={`#${toSlug(t.teachersHeading || 'Vyučujúci')}`} className="hover:text-primary transition-colors no-underline text-inherit">{t.teachersHeading || 'Vyučujúci'}</a>
+              <h2
+                id={toSlug(t.teachersHeading || 'Vyučujúci')}
+                className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground"
+              >
+                <a
+                  href={`#${toSlug(t.teachersHeading || 'Vyučujúci')}`}
+                  className="hover:text-primary transition-colors no-underline text-inherit"
+                >
+                  {t.teachersHeading || 'Vyučujúci'}
+                </a>
               </h2>
               {teachers.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -317,11 +343,18 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
             </div>
           )}
 
-          {/* Schedule */}
           {subject.maisId && (
             <div className="flex flex-col gap-4 border-b border-border pb-10">
-              <h2 id={toSlug(t.scheduleHeading || 'Rozvrh')} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                <a href={`#${toSlug(t.scheduleHeading || 'Rozvrh')}`} className="hover:text-primary transition-colors no-underline text-inherit">{t.scheduleHeading || 'Rozvrh'}</a>
+              <h2
+                id={toSlug(t.scheduleHeading || 'Rozvrh')}
+                className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground"
+              >
+                <a
+                  href={`#${toSlug(t.scheduleHeading || 'Rozvrh')}`}
+                  className="hover:text-primary transition-colors no-underline text-inherit"
+                >
+                  {t.scheduleHeading || 'Rozvrh'}
+                </a>
               </h2>
               <ScheduleTable
                 maisId={subject.maisId}
@@ -344,7 +377,6 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
             </div>
           )}
 
-          {/* Content sections */}
           {subject.prerequisites && (
             <ContentSection
               title={t.prerequisitesHeading || 'Podmieňujúce predmety'}
@@ -381,19 +413,23 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
           )}
 
           {subject.notes && (
-            <ContentSection
-              title={t.notesHeading || 'Poznámky'}
-              content={subject.notes}
-            />
+            <ContentSection title={t.notesHeading || 'Poznámky'} content={subject.notes} />
           )}
 
-          {/* Grade distribution */}
           {subject.gradeDistribution &&
             subject.totalGradedStudents != null &&
             subject.totalGradedStudents > 0 && (
               <div className="flex flex-col gap-4 border-b border-border pb-10">
-                <h2 id={toSlug(t.gradeDistributionHeading || 'Hodnotenie')} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-                  <a href={`#${toSlug(t.gradeDistributionHeading || 'Hodnotenie')}`} className="hover:text-primary transition-colors no-underline text-inherit">{t.gradeDistributionHeading || 'Hodnotenie'}</a>
+                <h2
+                  id={toSlug(t.gradeDistributionHeading || 'Hodnotenie')}
+                  className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground"
+                >
+                  <a
+                    href={`#${toSlug(t.gradeDistributionHeading || 'Hodnotenie')}`}
+                    className="hover:text-primary transition-colors no-underline text-inherit"
+                  >
+                    {t.gradeDistributionHeading || 'Hodnotenie'}
+                  </a>
                 </h2>
                 <p className="text-sm text-muted-foreground">
                   {t.totalGradedStudentsLabel || 'Celkový počet hodnotených študentov'}:{' '}
@@ -401,7 +437,6 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
                 </p>
 
                 <figure className="flex flex-col gap-4">
-                  {/* Grade bar */}
                   <div className="flex w-full h-8 overflow-hidden rounded">
                     {(['A', 'B', 'C', 'D', 'E', 'FX'] as const).map((grade) => {
                       const raw = subject.gradeDistribution?.[grade] || '0%'
@@ -420,7 +455,6 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
                     })}
                   </div>
 
-                  {/* Grade legend */}
                   <figcaption className="flex flex-wrap gap-4">
                     {(['A', 'B', 'C', 'D', 'E', 'FX'] as const).map((grade) => {
                       const raw = subject.gradeDistribution?.[grade] || '0%'
@@ -440,7 +474,6 @@ export default async function SubjectDetailPage({ params: paramsPromise }: Args)
               </div>
             )}
 
-          {/* Block content from moderator */}
           {subject.layout && subject.layout.length > 0 && (
             <RenderBlocks blocks={subject.layout} locale={locale} />
           )}
@@ -455,7 +488,12 @@ function ContentSection({ title, content }: { title: string; content: string }) 
   return (
     <div className="flex flex-col gap-4 border-b border-border pb-10">
       <h2 id={id} className="border-l-4 border-primary pl-3 text-2xl font-bold text-foreground">
-        <a href={`#${id}`} className="hover:text-primary transition-colors no-underline text-inherit">{title}</a>
+        <a
+          href={`#${id}`}
+          className="hover:text-primary transition-colors no-underline text-inherit"
+        >
+          {title}
+        </a>
       </h2>
       <p className="text-sm text-foreground whitespace-pre-line leading-relaxed">{content}</p>
     </div>
@@ -495,7 +533,10 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   }
 
   const subjectsSegment = locale === 'en' ? 'subjects' : 'predmety'
-  const seoMeta = await generateMeta({ doc: subject as Partial<Subject>, pathname: `/${locale}/archive/${subjectsSegment}/${decodedSlug}` })
+  const seoMeta = await generateMeta({
+    doc: subject as Partial<Subject>,
+    pathname: `/${locale}/archive/${subjectsSegment}/${decodedSlug}`,
+  })
 
   return {
     ...seoMeta,

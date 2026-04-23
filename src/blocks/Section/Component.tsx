@@ -18,7 +18,13 @@ export const SectionBlockComponent: React.FC<SectionBlock> = ({
   const isOutline = style === 'outline' || style === 'outlinePrimary'
 
   const inner = (
-    <div className={cn('flex flex-col gap-sp-md pb-section', hasBg ? 'pb-0' : 'border-b border-border', v.text)}>
+    <div
+      className={cn(
+        'flex flex-col gap-sp-md pb-section',
+        hasBg ? 'pb-0' : 'border-b border-border',
+        v.text,
+      )}
+    >
       <h2
         id={id}
         className={cn(
@@ -29,9 +35,7 @@ export const SectionBlockComponent: React.FC<SectionBlock> = ({
       >
         <a href={`#${id}`}>{heading}</a>
       </h2>
-      {content && (
-        <RichText data={content} enableGutter={false} enableProse={false} />
-      )}
+      {content && <RichText data={content} enableGutter={false} enableProse={false} />}
     </div>
   )
 
@@ -51,9 +55,7 @@ export const SectionBlockComponent: React.FC<SectionBlock> = ({
       className={cn(hasBg ? v.bg : '', hasBg ? 'py-section' : '')}
       style={v.linkStyle}
     >
-      <div className="container mx-auto px-px-sm">
-        {inner}
-      </div>
+      <div className="container mx-auto px-px-sm">{inner}</div>
     </section>
   )
 }

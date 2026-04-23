@@ -22,7 +22,10 @@ type Args = {
   searchParams: Promise<Record<string, string | undefined>>
 }
 
-export default async function ArticlesIndexPage({ params: paramsPromise, searchParams: searchParamsPromise }: Args) {
+export default async function ArticlesIndexPage({
+  params: paramsPromise,
+  searchParams: searchParamsPromise,
+}: Args) {
   const { isEnabled: draft } = await draftMode()
   const { locale = defaultLocale } = await paramsPromise
   const searchParams = await searchParamsPromise

@@ -5,7 +5,6 @@ import type { CompactCardBlock, Media } from '@/payload-types'
 import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 
-// `sizes` string mirrors the rendered px width per breakpoint so Next.js picks a properly scaled srcset variant
 const compactSizes: Record<string, { img: string; title: string; desc: string; sizes: string }> = {
   xs: {
     img: 'h-element-sm w-element-sm',
@@ -31,7 +30,6 @@ const compactSizes: Record<string, { img: string; title: string; desc: string; s
     desc: 'text-block-base md:text-block-lg',
     sizes: '(min-width: 768px) 160px, 100px',
   },
-  // 'original' — image is height-capped to element-xl (160px), width auto-scales
   original: {
     img: '',
     title: 'text-block-lg font-semibold md:text-block-xl',
@@ -51,7 +49,7 @@ export const CompactCardBlockComponent: React.FC<CompactCardBlock & { locale?: s
 
   const media = image as Media | undefined
   const size = sizeProp ?? 'md'
-  const s = compactSizes[(size as keyof typeof compactSizes)] || compactSizes.md
+  const s = compactSizes[size as keyof typeof compactSizes] || compactSizes.md
   const isOriginal = size === 'original'
   const focalX = media?.focalX ?? 50
   const focalY = media?.focalY ?? 50
@@ -69,7 +67,6 @@ export const CompactCardBlockComponent: React.FC<CompactCardBlock & { locale?: s
     <div className="flex items-center gap-sp-xs py-py md:gap-sp-md border-b border-border transition-colors duration-200 group-hover:border-primary">
       {media?.url &&
         (isOriginal ? (
-          // Natural size — image height dictates row height (capped to a sensible max so the row stays compact)
           <NextImage
             src={getMediaUrl(media.url, media.updatedAt)}
             alt={media.alt || title}
@@ -91,7 +88,9 @@ export const CompactCardBlockComponent: React.FC<CompactCardBlock & { locale?: s
           </div>
         ))}
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 md:gap-3">
-        <h3 className={`${s.title} break-words text-foreground transition-colors duration-200 group-hover:text-primary`}>
+        <h3
+          className={`${s.title} break-words text-foreground transition-colors duration-200 group-hover:text-primary`}
+        >
           {title}
         </h3>
         {description && (

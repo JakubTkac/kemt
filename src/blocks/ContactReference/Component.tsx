@@ -9,13 +9,7 @@ const contactsPath: Record<string, string> = {
   en: 'contacts',
 }
 
-export function ContactReferenceCard({
-  contact,
-  locale,
-}: {
-  contact: Contact
-  locale: string
-}) {
+export function ContactReferenceCard({ contact, locale }: { contact: Contact; locale: string }) {
   const photo = contact.photo as Media | undefined
   const fullName =
     contact.fullName ||
@@ -82,9 +76,7 @@ export const ContactReferenceBlockComponent: React.FC<{
 }> = ({ contacts, locale = 'sk' }) => {
   if (!contacts || contacts.length === 0) return null
 
-  const populated = contacts.filter(
-    (c): c is Contact => typeof c !== 'number',
-  )
+  const populated = contacts.filter((c): c is Contact => typeof c !== 'number')
 
   if (populated.length === 0) return null
 

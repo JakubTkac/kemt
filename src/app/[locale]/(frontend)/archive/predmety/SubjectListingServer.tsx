@@ -25,7 +25,6 @@ export const SubjectListingServer: React.FC<Props> = async ({ locale, searchPara
   const obligation = searchParams.obligation || null
   const profile = searchParams.profile || null
 
-  // Build where clause
   const conditions: Where[] = []
 
   if (searchQuery) {
@@ -70,54 +69,58 @@ export const SubjectListingServer: React.FC<Props> = async ({ locale, searchPara
     conditions.push({ profileSubjectType: { equals: profile } })
   }
 
-  const where: Where = conditions.length > 1
-    ? { and: conditions }
-    : conditions.length === 1
-      ? conditions[0]
-      : {}
+  const where: Where =
+    conditions.length > 1 ? { and: conditions } : conditions.length === 1 ? conditions[0] : {}
 
-  const [subjectsResult, programsResult, completionTypesResult, subjectTypesResult, obligationTypesResult, translations, ui] =
-    await Promise.all([
-      payload.find({
-        collection: 'subjects',
-        where,
-        sort: 'code',
-        limit: 12,
-        page: currentPage,
-        depth: 1,
-        locale,
-      }),
-      payload.find({
-        collection: 'study-programs',
-        limit: 0,
-        pagination: false,
-        sort: 'title',
-        locale,
-      }),
-      payload.find({
-        collection: 'completion-types',
-        limit: 0,
-        pagination: false,
-        sort: 'title',
-        locale,
-      }),
-      payload.find({
-        collection: 'subject-types',
-        limit: 0,
-        pagination: false,
-        sort: 'title',
-        locale,
-      }),
-      payload.find({
-        collection: 'obligation-types',
-        limit: 0,
-        pagination: false,
-        sort: 'title',
-        locale,
-      }),
-      getCachedGlobal('subject-translations', 0, locale)() as Promise<SubjectTranslation>,
-      getCachedGlobal('ui-translations', 0, locale)() as Promise<UiTranslation>,
-    ])
+  const [
+    subjectsResult,
+    programsResult,
+    completionTypesResult,
+    subjectTypesResult,
+    obligationTypesResult,
+    translations,
+    ui,
+  ] = await Promise.all([
+    payload.find({
+      collection: 'subjects',
+      where,
+      sort: 'code',
+      limit: 12,
+      page: currentPage,
+      depth: 1,
+      locale,
+    }),
+    payload.find({
+      collection: 'study-programs',
+      limit: 0,
+      pagination: false,
+      sort: 'title',
+      locale,
+    }),
+    payload.find({
+      collection: 'completion-types',
+      limit: 0,
+      pagination: false,
+      sort: 'title',
+      locale,
+    }),
+    payload.find({
+      collection: 'subject-types',
+      limit: 0,
+      pagination: false,
+      sort: 'title',
+      locale,
+    }),
+    payload.find({
+      collection: 'obligation-types',
+      limit: 0,
+      pagination: false,
+      sort: 'title',
+      locale,
+    }),
+    getCachedGlobal('subject-translations', 0, locale)() as Promise<SubjectTranslation>,
+    getCachedGlobal('ui-translations', 0, locale)() as Promise<UiTranslation>,
+  ])
 
   return (
     <SubjectListingClient

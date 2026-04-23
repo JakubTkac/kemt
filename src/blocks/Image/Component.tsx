@@ -53,7 +53,6 @@ export const ImageBlockComponent: React.FC<ImageBlockProps> = ({
 
   const align = ALIGNMENT_CLASSES[alignment || 'center']
 
-  // Natural dimensions for Next.js Image (intrinsic — actual display via CSS)
   const naturalW = media.width || 1200
   const naturalH = media.height || 800
 

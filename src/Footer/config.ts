@@ -65,21 +65,14 @@ export const Footer: GlobalConfig = {
       ],
       maxRows: 10,
     },
-    // Footer columns — a mixed flow of link columns and text columns.
-    // Layout is adaptive: admins don't pick widths. The rendered grid wraps
-    // columns based on available space and each viewport's breakpoint.
-    //
-    // A "text" column can contain multiple SECTIONS (stacked rows), and each
-    // section can contain 1–N CELLS displayed side by side. This is how the
-    // TUKE-style right-hand block is built: three sections where the middle
-    // one has two cells (CENTRAL OFFICE + RECTOR'S OFFICE).
+    // mixed flow of link columns and text columns
     {
       name: 'columns',
       type: 'array',
       label: { en: 'Footer Columns', sk: 'Stĺpce päty' },
       admin: {
         description: {
-          en: 'Mix link columns with text columns. Link columns show a title + list of links. Text columns contain sections (rows), each with one or more cells of rich text — used for ADDRESS / CONTACT / BILLING blocks. The browser lays them out adaptively; you don\'t choose widths.',
+          en: "Mix link columns with text columns. Link columns show a title + list of links. Text columns contain sections (rows), each with one or more cells of rich text — used for ADDRESS / CONTACT / BILLING blocks. The browser lays them out adaptively; you don't choose widths.",
           sk: 'Skombinujte stĺpce odkazov so stĺpcami textu. Stĺpec odkazov má nadpis + zoznam odkazov. Textový stĺpec obsahuje sekcie (riadky), každá s jednou alebo viacerými bunkami s formátovaným textom — napr. bloky ADRESA / KONTAKT / FAKTURÁCIA. Šírky sa prispôsobujú automaticky.',
         },
       },
@@ -121,7 +114,7 @@ export const Footer: GlobalConfig = {
           admin: {
             condition: (_, siblingData) => siblingData?.type === 'text',
             description: {
-              en: 'Each section is a row inside this text column. A section with two cells is rendered side by side (e.g. CENTRAL OFFICE + RECTOR\'S OFFICE).',
+              en: "Each section is a row inside this text column. A section with two cells is rendered side by side (e.g. CENTRAL OFFICE + RECTOR'S OFFICE).",
               sk: 'Každá sekcia je jeden riadok v textovom stĺpci. Sekcia s dvoma bunkami sa vykreslí vedľa seba (napr. CENTRÁLA + REKTORÁT).',
             },
             initCollapsed: true,

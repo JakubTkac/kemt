@@ -7,7 +7,6 @@ import { Icon } from '@/components/Icon'
 import { getBlockVariant } from '@/utilities/blockStyles'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 
-// Icon variant: main panel + icon panel (slightly darker/contrasting)
 const iconPanelStyles: Record<string, { bg: string; icon: string }> = {
   dark: { bg: 'bg-dark-deep', icon: 'text-white' },
   primary: { bg: 'bg-primary/80', icon: 'text-primary-foreground' },
@@ -17,12 +16,31 @@ const iconPanelStyles: Record<string, { bg: string; icon: string }> = {
   outlinePrimary: { bg: 'bg-secondary', icon: 'text-foreground' },
 }
 
-// `min-h-` (not `h-`) so wrapped titles/descriptions can grow the card instead of clipping
 const linkCardSizes: Record<string, { row: string; title: string; desc: string; icon: string }> = {
-  xs: { row: 'min-h-element-md', title: 'text-block-xs font-semibold sm:text-block-sm', desc: 'text-block-xs', icon: 'size-icon-sm' },
-  sm: { row: 'min-h-element-lg', title: 'text-block-sm font-semibold sm:text-block-base', desc: 'text-block-xs sm:text-block-sm', icon: 'size-icon' },
-  md: { row: 'min-h-element-xl', title: 'text-block-sm font-semibold sm:text-block-lg', desc: 'text-block-xs sm:text-block-sm', icon: 'size-icon-lg' },
-  lg: { row: 'min-h-element-2xl', title: 'text-block-base font-semibold sm:text-block-xl', desc: 'text-block-sm sm:text-block-base', icon: 'size-element-xs' },
+  xs: {
+    row: 'min-h-element-md',
+    title: 'text-block-xs font-semibold sm:text-block-sm',
+    desc: 'text-block-xs',
+    icon: 'size-icon-sm',
+  },
+  sm: {
+    row: 'min-h-element-lg',
+    title: 'text-block-sm font-semibold sm:text-block-base',
+    desc: 'text-block-xs sm:text-block-sm',
+    icon: 'size-icon',
+  },
+  md: {
+    row: 'min-h-element-xl',
+    title: 'text-block-sm font-semibold sm:text-block-lg',
+    desc: 'text-block-xs sm:text-block-sm',
+    icon: 'size-icon-lg',
+  },
+  lg: {
+    row: 'min-h-element-2xl',
+    title: 'text-block-base font-semibold sm:text-block-xl',
+    desc: 'text-block-sm sm:text-block-base',
+    icon: 'size-element-xs',
+  },
 }
 
 export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string }> = ({
@@ -38,7 +56,7 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
 
   const imageMedia = image as Media | undefined
   const size = sizeProp ?? 'md'
-  const s = linkCardSizes[(size as keyof typeof linkCardSizes)] || linkCardSizes.md
+  const s = linkCardSizes[size as keyof typeof linkCardSizes] || linkCardSizes.md
 
   const href =
     link?.type === 'reference' &&
@@ -51,23 +69,28 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
 
   const hasImage = imageMedia?.url
   const v = getBlockVariant(style)
-  const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
-  const outlineClass = style === 'outline' ? 'border-2 border-secondary' : style === 'outlinePrimary' ? 'border-2 border-primary' : ''
-  // `items-stretch` (not `items-center`) so the image/icon panel can use `h-full` and fill
-  // the wrapper's actual height — works with both `h-` and `min-h-` parents.
+  const bgOnly = v.bg
+    .split(' ')
+    .filter((c: string) => !c.startsWith('border'))
+    .join(' ')
+  const outlineClass =
+    style === 'outline'
+      ? 'border-2 border-secondary'
+      : style === 'outlinePrimary'
+        ? 'border-2 border-primary'
+        : ''
   const wrapperClass = `group flex w-full ${s.row} items-stretch overflow-hidden no-underline ${outlineClass}`
 
-  // Image variant: styled bg left, image right with hover arrow
   if (hasImage) {
     const imageChildren = (
       <>
-        <div className={`flex flex-1 min-w-0 flex-col justify-center px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}>
+        <div
+          className={`flex flex-1 min-w-0 flex-col justify-center px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}
+        >
           <div className="flex flex-col gap-1">
             <h3 className={`m-0 ${s.title} ${v.title}`}>{title}</h3>
             {description && (
-              <span className={`line-clamp-2 ${s.desc} ${v.text} opacity-60`}>
-                {description}
-              </span>
+              <span className={`line-clamp-2 ${s.desc} ${v.text} opacity-60`}>{description}</span>
             )}
           </div>
         </div>
@@ -101,27 +124,32 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
     )
 
     if (href) {
-      return <Link href={href} {...newTabProps} className={wrapperClass}>{imageChildren}</Link>
+      return (
+        <Link href={href} {...newTabProps} className={wrapperClass}>
+          {imageChildren}
+        </Link>
+      )
     }
     return <div className={wrapperClass}>{imageChildren}</div>
   }
 
-  // Icon variant: styled bg, icon panel on right
   const ip = iconPanelStyles[style as keyof typeof iconPanelStyles] || iconPanelStyles.secondary
 
   const iconChildren = (
     <>
-      <div className={`flex flex-1 min-w-0 flex-col justify-center px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}>
+      <div
+        className={`flex flex-1 min-w-0 flex-col justify-center px-px py-py sm:px-px sm:py-py ${bgOnly || 'bg-card'}`}
+      >
         <div className="flex flex-col gap-1">
           <h3 className={`m-0 ${s.title} ${v.title}`}>{title}</h3>
           {description && (
-            <span className={`line-clamp-2 ${s.desc} ${v.text} opacity-60`}>
-              {description}
-            </span>
+            <span className={`line-clamp-2 ${s.desc} ${v.text} opacity-60`}>{description}</span>
           )}
         </div>
       </div>
-      <div className={`relative flex w-1/5 shrink-0 items-center justify-center overflow-hidden ${ip.bg}`}>
+      <div
+        className={`relative flex w-1/5 shrink-0 items-center justify-center overflow-hidden ${ip.bg}`}
+      >
         {icon ? (
           <Icon
             name={icon}
@@ -149,7 +177,11 @@ export const LinkCardBlockComponent: React.FC<LinkCardBlock & { locale?: string 
   )
 
   if (href) {
-    return <Link href={href} {...newTabProps} className={wrapperClass}>{iconChildren}</Link>
+    return (
+      <Link href={href} {...newTabProps} className={wrapperClass}>
+        {iconChildren}
+      </Link>
+    )
   }
   return <div className={wrapperClass}>{iconChildren}</div>
 }

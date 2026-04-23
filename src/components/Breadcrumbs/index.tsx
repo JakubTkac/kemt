@@ -19,7 +19,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = async ({ items, locale })
   return (
     <nav aria-label={ui?.breadcrumbAriaLabel || 'Breadcrumb'} className="pt-6 pb-2">
       <ol className="flex items-center flex-wrap gap-y-0 gap-2 sm:gap-6 text-base text-foreground">
-        {/* Home */}
+        {/* home */}
         <li>
           <Link
             href={`/${locale}`}

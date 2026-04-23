@@ -37,5 +37,6 @@ export function getEventTextColor(background: string): string {
     const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
     return luminance > 0.6 ? '#111827' : '#FFFFFF'
   }
+
   return '#FFFFFF'
 }

@@ -11,8 +11,6 @@ import {
 
 const MAIS_URL = 'https://maisportal.tuke.sk/portal'
 
-// ─── MAIS HTTP Client ───
-
 interface MaisSession {
   cookie: string
 }
@@ -121,8 +119,6 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-// ─── Enum Helpers ───
-
 type PayloadInstance = Awaited<ReturnType<typeof getPayload>>
 
 async function findOrCreateCompletionType(
@@ -190,23 +186,13 @@ async function findOrCreateSubjectType(
   return created.id
 }
 
-/**
- * Strip metadata suffix from MAIS program names.
- * e.g. "Počítačové siete (PS_Bc_D_sk)" → "Počítačové siete"
- */
 function cleanProgramName(raw: string): string {
   return raw.replace(/\s*\([A-Za-z0-9_]+\)\s*$/, '').trim()
 }
 
-/**
- * Extract the program code from parentheses, without the language suffix.
- * e.g. "Počítačové siete (PS_Bc_D_sk)" → "PS_Bc_D"
- * e.g. "Informatika (INF_Dok_D_3en)" → "INF_Dok_D"
- */
 function extractProgramCode(raw: string): string {
   const m = raw.match(/\(([A-Za-z0-9_]+)\)\s*$/)
   if (!m) return ''
-  // Strip trailing language suffix like _sk, _en, _3en, _2sk, etc.
   return m[1].replace(/_\d*(?:sk|en)$/, '')
 }
 
@@ -232,7 +218,6 @@ async function findOrCreateStudyProgram(
   })
 
   if (existing.docs.length > 0) {
-    // Update EN title if it was previously missing
     if (enName) {
       await payload.update({
         collection: 'study-programs',
@@ -298,9 +283,6 @@ async function findOrCreateObligationType(
   return created.id
 }
 
-/**
- * Format a contact's name as "titlesBeforeName firstName lastName, titlesAfterName"
- */
 function formatContactName(contact: Contact): string {
   const before = contact.titlesBeforeName || ''
   const first = contact.firstName || ''
@@ -320,11 +302,12 @@ async function findContactsByNames(
   const formattedNames: string[] = []
 
   for (const name of teacherNames) {
-    // Split on comma to separate "titles firstName lastName" from after-titles like "CSc."
     const [mainPart] = name.split(',')
-    // Strip all known title prefixes (without ^ anchor so all occurrences are removed)
     const stripped = mainPart
-      .replace(/(prof\.|doc\.|Ing\.|Mgr\.|RNDr\.|PhD\.|CSc\.|DrSc\.|PaedDr\.|JUDr\.|MUDr\.|PhDr\.)\s*/gi, '')
+      .replace(
+        /(prof\.|doc\.|Ing\.|Mgr\.|RNDr\.|PhD\.|CSc\.|DrSc\.|PaedDr\.|JUDr\.|MUDr\.|PhDr\.)\s*/gi,
+        '',
+      )
       .trim()
     const parts = stripped.split(/\s+/)
     const lastName = parts[parts.length - 1]
@@ -351,12 +334,9 @@ async function findContactsByNames(
   return { contactIds, formattedNames }
 }
 
-// ─── Main Scraper ───
-
 export async function POST(request: NextRequest) {
   const payload = await getPayload({ config: configPromise })
 
-  // Check cookie-based auth (admin session)
   const cookieHeader = request.headers.get('cookie')
   if (!cookieHeader) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -372,7 +352,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  // Read MAIS settings from global
   const maisSettings = await payload.findGlobal({ slug: 'mais-settings' })
 
   const facultyId = (maisSettings.facultyId as string) || ''
@@ -399,7 +378,6 @@ export async function POST(request: NextRequest) {
   const log: string[] = []
 
   try {
-    // ─── Step 1: Fetch subject lists (SK and EN) ───
     log.push('Fetching SK subject list...')
     const { html: skListHtml, session: skSession } = await fetchListPage(
       facultyId,
@@ -420,17 +398,14 @@ export async function POST(request: NextRequest) {
     const enList = parseSubjectList(enListHtml)
     log.push(`Found ${enList.length} subjects (EN)`)
 
-    // Build lookup maps by maisId
     const skMap = new Map<string, SubjectListItem>()
     for (const s of skList) skMap.set(s.maisId, s)
     const enMap = new Map<string, SubjectListItem>()
     for (const s of enList) enMap.set(s.maisId, s)
 
-    // Merge all unique maisIds
     const allMaisIds = [...new Set([...skMap.keys(), ...enMap.keys()])]
     log.push(`Total unique subjects: ${allMaisIds.length}`)
 
-    // ─── Step 2: Create/find enum values ───
     log.push('Processing enum values...')
 
     const completionTypeCache = new Map<string, number>()
@@ -464,18 +439,14 @@ export async function POST(request: NextRequest) {
       `Completion types: ${completionTypeCache.size}, Subject types: ${subjectTypeCache.size}`,
     )
 
-    // ─── Step 3: Fetch details and upsert subjects ───
     let processed = 0
     let errors = 0
 
-    // Cache for study programs (by base code → id)
     const studyProgramCache = new Map<string, number>()
     const programsWithEn = new Set<string>()
 
-    // Track contact → subject assignments for reverse linking
     const contactSubjectsMap = new Map<number, Set<number>>()
 
-    // Cache for obligation types
     const obligationTypeCache = new Map<string, number>()
 
     for (const maisId of allMaisIds) {
@@ -484,26 +455,23 @@ export async function POST(request: NextRequest) {
       if (!skItem) continue
 
       try {
-        // Fetch SK detail
         await delay(150)
         const skDetailHtml = await fetchDetailPage(maisId, skSession, 'sk')
         const skDetail = parseSubjectDetail(skDetailHtml, 'sk')
 
-        // Fetch EN detail
         await delay(150)
         const enDetailHtml = await fetchDetailPage(maisId, enSession, 'en')
         const enDetail = parseSubjectDetail(enDetailHtml, 'en')
 
-        // Find matching contacts for teachers
         const rawTeacherNames = skDetail?.teachers || []
-        const { contactIds: teacherIds, formattedNames: teacherNames } =
-          await findContactsByNames(payload, rawTeacherNames)
+        const { contactIds: teacherIds, formattedNames: teacherNames } = await findContactsByNames(
+          payload,
+          rawTeacherNames,
+        )
 
-        // Determine degree level
         let degreeLevel = ''
         const dl = skDetail?.degreeLevel || ''
-        if (dl.includes('1') || dl.includes('Bachelor') || dl.includes('Bakalár'))
-          degreeLevel = '1'
+        if (dl.includes('1') || dl.includes('Bachelor') || dl.includes('Bakalár')) degreeLevel = '1'
         else if (dl.includes('2') || dl.includes('Master') || dl.includes('Inžinier'))
           degreeLevel = '2'
         else if (dl.includes('3') || dl.includes('Doctor') || dl.includes('Doktor'))
@@ -515,7 +483,6 @@ export async function POST(request: NextRequest) {
           else if (d.includes('3')) degreeLevel = '3'
         }
 
-        // Find/create study programs and collect IDs
         const studyProgramIds: number[] = []
         if (skDetail?.studyPrograms?.length) {
           const seenCodes = new Set<string>()
@@ -527,7 +494,6 @@ export async function POST(request: NextRequest) {
             if (!code || seenCodes.has(code)) continue
             seenCodes.add(code)
 
-            // Try to find EN name from raw EN HTML by searching for the program code
             let enName = ''
             const fullCodeMatch = skProg.program.match(/\(([A-Za-z0-9_]+)\)\s*$/)
             if (fullCodeMatch && enDetailHtml) {
@@ -550,7 +516,12 @@ export async function POST(request: NextRequest) {
             const cleanEnName = enName ? cleanProgramName(enName) : ''
             const valueSlug = slugify(cleanSkName)
             if (!studyProgramCache.has(code)) {
-              const id = await findOrCreateStudyProgram(payload, valueSlug, cleanSkName, cleanEnName)
+              const id = await findOrCreateStudyProgram(
+                payload,
+                valueSlug,
+                cleanSkName,
+                cleanEnName,
+              )
               studyProgramCache.set(code, id)
             } else if (cleanEnName) {
               const existingId = studyProgramCache.get(code)!
@@ -570,7 +541,6 @@ export async function POST(request: NextRequest) {
           }
         }
 
-        // Check if subject already exists
         const existing = await payload.find({
           collection: 'subjects',
           where: { code: { equals: skItem.code } },
@@ -578,7 +548,6 @@ export async function POST(request: NextRequest) {
           locale: 'sk',
         })
 
-        // Skip locked subjects
         if (existing.docs.length > 0 && existing.docs[0].locked) {
           log.push(`[LOCKED] ${skItem.code} - ${skItem.name} (skipped)`)
           processed++
@@ -639,7 +608,6 @@ export async function POST(request: NextRequest) {
           subjectId = created.id
         }
 
-        // Update EN locale
         if (enItem || enDetail) {
           const enData: Record<string, unknown> = {}
           if (enItem?.name) enData.name = enItem.name
@@ -667,7 +635,6 @@ export async function POST(request: NextRequest) {
           }
         }
 
-        // Track contact → subject for reverse linking
         for (const cId of teacherIds) {
           if (!contactSubjectsMap.has(cId)) contactSubjectsMap.set(cId, new Set())
           contactSubjectsMap.get(cId)!.add(subjectId)
@@ -677,25 +644,19 @@ export async function POST(request: NextRequest) {
         log.push(`[${processed}/${allMaisIds.length}] ${skItem.code} - ${skItem.name}`)
       } catch (err) {
         errors++
-        log.push(
-          `ERROR: ${skItem.code} - ${err instanceof Error ? err.message : 'Unknown error'}`,
-        )
+        log.push(`ERROR: ${skItem.code} - ${err instanceof Error ? err.message : 'Unknown error'}`)
       }
     }
 
     log.push(`\nStudy programs created/found: ${studyProgramCache.size}`)
 
-    // ─── Step 4: Fix study programs still missing EN translations ───
     const programsMissingEn = [...studyProgramCache.entries()].filter(
       ([code]) => !programsWithEn.has(code),
     )
 
     if (programsMissingEn.length > 0) {
-      log.push(
-        `\nFixing ${programsMissingEn.length} study programs missing EN translations...`,
-      )
+      log.push(`\nFixing ${programsMissingEn.length} study programs missing EN translations...`)
 
-      // Create a fresh EN session for reliability
       const { session: freshEnSession } = await fetchListPage(
         facultyId,
         departmentId,
@@ -705,7 +666,6 @@ export async function POST(request: NextRequest) {
 
       for (const [code, progId] of programsMissingEn) {
         try {
-          // Find a subject linked to this study program
           const linked = await payload.find({
             collection: 'subjects',
             where: { studyPrograms: { equals: progId } },
@@ -721,7 +681,6 @@ export async function POST(request: NextRequest) {
           const subjectMaisId = (linked.docs[0] as Subject).maisId as string
           if (!subjectMaisId) continue
 
-          // Get SK title from DB to find the full code in parentheses
           const progDoc = await payload.findByID({
             collection: 'study-programs',
             id: progId,
@@ -734,11 +693,9 @@ export async function POST(request: NextRequest) {
             continue
           }
 
-          // Fetch EN detail page with fresh session
           await delay(200)
           const enHtml = await fetchDetailPage(subjectMaisId, freshEnSession, 'en')
 
-          // Also try without lang param in case ?lang=en causes issues
           let enName = ''
           const escaped = codeInParens[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
           const htmlMatch = enHtml.match(
@@ -754,16 +711,10 @@ export async function POST(request: NextRequest) {
           }
 
           if (!enName) {
-            // Try without ?lang=en
             await delay(200)
-            const enHtml2 = await fetchDetailPage(
-              subjectMaisId,
-              freshEnSession,
-            )
+            const enHtml2 = await fetchDetailPage(subjectMaisId, freshEnSession)
             const htmlMatch2 = enHtml2.match(
-              new RegExp(
-                `([A-Za-z\u00C0-\u024F][^<>]{0,120}\\(${escaped}\\))`,
-              ),
+              new RegExp(`([A-Za-z\u00C0-\u024F][^<>]{0,120}\\(${escaped}\\))`),
             )
             if (htmlMatch2) {
               enName = htmlMatch2[1]
@@ -787,19 +738,14 @@ export async function POST(request: NextRequest) {
             log.push(`  EN fixed: ${skTitle} → ${enName}`)
           } else {
             log.push(`  EN not found for: ${skTitle}`)
-            log.push(
-              `    HTML preview: ${enHtml.substring(0, 300).replace(/\s+/g, ' ')}`,
-            )
+            log.push(`    HTML preview: ${enHtml.substring(0, 300).replace(/\s+/g, ' ')}`)
           }
         } catch (err) {
-          log.push(
-            `  Error fixing ${code}: ${err instanceof Error ? err.message : 'Unknown'}`,
-          )
+          log.push(`  Error fixing ${code}: ${err instanceof Error ? err.message : 'Unknown'}`)
         }
       }
     }
 
-    // ─── Step 5: Scrape study programme pages for year info + missing subjects ───
     const programIds = [
       { id: bachelorProgramId, label: 'Bachelor', degree: '1' as const },
       { id: masterProgramId, label: 'Master', degree: '2' as const },
@@ -809,7 +755,6 @@ export async function POST(request: NextRequest) {
     if (programIds.length > 0) {
       log.push(`\n--- Step 5: Scraping study programme pages ---`)
 
-      // Collect all programme subjects with year info
       const yearMap = new Map<string, string>() // code → year
 
       for (const prog of programIds) {
@@ -830,7 +775,6 @@ export async function POST(request: NextRequest) {
             log.push(`  No subjects found in HTML (${skProgHtml.length} chars)`)
           }
 
-          // Fetch EN version for English names
           await delay(300)
           const enProgHtml = await fetchProgrammePage(
             facultyId,
@@ -842,24 +786,20 @@ export async function POST(request: NextRequest) {
           const enProgSubjects = parseStudyProgramPage(enProgHtml)
           log.push(`  Found ${enProgSubjects.length} subjects in ${prog.label} EN programme`)
 
-          // Build EN name lookup by code
           const enNameByCode = new Map<string, string>()
           for (const enSub of enProgSubjects) {
             enNameByCode.set(enSub.code, enSub.name)
           }
 
-          // Process each subject from this programme
           let newSubjects = 0
           let updatedSubjects = 0
 
           for (const progSub of skProgSubjects) {
-            // Store the year (use the lowest year if subject appears in multiple)
             const existingYear = yearMap.get(progSub.code)
             if (!existingYear || parseInt(progSub.year) < parseInt(existingYear)) {
               yearMap.set(progSub.code, progSub.year)
             }
 
-            // Check if subject already exists in DB
             const existing = await payload.find({
               collection: 'subjects',
               where: { code: { equals: progSub.code } },
@@ -868,10 +808,8 @@ export async function POST(request: NextRequest) {
             })
 
             if (existing.docs.length > 0) {
-              // Skip locked subjects
               if (existing.docs[0].locked) continue
 
-              // Subject exists — update recommendedYear, obligationType, profileSubjectType
               const doc = existing.docs[0]
               const updateData: Partial<Subject> = {}
 
@@ -881,7 +819,8 @@ export async function POST(request: NextRequest) {
               }
 
               const oTypeValue = ['P', 'PV', 'V'].includes(progSub.subjectType)
-                ? progSub.subjectType : undefined
+                ? progSub.subjectType
+                : undefined
               if (oTypeValue && !doc.obligationType) {
                 if (!obligationTypeCache.has(oTypeValue)) {
                   const oId = await findOrCreateObligationType(payload, oTypeValue)
@@ -890,8 +829,11 @@ export async function POST(request: NextRequest) {
                 updateData.obligationType = obligationTypeCache.get(oTypeValue)
               }
 
-              const pType = (['PP', 'DPP'] as const).includes(progSub.profileSubjectType as 'PP' | 'DPP')
-                ? (progSub.profileSubjectType as 'PP' | 'DPP') : undefined
+              const pType = (['PP', 'DPP'] as const).includes(
+                progSub.profileSubjectType as 'PP' | 'DPP',
+              )
+                ? (progSub.profileSubjectType as 'PP' | 'DPP')
+                : undefined
               if (pType && !doc.profileSubjectType) {
                 updateData.profileSubjectType = pType
               }
@@ -906,7 +848,6 @@ export async function POST(request: NextRequest) {
                 updatedSubjects++
               }
             } else {
-              // Subject doesn't exist — fetch details and create it
               try {
                 log.push(`  New subject: ${progSub.code} - ${progSub.name} (fetching details...)`)
                 await delay(200)
@@ -917,21 +858,16 @@ export async function POST(request: NextRequest) {
                 const enDetailHtml = await fetchDetailPage(progSub.maisId, enSession, 'en')
                 const enDetail = parseSubjectDetail(enDetailHtml, 'en')
 
-                // Find/create enum values
                 if (progSub.completionType && !completionTypeCache.has(progSub.completionType)) {
-                  const id = await findOrCreateCompletionType(
-                    payload,
-                    progSub.completionType,
-                    '',
-                  )
+                  const id = await findOrCreateCompletionType(payload, progSub.completionType, '')
                   completionTypeCache.set(progSub.completionType, id)
                 }
                 const completionTypeId = completionTypeCache.get(progSub.completionType)
 
-                // obligationType is now a relationship — look up or create
                 let obligationTypeId: number | undefined
                 const oTypeVal = ['P', 'PV', 'V'].includes(progSub.subjectType)
-                  ? progSub.subjectType : undefined
+                  ? progSub.subjectType
+                  : undefined
                 if (oTypeVal) {
                   if (!obligationTypeCache.has(oTypeVal)) {
                     const oId = await findOrCreateObligationType(payload, oTypeVal)
@@ -940,15 +876,13 @@ export async function POST(request: NextRequest) {
                   obligationTypeId = obligationTypeCache.get(oTypeVal)
                 }
                 const profileSubjectType = ['PP', 'DPP'].includes(progSub.profileSubjectType)
-                  ? progSub.profileSubjectType as 'PP' | 'DPP'
+                  ? (progSub.profileSubjectType as 'PP' | 'DPP')
                   : undefined
 
-                // Find teachers
                 const rawTeacherNames = detail?.teachers || []
                 const { contactIds: teacherIds, formattedNames: teacherNames } =
                   await findContactsByNames(payload, rawTeacherNames)
 
-                // Determine degree level
                 let degreeLevel: string = prog.degree
                 if (detail?.degreeLevel) {
                   const dl = detail.degreeLevel
@@ -957,7 +891,6 @@ export async function POST(request: NextRequest) {
                   else if (dl.includes('3') || dl.includes('Doktor')) degreeLevel = '3'
                 }
 
-                // Find/create study programs from detail page
                 const studyProgramIds: number[] = []
                 if (detail?.studyPrograms?.length) {
                   const seenCodes = new Set<string>()
@@ -970,9 +903,7 @@ export async function POST(request: NextRequest) {
                     const cleanSk = cleanProgramName(sp.program)
                     const spValueSlug = slugify(cleanSk)
                     if (!studyProgramCache.has(spCode)) {
-                      const spId = await findOrCreateStudyProgram(
-                        payload, spValueSlug, cleanSk, '',
-                      )
+                      const spId = await findOrCreateStudyProgram(payload, spValueSlug, cleanSk, '')
                       studyProgramCache.set(spCode, spId)
                     }
                     const spId = studyProgramCache.get(spCode)!
@@ -1016,9 +947,6 @@ export async function POST(request: NextRequest) {
                   gradeDistribution: detail?.gradeDistribution || undefined,
                 }
 
-                // Create subject — handle localized 'required' validation error
-                // Payload may throw because EN locale name is missing, but the row
-                // IS persisted. Extract the ID from the error data and continue.
                 let createdId: number | undefined
                 try {
                   const created = await payload.create({
@@ -1028,22 +956,19 @@ export async function POST(request: NextRequest) {
                   })
                   createdId = created.id
                 } catch (createErr: unknown) {
-                  // Check if the row was actually created despite the validation error
                   const errData = (createErr as Record<string, unknown>).data as
                     | Record<string, unknown>
                     | undefined
                   if (errData?.id && typeof errData.id === 'number') {
                     createdId = errData.id
                   } else {
-                    throw createErr // Re-throw if it's a real error
+                    throw createErr
                   }
                 }
 
-                // Update EN locale
                 const enName = enNameByCode.get(progSub.code)
                 const enData: Record<string, unknown> = {}
                 if (enName) enData.name = enName
-                // If no EN name from programme page, use SK name as fallback
                 if (!enData.name) enData.name = progSub.name
                 enData.slug = slugify((enName || progSub.name) as string)
                 enData.generateSlug = false
@@ -1067,7 +992,6 @@ export async function POST(request: NextRequest) {
                   })
                 }
 
-                // Track contact → subject for reverse linking
                 if (createdId) {
                   for (const cId of teacherIds) {
                     if (!contactSubjectsMap.has(cId)) contactSubjectsMap.set(cId, new Set())
@@ -1096,7 +1020,6 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      // Now update recommendedYear for all subjects we know about
       log.push(`\nUpdating recommendedYear for ${yearMap.size} subjects...`)
       let yearUpdates = 0
       for (const [code, year] of yearMap) {
@@ -1119,18 +1042,13 @@ export async function POST(request: NextRequest) {
               yearUpdates++
             }
           }
-        } catch {
-          // Skip silently
-        }
+        } catch {}
       }
       log.push(`Updated recommendedYear on ${yearUpdates} subjects`)
     } else {
-      log.push(
-        '\nSkipping study programme scraping (no bachelor/master programme IDs configured)',
-      )
+      log.push('\nSkipping study programme scraping (no bachelor/master programme IDs configured)')
     }
 
-    // ─── Step 6: Assign subjects to contacts (reverse linking) ───
     if (contactSubjectsMap.size > 0) {
       log.push(`\n--- Step 6: Assigning subjects to ${contactSubjectsMap.size} contacts ---`)
       let contactUpdates = 0
@@ -1142,14 +1060,10 @@ export async function POST(request: NextRequest) {
             id: contactId,
           })
 
-          // Skip locked contacts
           if (contact.locked) continue
 
-          // Merge with existing subjects
           const existingSubjectIds = Array.isArray(contact.subjects)
-            ? (contact.subjects as { id: number }[]).map((s) =>
-                typeof s === 'number' ? s : s.id,
-              )
+            ? (contact.subjects as { id: number }[]).map((s) => (typeof s === 'number' ? s : s.id))
             : []
           const mergedIds = [...new Set([...existingSubjectIds, ...subjectIds])]
 
@@ -1159,9 +1073,7 @@ export async function POST(request: NextRequest) {
             data: { subjects: mergedIds },
           })
           contactUpdates++
-        } catch {
-          // Skip silently
-        }
+        } catch {}
       }
 
       log.push(`Updated subjects on ${contactUpdates} contacts`)

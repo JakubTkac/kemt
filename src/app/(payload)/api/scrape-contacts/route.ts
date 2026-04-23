@@ -3,8 +3,6 @@ import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
 import configPromise from '@payload-config'
 import { toSlug } from '@/utilities/toSlug'
 
-// ─── Types ───
-
 interface ScrapedContact {
   titlesBeforeName: string
   firstName: string
@@ -19,11 +17,9 @@ interface ScrapedContact {
   publons?: string
   wos?: string
   scopus?: string
-  categories: string[] // category slugs: management, profesori, docenti, asistenti, phd
+  categories: string[]
   detailUrl?: string
 }
-
-// ─── Category definitions ───
 
 const CATEGORIES: Record<string, { sk: string; en: string }> = {
   management: { sk: 'Vedenie katedry', en: 'Department Management' },
@@ -41,8 +37,6 @@ const LISTING_PAGES: { url: string; category: string }[] = [
   { url: 'https://kps.fei.tuke.sk/personal_taxonomia/phd/', category: 'phd' },
 ]
 
-// ─── HTML Parsing Helpers ───
-
 function decodeEntities(html: string): string {
   return html
     .replace(/&#038;/g, '&')
@@ -59,17 +53,12 @@ function stripTags(html: string): string {
   return html.replace(/<[^>]+>/g, '').trim()
 }
 
-/**
- * Parse a name like "<span>doc. Ing.</span> <span>Matúš Pleva</span><span>, PhD.</span>"
- * into { titlesBeforeName, firstName, lastName, titlesAfterName }
- */
 function parseName(nameHtml: string): {
   titlesBeforeName: string
   firstName: string
   lastName: string
   titlesAfterName: string
 } {
-  // Extract spans
   const spanRegex = /<span[^>]*>(.*?)<\/span>/gs
   const spans: string[] = []
   let m: RegExpExecArray | null
@@ -78,15 +67,12 @@ function parseName(nameHtml: string): {
   }
 
   if (spans.length >= 3) {
-    // Pattern: [titlesBefore] [firstName lastName] [, titlesAfter]
     const titlesBeforeName = spans[0] || ''
     const namePart = spans[1] || ''
     let titlesAfterName = spans[2] || ''
 
-    // titlesAfterName usually starts with ", " — strip it
     titlesAfterName = titlesAfterName.replace(/^,\s*/, '')
 
-    // Split namePart into firstName and lastName
     const nameParts = namePart.split(/\s+/)
     const firstName = nameParts.slice(0, -1).join(' ')
     const lastName = nameParts[nameParts.length - 1] || ''
@@ -95,39 +81,39 @@ function parseName(nameHtml: string): {
   }
 
   if (spans.length === 2) {
-    // Pattern: [titlesBefore] [firstName lastName] or [firstName lastName] [, titlesAfter]
     const first = spans[0]
     const second = spans[1]
 
     if (second.startsWith(',')) {
-      // [firstName lastName] [, titlesAfter]
       const nameParts = first.split(/\s+/)
       const firstName = nameParts.slice(0, -1).join(' ')
       const lastName = nameParts[nameParts.length - 1] || ''
-      return { titlesBeforeName: '', firstName, lastName, titlesAfterName: second.replace(/^,\s*/, '') }
+      return {
+        titlesBeforeName: '',
+        firstName,
+        lastName,
+        titlesAfterName: second.replace(/^,\s*/, ''),
+      }
     }
-    // [titlesBefore] [firstName lastName]
     const nameParts = second.split(/\s+/)
     const firstName = nameParts.slice(0, -1).join(' ')
     const lastName = nameParts[nameParts.length - 1] || ''
     return { titlesBeforeName: first, firstName, lastName, titlesAfterName: '' }
   }
 
-  // Fallback: parse the whole text
   const text = stripTags(nameHtml)
   const parts = text.split(/\s+/)
-  return { titlesBeforeName: '', firstName: parts[0] || '', lastName: parts[parts.length - 1] || '', titlesAfterName: '' }
+  return {
+    titlesBeforeName: '',
+    firstName: parts[0] || '',
+    lastName: parts[parts.length - 1] || '',
+    titlesAfterName: '',
+  }
 }
 
-/**
- * Parse the management listing page.
- * Management contacts don't have links to detail pages.
- * Structure: each contact is in a div with id="post-XXX"
- */
 function parseManagementPage(html: string): ScrapedContact[] {
   const contacts: ScrapedContact[] = []
 
-  // Match each post div — management uses div with id="post-XXX"
   const postRegex = /<div[^>]*id="post-\d+"[^>]*>([\s\S]*?)(?=<div[^>]*id="post-\d+"|<\/section>)/g
   let match: RegExpExecArray | null
 
@@ -135,21 +121,19 @@ function parseManagementPage(html: string): ScrapedContact[] {
     const block = match[1]
     const contact = parseContactBlock(block, 'management')
     if (contact) {
-      // Management gets subtitle from h4
       contacts.push(contact)
     }
   }
 
-  // Also handle the first contact which may be in a different section (the head of department)
-  // The first one uses a different structure - check if first person was found
   if (contacts.length === 0 || !contacts.find((c) => c.subtitle?.includes('Vedúci'))) {
-    // Try to find the first card in its own section
-    const firstSectionRegex =
-      /<section[^>]*col-lg-12[^>]*>([\s\S]*?)<\/section>/
+    const firstSectionRegex = /<section[^>]*col-lg-12[^>]*>([\s\S]*?)<\/section>/
     const firstMatch = firstSectionRegex.exec(html)
     if (firstMatch) {
       const contact = parseContactBlock(firstMatch[1], 'management')
-      if (contact && !contacts.find((c) => c.lastName === contact.lastName && c.firstName === contact.firstName)) {
+      if (
+        contact &&
+        !contacts.find((c) => c.lastName === contact.lastName && c.firstName === contact.firstName)
+      ) {
         contacts.unshift(contact)
       }
     }
@@ -158,18 +142,9 @@ function parseManagementPage(html: string): ScrapedContact[] {
   return contacts
 }
 
-/**
- * Parse a listing page (profesori, docenti, asistenti, phd).
- * These have links to detail pages and academic profile IDs inline.
- */
 function parseListingPage(html: string, category: string): ScrapedContact[] {
   const contacts: ScrapedContact[] = []
 
-  // Each contact is in a <div> whose class attribute contains, in any order,
-  // `justify-content-center`, `mb-5`, `mt-5`, `row`. The KPS theme sometimes
-  // adds flexbox utility classes in front (`align-content-center
-  // align-items-start d-flex flex-row flex-wrap ...`), so we can't match a
-  // fixed class string — use lookaheads to require all four tokens.
   const rowRegex =
     /<div\s+class="(?=[^"]*\bjustify-content-center\b)(?=[^"]*\bmb-5\b)(?=[^"]*\bmt-5\b)(?=[^"]*\brow\b)[^"]*">([\s\S]*?)(?=<hr|<\/section>)/g
   let match: RegExpExecArray | null
@@ -185,11 +160,7 @@ function parseListingPage(html: string, category: string): ScrapedContact[] {
   return contacts
 }
 
-/**
- * Parse a single management contact card block
- */
 function parseContactBlock(block: string, category: string): ScrapedContact | null {
-  // Extract name from h3
   const h3Regex = /<h3[^>]*>([\s\S]*?)<\/h3>/
   const h3Match = h3Regex.exec(block)
   if (!h3Match) return null
@@ -198,7 +169,6 @@ function parseContactBlock(block: string, category: string): ScrapedContact | nu
   const { titlesBeforeName, firstName, lastName, titlesAfterName } = parseName(nameHtml)
   if (!firstName && !lastName) return null
 
-  // Extract subtitle from h4 inside h3 or after h3
   let subtitle: string | undefined
   const h4Regex = /<h4[^>]*>([\s\S]*?)<\/h4>/
   const h4Match = h4Regex.exec(block)
@@ -206,7 +176,6 @@ function parseContactBlock(block: string, category: string): ScrapedContact | nu
     subtitle = stripTags(h4Match[1]).trim() || undefined
   }
 
-  // Extract photo URL
   let photoUrl: string | undefined
   const imgRegex = /<img[^>]*src="([^"]+)"[^>]*>/
   const imgMatch = imgRegex.exec(block)
@@ -214,7 +183,6 @@ function parseContactBlock(block: string, category: string): ScrapedContact | nu
     photoUrl = imgMatch[1]
   }
 
-  // Extract email
   let email: string | undefined
   const emailRegex = /href='mailto:([^']+)'/
   const emailMatch = emailRegex.exec(block)
@@ -222,15 +190,14 @@ function parseContactBlock(block: string, category: string): ScrapedContact | nu
     email = decodeEntities(emailMatch[1])
   }
 
-  // Extract phone
   let phone: string | undefined
-  const phoneRegex = /<i[^>]*fa-address-book[^>]*><\/i>\s*(?:<[^>]+>)*\s*(?:<span[^>]*>)?([\+\d\s,]+)/
+  const phoneRegex =
+    /<i[^>]*fa-address-book[^>]*><\/i>\s*(?:<[^>]+>)*\s*(?:<span[^>]*>)?([\+\d\s,]+)/
   const phoneMatch = phoneRegex.exec(block)
   if (phoneMatch) {
     phone = phoneMatch[1].trim()
   }
 
-  // Extract office
   let office: string | undefined
   const officeRegex = /<i[^>]*fa-location-arrow[^>]*><\/i>\s*(?:<[^>]+>)*\s*(?:<span[^>]*>)?([^<]+)/
   const officeMatch = officeRegex.exec(block)
@@ -252,18 +219,13 @@ function parseContactBlock(block: string, category: string): ScrapedContact | nu
   }
 }
 
-/**
- * Parse a single listing contact block (profesori, docenti, asistenti, phd)
- */
 function parseListingContactBlock(block: string, category: string): ScrapedContact | null {
-  // Extract name and detail URL from h3 > a
   const h3Regex = /<h3[^>]*>([\s\S]*?)<\/h3>/
   const h3Match = h3Regex.exec(block)
   if (!h3Match) return null
 
   const nameSection = h3Match[1]
 
-  // Check for detail link
   let detailUrl: string | undefined
   const linkRegex = /<a href="([^"]+)">/
   const linkMatch = linkRegex.exec(nameSection)
@@ -274,7 +236,6 @@ function parseListingContactBlock(block: string, category: string): ScrapedConta
   const { titlesBeforeName, firstName, lastName, titlesAfterName } = parseName(nameSection)
   if (!firstName && !lastName) return null
 
-  // Extract photo URL
   let photoUrl: string | undefined
   const imgRegex = /<img[^>]*src="([^"]+)"[^>]*>/
   const imgMatch = imgRegex.exec(block)
@@ -282,7 +243,6 @@ function parseListingContactBlock(block: string, category: string): ScrapedConta
     photoUrl = imgMatch[1]
   }
 
-  // Extract email
   let email: string | undefined
   const emailRegex = /href='mailto:([^']+)'/
   const emailMatch = emailRegex.exec(block)
@@ -290,7 +250,6 @@ function parseListingContactBlock(block: string, category: string): ScrapedConta
     email = decodeEntities(emailMatch[1])
   }
 
-  // Extract phone (from div with title="phone")
   let phone: string | undefined
   const phoneDivRegex = /<div[^>]*title="phone"[^>]*>[\s\S]*?<span[^>]*title="phone"[^>]*>([^<]+)/
   const phoneMatch = phoneDivRegex.exec(block)
@@ -298,15 +257,14 @@ function parseListingContactBlock(block: string, category: string): ScrapedConta
     phone = phoneMatch[1].trim()
   }
   if (!phone) {
-    // Fallback: icon-based
-    const phoneIconRegex = /<i[^>]*fa-address-book[^>]*><\/i>\s*(?:<[^>]+>)*\s*(?:<span[^>]*>)?([\+\d\s,]+)/
+    const phoneIconRegex =
+      /<i[^>]*fa-address-book[^>]*><\/i>\s*(?:<[^>]+>)*\s*(?:<span[^>]*>)?([\+\d\s,]+)/
     const phoneIconMatch = phoneIconRegex.exec(block)
     if (phoneIconMatch) {
       phone = phoneIconMatch[1].trim()
     }
   }
 
-  // Extract office (from div with title="address")
   let office: string | undefined
   const officeDivRegex = /<div[^>]*title="address"[^>]*>[\s\S]*?<span[^>]*>([^<]+)/
   const officeMatch = officeDivRegex.exec(block)
@@ -314,25 +272,23 @@ function parseListingContactBlock(block: string, category: string): ScrapedConta
     office = officeMatch[1].trim()
   }
   if (!office) {
-    const officeIconRegex = /<i[^>]*fa-location-arrow[^>]*><\/i>\s*(?:<[^>]+>)*\s*(?:<span[^>]*>)?([^<]+)/
+    const officeIconRegex =
+      /<i[^>]*fa-location-arrow[^>]*><\/i>\s*(?:<[^>]+>)*\s*(?:<span[^>]*>)?([^<]+)/
     const officeIconMatch = officeIconRegex.exec(block)
     if (officeIconMatch) {
       office = officeIconMatch[1].trim()
     }
   }
 
-  // Extract ORCID
   let orcid: string | undefined
   const orcidRegex = /<div[^>]*title="orcid"[^>]*>[\s\S]*?href='([^']+)'/
   const orcidMatch = orcidRegex.exec(block)
   if (orcidMatch) {
-    // Extract just the ID from URL like https://orcid.org/0000-0002-4252-0640
     const orcidUrl = orcidMatch[1]
     const idMatch = orcidUrl.match(/orcid\.org\/(.+)/)
     orcid = idMatch ? idMatch[1] : orcidUrl
   }
 
-  // Extract Publons
   let publons: string | undefined
   const publonsRegex = /<div[^>]*title="publon"[^>]*>[\s\S]*?href='([^']+)'/
   const publonsMatch = publonsRegex.exec(block)
@@ -342,7 +298,6 @@ function parseListingContactBlock(block: string, category: string): ScrapedConta
     publons = idMatch ? idMatch[1] : publonsUrl
   }
 
-  // Extract WoS (plain text, no link)
   let wos: string | undefined
   const wosRegex = /<div[^>]*title="wos"[^>]*>[\s\S]*?<\/img>\s*([\w-]+)/
   const wosMatch = wosRegex.exec(block)
@@ -350,7 +305,6 @@ function parseListingContactBlock(block: string, category: string): ScrapedConta
     wos = wosMatch[1].trim()
   }
   if (!wos) {
-    // Fallback: WoS text after the image
     const wosRegex2 = /<div[^>]*title="wos"[^>]*>[\s\S]*?\/>\s*\n?\s*([\w-]+)/
     const wosMatch2 = wosRegex2.exec(block)
     if (wosMatch2) {
@@ -358,7 +312,6 @@ function parseListingContactBlock(block: string, category: string): ScrapedConta
     }
   }
 
-  // Extract Scopus (plain text, no link)
   let scopus: string | undefined
   const scopusRegex = /<div[^>]*title="scopus"[^>]*>[\s\S]*?\/>\s*\n?\s*(\d+)/
   const scopusMatch = scopusRegex.exec(block)
@@ -384,8 +337,6 @@ function parseListingContactBlock(block: string, category: string): ScrapedConta
   }
 }
 
-// ─── Photo Download Helper ───
-
 async function downloadPhoto(photoUrl: string): Promise<Buffer | null> {
   try {
     const res = await fetch(photoUrl)
@@ -396,8 +347,6 @@ async function downloadPhoto(photoUrl: string): Promise<Buffer | null> {
     return null
   }
 }
-
-// ─── Main Scraper Route ───
 
 export async function POST(request: NextRequest) {
   const payload = await getPayload({ config: configPromise })
@@ -418,7 +367,6 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    // ─── Step 1: Ensure categories exist ───
     addLog('Step 1: Ensuring contact categories exist...')
     const categoryIds: Record<string, number> = {}
 
@@ -442,7 +390,6 @@ export async function POST(request: NextRequest) {
           },
         })
 
-        // Update English locale
         await payload.update({
           collection: 'contact-categories',
           id: created.id,
@@ -457,10 +404,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // ─── Step 2: Scrape all listing pages ───
     addLog('Step 2: Scraping listing pages...')
 
-    // Map to merge contacts that appear on multiple pages (by lastName + firstName)
     const contactMap = new Map<string, ScrapedContact>()
 
     for (const { url, category } of LISTING_PAGES) {
@@ -488,22 +433,18 @@ export async function POST(request: NextRequest) {
         const existing = contactMap.get(key)
 
         if (existing) {
-          // Merge categories
           for (const cat of contact.categories) {
             if (!existing.categories.includes(cat)) {
               existing.categories.push(cat)
             }
           }
-          // Only management page has subtitle
           if (contact.subtitle && !existing.subtitle) {
             existing.subtitle = contact.subtitle
           }
-          // Fill in academic IDs if not already set
           if (contact.orcid && !existing.orcid) existing.orcid = contact.orcid
           if (contact.publons && !existing.publons) existing.publons = contact.publons
           if (contact.wos && !existing.wos) existing.wos = contact.wos
           if (contact.scopus && !existing.scopus) existing.scopus = contact.scopus
-          // Fill in contact info if not already set
           if (contact.email && !existing.email) existing.email = contact.email
           if (contact.phone && !existing.phone) existing.phone = contact.phone
           if (contact.office && !existing.office) existing.office = contact.office
@@ -514,13 +455,11 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      // Small delay between requests
       await new Promise((r) => setTimeout(r, 300))
     }
 
     addLog(`Total unique contacts: ${contactMap.size}`)
 
-    // ─── Step 3: Create/update contacts in Payload ───
     addLog('Step 3: Creating/updating contacts...')
 
     let created = 0
@@ -529,7 +468,6 @@ export async function POST(request: NextRequest) {
 
     for (const [, contact] of contactMap) {
       try {
-        // Find existing contact by lastName + firstName
         const existing = await payload.find({
           collection: 'contacts',
           where: {
@@ -542,25 +480,17 @@ export async function POST(request: NextRequest) {
           depth: 0,
         })
 
-        // Resolve category IDs
-        const contactCategoryIds = contact.categories
-          .map((cat) => categoryIds[cat])
-          .filter(Boolean)
+        const contactCategoryIds = contact.categories.map((cat) => categoryIds[cat]).filter(Boolean)
 
-        // Download and upload photo if available
         let photoId: number | undefined
         if (contact.photoUrl) {
           try {
-            // Get a higher-resolution version of the photo
-            // WordPress thumbnails have patterns like -150x150, -180x180, -226x300
-            // Remove the size suffix to get the original
             const fullPhotoUrl = contact.photoUrl.replace(/-\d+x\d+\./, '.')
 
             const photoBuffer = await downloadPhoto(fullPhotoUrl)
             if (photoBuffer) {
               const fileName = `${toSlug(contact.firstName)}-${toSlug(contact.lastName)}.${fullPhotoUrl.split('.').pop()?.split('?')[0] || 'jpg'}`
 
-              // Check if media with this filename already exists
               const existingMedia = await payload.find({
                 collection: 'media',
                 where: { filename: { equals: fileName } },
@@ -587,7 +517,9 @@ export async function POST(request: NextRequest) {
               }
             }
           } catch (_e) {
-            addLog(`  Warning: Failed to download photo for ${contact.firstName} ${contact.lastName}`)
+            addLog(
+              `  Warning: Failed to download photo for ${contact.firstName} ${contact.lastName}`,
+            )
           }
         }
 
@@ -606,7 +538,6 @@ export async function POST(request: NextRequest) {
           category: contactCategoryIds,
         }
 
-        // Only set subtitle if it exists (from management page)
         if (contact.subtitle) {
           contactData.subtitle = contact.subtitle
         }
@@ -618,7 +549,6 @@ export async function POST(request: NextRequest) {
         if (existing.docs.length > 0) {
           const existingDoc = existing.docs[0]
 
-          // Merge categories: keep existing + add new
           const existingCatIds = Array.isArray(existingDoc.category)
             ? (existingDoc.category as (number | { id: number })[]).map((c) =>
                 typeof c === 'number' ? c : c.id,
@@ -627,7 +557,6 @@ export async function POST(request: NextRequest) {
           const mergedCatIds = [...new Set([...existingCatIds, ...contactCategoryIds])]
           contactData.category = mergedCatIds
 
-          // Don't overwrite existing data with empty values
           if (!contact.email && existingDoc.email) delete contactData.email
           if (!contact.phone && existingDoc.phone) delete contactData.phone
           if (!contact.office && existingDoc.office) delete contactData.office
@@ -646,7 +575,9 @@ export async function POST(request: NextRequest) {
             context: { skipAutoAssign: true },
           })
           updated++
-          addLog(`  Updated: ${contact.titlesBeforeName} ${contact.firstName} ${contact.lastName} ${contact.titlesAfterName ? ', ' + contact.titlesAfterName : ''} [${contact.categories.join(', ')}]`)
+          addLog(
+            `  Updated: ${contact.titlesBeforeName} ${contact.firstName} ${contact.lastName} ${contact.titlesAfterName ? ', ' + contact.titlesAfterName : ''} [${contact.categories.join(', ')}]`,
+          )
         } else {
           await payload.create({
             collection: 'contacts',
@@ -655,14 +586,17 @@ export async function POST(request: NextRequest) {
             context: { skipAutoAssign: true },
           })
           created++
-          addLog(`  Created: ${contact.titlesBeforeName} ${contact.firstName} ${contact.lastName} ${contact.titlesAfterName ? ', ' + contact.titlesAfterName : ''} [${contact.categories.join(', ')}]`)
+          addLog(
+            `  Created: ${contact.titlesBeforeName} ${contact.firstName} ${contact.lastName} ${contact.titlesAfterName ? ', ' + contact.titlesAfterName : ''} [${contact.categories.join(', ')}]`,
+          )
         }
 
-        // Small delay
         await new Promise((r) => setTimeout(r, 100))
       } catch (e) {
         errors++
-        addLog(`  ERROR: Failed to process ${contact.firstName} ${contact.lastName}: ${e instanceof Error ? e.message : String(e)}`)
+        addLog(
+          `  ERROR: Failed to process ${contact.firstName} ${contact.lastName}: ${e instanceof Error ? e.message : String(e)}`,
+        )
       }
     }
 

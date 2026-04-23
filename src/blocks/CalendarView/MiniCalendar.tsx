@@ -13,7 +13,11 @@ function parseDate(d: string) {
 }
 
 function isSameDay(a: Date, b: Date) {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  )
 }
 
 interface Props {
@@ -47,10 +51,15 @@ export const MiniCalendar: React.FC<Props> = ({
   const eventsPath = locale === 'en' ? 'events' : 'udalosti'
 
   const goToday = useCallback(() => setCurrentDate(new Date()), [])
-  const goPrev = useCallback(() => setCurrentDate((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1)), [])
-  const goNext = useCallback(() => setCurrentDate((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1)), [])
+  const goPrev = useCallback(
+    () => setCurrentDate((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1)),
+    [],
+  )
+  const goNext = useCallback(
+    () => setCurrentDate((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1)),
+    [],
+  )
 
-  // Close popup on outside click
   useEffect(() => {
     if (!popup) return
     const handler = (e: MouseEvent) => {
@@ -89,27 +98,39 @@ export const MiniCalendar: React.FC<Props> = ({
 
   return (
     <div className="relative" ref={containerRef}>
-      {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-lg font-bold">
           {monthNames[month]} {year}
         </h3>
         <div className="flex items-center gap-1">
-          <button type="button" onClick={goToday} className="rounded bg-dark px-3 py-1 text-xs font-medium text-white">
+          <button
+            type="button"
+            onClick={goToday}
+            className="rounded bg-dark px-3 py-1 text-xs font-medium text-white"
+          >
             {todayLabel}
           </button>
           <div className="flex rounded bg-dark">
-            <button type="button" onClick={goPrev} className="flex h-7 w-7 items-center justify-center text-white rounded-l" aria-label={ui.previousMonthAriaLabel || ui.previousAriaLabel || 'Previous'}>
+            <button
+              type="button"
+              onClick={goPrev}
+              className="flex h-7 w-7 items-center justify-center text-white rounded-l"
+              aria-label={ui.previousMonthAriaLabel || ui.previousAriaLabel || 'Previous'}
+            >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
-            <button type="button" onClick={goNext} className="flex h-7 w-7 items-center justify-center text-white rounded-r" aria-label={ui.nextMonthAriaLabel || ui.nextAriaLabel || 'Next'}>
+            <button
+              type="button"
+              onClick={goNext}
+              className="flex h-7 w-7 items-center justify-center text-white rounded-r"
+              aria-label={ui.nextMonthAriaLabel || ui.nextAriaLabel || 'Next'}
+            >
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>
       </div>
 
-      {/* Grid */}
       <table className="w-full border-collapse border border-border text-xs">
         <thead>
           <tr>
@@ -142,7 +163,8 @@ export const MiniCalendar: React.FC<Props> = ({
                         onClick={() => setPopup({ date, events: dayEvents })}
                         className="text-[9px] text-muted-foreground hover:text-foreground cursor-pointer"
                       >
-                        {dayEvents.length} {dayEvents.length === 1 ? eventSingular : eventPlural.slice(0, 5)}
+                        {dayEvents.length}{' '}
+                        {dayEvents.length === 1 ? eventSingular : eventPlural.slice(0, 5)}
                       </button>
                     )}
                   </td>
@@ -153,7 +175,6 @@ export const MiniCalendar: React.FC<Props> = ({
         </tbody>
       </table>
 
-      {/* Inline popup */}
       {popup && (
         <div
           ref={popupRef}
@@ -164,7 +185,11 @@ export const MiniCalendar: React.FC<Props> = ({
             <h4 className="text-sm font-semibold">
               {popup.date.getDate()}. {monthNames[popup.date.getMonth()]} {popup.date.getFullYear()}
             </h4>
-            <button type="button" onClick={() => setPopup(null)} className="text-muted-foreground hover:text-foreground">
+            <button
+              type="button"
+              onClick={() => setPopup(null)}
+              className="text-muted-foreground hover:text-foreground"
+            >
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -197,7 +222,10 @@ export const MiniCalendar: React.FC<Props> = ({
                   className="flex items-center gap-2 rounded px-2 py-1 text-xs no-underline hover:bg-secondary transition-colors"
                   onClick={() => setPopup(null)}
                 >
-                  <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+                  <span
+                    className="inline-block h-2 w-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: color }}
+                  />
                   <span className="truncate">{event.title}</span>
                 </Link>
               )

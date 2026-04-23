@@ -37,7 +37,15 @@ interface HeroClientProps {
 }
 
 export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
-  const { slides, style = 'primary', width = 'full', padding = 'none', height = 'default', autoCycle, autoCycleInterval } = block
+  const {
+    slides,
+    style = 'primary',
+    width = 'full',
+    padding = 'none',
+    height = 'default',
+    autoCycle,
+    autoCycleInterval,
+  } = block
   const [current, setCurrent] = useState(0)
   const [videoPaused, setVideoPaused] = useState(false)
   const [allowVideoAutoplay, setAllowVideoAutoplay] = useState(false)
@@ -80,15 +88,23 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
     [total, current, animateTo],
   )
 
-  const prev = useCallback(() => { animateTo(current - 1, 'right'); setCyclePaused(true) }, [current, animateTo])
-  const next = useCallback(() => { animateTo(current + 1, 'left'); setCyclePaused(true) }, [current, animateTo])
+  const prev = useCallback(() => {
+    animateTo(current - 1, 'right')
+    setCyclePaused(true)
+  }, [current, animateTo])
+  const next = useCallback(() => {
+    animateTo(current + 1, 'left')
+    setCyclePaused(true)
+  }, [current, animateTo])
 
   const swipeHandlers = useSwipe({ onSwipeLeft: next, onSwipeRight: prev })
 
   const slideTransform =
-    slidePhase === 'out' ? `translateX(${slideDir === 'left' ? '-100%' : '100%'})`
-    : slidePhase === 'in' ? `translateX(${slideDir === 'left' ? '100%' : '-100%'})`
-    : 'translateX(0)'
+    slidePhase === 'out'
+      ? `translateX(${slideDir === 'left' ? '-100%' : '100%'})`
+      : slidePhase === 'in'
+        ? `translateX(${slideDir === 'left' ? '100%' : '-100%'})`
+        : 'translateX(0)'
   const slideTransition = slidePhase === 'in' ? 'none' : 'transform 250ms ease-in-out'
 
   useEffect(() => {
@@ -117,15 +133,15 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
       return
     }
     const reducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const desktopViewport =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(min-width: 1280px)').matches
+      typeof window !== 'undefined' && window.matchMedia('(min-width: 1280px)').matches
     const saveData =
       typeof navigator !== 'undefined' &&
       'connection' in navigator &&
-      Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+      Boolean(
+        (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData,
+      )
     const canAutoplay = desktopViewport && !reducedMotion && !saveData
     setAllowVideoAutoplay(canAutoplay)
     setShowVideo(canAutoplay && (currentSlide?.videoAutoplay ?? true))
@@ -148,13 +164,17 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
   const slide = slides[current]
   const isVideo = slide.mediaType === 'video'
   const media = (isVideo ? slide.video : slide.image) as Media | undefined
-  const videoPoster = media?.thumbnailURL || media?.sizes?.large?.url || media?.sizes?.medium?.url || null
+  const videoPoster =
+    media?.thumbnailURL || media?.sizes?.large?.url || media?.sizes?.medium?.url || null
   const normalizedVideoPoster = videoPoster ? getMediaUrl(videoPoster, media?.updatedAt) : null
 
   const renderArrows = () => {
     if (total <= 1) return null
     return (
-      <nav aria-label={t.slideNavigationAriaLabel || 'Slide navigation'} className="flex items-center gap-sp-xs">
+      <nav
+        aria-label={t.slideNavigationAriaLabel || 'Slide navigation'}
+        className="flex items-center gap-sp-xs"
+      >
         <button
           onClick={prev}
           className={`w-10 h-10 border rounded flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 border-current ${v.text} hover:bg-current/10`}
@@ -186,7 +206,12 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
   }
 
   return (
-    <section ref={sectionRef} className={width === 'contained' ? 'container mx-auto px-px-sm' : ''} aria-roledescription="carousel" aria-label={t.heroBannerAriaLabel || 'Hero banner'}>
+    <section
+      ref={sectionRef}
+      className={width === 'contained' ? 'container mx-auto px-px-sm' : ''}
+      aria-roledescription="carousel"
+      aria-label={t.heroBannerAriaLabel || 'Hero banner'}
+    >
       <div className={v.card}>
         <VisuallyHidden.Root aria-live="polite" aria-atomic="true">
           Slide {current + 1} of {total}
@@ -195,9 +220,11 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
         <div {...slideProps} {...swipeHandlers}>
           <div className={`container mx-auto ${pad || 'px-px-sm'}`}>
             <div className={`flex flex-col lg:flex-row ${h}`}>
-              {/* Media — first on mobile, right on desktop. Animated independently. */}
               <div className="order-first lg:order-last w-full aspect-[16/9] md:aspect-[2/1] lg:aspect-auto lg:w-1/2 overflow-hidden">
-                <div className={`h-full w-full box-border ${mediaPad}`} style={{ transform: slideTransform, transition: slideTransition }}>
+                <div
+                  className={`h-full w-full box-border ${mediaPad}`}
+                  style={{ transform: slideTransform, transition: slideTransition }}
+                >
                   <div className="relative h-full w-full overflow-hidden">
                     {isVideo && media?.url ? (
                       showVideo ? (
@@ -269,8 +296,9 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                 </div>
               </div>
 
-              {/* Text — middle on mobile, left on desktop */}
-              <div className={`order-2 lg:order-first lg:w-1/2 lg:flex lg:flex-col lg:justify-between box-border lg:py-16 lg:pr-12 ${mediaPad}`}>
+              <div
+                className={`order-2 lg:order-first lg:w-1/2 lg:flex lg:flex-col lg:justify-between box-border lg:py-16 lg:pr-12 ${mediaPad}`}
+              >
                 <div className="lg:flex-1 py-4 lg:py-0 overflow-hidden">
                   <div style={{ transform: slideTransform, transition: slideTransition }}>
                     {slide.content && (
@@ -284,19 +312,18 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                   </div>
                 </div>
 
-                {/* Arrow nav — STATIC, not animated */}
-                <div className="hidden md:block pt-8 pb-6 lg:pb-0">
-                  {renderArrows()}
-                </div>
+                <div className="hidden md:block pt-8 pb-6 lg:pb-0">{renderArrows()}</div>
               </div>
 
-              {/* Mobile dot nav — STATIC, not animated */}
               {total > 1 && (
                 <div className="order-last md:hidden pb-4">
                   <DotNav
                     total={total}
                     active={current}
-                    onSelect={(i: number) => { goTo(i); setCyclePaused(true) }}
+                    onSelect={(i: number) => {
+                      goTo(i)
+                      setCyclePaused(true)
+                    }}
                     variant="inverted"
                     ariaLabel={t.slideNavigationAriaLabel || 'Slide navigation'}
                   />

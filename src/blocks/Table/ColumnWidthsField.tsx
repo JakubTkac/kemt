@@ -4,16 +4,13 @@ import React, { useMemo, useCallback } from 'react'
 import { useField, useFormFields } from '@payloadcms/ui'
 
 export const ColumnWidthsField: React.FC<{ path?: string }> = ({ path = 'columnWidths' }) => {
-  // Derive base path (e.g. "layout.3") so we look at the right rows
   const basePath = path.replace(/\.?columnWidths$/, '')
   const rowsBase = basePath ? `${basePath}.rows.` : 'rows.'
 
   const cellCount = useFormFields(([fields]) => {
-    // Sum colSpans per row (a cell with colSpan=3 = 3 columns), take the max
     const escapedBase = rowsBase.replace(/\./g, '\\.')
     const colSpanPattern = new RegExp(`^${escapedBase}(\\d+)\\.cells\\.(\\d+)\\.colSpan$`)
 
-    // Collect colSpan values: rowIdx -> cellIdx -> colSpan
     const rowCells: Record<number, Record<number, number>> = {}
     Object.entries(fields).forEach(([key, state]) => {
       const m = key.match(colSpanPattern)
@@ -25,7 +22,6 @@ export const ColumnWidthsField: React.FC<{ path?: string }> = ({ path = 'columnW
       }
     })
 
-    // Also register rows/cells that exist but haven't set colSpan (default = 1)
     const cellExistPattern = new RegExp(`^${escapedBase}(\\d+)\\.cells\\.(\\d+)\\.`)
     Object.keys(fields).forEach((key) => {
       const m = key.match(cellExistPattern)
@@ -37,7 +33,6 @@ export const ColumnWidthsField: React.FC<{ path?: string }> = ({ path = 'columnW
       }
     })
 
-    // Sum colSpans per row, return the max
     const rowTotals = Object.values(rowCells).map((cells) =>
       Object.values(cells).reduce((sum, span) => sum + span, 0),
     )
@@ -80,7 +75,11 @@ export const ColumnWidthsField: React.FC<{ path?: string }> = ({ path = 'columnW
         {Array.from({ length: cellCount }, (_, i) => (
           <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <label
-              style={{ fontSize: '11px', color: 'var(--theme-elevation-500)', whiteSpace: 'nowrap' }}
+              style={{
+                fontSize: '11px',
+                color: 'var(--theme-elevation-500)',
+                whiteSpace: 'nowrap',
+              }}
             >
               Col {i + 1} (%)
             </label>
@@ -109,10 +108,7 @@ export const ColumnWidthsField: React.FC<{ path?: string }> = ({ path = 'columnW
           style={{
             fontSize: '12px',
             margin: '0',
-            color:
-              total > 100
-                ? 'var(--theme-warning-500, #f59e0b)'
-                : 'var(--theme-elevation-500)',
+            color: total > 100 ? 'var(--theme-warning-500, #f59e0b)' : 'var(--theme-elevation-500)',
           }}
         >
           {total > 100

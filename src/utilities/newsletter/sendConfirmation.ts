@@ -3,10 +3,6 @@ import type { Locale } from '@/i18n/config'
 import { renderEmail, interpolate } from './renderEmail'
 import { resolveScopeLabel } from './scopeLabel'
 
-/**
- * Sends a double opt-in confirmation email to a pending subscription.
- * Fire-and-forget at the caller site — logs errors but does not throw.
- */
 export async function sendConfirmationEmail(
   payload: Payload,
   subscription: {
@@ -29,7 +25,12 @@ export async function sendConfirmationEmail(
     const [templates, settings, scopeInfo] = await Promise.all([
       payload.findGlobal({ slug: 'email-templates', locale: subscription.locale, depth: 0 }),
       payload.findGlobal({ slug: 'website-settings', locale: subscription.locale, depth: 0 }),
-      resolveScopeLabel(payload, subscription.scope, subscription.target ?? null, subscription.locale),
+      resolveScopeLabel(
+        payload,
+        subscription.scope,
+        subscription.target ?? null,
+        subscription.locale,
+      ),
     ])
 
     const confirmUrl = `${siteUrl}/api/newsletter/confirm?token=${subscription.confirmToken}`
@@ -46,10 +47,12 @@ export async function sendConfirmationEmail(
     }
 
     const subject = interpolate(
-      (templates as { confirmationSubject?: string })?.confirmationSubject || 'Confirm your subscription',
+      (templates as { confirmationSubject?: string })?.confirmationSubject ||
+        'Confirm your subscription',
       vars,
     )
-    const ctaLabel = (templates as { confirmationCta?: string })?.confirmationCta || 'Confirm subscription'
+    const ctaLabel =
+      (templates as { confirmationCta?: string })?.confirmationCta || 'Confirm subscription'
     const intro = (templates as { confirmationIntro?: unknown })?.confirmationIntro
     const footer = (templates as { footerText?: unknown })?.footerText
     const unsubLabel = (templates as { unsubscribeLabel?: string })?.unsubscribeLabel
@@ -72,6 +75,9 @@ export async function sendConfirmationEmail(
       text,
     })
   } catch (err) {
-    payload.logger.error({ err, subscriptionId: subscription.id }, '[newsletter] failed to send confirmation')
+    payload.logger.error(
+      { err, subscriptionId: subscription.id },
+      '[newsletter] failed to send confirmation',
+    )
   }
 }

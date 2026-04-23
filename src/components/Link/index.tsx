@@ -3,7 +3,11 @@ import { cn } from '@/utilities/ui'
 import Link from 'next/link'
 import React from 'react'
 
-import { getCollectionUrl, getArchiveListingUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
+import {
+  getCollectionUrl,
+  getArchiveListingUrl,
+  type LinkableCollection,
+} from '@/utilities/getCollectionUrl'
 
 type CMSLinkType = {
   appearance?: 'inline' | ButtonProps['variant']

@@ -44,7 +44,7 @@ export function renderEmail(input: RenderEmailInput): RenderedEmail {
     footerRichText,
     unsubscribeUrl,
     unsubscribeLabel,
-    brandColor = '#D8A42C',
+    brandColor = '#EAAA00',
     vars = {},
   } = input
 
@@ -99,7 +99,8 @@ ${preview}
   if (introInterpolated) textParts.push('', richTextToPlainText(introInterpolated))
   if (ctaUrl && ctaLabel) textParts.push('', `${interpolate(ctaLabel, vars)}: ${ctaUrl}`)
   if (footerInterpolated) textParts.push('', '---', richTextToPlainText(footerInterpolated))
-  if (unsubscribeUrl && unsubscribeLabel) textParts.push('', `${unsubscribeLabel}: ${unsubscribeUrl}`)
+  if (unsubscribeUrl && unsubscribeLabel)
+    textParts.push('', `${unsubscribeLabel}: ${unsubscribeUrl}`)
 
   return { html, text: textParts.join('\n').trim() }
 }

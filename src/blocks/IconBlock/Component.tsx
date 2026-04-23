@@ -33,7 +33,6 @@ export const IconBlockComponent: React.FC<IconBlockBlock & { locale?: string }> 
   const sh = shapes[shape as keyof typeof shapes]
   const container = containers[size as string] || containers.default
 
-  // No shape — bare icon, just colored by variant
   if (sh === null) {
     return <Icon name={icon} className={`${v.iconColor} ${container}`} />
   }
@@ -42,7 +41,10 @@ export const IconBlockComponent: React.FC<IconBlockBlock & { locale?: string }> 
 
   return (
     <div className={`flex ${container} items-center justify-center ${sh} ${v.bg}`}>
-      <Icon name={icon} className={`${v.iconColor} w-[45%] h-[45%] ${isDiamond ? '-rotate-45' : ''}`} />
+      <Icon
+        name={icon}
+        className={`${v.iconColor} w-[45%] h-[45%] ${isDiamond ? '-rotate-45' : ''}`}
+      />
     </div>
   )
 }

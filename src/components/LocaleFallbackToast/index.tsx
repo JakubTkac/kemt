@@ -6,9 +6,7 @@ import { X } from 'lucide-react'
 import { locales, type Locale } from '@/i18n/config'
 
 interface LocaleFallbackToastProps {
-  /** Message text per locale — picked based on `?localeFallback=<locale>` URL param. */
   messages: Record<Locale, string>
-  /** Close button aria-label per locale. */
   closeLabels: Record<Locale, string>
 }
 

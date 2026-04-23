@@ -1,7 +1,3 @@
-/**
- * Recursively extracts plain text from a Lexical editor state JSON.
- * Used to generate article excerpts from rich text content.
- */
 export function extractTextFromLexical(content: unknown, maxLength: number = 200): string {
   if (!content || typeof content !== 'object') return ''
   const root = (content as Record<string, unknown>).root as Record<string, unknown> | undefined

@@ -1,4 +1,8 @@
-import { getCollectionUrl, getArchiveListingUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
+import {
+  getCollectionUrl,
+  getArchiveListingUrl,
+  type LinkableCollection,
+} from '@/utilities/getCollectionUrl'
 
 type LinkReference = {
   relationTo: string
@@ -13,7 +17,10 @@ type LinkLike = {
   newTab?: boolean | null
 }
 
-export function resolveCMSLink(link: LinkLike | null | undefined, locale: string = 'sk'): string | null {
+export function resolveCMSLink(
+  link: LinkLike | null | undefined,
+  locale: string = 'sk',
+): string | null {
   if (!link) return null
 
   if (link.type === 'reference' && link.reference) {

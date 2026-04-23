@@ -50,8 +50,6 @@ export default async function RootLayout({ children, params }: LayoutProps) {
     currentLocale,
   )() as Promise<WebsiteSetting>
 
-  // Fetch UI translations in every locale so the fallback toast can render its
-  // message in the locale the user originally requested (not the page's locale).
   const allUiTranslationsPromise = Promise.all(
     locales.map(async (loc) => {
       const ui = getCachedGlobal('ui-translations', 0, loc)() as Promise<UiTranslation>
@@ -178,6 +176,6 @@ export const metadata: Metadata = {
   // },
 }
 export const viewport: Viewport = {
-  themeColor: '#A78B25',
+  themeColor: '#EAAA00',
   colorScheme: 'light',
 }

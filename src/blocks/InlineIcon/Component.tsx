@@ -20,7 +20,10 @@ export const InlineIconComponent: React.FC<InlineIconBlock> = ({
 
   return (
     <span
-      className={cn('inline-flex items-center align-middle', colorMap[color as keyof typeof colorMap] || '')}
+      className={cn(
+        'inline-flex items-center align-middle',
+        colorMap[color as keyof typeof colorMap] || '',
+      )}
     >
       <Icon name={icon} size={sizeMap[size as keyof typeof sizeMap] || 24} />
     </span>

@@ -206,14 +206,35 @@ export const Pages: CollectionConfig<'pages'> = {
       options: [
         { label: { en: 'Default Page', sk: 'Štandardná stránka' }, value: 'default' },
         { label: { en: 'Home Page', sk: 'Domovská stránka' }, value: 'home' },
-        { label: { en: 'Article Index Page', sk: 'Stránka zoznamu článkov' }, value: 'articleIndex' },
-        { label: { en: 'Article Detail Page', sk: 'Stránka detailu článku' }, value: 'articleDetail' },
-        { label: { en: 'Contact Index Page', sk: 'Stránka zoznamu kontaktov' }, value: 'contactIndex' },
-        { label: { en: 'Contact Detail Page', sk: 'Stránka detailu kontaktu' }, value: 'contactDetail' },
-        { label: { en: 'Subject Index Page', sk: 'Stránka zoznamu predmetov' }, value: 'subjectIndex' },
-        { label: { en: 'Subject Detail Page', sk: 'Stránka detailu predmetu' }, value: 'subjectDetail' },
+        {
+          label: { en: 'Article Index Page', sk: 'Stránka zoznamu článkov' },
+          value: 'articleIndex',
+        },
+        {
+          label: { en: 'Article Detail Page', sk: 'Stránka detailu článku' },
+          value: 'articleDetail',
+        },
+        {
+          label: { en: 'Contact Index Page', sk: 'Stránka zoznamu kontaktov' },
+          value: 'contactIndex',
+        },
+        {
+          label: { en: 'Contact Detail Page', sk: 'Stránka detailu kontaktu' },
+          value: 'contactDetail',
+        },
+        {
+          label: { en: 'Subject Index Page', sk: 'Stránka zoznamu predmetov' },
+          value: 'subjectIndex',
+        },
+        {
+          label: { en: 'Subject Detail Page', sk: 'Stránka detailu predmetu' },
+          value: 'subjectDetail',
+        },
         { label: { en: 'Event Index Page', sk: 'Stránka zoznamu udalostí' }, value: 'eventIndex' },
-        { label: { en: 'Event Detail Page', sk: 'Stránka detailu udalosti' }, value: 'eventDetail' },
+        {
+          label: { en: 'Event Detail Page', sk: 'Stránka detailu udalosti' },
+          value: 'eventDetail',
+        },
       ],
       admin: {
         position: 'sidebar',
@@ -314,6 +335,7 @@ export const Pages: CollectionConfig<'pages'> = {
     beforeChange: [populatePublishedAt, populateMeta],
     afterDelete: [revalidateDelete],
   },
+
   versions: {
     drafts: {
       schedulePublish: true,

@@ -3,12 +3,6 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { headers as nextHeaders } from 'next/headers'
 
-/**
- * Removes stale subscriptions:
- *   - pending older than 7 days (never confirmed)
- *   - unsubscribed older than 2 years
- * Auth: authenticated admin OR Bearer CRON_SECRET (for scheduled invocation).
- */
 export async function POST(): Promise<NextResponse> {
   const payload = await getPayload({ config: configPromise })
 
@@ -34,10 +28,7 @@ export async function POST(): Promise<NextResponse> {
     const stalePending = await payload.delete({
       collection: 'newsletter-subscriptions',
       where: {
-        and: [
-          { status: { equals: 'pending' } },
-          { createdAt: { less_than: sevenDaysAgo } },
-        ],
+        and: [{ status: { equals: 'pending' } }, { createdAt: { less_than: sevenDaysAgo } }],
       },
     })
 

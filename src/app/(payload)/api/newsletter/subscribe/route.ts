@@ -16,7 +16,6 @@ const TARGET_COLLECTION: Record<Scope, 'events' | 'article-categories' | null> =
   'event-all': null,
 }
 
-// In-memory per-IP rate limit: 10 subscribe attempts per 10 minutes
 const RATE_WINDOW_MS = 10 * 60 * 1000
 const RATE_MAX = 10
 const rateLimit = new Map<string, { count: number; resetAt: number }>()
@@ -24,7 +23,6 @@ const rateLimit = new Map<string, { count: number; resetAt: number }>()
 function rateLimited(ip: string): boolean {
   const now = Date.now()
 
-  // Opportunistic cleanup — prune expired entries so the map doesn't grow unbounded
   if (rateLimit.size > 500) {
     for (const [k, v] of rateLimit) {
       if (v.resetAt < now) rateLimit.delete(k)
@@ -40,8 +38,6 @@ function rateLimited(ip: string): boolean {
   return entry.count > RATE_MAX
 }
 
-// Cooldown for resending confirmation email on an existing pending subscription.
-// Blocks accidental/spam re-subscribes from firing extra emails.
 const RESEND_COOLDOWN_MS = 10 * 60 * 1000
 
 function isEmail(s: string): boolean {
@@ -114,7 +110,6 @@ export async function POST(req: Request): Promise<NextResponse> {
         return respond('already-confirmed')
       }
 
-      // Cooldown — prevents the same pending sub from triggering repeat emails
       if (doc.status === 'pending' && doc.updatedAt) {
         const lastUpdate = new Date(doc.updatedAt).getTime()
         if (Date.now() - lastUpdate < RESEND_COOLDOWN_MS) {
@@ -122,7 +117,6 @@ export async function POST(req: Request): Promise<NextResponse> {
         }
       }
 
-      // pending (outside cooldown) or unsubscribed → regenerate confirm token + resend email
       const confirmToken = randomUUID()
       const unsubscribeToken = doc.unsubscribeToken || randomUUID()
       const updated = await payload.update({
@@ -145,9 +139,10 @@ export async function POST(req: Request): Promise<NextResponse> {
           unsubscribeToken,
           locale,
           scope,
-          target: targetCollection && body.targetId
-            ? { relationTo: targetCollection, value: body.targetId }
-            : null,
+          target:
+            targetCollection && body.targetId
+              ? { relationTo: targetCollection, value: body.targetId }
+              : null,
         },
         getServerSideURL(),
       )
@@ -183,9 +178,10 @@ export async function POST(req: Request): Promise<NextResponse> {
         unsubscribeToken,
         locale,
         scope,
-        target: targetCollection && body.targetId
-          ? { relationTo: targetCollection, value: body.targetId }
-          : null,
+        target:
+          targetCollection && body.targetId
+            ? { relationTo: targetCollection, value: body.targetId }
+            : null,
       },
       getServerSideURL(),
     )

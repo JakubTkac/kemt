@@ -20,11 +20,6 @@ interface SearchResponse {
   subjects: SearchResult[]
 }
 
-// Strip diacritics + lowercase so `poci` matches `Počítačové`. Mirrors what
-// the Drizzle unaccent patch does server-side, but entirely in JS — needed
-// because the patched ILIKE path 500s on Plesk (unaccent extension missing)
-// and because JS normalization is faster than round-tripping to Postgres for
-// small collections (<500 rows).
 function normalize(s: string | null | undefined): string {
   if (!s) return ''
   return s
@@ -41,18 +36,6 @@ export async function GET(req: NextRequest) {
   const payload = await getPayload({ config: configPromise })
   const isSearch = !!query && query.length >= 2
   const q = normalize(query)
-
-  // Sequential fetches instead of Promise.all — Plesk pool=3 makes parallel
-  // 5-query fan-out contend for connections and wait, which is slower than
-  // issuing them in order. See feedback_pool_max_3_sequential.md.
-  //
-  // We NEVER fetch `layout` — pages/articles have 40+ block tables each and
-  // joining them blew search to 7s+ on Plesk. Search against title and
-  // meta.description only (what editors curate for SEO/discoverability).
-  //
-  // In search mode we pull ALL rows (limit: 0). Since rows are tiny — just
-  // title/slug/meta — there's no layout-table-join cost, so scanning every
-  // doc in JS is fine at the current catalog size.
 
   const pagesResult = await payload.find({
     collection: 'pages',
@@ -125,12 +108,7 @@ export async function GET(req: NextRequest) {
     },
   })
 
-  // --- Default mode: return 10 newest per collection ---
   if (!isSearch) {
-    // Default-mode pages/articles are fetched with `select` (no layout), so
-    // the excerpt comes from meta.description — which is what the author
-    // curated for SEO anyway, and is typically higher quality than raw
-    // block text.
     const pages: SearchResult[] = pagesResult.docs.map((page) => ({
       id: page.id,
       title: page.title,
@@ -174,13 +152,6 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ pages, contacts, articles, events, subjects })
   }
-
-  // --- Search mode — JS filter with diacritic normalization ---
-  // We deliberately do NOT use `where.like` for contacts/subjects/events
-  // because the Drizzle unaccent patch rewrites ILIKE to use the `unaccent()`
-  // SQL function, which errors on hosts where the PostgreSQL extension isn't
-  // installed (currently Plesk prod). Doing the match in JS keeps search
-  // alive regardless of the extension's status.
 
   const pages: SearchResult[] = []
   for (const page of pagesResult.docs) {

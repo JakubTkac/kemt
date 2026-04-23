@@ -20,32 +20,34 @@ export const SideNav: React.FC<SideNavProps> = async ({ parent, siblings, curren
   const ui = (await getCachedGlobal('ui-translations', 0, locale as 'sk' | 'en')()) as UiTranslation
 
   return (
-    <nav aria-label={ui?.sectionNavigationAriaLabel || 'Section navigation'} className="flex flex-col gap-3 w-full">
-      {/* Back to parent */}
-      {parent && (() => {
-        const parentHref = resolveNavItemUrl(parent, locale)
-        const content = (
-          <>
-            <ArrowLeft className="w-4 h-4 shrink-0" />
-            <span>{parent.label}</span>
-          </>
-        )
+    <nav
+      aria-label={ui?.sectionNavigationAriaLabel || 'Section navigation'}
+      className="flex flex-col gap-3 w-full"
+    >
+      {parent &&
+        (() => {
+          const parentHref = resolveNavItemUrl(parent, locale)
+          const content = (
+            <>
+              <ArrowLeft className="w-4 h-4 shrink-0" />
+              <span>{parent.label}</span>
+            </>
+          )
 
-        return parentHref ? (
-          <Link
-            href={localizeHref(parentHref, locale)}
-            className="flex items-center gap-2 px-5 py-3 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-          >
-            {content}
-          </Link>
-        ) : (
-          <span className="flex items-center gap-2 px-5 py-3 bg-primary text-primary-foreground">
-            {content}
-          </span>
-        )
-      })()}
+          return parentHref ? (
+            <Link
+              href={localizeHref(parentHref, locale)}
+              className="flex items-center gap-2 px-5 py-3 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            >
+              {content}
+            </Link>
+          ) : (
+            <span className="flex items-center gap-2 px-5 py-3 bg-primary text-primary-foreground">
+              {content}
+            </span>
+          )
+        })()}
 
-      {/* Sibling links */}
       {siblings.map((sibling, index) => {
         const href = resolveNavItemUrl(sibling, locale)
         const siblingPageId =
@@ -67,10 +69,7 @@ export const SideNav: React.FC<SideNavProps> = async ({ parent, siblings, curren
             {sibling.label}
           </Link>
         ) : (
-          <span
-            key={sibling.id || index}
-            className="block px-5 py-3 bg-secondary text-foreground"
-          >
+          <span key={sibling.id || index} className="block px-5 py-3 bg-secondary text-foreground">
             {sibling.label}
           </span>
         )

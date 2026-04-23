@@ -27,12 +27,14 @@ export const Image: Block = {
       defaultValue: 'original',
       required: true,
       options: [
-        { label: { en: 'Original (natural size)', sk: 'Originál (prirodzená veľkosť)' }, value: 'original' },
+        {
+          label: { en: 'Original (natural size)', sk: 'Originál (prirodzená veľkosť)' },
+          value: 'original',
+        },
         { label: { en: 'Fixed dimensions', sk: 'Pevné rozmery' }, value: 'fixed' },
         { label: { en: 'Aspect ratio', sk: 'Pomer strán' }, value: 'ratio' },
       ],
     },
-    // ─── Original mode ───
     {
       name: 'maxWidth',
       type: 'number',
@@ -41,12 +43,11 @@ export const Image: Block = {
       admin: {
         condition: (_, sd) => sd?.sizeMode === 'original',
         description: {
-          en: 'Optional cap so a huge upload doesn\'t blow out the layout.',
+          en: "Optional cap so a huge upload doesn't blow out the layout.",
           sk: 'Voliteľný strop, aby veľký súbor nerozbil rozloženie.',
         },
       },
     },
-    // ─── Fixed mode ───
     {
       type: 'row',
       admin: { condition: (_, sd) => sd?.sizeMode === 'fixed' },
@@ -69,7 +70,6 @@ export const Image: Block = {
         },
       ],
     },
-    // ─── Ratio mode ───
     {
       type: 'row',
       admin: { condition: (_, sd) => sd?.sizeMode === 'ratio' },
@@ -102,7 +102,6 @@ export const Image: Block = {
         description: { en: 'e.g. 5:7', sk: 'napr. 5:7' },
       },
     },
-    // ─── Fit (fixed + ratio) ───
     {
       name: 'fit',
       type: 'select',
@@ -115,12 +114,11 @@ export const Image: Block = {
       admin: {
         condition: (_, sd) => sd?.sizeMode === 'fixed' || sd?.sizeMode === 'ratio',
         description: {
-          en: 'Crop fills the box and uses the media\'s focal point. Contain shows the whole image (may letterbox).',
+          en: "Crop fills the box and uses the media's focal point. Contain shows the whole image (may letterbox).",
           sk: 'Orezať vyplní rámček a použije ohnisko média. Vmestiť zobrazí celý obrázok (môže byť okraj).',
         },
       },
     },
-    // ─── Alignment (always) ───
     {
       name: 'alignment',
       type: 'select',

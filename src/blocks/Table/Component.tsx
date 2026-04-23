@@ -6,8 +6,6 @@ import RichText from '@/components/RichText'
 import { cn } from '@/utilities/ui'
 import { rowHoverBgMap } from './colors'
 
-/* ── Color maps ── */
-
 const bgClassMap: Record<string, string> = {
   primary: 'bg-primary text-primary-foreground',
   primaryLight: 'bg-primary/20',
@@ -72,8 +70,6 @@ const horizontalAlignMap: Record<string, string> = {
   right: 'text-right',
 }
 
-/* ── Border sides helper ── */
-
 interface Sides {
   top?: boolean | null
   bottom?: boolean | null
@@ -95,8 +91,6 @@ function buildSidedBorder(sides: Sides, width: string, color: string): React.CSS
   if (sides.right !== false) style.borderRight = val
   return style
 }
-
-/* ── Helpers ── */
 
 function getBgClass(bg?: string | null): string {
   if (!bg || bg === 'none' || bg === 'custom') return ''
@@ -127,8 +121,6 @@ function extractPlainText(richText: unknown): string {
   walk(root.children)
   return texts.join(' ')
 }
-
-/* ── Component ── */
 
 type Row = NonNullable<TableBlock['rows']>[number]
 type Cell = NonNullable<Row['cells']>[number]
@@ -227,7 +219,6 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
     }
   }
 
-  /* ── Resolved border values (CSS vars for inline styles) ── */
   const hasOutline = tableOutline && tableOutline !== 'none'
   const tableBorderColor = hasOutline ? borderColorMap[tableOutline] || '' : ''
   const tableBorderPx = hasOutline ? borderWidthPx[tableBorderWidth || 'thin'] || '1px' : '0'
@@ -244,7 +235,6 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
     ? buildSidedBorder(tableSides, tableBorderPx, tableBorderColor)
     : {}
 
-  /* Cell border styles */
   const cellColor =
     hasCellBorders && cellBorderColor && cellBorderColor !== 'none'
       ? borderColorMap[cellBorderColor] || tableBorderColor
@@ -267,7 +257,6 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
     needsTopBorder: boolean,
   ): React.CSSProperties => {
     if (!hasCellBorders) return {}
-    // All sides on: anti-doubling pattern (right+bottom per cell, left on first col, top on first row)
     if (allCellSidesOn) {
       return {
         borderRight: cellVal,
@@ -276,7 +265,6 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
         ...(needsTopBorder ? { borderTop: cellVal } : {}),
       }
     }
-    // Specific sides: apply exactly those sides to every cell
     const style: React.CSSProperties = {}
     if (cellSides.top !== false) style.borderTop = cellVal
     if (cellSides.bottom !== false) style.borderBottom = cellVal
@@ -285,12 +273,10 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
     return style
   }
 
-  /* ── Header bg ── */
   const headerBg = headerBackgroundColor || 'primary'
   const headerBgClass = getBgClass(headerBg)
   const headerBgStyle = getBgStyle(headerBg, headerCustomBackgroundColor)
 
-  /* ── Render cell ── */
   const renderCell = (
     cell: Cell,
     cellIndex: number,
@@ -302,13 +288,11 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
   ) => {
     const Tag = isHeader || isTableHeader ? 'th' : 'td'
 
-    // Cell padding: cell > row > table > default (null = inherit from next level)
     const cellPad = cell.cellPadding != null ? cell.cellPadding : null
     const rowPad = row.rowPadding != null ? row.rowPadding : null
     const tablePad = tablePadding != null && tablePadding !== 'default' ? tablePadding : null
     const padClass = paddingMap[cellPad ?? rowPad ?? tablePad ?? 'default'] ?? paddingMap['default']
 
-    // Cell background: cell > row > table (cascade)
     const cellBg = cell.backgroundColor && cell.backgroundColor !== 'none'
     const rowBg = row.rowBackgroundColor && row.rowBackgroundColor !== 'none'
     const tableBg = tableBackgroundColor && tableBackgroundColor !== 'none'
@@ -330,11 +314,9 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
     const vAlign = verticalAlignMap[cell.verticalAlign || tableVerticalAlign || 'middle'] || ''
     const hAlign = horizontalAlignMap[cell.horizontalAlign || tableHorizontalAlign || 'left'] || ''
 
-    // Cell border: right+bottom always, left on first col, top on first row (no header) or header row
     const isFirstCol = cellIndex === 0
     const needsTopBorder = !!isTableHeader || (!headerData && !!isFirstBodyRow)
 
-    // Row outline — applied per-cell because <tr> borders are ignored in CSS table model
     const rowOutlineColor =
       row.rowOutline && row.rowOutline !== 'none' ? borderColorMap[row.rowOutline] || '' : null
     const rowOutlineCellStyle: React.CSSProperties = rowOutlineColor
@@ -357,7 +339,6 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
         })()
       : {}
 
-    // Cell outline
     const cellOutline = cell.cellOutline && cell.cellOutline !== 'none' ? cell.cellOutline : null
     const cellOutlineStyle: React.CSSProperties = cellOutline
       ? {
@@ -399,7 +380,6 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
           ...getCellBorderStyle(isFirstCol, needsTopBorder),
           ...rowOutlineCellStyle,
           ...cellOutlineStyle,
-          // Hover bg (inline style) beats any Tailwind bg class — only when no cell-specific override
           ...(rowHoverBg && !cellBg
             ? { backgroundColor: rowHoverBg }
             : getBgStyle(effectiveBg, effectiveCustomColor)),
@@ -432,7 +412,6 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
     )
   }
 
-  /* ── Render row ── */
   const renderRow = (row: Row, rowIndex: number, isFirstHeaderRow?: boolean) => {
     const isSectionHeader = row.isSectionHeader
     const effectiveHeight =
@@ -448,7 +427,6 @@ export const TableBlockComponent: React.FC<TableBlock> = ({
     const isFirstBodyRow = !isFirstHeaderRow && rowIndex === 0
 
     const rowKey = row.id || String(rowIndex)
-    // Row bg takes priority; fall back to table bg (which also colours every cell via cascade)
     const effectiveHoverColor =
       row.rowBackgroundColor && row.rowBackgroundColor !== 'none'
         ? row.rowBackgroundColor

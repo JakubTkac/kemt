@@ -6,8 +6,7 @@ const NEXT_PUBLIC_SERVER_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   : undefined || process.env.__NEXT_PRIVATE_ORIGIN || 'http://localhost:3000'
 
-const EXTRA_IMAGE_HOSTS = process.env.NEXT_IMAGE_REMOTE_HOSTS
-  ?.split(',')
+const EXTRA_IMAGE_HOSTS = process.env.NEXT_IMAGE_REMOTE_HOSTS?.split(',')
   .map((item) => item.trim())
   .filter(Boolean)
 const allowedImageHosts = [
@@ -72,31 +71,31 @@ const nextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
-          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' },
+          {
+            key: 'Strict-Transport-Security',
+            value: 'max-age=31536000; includeSubDomains; preload',
+          },
           { key: 'X-DNS-Prefetch-Control', value: 'on' },
           {
             key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=(), browsing-topics=(), interest-cohort=()',
+            value:
+              'camera=(), microphone=(), geolocation=(), browsing-topics=(), interest-cohort=()',
           },
         ],
       },
       {
         source: '/api/media/file/:path*',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-        ],
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
       {
         source: '/media/:path*',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-        ],
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
     ]
   },
   async rewrites() {
     return [
-      // EN locale archive aliases → SK route handlers
+      // EN locale archive aliases -> SK route handlers
       { source: '/:locale/archive/articles', destination: '/:locale/archive/clanky' },
       { source: '/:locale/archive/articles/:slug', destination: '/:locale/archive/clanky/:slug' },
       { source: '/:locale/archive/contacts', destination: '/:locale/archive/kontakty' },

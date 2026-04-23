@@ -2,11 +2,6 @@ import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 
-/**
- * Bulk-unsubscribes every active subscription sharing the email address
- * of the row identified by the provided unsubscribeToken.
- * Authorization: the token itself — only someone with access to the email inbox has it.
- */
 export async function POST(req: Request): Promise<NextResponse> {
   let body: { token?: string }
   try {
@@ -43,10 +38,7 @@ export async function POST(req: Request): Promise<NextResponse> {
     const targets = await payload.find({
       collection: 'newsletter-subscriptions',
       where: {
-        and: [
-          { email: { equals: email } },
-          { status: { not_equals: 'unsubscribed' } },
-        ],
+        and: [{ email: { equals: email } }, { status: { not_equals: 'unsubscribed' } }],
       },
       limit: 1000,
       depth: 0,

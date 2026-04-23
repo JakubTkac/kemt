@@ -7,9 +7,7 @@ import type { NavItem } from '@/utilities/resolveNavUrl'
 import { resolveNavItemUrl, localizeHref } from '@/utilities/resolveNavUrl'
 
 function normalizePath(p: string): string {
-  return p
-    .replace(/^\/(sk|en)(?=\/|$)/, '')
-    .replace(/\/$/, '') || '/'
+  return p.replace(/^\/(sk|en)(?=\/|$)/, '').replace(/\/$/, '') || '/'
 }
 
 const ArrowIcon: React.FC<{ className?: string }> = ({ className }) => (
@@ -66,7 +64,8 @@ export const ChildPages: React.FC<ChildPagesProps> = ({ items, locale }) => {
         if (!href) return null
 
         const isExternal = child.type === 'custom' && child.newTab
-        const localizedHref = child.type === 'reference' || child.type === 'archive' ? localizeHref(href, locale) : href
+        const localizedHref =
+          child.type === 'reference' || child.type === 'archive' ? localizeHref(href, locale) : href
         const Icon = isExternal ? ExternalLinkIcon : ArrowIcon
         const isActive = !isExternal && normalizePath(localizedHref) === currentPath
 

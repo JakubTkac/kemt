@@ -72,7 +72,6 @@ export default async function ArticleDetailPage({ params: paramsPromise }: Args)
   ])
 
   if (!article) {
-    // Slug might be from another locale (e.g. user switched locale) — find and redirect
     const payload = await getPayload({ config: configPromise })
     for (const otherLocale of locales) {
       if (otherLocale === locale) continue
@@ -85,7 +84,6 @@ export default async function ArticleDetailPage({ params: paramsPromise }: Args)
         where: { slug: { equals: decodedSlug } },
       })
       if (otherResult.docs?.[0]) {
-        // Found in another locale — check if current locale has its own translation
         const currentLocResult = await payload.find({
           collection: 'articles',
           limit: 1,
@@ -97,11 +95,9 @@ export default async function ArticleDetailPage({ params: paramsPromise }: Args)
         })
         const currentSlug = currentLocResult.docs?.[0]?.slug
         if (currentSlug) {
-          // Has a real translation in current locale with different slug
           const pathSegment = articlesPath[locale] || 'clanky'
           redirect(`/${locale}/archive/${pathSegment}/${currentSlug}`)
         } else {
-          // No translation in current locale — redirect to the locale that has it
           const pathSegment = articlesPath[otherLocale] || 'clanky'
           redirect(`/${otherLocale}/archive/${pathSegment}/${decodedSlug}?localeFallback=${locale}`)
         }
@@ -110,7 +106,6 @@ export default async function ArticleDetailPage({ params: paramsPromise }: Args)
     return <PayloadRedirects url={url} />
   }
 
-  // Use template page layout if it exists
   if (templatePage) {
     return (
       <article>
@@ -121,7 +116,6 @@ export default async function ArticleDetailPage({ params: paramsPromise }: Args)
     )
   }
 
-  // Fallback rendering when no template page exists
   const heroImage = article.heroImage as Media | undefined
   const category = article.category as ArticleCategory | undefined
   const pathSegment = articlesPath[locale] || 'clanky'
@@ -149,7 +143,6 @@ export default async function ArticleDetailPage({ params: paramsPromise }: Args)
           <Breadcrumbs items={breadcrumbs} locale={locale} />
         </div>
 
-        {/* Hero image */}
         {heroImage?.url && (
           <div className="w-full mb-10 overflow-hidden">
             <MediaComponent
@@ -161,7 +154,6 @@ export default async function ArticleDetailPage({ params: paramsPromise }: Args)
           </div>
         )}
 
-        {/* Category badge + date */}
         <div className="flex flex-wrap items-center gap-3 mb-4">
           {category?.title && (
             <span className="text-sm text-white bg-primary px-2 py-1">{category.title}</span>
@@ -173,10 +165,8 @@ export default async function ArticleDetailPage({ params: paramsPromise }: Args)
           )}
         </div>
 
-        {/* Title */}
         <h1 className="text-3xl lg:text-4xl font-bold text-foreground mb-10">{article.title}</h1>
 
-        {/* Block content */}
         {article.layout && article.layout.length > 0 && (
           <RenderBlocks blocks={article.layout} article={article} locale={locale} />
         )}
@@ -234,14 +224,12 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   const articlesSegment = locale === 'en' ? 'articles' : 'clanky'
   const articlePathname = `/${locale}/archive/${articlesSegment}/${decodedSlug}`
 
-  // If article has its own SEO, use it directly
   if (article.meta?.title || article.meta?.description) {
     const meta = await generateMeta({ doc: article, pathname: articlePathname })
     meta.alternates = { ...meta.alternates, languages }
     return meta
   }
 
-  // Otherwise, resolve template page SEO with article data
   if (templatePage?.meta) {
     const meta = await generateMeta({
       doc: {
@@ -254,7 +242,6 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     return meta
   }
 
-  // Fallback: use article title as meta
   const meta = await generateMeta({ doc: article, pathname: articlePathname })
   meta.alternates = { ...meta.alternates, languages }
   return meta

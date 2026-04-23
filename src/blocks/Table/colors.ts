@@ -28,13 +28,13 @@ function darkenHex(hex: string, pct: number): string {
   return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`
 }
 
-const primary   = resolveColor(tw.primary)
+const primary = resolveColor(tw.primary)
 const secondary = resolveColor(tw.secondary)
-const dark      = resolveColor(tw.dark)
+const dark = resolveColor(tw.dark)
 
 export const rowHoverBgMap: Record<string, string> = {
-  primary:      lightenHex(primary,   0.15),
-  primaryLight: lightenHex(primary,   0.70),
-  secondary:    darkenHex(secondary,  0.15),
-  dark:         lightenHex(dark,      0.30),
+  primary: lightenHex(primary, 0.15),
+  primaryLight: lightenHex(primary, 0.7),
+  secondary: darkenHex(secondary, 0.15),
+  dark: lightenHex(dark, 0.3),
 }

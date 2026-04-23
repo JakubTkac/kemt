@@ -97,7 +97,10 @@ export const Map: Block = {
     {
       name: 'deferLoad',
       type: 'checkbox',
-      label: { en: 'Defer map loading (click to load)', sk: 'Odložiť načítanie mapy (kliknutím načítať)' },
+      label: {
+        en: 'Defer map loading (click to load)',
+        sk: 'Odložiť načítanie mapy (kliknutím načítať)',
+      },
       defaultValue: false,
       admin: {
         description: {
@@ -117,7 +120,6 @@ export const Map: Block = {
         { label: { en: 'Aspect ratio', sk: 'Pomer strán' }, value: 'ratio' },
       ],
     },
-    // ─── Fixed mode ───
     {
       type: 'row',
       admin: { condition: (_, sd) => sd?.sizeMode === 'fixed' },
@@ -141,7 +143,6 @@ export const Map: Block = {
         },
       ],
     },
-    // ─── Ratio mode ───
     {
       type: 'row',
       admin: { condition: (_, sd) => sd?.sizeMode === 'ratio' },

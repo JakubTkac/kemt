@@ -2,15 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 
-/**
- * Scans all subjects' teacherNames and matches them against contacts.
- * For each match, assigns the contact as a teacher on the subject
- * and assigns the subject to the contact's subjects list.
- */
 export async function POST(request: NextRequest) {
   const payload = await getPayload({ config: configPromise })
 
-  // Auth check
   const cookieHeader = request.headers.get('cookie')
   if (!cookieHeader) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -29,14 +23,12 @@ export async function POST(request: NextRequest) {
   const log: string[] = []
 
   try {
-    // Fetch all contacts
     const allContacts = await payload.find({
       collection: 'contacts',
       limit: 0,
       pagination: false,
     })
 
-    // Build lookup: lastName → contact (skip locked contacts)
     const contactsByLastName = new Map<string, (typeof allContacts.docs)[number][]>()
     let lockedCount = 0
     for (const c of allContacts.docs) {
@@ -51,7 +43,6 @@ export async function POST(request: NextRequest) {
     }
     log.push(`Loaded ${allContacts.docs.length} contacts (${lockedCount} locked, skipped)`)
 
-    // Fetch all subjects that have teacherNames
     const allSubjects = await payload.find({
       collection: 'subjects',
       limit: 0,
@@ -63,9 +54,8 @@ export async function POST(request: NextRequest) {
     const titleRegex =
       /(prof\.|doc\.|Ing\.|Mgr\.|RNDr\.|PhD\.|CSc\.|DrSc\.|PaedDr\.|JUDr\.|MUDr\.|PhDr\.)\s*/gi
 
-    // Track assignments
-    const subjectTeachersMap = new Map<number, Set<number>>() // subject → contact IDs
-    const contactSubjectsMap = new Map<number, Set<number>>() // contact → subject IDs
+    const subjectTeachersMap = new Map<number, Set<number>>()
+    const contactSubjectsMap = new Map<number, Set<number>>()
     let matchCount = 0
 
     for (const subject of allSubjects.docs) {
@@ -84,21 +74,16 @@ export async function POST(request: NextRequest) {
         const matches = contactsByLastName.get(lastName)
         if (!matches || matches.length === 0) continue
 
-        // If multiple contacts share the same last name, try to match first name too
         let contact = matches[0]
         if (matches.length > 1 && parts.length >= 2) {
           const firstName = parts[parts.length - 2]?.toLowerCase()
-          const exactMatch = matches.find(
-            (c) => (c.firstName || '').toLowerCase() === firstName,
-          )
+          const exactMatch = matches.find((c) => (c.firstName || '').toLowerCase() === firstName)
           if (exactMatch) contact = exactMatch
         }
 
-        // Track subject → contact
         if (!subjectTeachersMap.has(subject.id)) subjectTeachersMap.set(subject.id, new Set())
         subjectTeachersMap.get(subject.id)!.add(contact.id)
 
-        // Track contact → subject
         if (!contactSubjectsMap.has(contact.id)) contactSubjectsMap.set(contact.id, new Set())
         contactSubjectsMap.get(contact.id)!.add(subject.id)
 
@@ -108,16 +93,13 @@ export async function POST(request: NextRequest) {
 
     log.push(`Found ${matchCount} teacher-subject matches`)
 
-    // Update subjects with teacher assignments
     let subjectUpdates = 0
     for (const [subjectId, contactIds] of subjectTeachersMap) {
       const subject = allSubjects.docs.find((s) => s.id === subjectId)
       if (!subject || subject.locked) continue
 
       const existingTeacherIds = Array.isArray(subject.teachers)
-        ? (subject.teachers as { id: number }[]).map((t) =>
-            typeof t === 'number' ? t : t.id,
-          )
+        ? (subject.teachers as { id: number }[]).map((t) => (typeof t === 'number' ? t : t.id))
         : []
       const mergedIds = [...new Set([...existingTeacherIds, ...contactIds])]
 
@@ -132,16 +114,13 @@ export async function POST(request: NextRequest) {
     }
     log.push(`Updated teachers on ${subjectUpdates} subjects`)
 
-    // Update contacts with subject assignments
     let contactUpdates = 0
     for (const [contactId, subjectIds] of contactSubjectsMap) {
       const contact = allContacts.docs.find((c) => c.id === contactId)
       if (!contact) continue
 
       const existingSubjectIds = Array.isArray(contact.subjects)
-        ? (contact.subjects as { id: number }[]).map((s) =>
-            typeof s === 'number' ? s : s.id,
-          )
+        ? (contact.subjects as { id: number }[]).map((s) => (typeof s === 'number' ? s : s.id))
         : []
       const mergedIds = [...new Set([...existingSubjectIds, ...subjectIds])]
 

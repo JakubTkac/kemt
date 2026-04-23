@@ -90,7 +90,6 @@ export default buildConfig({
     fallbackLanguage: 'en',
     supportedLanguages: { sk, en },
   },
-  // This config helps us configure global or default features that the other editors can inherit
   editor: defaultLexical,
 
   db: postgresAdapter({
@@ -98,7 +97,7 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URI || '',
       max: 3,
     },
-    push: true, // Enable auto schema push in development
+    push: true,
     // push: process.env.NODE_ENV === 'development',
   }),
   collections: [
@@ -144,12 +143,8 @@ export default buildConfig({
   jobs: {
     access: {
       run: ({ req }: { req: PayloadRequest }): boolean => {
-        // Allow logged in users to execute this endpoint (default)
+        // allow logged in users to execute this endpoint
         if (req.user) return true
-
-        // If there is no logged in user, then check
-        // for the Vercel Cron secret to be present as an
-        // Authorization header:
         const authHeader = req.headers.get('authorization')
         return authHeader === `Bearer ${process.env.CRON_SECRET}`
       },

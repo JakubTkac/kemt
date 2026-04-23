@@ -32,11 +32,8 @@ export function ArticleReferenceCard({
   const image = article.heroImage as Media | undefined
   const category = article.category as ArticleCategory | undefined
   const excerpt =
-    article.meta?.description ||
-    extractTextFromBlocks(article.layout as Record<string, unknown>[])
-  const imgSrc = image
-    ? getMediaUrl(image.sizes?.medium?.url || image.url, image.updatedAt)
-    : null
+    article.meta?.description || extractTextFromBlocks(article.layout as Record<string, unknown>[])
+  const imgSrc = image ? getMediaUrl(image.sizes?.medium?.url || image.url, image.updatedAt) : null
 
   return (
     <article>
@@ -44,7 +41,6 @@ export function ArticleReferenceCard({
         href={href}
         className="group block w-full no-underline bg-white hover:shadow-lg transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
-        {/* Hero image */}
         <div className="relative aspect-2/1 w-full bg-white overflow-hidden">
           {imgSrc ? (
             <Image
@@ -63,7 +59,6 @@ export function ArticleReferenceCard({
           )}
         </div>
 
-        {/* Content */}
         <div className="flex h-full flex-col justify-between gap-sp px-px py-py">
           <div className="flex flex-col items-start gap-2">
             <h3 className="text-block-sm sm:text-block-lg font-semibold text-foreground leading-tight line-clamp-2 group-hover:underline underline-offset-4 decoration-primary decoration-2">
@@ -76,18 +71,17 @@ export function ArticleReferenceCard({
             )}
           </div>
 
-          {/* Footer: categories + date */}
           <div className="flex w-full items-center justify-between leading-4 text-block-xs">
             <div className="flex items-center gap-2 align-middle w-full">
               {category?.title && (
-                <span className="text-foreground text-block-xs font-medium">
-                  {category.title}
-                </span>
+                <span className="text-foreground text-block-xs font-medium">{category.title}</span>
               )}
             </div>
             {article.publishedAt && (
               <div className="flex items-center justify-end gap-2 align-middle w-full flex-wrap">
-                <span className="px-2" aria-hidden="true">|</span>
+                <span className="px-2" aria-hidden="true">
+                  |
+                </span>
                 <time dateTime={article.publishedAt} className="text-block-xs font-medium">
                   {formatDate(article.publishedAt, locale)}
                 </time>
@@ -96,7 +90,6 @@ export function ArticleReferenceCard({
           </div>
         </div>
 
-        {/* Bottom gold bar — grows taller on hover */}
         <div className="h-1 w-full bg-primary transition-all group-hover:h-2" />
       </Link>
     </article>

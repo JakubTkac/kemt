@@ -7,21 +7,16 @@ import { getCachedGlobal } from '@/utilities/getGlobals'
 import type { EventTranslation } from '@/payload-types'
 import type { Locale } from '@/i18n/config'
 
-export const CalendarViewBlockComponent: React.FC<CalendarViewBlock & { locale?: Locale }> = async ({
-  calendars: calendarRefs,
-  showSelector,
-  showFullscreenButton,
-  locale,
-}) => {
+export const CalendarViewBlockComponent: React.FC<
+  CalendarViewBlock & { locale?: Locale }
+> = async ({ calendars: calendarRefs, showSelector, showFullscreenButton, locale }) => {
   const payload = await getPayload({ config: configPromise })
   const currentLocale = locale || ('sk' as Locale)
 
-  // Get calendar IDs to filter by
   const calendarIds = calendarRefs
     ? (calendarRefs as (number | Calendar)[]).map((c) => (typeof c === 'number' ? c : c.id))
     : []
 
-  // Fetch all available calendars (for the selector)
   const allCalendars = await payload.find({
     collection: 'calendars',
     limit: 0,
@@ -29,7 +24,6 @@ export const CalendarViewBlockComponent: React.FC<CalendarViewBlock & { locale?:
     locale: currentLocale,
   })
 
-  // Fetch events — if specific calendars selected, filter by them
   const events = await payload.find({
     collection: 'events',
     where: {
@@ -42,13 +36,12 @@ export const CalendarViewBlockComponent: React.FC<CalendarViewBlock & { locale?:
     depth: 1,
   })
 
-  // Get translations
   const t = (await getCachedGlobal('event-translations', 0, currentLocale)()) as EventTranslation
 
-  // If specific calendars selected in block, only show those in filter
-  const visibleCalendars = calendarIds.length > 0
-    ? allCalendars.docs.filter((c) => calendarIds.includes(c.id))
-    : allCalendars.docs
+  const visibleCalendars =
+    calendarIds.length > 0
+      ? allCalendars.docs.filter((c) => calendarIds.includes(c.id))
+      : allCalendars.docs
 
   return (
     <CalendarViewClient
@@ -64,7 +57,10 @@ export const CalendarViewBlockComponent: React.FC<CalendarViewBlock & { locale?:
         eventSingular: t.eventSingular || 'udalosť',
         eventPlural: t.eventPlural || 'udalosti',
         dayNames: (t.dayNames || 'ne,po,ut,st,št,pi,so').split(','),
-        monthNames: (t.monthNames || 'január,február,marec,apríl,máj,jún,júl,august,september,október,november,december').split(','),
+        monthNames: (
+          t.monthNames ||
+          'január,február,marec,apríl,máj,jún,júl,august,september,október,november,december'
+        ).split(','),
       }}
       locale={locale}
     />

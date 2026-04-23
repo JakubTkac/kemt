@@ -113,7 +113,6 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
   const [loading, setLoading] = useState(false)
   const ui = useUiTranslations()
 
-  // Get category ID from slug
   const getCategoryId = useCallback(
     (slug: string | null) => {
       if (!slug) return null
@@ -123,7 +122,6 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
     [categories],
   )
 
-  // Fetch articles when filters change
   const doFetch = useCallback(
     async (opts: {
       page: number
@@ -147,12 +145,10 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
         setTotalPages(result.totalPages)
         setPage(result.page)
       } catch {
-        // keep current state on error
       } finally {
         setLoading(false)
       }
 
-      // Update URL without navigation
       const params = new URLSearchParams()
       if (opts.categorySlug) params.set('category', opts.categorySlug)
       if (opts.search) params.set('search', opts.search)
@@ -168,7 +164,13 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
   const toggleCategory = (slug: string) => {
     const newSlug = categorySlug === slug ? null : slug
     setCategorySlug(newSlug)
-    doFetch({ page: 1, categorySlug: newSlug, search: activeSearch, dateFrom: activeDateFrom, dateTo: activeDateTo })
+    doFetch({
+      page: 1,
+      categorySlug: newSlug,
+      search: activeSearch,
+      dateFrom: activeDateFrom,
+      dateTo: activeDateTo,
+    })
   }
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -201,34 +203,46 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
   }
 
   const handlePageChange = (newPage: number) => {
-    doFetch({ page: newPage, categorySlug, search: activeSearch, dateFrom: activeDateFrom, dateTo: activeDateTo })
+    doFetch({
+      page: newPage,
+      categorySlug,
+      search: activeSearch,
+      dateFrom: activeDateFrom,
+      dateTo: activeDateTo,
+    })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  // RSS URL for active category
-  const activeRssUrl =
-    categorySlug && rssUrl ? `${rssUrl}_${categorySlug}` : rssUrl || null
+  const activeRssUrl = categorySlug && rssUrl ? `${rssUrl}_${categorySlug}` : rssUrl || null
 
   return (
     <section className="container mx-auto px-px-sm" aria-label={heading || 'Articles'}>
       {/* Heading with RSS */}
       <div className="flex items-center gap-sp-sm mb-sp-md">
-        <h1 id={heading ? toSlug(heading) : undefined} className="text-3xl lg:text-4xl font-bold text-foreground">{heading}</h1>
+        <h1
+          id={heading ? toSlug(heading) : undefined}
+          className="text-3xl lg:text-4xl font-bold text-foreground"
+        >
+          {heading}
+        </h1>
         {rssUrl && (
-          <a href={rssUrl} target="_blank" rel="noopener noreferrer" aria-label={ui.rssFeedAriaLabel || 'RSS Feed'}>
+          <a
+            href={rssUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={ui.rssFeedAriaLabel || 'RSS Feed'}
+          >
             <Rss className="w-6 h-6 text-foreground" aria-hidden="true" />
           </a>
         )}
       </div>
 
-      {/* Filter bar */}
       <div
         className="flex w-full flex-col border-b pb-section gap-sp-md"
         role="search"
         aria-label={searchPlaceholder}
       >
         <div className="flex flex-wrap items-end justify-between gap-sp-xl">
-          {/* Search */}
           <form onSubmit={handleSearchSubmit} className="flex w-full min-w-0 flex-1 max-w-md">
             <label htmlFor="article-search" className="sr-only">
               {searchPlaceholder}
@@ -250,7 +264,6 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
             </button>
           </form>
 
-          {/* Date range */}
           <div
             className="flex flex-wrap items-center gap-2 md:flex-nowrap lg:w-auto"
             role="group"
@@ -340,7 +353,6 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
         </div>
       </div>
 
-      {/* Category pills */}
       <div
         className="flex flex-wrap items-center gap-2 mt-sp-xl mb-sp-md"
         role="group"
@@ -378,8 +390,9 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
         })}
       </div>
 
-      {/* Articles list */}
-      <div className={`bg-secondary flex h-fit w-full flex-col gap-sp-sm py-py-xs sm:gap-sp-md sm:py-py-md transition-opacity ${loading ? 'opacity-50' : ''}`}>
+      <div
+        className={`bg-secondary flex h-fit w-full flex-col gap-sp-sm py-py-xs sm:gap-sp-md sm:py-py-md transition-opacity ${loading ? 'opacity-50' : ''}`}
+      >
         {loading && (
           <div className="flex justify-center py-py">
             <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
@@ -392,11 +405,12 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
             ))}
           </div>
         ) : (
-          !loading && <p className="text-muted-foreground py-section text-center">{noResultsLabel}</p>
+          !loading && (
+            <p className="text-muted-foreground py-section text-center">{noResultsLabel}</p>
+          )
         )}
       </div>
 
-      {/* Pagination */}
       <ArticlesPagination
         currentPage={page}
         totalPages={totalPages}
@@ -405,11 +419,8 @@ export const ArticleListingClient: React.FC<ArticleListingClientProps> = ({
         navAriaLabel={paginationAriaLabel}
       />
 
-      {/* Newsletter signup — after pagination, before footer */}
       {(() => {
-        const activeCategory = categorySlug
-          ? categories.find((c) => c.slug === categorySlug)
-          : null
+        const activeCategory = categorySlug ? categories.find((c) => c.slug === categorySlug) : null
         return (
           <div className="mt-sp-xl">
             <NewsletterSection

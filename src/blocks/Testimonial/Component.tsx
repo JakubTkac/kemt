@@ -7,11 +7,6 @@ import { getBlockVariant } from '@/utilities/blockStyles'
 import { getCollectionUrl } from '@/utilities/getCollectionUrl'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 
-// Avatar uses `aspect-square w-element-X max-w-[N%]`:
-// - On wide parents the size token caps the width.
-// - On narrow parents the percentage caps it instead, so the avatar shrinks
-//   proportionally with the column and never starves the text panel of space.
-// `aspect-square` keeps the circle round at any width.
 const sizeClasses = {
   xs: {
     avatar: 'aspect-square w-element-sm max-w-[20%]',
@@ -39,23 +34,33 @@ const sizeClasses = {
   },
 } as const
 
-export const TestimonialBlockComponent: React.FC<TestimonialBlock> = ({ items, style = 'secondary', columns = '1', size: sizeProp }) => {
+export const TestimonialBlockComponent: React.FC<TestimonialBlock> = ({
+  items,
+  style = 'secondary',
+  columns = '1',
+  size: sizeProp,
+}) => {
   if (!items || items.length === 0) return null
 
   const size = sizeProp ?? 'md'
   const v = getBlockVariant(style)
-  const bgOnly = v.bg.split(' ').filter((c: string) => !c.startsWith('border')).join(' ')
-  const gridClass = columns === '2' ? 'grid grid-cols-1 md:grid-cols-2 gap-sp-lg' : 'flex flex-col gap-sp-lg'
-  const s = sizeClasses[(size as keyof typeof sizeClasses)] || sizeClasses.md
+  const bgOnly = v.bg
+    .split(' ')
+    .filter((c: string) => !c.startsWith('border'))
+    .join(' ')
+  const gridClass =
+    columns === '2' ? 'grid grid-cols-1 md:grid-cols-2 gap-sp-lg' : 'flex flex-col gap-sp-lg'
+  const s = sizeClasses[size as keyof typeof sizeClasses] || sizeClasses.md
 
   return (
     <div className="container mx-auto px-px-sm">
       <div className={gridClass}>
         {items.map((item, i) => {
           const isInternal = item.source === 'internal'
-          const contact = isInternal && item.contact && typeof item.contact === 'object'
-            ? (item.contact as Contact)
-            : null
+          const contact =
+            isInternal && item.contact && typeof item.contact === 'object'
+              ? (item.contact as Contact)
+              : null
 
           const displayName = isInternal ? contact?.fullName || '' : item.name || ''
           const displaySubtitle = isInternal ? contact?.subtitle || '' : item.subtitle || ''
@@ -69,7 +74,9 @@ export const TestimonialBlockComponent: React.FC<TestimonialBlock> = ({ items, s
 
           const personBlock = (
             <>
-              <div className={`relative flex items-center justify-center overflow-hidden rounded-full ${s.avatar} ${v.iconCircle}`}>
+              <div
+                className={`relative flex items-center justify-center overflow-hidden rounded-full ${s.avatar} ${v.iconCircle}`}
+              >
                 {avatarMedia?.url ? (
                   <NextImage
                     src={getMediaUrl(avatarMedia.url, avatarMedia.updatedAt)}
@@ -105,13 +112,9 @@ export const TestimonialBlockComponent: React.FC<TestimonialBlock> = ({ items, s
                   {personBlock}
                 </Link>
               ) : (
-                <div className="flex items-center gap-sp mb-sp-sm">
-                  {personBlock}
-                </div>
+                <div className="flex items-center gap-sp mb-sp-sm">{personBlock}</div>
               )}
-              {item.quote && (
-                <blockquote className="text-center">{item.quote}</blockquote>
-              )}
+              {item.quote && <blockquote className="text-center">{item.quote}</blockquote>}
             </div>
           )
         })}

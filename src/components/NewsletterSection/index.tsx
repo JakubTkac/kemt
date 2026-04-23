@@ -9,18 +9,12 @@ export type NewsletterScope = 'article-all' | 'article-category' | 'event' | 'ev
 
 interface NewsletterSectionProps {
   scope?: NewsletterScope
-  /** Required when scope = article-category or event */
   targetId?: number | string
-  /** Category name — shown in the "only category X" option label when scope is article-all */
   categoryName?: string
-  /** Category id — if set alongside article-all mode, user can switch to category scope */
   categoryId?: number | string
   locale?: string
-  /** Visual variant: "card" (default) = self-contained card; "compact" = no card padding */
   variant?: 'card' | 'compact'
-  /** Optional heading override. When null, no heading renders. */
   heading?: string | null
-  /** Optional description override */
   description?: string | null
 }
 
@@ -100,8 +94,7 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
   const descriptionText =
     description !== undefined
       ? description
-      : ui.newsletterDescription ||
-        'Dostávajte upozornenia o nových článkoch a udalostiach.'
+      : ui.newsletterDescription || 'Dostávajte upozornenia o nových článkoch a udalostiach.'
 
   const privacyUrl = settings?.privacyPolicyUrl
   const privacyLabel = ui.newsletterPrivacyLinkLabel || 'Zásady ochrany osobných údajov'
@@ -110,10 +103,7 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
     categoryName || '',
   )
 
-  const wrapperClass =
-    variant === 'card'
-      ? 'container mx-auto px-px-sm py-sp-lg'
-      : ''
+  const wrapperClass = variant === 'card' ? 'container mx-auto px-px-sm py-sp-lg' : ''
   const innerClass =
     variant === 'card'
       ? 'mx-auto max-w-2xl rounded-lg border border-border bg-card p-sp-md md:p-sp-lg'
@@ -134,8 +124,7 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
           : state === 'resent'
             ? ui.newsletterResent ||
               'Poslali sme vám nový potvrdzovací e-mail. Skontrolujte si schránku.'
-            : ui.newsletterSuccess ||
-              'Skontrolujte si e-mail pre potvrdenie odberu.'
+            : ui.newsletterSuccess || 'Skontrolujte si e-mail pre potvrdenie odberu.'
     return (
       <section className={wrapperClass} aria-live="polite">
         <div className={innerClass}>
@@ -162,9 +151,7 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-sp-sm">
           {offersCategoryToggle && (
             <fieldset className="flex flex-col gap-sp-xs md:flex-row md:gap-sp-md">
-              <legend className="sr-only">
-                {ui.newsletterHeading || 'Prihláste sa na odber'}
-              </legend>
+              <legend className="sr-only">{ui.newsletterHeading || 'Prihláste sa na odber'}</legend>
               <label className="flex items-center gap-2 text-block-sm">
                 <input
                   type="radio"
@@ -207,14 +194,19 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
               disabled={state === 'submitting' || !consent}
               className="inline-flex items-center justify-center gap-2 rounded bg-primary px-4 py-2 text-block-sm font-semibold text-primary-foreground transition-colors hover:opacity-90 disabled:opacity-50"
             >
-              {state === 'submitting' && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+              {state === 'submitting' && (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              )}
               {state === 'submitting'
                 ? ui.newsletterSubmitting || 'Odosielam…'
                 : ui.newsletterSubmit || 'Prihlásiť sa na odber'}
             </button>
           </div>
 
-          <label htmlFor={consentId} className="flex items-start gap-2 text-block-xs text-foreground">
+          <label
+            htmlFor={consentId}
+            className="flex items-start gap-2 text-block-xs text-foreground"
+          >
             <input
               id={consentId}
               type="checkbox"

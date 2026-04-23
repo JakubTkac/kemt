@@ -44,10 +44,7 @@ export const GalleryBlockComponent: React.FC<Props> = ({
   if (displayMode === 'carousel') {
     return (
       <div className={`container mx-auto px-px-sm ${className || ''}`}>
-        <GalleryCarousel
-          images={allMedia}
-          onImageClick={(index) => setLightboxIndex(index)}
-        />
+        <GalleryCarousel images={allMedia} onImageClick={(index) => setLightboxIndex(index)} />
         {lightboxIndex !== null && (
           <Lightbox
             images={allMedia}
@@ -60,7 +57,6 @@ export const GalleryBlockComponent: React.FC<Props> = ({
     )
   }
 
-  // Grid mode
   const columns = columnsProp || '3'
   const cols = Number(columns) || 3
   const rows = visibleRows ?? 1
@@ -105,7 +101,9 @@ export const GalleryBlockComponent: React.FC<Props> = ({
               onClick={() => setExpanded(!expanded)}
               className={`px-px py-py-sm text-block-base cursor-pointer transition-colors ${getButtonVariant(buttonStyle)}`}
             >
-              {expanded ? (t.galleryShowLess || 'Zobraziť menej') : (t.galleryShowMore || 'Zobraziť viac')}
+              {expanded
+                ? t.galleryShowLess || 'Zobraziť menej'
+                : t.galleryShowMore || 'Zobraziť viac'}
             </button>
           </div>
         )}
@@ -123,8 +121,6 @@ export const GalleryBlockComponent: React.FC<Props> = ({
   )
 }
 
-// ─── Carousel ───
-
 interface CarouselProps {
   images: Media[]
   onImageClick: (index: number) => void
@@ -135,40 +131,31 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
   const scrollRef = useRef<HTMLDivElement>(null)
   const t = useUiTranslations()
 
-  // Drag state
   const isDragging = useRef(false)
   const dragStartX = useRef(0)
   const dragScrollLeft = useRef(0)
   const hasDragged = useRef(false)
 
   const total = images.length
-  // Show 3 copies for infinite illusion: [...images, ...images, ...images]
   const looped = total > 0 ? [...images, ...images, ...images] : []
   const offsetStart = total // start at the middle copy
 
-  // Scroll to a specific index (in the middle copy)
-  const scrollToIndex = useCallback(
-    (idx: number, smooth = true) => {
-      const el = scrollRef.current
-      if (!el || !el.children[0]) return
-      const child = el.children[idx] as HTMLElement
-      if (!child) return
-      const offset = child.offsetLeft - 40 // 40px left peek
-      el.scrollTo({ left: Math.max(0, offset), behavior: smooth ? 'smooth' : 'instant' })
-    },
-    [],
-  )
+  const scrollToIndex = useCallback((idx: number, smooth = true) => {
+    const el = scrollRef.current
+    if (!el || !el.children[0]) return
+    const child = el.children[idx] as HTMLElement
+    if (!child) return
+    const offset = child.offsetLeft - 40 // 40px left peek
+    el.scrollTo({ left: Math.max(0, offset), behavior: smooth ? 'smooth' : 'instant' })
+  }, [])
 
-  // On mount, scroll to the middle copy (no animation)
   useEffect(() => {
     scrollToIndex(offsetStart, false)
   }, [offsetStart, scrollToIndex])
 
-  // When scroll stops, silently reset to middle copy if we drifted into clone regions
   const handleScrollEnd = useCallback(() => {
     const el = scrollRef.current
     if (!el || total === 0 || isDragging.current) return
-    // Figure out which child is closest to viewport left
     const children = Array.from(el.children) as HTMLElement[]
     let closestIdx = 0
     let closestDist = Infinity
@@ -179,10 +166,8 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
         closestIdx = i
       }
     }
-    // Map to real index
     const realIdx = closestIdx % total
     setCurrent(realIdx)
-    // If we're in the first or last copy, jump to the middle copy silently
     if (closestIdx < total || closestIdx >= total * 2) {
       const targetIdx = total + realIdx
       scrollToIndex(targetIdx, false)
@@ -204,21 +189,17 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
     }
   }, [handleScrollEnd])
 
-  const scroll = useCallback(
-    (direction: 'left' | 'right') => {
-      const el = scrollRef.current
-      if (!el) return
-      const firstChild = el.firstElementChild as HTMLElement | null
-      const itemWidth = (firstChild?.offsetWidth || 300) + 8 // 8 = gap-2
-      el.scrollBy({
-        left: direction === 'left' ? -itemWidth : itemWidth,
-        behavior: 'smooth',
-      })
-    },
-    [],
-  )
+  const scroll = useCallback((direction: 'left' | 'right') => {
+    const el = scrollRef.current
+    if (!el) return
+    const firstChild = el.firstElementChild as HTMLElement | null
+    const itemWidth = (firstChild?.offsetWidth || 300) + 8 // 8 = gap-2
+    el.scrollBy({
+      left: direction === 'left' ? -itemWidth : itemWidth,
+      behavior: 'smooth',
+    })
+  }, [])
 
-  // Drag handlers
   const handlePointerDown = useCallback((e: React.PointerEvent) => {
     const el = scrollRef.current
     if (!el) return
@@ -243,7 +224,6 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
     if (!el) return
     isDragging.current = false
     el.style.cursor = ''
-    // Handle click (no drag) — open lightbox
     if (!hasDragged.current && clickTarget.current !== null) {
       onImageClick(clickTarget.current % total)
     }
@@ -256,7 +236,6 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
     clickTarget.current = index
   }, [])
 
-  // Keyboard nav on the carousel: arrow keys scroll left/right
   const handleCarouselKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (e.key === 'ArrowLeft') {
@@ -321,7 +300,6 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
         })}
       </div>
 
-      {/* Left arrow — always visible for infinite scroll */}
       <button
         type="button"
         onClick={() => scroll('left')}
@@ -329,11 +307,16 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
         aria-label={t.previousImageAriaLabel || 'Previous image'}
       >
         <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
-          <path d="M15 6L9 12L15 18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M15 6L9 12L15 18"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </button>
 
-      {/* Right arrow — always visible for infinite scroll */}
       <button
         type="button"
         onClick={() => scroll('right')}
@@ -341,14 +324,18 @@ const GalleryCarousel: React.FC<CarouselProps> = ({ images, onImageClick }) => {
         aria-label={t.nextImageAriaLabel || 'Next image'}
       >
         <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
-          <path d="M9 6L15 12L9 18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M9 6L15 12L9 18"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </button>
     </div>
   )
 }
-
-// ─── Lightbox ───
 
 interface LightboxProps {
   images: Media[]
@@ -369,7 +356,6 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, onClose, onNavigate 
     onNavigate(index < images.length - 1 ? index + 1 : 0)
   }, [index, images.length, onNavigate])
 
-  // Keyboard navigation
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -399,7 +385,6 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, onClose, onNavigate 
       aria-modal="true"
       aria-label={t.imageGalleryAriaLabel || 'Image lightbox'}
     >
-      {/* Close button */}
       <button
         type="button"
         onClick={onClose}
@@ -409,11 +394,13 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, onClose, onNavigate 
         &times;
       </button>
 
-      {/* Previous */}
       {images.length > 1 && (
         <button
           type="button"
-          onClick={(e) => { e.stopPropagation(); handlePrev() }}
+          onClick={(e) => {
+            e.stopPropagation()
+            handlePrev()
+          }}
           className="absolute left-4 z-10 w-12 h-12 flex items-center justify-center text-white/70 hover:text-white text-block-xl transition-colors"
           aria-label={t.previousImageAriaLabel || 'Previous image'}
         >
@@ -421,11 +408,7 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, onClose, onNavigate 
         </button>
       )}
 
-      {/* Image */}
-      <div
-        className="relative max-w-[90vw] max-h-[85vh]"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="relative max-w-[90vw] max-h-[85vh]" onClick={(e) => e.stopPropagation()}>
         <Image
           src={src}
           alt={getMediaAlt(current)}
@@ -436,17 +419,18 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, onClose, onNavigate 
           quality={90}
           priority
         />
-        {/* Counter */}
         <div className="absolute bottom-0 left-0 right-0 text-center py-py-sm text-white/60 text-block-sm">
           {index + 1} / {images.length}
         </div>
       </div>
 
-      {/* Next */}
       {images.length > 1 && (
         <button
           type="button"
-          onClick={(e) => { e.stopPropagation(); handleNext() }}
+          onClick={(e) => {
+            e.stopPropagation()
+            handleNext()
+          }}
           className="absolute right-4 z-10 w-12 h-12 flex items-center justify-center text-white/70 hover:text-white text-block-xl transition-colors"
           aria-label={t.nextImageAriaLabel || 'Next image'}
         >

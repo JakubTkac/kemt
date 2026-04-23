@@ -18,7 +18,11 @@ const getArticlesSitemap = unstable_cache(
       'https://example.com'
 
     const dateFallback = new Date().toISOString()
-    const sitemap: { loc: string; lastmod: string; alternateRefs?: { href: string; hreflang: string }[] }[] = []
+    const sitemap: {
+      loc: string
+      lastmod: string
+      alternateRefs?: { href: string; hreflang: string }[]
+    }[] = []
 
     for (const locale of locales) {
       const results = await payload.find({

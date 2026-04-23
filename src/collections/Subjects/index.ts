@@ -62,7 +62,6 @@ export const Subjects: CollectionConfig = {
     {
       type: 'tabs',
       tabs: [
-        // ─── Tab 1: Basic Info ───
         {
           label: { en: 'Basic Info', sk: 'Základné údaje' },
           fields: [
@@ -140,8 +139,17 @@ export const Subjects: CollectionConfig = {
               type: 'select',
               label: { en: 'Profile Subject Type', sk: 'Druh profilového predmetu' },
               options: [
-                { label: { en: 'Profile Subject (PP)', sk: 'Profilový predmet (PP)' }, value: 'PP' },
-                { label: { en: 'Further Profile Subject (DPP)', sk: 'Ďalší profilový predmet (DPP)' }, value: 'DPP' },
+                {
+                  label: { en: 'Profile Subject (PP)', sk: 'Profilový predmet (PP)' },
+                  value: 'PP',
+                },
+                {
+                  label: {
+                    en: 'Further Profile Subject (DPP)',
+                    sk: 'Ďalší profilový predmet (DPP)',
+                  },
+                  value: 'DPP',
+                },
               ],
             },
             {
@@ -174,7 +182,6 @@ export const Subjects: CollectionConfig = {
             },
           ],
         },
-        // ─── Tab 2: Teaching ───
         {
           label: { en: 'Teaching', sk: 'Výučba' },
           fields: [
@@ -256,7 +263,6 @@ export const Subjects: CollectionConfig = {
             },
           ],
         },
-        // ─── Tab 3: Content ───
         {
           label: { en: 'Content', sk: 'Obsah' },
           fields: [
@@ -297,7 +303,6 @@ export const Subjects: CollectionConfig = {
             },
           ],
         },
-        // ─── Tab 4: Grades ───
         {
           label: { en: 'Grades', sk: 'Hodnotenie' },
           fields: [
@@ -326,7 +331,6 @@ export const Subjects: CollectionConfig = {
             },
           ],
         },
-        // ─── Tab 5: Extra Content ───
         {
           label: { en: 'Extra Content', sk: 'Doplnkový obsah' },
           fields: [
@@ -345,7 +349,6 @@ export const Subjects: CollectionConfig = {
             },
           ],
         },
-        // ─── Tab 6: SEO ───
         {
           name: 'meta',
           label: { en: 'SEO', sk: 'SEO' },
@@ -367,7 +370,6 @@ export const Subjects: CollectionConfig = {
         },
       ],
     },
-    // ─── Sidebar fields ───
     {
       name: 'maisId',
       type: 'text',
