@@ -16,7 +16,10 @@ export const revalidateContact: CollectionAfterChangeHook<Contact> = ({
 }) => {
   if (!context.disableRevalidate) {
     payload.logger.info(`Revalidating contact: ${doc.slug}`)
-    if (doc.slug) revalidateAllLocales(doc.slug)
+    if (doc.slug) {
+      revalidateTag(`contacts_${doc.slug}`)
+      revalidateAllLocales(doc.slug)
+    }
     revalidateTag('contacts-sitemap')
   }
   return doc
@@ -27,7 +30,10 @@ export const revalidateContactDelete: CollectionAfterDeleteHook<Contact> = ({
   req: { context },
 }) => {
   if (!context.disableRevalidate) {
-    if (doc.slug) revalidateAllLocales(doc.slug)
+    if (doc.slug) {
+      revalidateTag(`contacts_${doc.slug}`)
+      revalidateAllLocales(doc.slug)
+    }
     revalidateTag('contacts-sitemap')
   }
   return doc

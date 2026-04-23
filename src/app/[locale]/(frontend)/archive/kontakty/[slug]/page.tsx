@@ -4,6 +4,7 @@ import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
+import { unstable_cache } from 'next/cache'
 import React, { cache } from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
@@ -373,19 +374,17 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   }
 }
 
-const queryContactBySlug = cache(async ({ slug, locale }: { slug: string; locale?: Locale }) => {
-  const { isEnabled: draft } = await draftMode()
+async function fetchContactBySlug(slug: string, locale?: Locale) {
   const payload = await getPayload({ config: configPromise })
 
   const result = await payload.find({
     collection: 'contacts',
-    draft,
     limit: 1,
     depth: 3,
     locale: locale || defaultLocale,
     fallbackLocale: defaultLocale,
     pagination: false,
-    overrideAccess: draft,
+    overrideAccess: true,
     where: {
       slug: {
         equals: slug,
@@ -394,6 +393,19 @@ const queryContactBySlug = cache(async ({ slug, locale }: { slug: string; locale
   })
 
   return result.docs?.[0] || null
+}
+
+const getCachedContact = (slug: string, locale: Locale) =>
+  unstable_cache(
+    async () => fetchContactBySlug(slug, locale),
+    ['contacts', slug, locale],
+    { tags: [`contacts_${slug}`] },
+  )
+
+const queryContactBySlug = cache(async ({ slug, locale }: { slug: string; locale?: Locale }) => {
+  const { isEnabled: draft } = await draftMode()
+  if (draft) return fetchContactBySlug(slug, locale)
+  return getCachedContact(slug, locale || defaultLocale)()
 })
 
 const queryContactDetailTemplate = cache(async ({ locale }: { locale?: Locale }) => {

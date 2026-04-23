@@ -3,7 +3,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'KEMT FEI TUKE',
     short_name: 'KEMT',
-    description: 'Modern web application for the Department of Electronics and Multimedia Communications at FEI TUKE.',
+    description:
+      'Modern web application for the Department of Electronics and Multimedia Communications at FEI TUKE.',
     start_url: '/sk',
     display: 'standalone',
     background_color: '#ffffff',
