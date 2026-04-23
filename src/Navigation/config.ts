@@ -1,5 +1,6 @@
 import type { Field, GlobalConfig } from 'payload'
 import { revalidateNavigation } from './hooks/revalidateNavigation'
+import { archiveSelectOptions } from '@/utilities/getCollectionUrl'
 
 /**
  * Field names for children at each depth level.
@@ -44,6 +45,7 @@ function createNavItemFields(currentDepth: number, maxDepth: number = 10): Field
       defaultValue: 'reference',
       options: [
         { label: { en: 'Page Reference', sk: 'Odkaz na stránku' }, value: 'reference' },
+        { label: { en: 'Archive Page', sk: 'Archívna stránka' }, value: 'archive' },
         { label: { en: 'Custom URL', sk: 'Vlastná URL' }, value: 'custom' },
         { label: { en: 'Group (no link)', sk: 'Skupina (bez odkazu)' }, value: 'group' },
       ],
@@ -57,8 +59,17 @@ function createNavItemFields(currentDepth: number, maxDepth: number = 10): Field
       },
     },
     {
+      name: 'archivePage',
+      type: 'select',
+      options: archiveSelectOptions,
+      admin: {
+        condition: (_, siblingData) => siblingData?.type === 'archive',
+      },
+    },
+    {
       name: 'url',
       type: 'text',
+      localized: true,
       admin: {
         condition: (_, siblingData) => siblingData?.type === 'custom',
       },

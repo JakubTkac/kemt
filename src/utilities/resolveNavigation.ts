@@ -26,6 +26,7 @@ export interface NavigationContext {
 export function resolveNavigationContext(
   items: NavItem[],
   pageId: number,
+  locale: string = 'sk',
 ): NavigationContext | null {
   const trail: NavItem[] = []
 
@@ -60,7 +61,7 @@ export function resolveNavigationContext(
   return {
     breadcrumbs: trail.map((item) => ({
       label: item.label,
-      href: resolveNavItemUrl(item),
+      href: resolveNavItemUrl(item, locale),
     })),
     siblings: result.siblings,
     children: getNavChildren(result.found),

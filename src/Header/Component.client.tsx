@@ -181,7 +181,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
           <div className="flex items-center gap-1">
             {/* Study Link */}
             {(() => {
-              const href = resolveCMSLink(data?.studyLink)
+              const href = resolveCMSLink(data?.studyLink, locale)
               if (!href) return null
               const label = data?.studyLink?.label
               const newTab = data?.studyLink?.newTab ?? data?.studyLink?.type === 'custom'
@@ -337,6 +337,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
         navigation={navigation}
         isOpen={menuOpen}
         onClose={() => setMenuOpen(false)}
+        locale={locale}
       />
 
       <SearchOverlay

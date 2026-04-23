@@ -2,6 +2,7 @@ import type { Field, GroupField } from 'payload'
 
 import deepMerge from '@/utilities/deepMerge'
 import { linkableCollections } from '@/fields/linkCollections'
+import { archiveSelectOptions } from '@/utilities/getCollectionUrl'
 
 export type LinkAppearances = 'default' | 'outline'
 
@@ -56,6 +57,10 @@ export const link: LinkType = ({
                 value: 'reference',
               },
               {
+                label: { en: 'Archive Page', sk: 'Archívna stránka' },
+                value: 'archive',
+              },
+              {
                 label: { en: 'Custom URL', sk: 'Vlastná URL' },
                 value: 'custom',
               },
@@ -89,8 +94,18 @@ export const link: LinkType = ({
       required: true,
     },
     {
+      name: 'archivePage',
+      type: 'select',
+      options: archiveSelectOptions,
+      admin: {
+        condition: (_, siblingData) => siblingData?.type === 'archive',
+      },
+      label: { en: 'Archive page', sk: 'Archívna stránka' },
+    },
+    {
       name: 'url',
       type: 'text',
+      localized: true,
       admin: {
         condition: (_, siblingData) => siblingData?.type === 'custom',
       },

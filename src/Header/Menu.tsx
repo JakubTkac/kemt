@@ -23,9 +23,10 @@ interface MenuProps {
   navigation: MainNavigation
   isOpen: boolean
   onClose: () => void
+  locale: string
 }
 
-export const Menu: React.FC<MenuProps> = ({ navigation, isOpen, onClose }) => {
+export const Menu: React.FC<MenuProps> = ({ navigation, isOpen, onClose, locale }) => {
   const rawPathname = usePathname() || '/'
   const currentPath = normalizePath(rawPathname)
   const ui = useUiTranslations()
@@ -57,7 +58,7 @@ export const Menu: React.FC<MenuProps> = ({ navigation, isOpen, onClose }) => {
         }}
       >
         <nav aria-label={ui.siteMenuAriaLabel || 'Site menu'} className="p-6">
-          <NavLevel items={items} onClose={onClose} level={1} currentPath={currentPath} />
+          <NavLevel items={items} onClose={onClose} level={1} currentPath={currentPath} locale={locale} />
         </nav>
       </div>
     </>
@@ -69,18 +70,20 @@ function NavLevel({
   onClose,
   level,
   currentPath,
+  locale,
 }: {
   items: NavItem[]
   onClose: () => void
   level: number
   currentPath: string
+  locale: string
 }) {
   const paddingLeft = level > 1 ? 'pl-4' : ''
 
   return (
     <Accordion.Root type="multiple" className={`space-y-0 ${paddingLeft}`}>
       {items.map((item, index) => {
-        const href = resolveNavItemUrl(item)
+        const href = resolveNavItemUrl(item, locale)
         const itemChildren = getNavChildren(item)
         const hasChildren = itemChildren.length > 0
         const isActive = href ? normalizePath(href) === currentPath : false
@@ -149,6 +152,7 @@ function NavLevel({
                   onClose={onClose}
                   level={level + 1}
                   currentPath={currentPath}
+                  locale={locale}
                 />
               </div>
             </Accordion.Content>

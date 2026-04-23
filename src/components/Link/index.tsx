@@ -3,20 +3,22 @@ import { cn } from '@/utilities/ui'
 import Link from 'next/link'
 import React from 'react'
 
-import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
+import { getCollectionUrl, getArchiveListingUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
 
 type CMSLinkType = {
   appearance?: 'inline' | ButtonProps['variant']
   children?: React.ReactNode
   className?: string
   label?: string | null
+  locale?: string
   newTab?: boolean | null
   reference?: {
     relationTo: LinkableCollection
     value: (object & { slug?: string | null }) | string | number
   } | null
+  archivePage?: string | null
   size?: ButtonProps['size'] | null
-  type?: 'custom' | 'reference' | null
+  type?: 'custom' | 'reference' | 'archive' | null
   url?: string | null
 }
 
@@ -27,8 +29,10 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
     children,
     className,
     label,
+    locale = 'sk',
     newTab,
     reference,
+    archivePage,
     size: sizeFromProps,
     url,
   } = props
@@ -36,7 +40,9 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
   const href =
     type === 'reference' && typeof reference?.value === 'object' && reference.value.slug
       ? getCollectionUrl(reference.relationTo, reference.value.slug)
-      : url
+      : type === 'archive' && archivePage
+        ? getArchiveListingUrl(archivePage, locale)
+        : url
 
   if (!href) return null
 

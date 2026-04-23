@@ -82,7 +82,7 @@ export default async function Page({ params: paramsPromise }: Args) {
       locale,
     )()) as MainNavigation
     const items = (navigationData?.items as NavItem[]) || []
-    navContext = resolveNavigationContext(items, page.id)
+    navContext = resolveNavigationContext(items, page.id, locale)
   }
 
   let findMoreData: FindMore | null = null

@@ -186,7 +186,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({
                             {column.links && (
                               <NavigationMenu.List className="list-none space-y-2">
                                 {column.links.map((row, linkIndex) => {
-                                  const href = resolveCMSLink(row.link)
+                                  const href = resolveCMSLink(row.link, locale)
                                   if (!href) return null
                                   const newTabProps = row.link?.newTab
                                     ? { target: '_blank', rel: 'noopener noreferrer' }
@@ -247,7 +247,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({
 
             <nav aria-label={ui.legalLinksAriaLabel || 'Legal links'} className="flex flex-wrap gap-4 md:gap-6">
               {data?.bottom?.links?.map((row, index) => {
-                const href = resolveCMSLink(row.link)
+                const href = resolveCMSLink(row.link, locale)
                 if (!href) return null
                 const newTabProps = row.link?.newTab
                   ? { target: '_blank', rel: 'noopener noreferrer' }

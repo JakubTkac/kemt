@@ -23,7 +23,7 @@ export const SideNav: React.FC<SideNavProps> = async ({ parent, siblings, curren
     <nav aria-label={ui?.sectionNavigationAriaLabel || 'Section navigation'} className="flex flex-col gap-3 w-full">
       {/* Back to parent */}
       {parent && (() => {
-        const parentHref = resolveNavItemUrl(parent)
+        const parentHref = resolveNavItemUrl(parent, locale)
         const content = (
           <>
             <ArrowLeft className="w-4 h-4 shrink-0" />
@@ -47,7 +47,7 @@ export const SideNav: React.FC<SideNavProps> = async ({ parent, siblings, curren
 
       {/* Sibling links */}
       {siblings.map((sibling, index) => {
-        const href = resolveNavItemUrl(sibling)
+        const href = resolveNavItemUrl(sibling, locale)
         const siblingPageId =
           sibling.page && typeof sibling.page === 'object' ? sibling.page.id : sibling.page
         const isActive = siblingPageId != null && siblingPageId === currentPageId

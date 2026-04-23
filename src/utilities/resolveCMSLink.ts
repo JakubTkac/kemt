@@ -1,4 +1,4 @@
-import { getCollectionUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
+import { getCollectionUrl, getArchiveListingUrl, type LinkableCollection } from '@/utilities/getCollectionUrl'
 
 type LinkReference = {
   relationTo: string
@@ -6,16 +6,14 @@ type LinkReference = {
 }
 
 type LinkLike = {
-  type?: 'reference' | 'custom' | null
+  type?: 'reference' | 'custom' | 'archive' | null
   url?: string | null
   reference?: LinkReference | null
+  archivePage?: string | null
   newTab?: boolean | null
 }
 
-// Resolves a CMS link object (from the `link()` field helper) into a concrete
-// href. Returns null if the link is incomplete (e.g. reference points at an
-// unpublished doc with no slug, or custom URL is empty).
-export function resolveCMSLink(link: LinkLike | null | undefined): string | null {
+export function resolveCMSLink(link: LinkLike | null | undefined, locale: string = 'sk'): string | null {
   if (!link) return null
 
   if (link.type === 'reference' && link.reference) {
@@ -25,6 +23,10 @@ export function resolveCMSLink(link: LinkLike | null | undefined): string | null
       if (slug) return getCollectionUrl(ref.relationTo as LinkableCollection, slug)
     }
     return null
+  }
+
+  if (link.type === 'archive' && link.archivePage) {
+    return getArchiveListingUrl(link.archivePage, locale)
   }
 
   return link.url || null

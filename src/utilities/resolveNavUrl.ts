@@ -1,4 +1,5 @@
 import type { Page } from '@/payload-types'
+import { getArchiveListingUrl } from '@/utilities/getCollectionUrl'
 
 /**
  * Ergonomic type for a navigation item.
@@ -7,8 +8,9 @@ import type { Page } from '@/payload-types'
  */
 export interface NavItem {
   label: string
-  type: 'reference' | 'custom' | 'group'
+  type: 'reference' | 'custom' | 'group' | 'archive'
   page?: Page | number | null
+  archivePage?: string | null
   url?: string | null
   newTab?: boolean | null
   c1?: NavItem[] | null
@@ -50,10 +52,11 @@ export function getNavChildren(item: NavItem): NavItem[] {
 /**
  * Resolves a navigation item to a URL string or null.
  * - reference: derives URL from page.slug (flat scheme: /{slug}, / for home)
+ * - archive: locale-aware archive listing path
  * - custom: returns the raw url
  * - group: returns null (not clickable)
  */
-export function resolveNavItemUrl(item: NavItem): string | null {
+export function resolveNavItemUrl(item: NavItem, locale: string = 'sk'): string | null {
   switch (item.type) {
     case 'reference': {
       if (item.page && typeof item.page === 'object' && 'slug' in item.page) {
@@ -61,6 +64,8 @@ export function resolveNavItemUrl(item: NavItem): string | null {
       }
       return null
     }
+    case 'archive':
+      return item.archivePage ? getArchiveListingUrl(item.archivePage, locale) : null
     case 'custom':
       return item.url || null
     case 'group':
@@ -80,11 +85,11 @@ export function localizeHref(href: string, locale: string): string {
  * Recursively resolves a navigation tree into ResolvedNavLink objects.
  * Pre-processes the tree so components don't need to handle Payload relationships.
  */
-export function resolveNavTree(items: NavItem[]): ResolvedNavLink[] {
+export function resolveNavTree(items: NavItem[], locale: string = 'sk'): ResolvedNavLink[] {
   return items.map((item) => ({
     label: item.label,
-    href: resolveNavItemUrl(item),
+    href: resolveNavItemUrl(item, locale),
     newTab: item.type === 'custom' && item.newTab === true,
-    children: resolveNavTree(getNavChildren(item)),
+    children: resolveNavTree(getNavChildren(item), locale),
   }))
 }

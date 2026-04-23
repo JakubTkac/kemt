@@ -62,11 +62,11 @@ export const ChildPages: React.FC<ChildPagesProps> = ({ items, locale }) => {
   return (
     <div className="flex flex-col gap-3">
       {items.map((child) => {
-        const href = resolveNavItemUrl(child)
+        const href = resolveNavItemUrl(child, locale)
         if (!href) return null
 
         const isExternal = child.type === 'custom' && child.newTab
-        const localizedHref = child.type === 'reference' ? localizeHref(href, locale) : href
+        const localizedHref = child.type === 'reference' || child.type === 'archive' ? localizeHref(href, locale) : href
         const Icon = isExternal ? ExternalLinkIcon : ArrowIcon
         const isActive = !isExternal && normalizePath(localizedHref) === currentPath
 
