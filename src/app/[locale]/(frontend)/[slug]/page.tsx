@@ -207,8 +207,17 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   return meta
 }
 
+const pageTypeFilter = {
+  or: [
+    { pageType: { equals: 'default' } },
+    { pageType: { equals: 'home' } },
+    { pageType: { exists: false } },
+  ],
+}
+
 const queryPageBySlug = cache(async ({ slug, locale }: { slug: string; locale?: Locale }) => {
   const { isEnabled: draft } = await draftMode()
+  const currentLocale = locale || defaultLocale
 
   const payload = await getPayload({ config: configPromise })
 
@@ -217,29 +226,36 @@ const queryPageBySlug = cache(async ({ slug, locale }: { slug: string; locale?: 
     depth: 3,
     draft,
     limit: 1,
-    locale: locale || defaultLocale,
+    locale: currentLocale,
     fallbackLocale: defaultLocale,
     pagination: false,
     overrideAccess: draft,
     where: {
-      and: [
-        {
-          slug: {
-            equals: slug,
-          },
-        },
-        {
-          or: [
-            { pageType: { equals: 'default' } },
-            { pageType: { equals: 'home' } },
-            { pageType: { exists: false } },
-          ],
-        },
-      ],
+      and: [{ slug: { equals: slug } }, pageTypeFilter],
     },
   })
 
-  return result.docs?.[0] || null
+  if (result.docs?.[0]) return result.docs[0]
+
+  if (currentLocale !== defaultLocale) {
+    const fallbackResult = await payload.find({
+      collection: 'pages',
+      depth: 3,
+      draft,
+      limit: 1,
+      locale: defaultLocale,
+      fallbackLocale: false,
+      pagination: false,
+      overrideAccess: draft,
+      where: {
+        and: [{ slug: { equals: slug } }, pageTypeFilter],
+      },
+    })
+
+    return fallbackResult.docs?.[0] || null
+  }
+
+  return null
 })
 
 const getAlternateSlugs = cache(async (pageId: number): Promise<Record<string, string>> => {

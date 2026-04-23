@@ -5,41 +5,46 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 import type { Page } from '../../../payload-types'
 import { locales } from '@/i18n/config'
 
-function getPagePath(doc: Page): string {
-  const pageType = doc.pageType
-  if (pageType === 'articleIndex') return '/archive/clanky'
-  if (pageType === 'articleDetail') return '/archive/clanky/[slug]'
-  return doc.slug === 'home' ? '/' : `/${doc.slug}`
+function slugToPath(slug: string): string {
+  return slug === 'home' ? '' : `/${slug}`
 }
 
-function revalidateAllLocales(path: string) {
+async function revalidateAllLocaleSlugs(
+  payload: Parameters<CollectionAfterChangeHook>[0]['req']['payload'],
+  pageId: number,
+) {
   for (const locale of locales) {
-    revalidatePath(`/${locale}${path === '/' ? '' : path}`)
+    try {
+      const localeDoc = await payload.findByID({
+        collection: 'pages',
+        id: pageId,
+        locale,
+        select: { slug: true },
+      })
+      if (localeDoc?.slug) {
+        const path = `/${locale}${slugToPath(localeDoc.slug)}`
+        payload.logger.info(`Revalidating page: ${path}`)
+        revalidatePath(path)
+      }
+    } catch {
+      // locale version may not exist
+    }
   }
 }
 
-export const revalidatePage: CollectionAfterChangeHook<Page> = ({
+export const revalidatePage: CollectionAfterChangeHook<Page> = async ({
   doc,
   previousDoc,
   req: { payload, context },
 }) => {
   if (!context.disableRevalidate) {
     if (doc._status === 'published') {
-      const path = getPagePath(doc)
-
-      payload.logger.info(`Revalidating page at path: ${path}`)
-
-      revalidateAllLocales(path)
+      await revalidateAllLocaleSlugs(payload, doc.id)
       revalidateTag('pages-sitemap')
     }
 
-    // If the page was previously published, we need to revalidate the old path
     if (previousDoc?._status === 'published' && doc._status !== 'published') {
-      const oldPath = getPagePath(previousDoc)
-
-      payload.logger.info(`Revalidating old page at path: ${oldPath}`)
-
-      revalidateAllLocales(oldPath)
+      await revalidateAllLocaleSlugs(payload, doc.id)
       revalidateTag('pages-sitemap')
     }
   }
@@ -48,8 +53,11 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = ({
 
 export const revalidateDelete: CollectionAfterDeleteHook<Page> = ({ doc, req: { context } }) => {
   if (!context.disableRevalidate) {
-    const path = getPagePath(doc)
-    revalidateAllLocales(path)
+    for (const locale of locales) {
+      if (doc.slug) {
+        revalidatePath(`/${locale}${slugToPath(doc.slug)}`)
+      }
+    }
     revalidateTag('pages-sitemap')
   }
 

@@ -3,20 +3,37 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 import type { Subject } from '@/payload-types'
 import { locales } from '@/i18n/config'
 
-function revalidateAllLocales(slug: string) {
+async function revalidateAllLocaleSlugs(
+  payload: Parameters<CollectionAfterChangeHook>[0]['req']['payload'],
+  subjectId: number,
+) {
   for (const locale of locales) {
-    revalidatePath(`/${locale}/archive/predmety/${slug}`)
+    try {
+      const localeDoc = await payload.findByID({
+        collection: 'subjects',
+        id: subjectId,
+        locale,
+        select: { slug: true },
+      })
+      if (localeDoc?.slug) {
+        revalidatePath(`/${locale}/archive/predmety/${localeDoc.slug}`)
+      }
+    } catch {
+      // locale version may not exist
+    }
+  }
+  for (const locale of locales) {
     revalidatePath(`/${locale}/archive/predmety`)
   }
 }
 
-export const revalidateSubject: CollectionAfterChangeHook<Subject> = ({
+export const revalidateSubject: CollectionAfterChangeHook<Subject> = async ({
   doc,
   req: { payload, context },
 }) => {
   if (!context.disableRevalidate) {
     payload.logger.info(`Revalidating subject: ${doc.slug}`)
-    if (doc.slug) revalidateAllLocales(doc.slug)
+    await revalidateAllLocaleSlugs(payload, doc.id)
     revalidateTag('subjects-sitemap')
   }
   return doc
@@ -27,7 +44,12 @@ export const revalidateSubjectDelete: CollectionAfterDeleteHook<Subject> = ({
   req: { context },
 }) => {
   if (!context.disableRevalidate) {
-    if (doc.slug) revalidateAllLocales(doc.slug)
+    if (doc.slug) {
+      for (const locale of locales) {
+        revalidatePath(`/${locale}/archive/predmety/${doc.slug}`)
+        revalidatePath(`/${locale}/archive/predmety`)
+      }
+    }
     revalidateTag('subjects-sitemap')
   }
   return doc

@@ -3,28 +3,44 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 import type { Article } from '@/payload-types'
 import { locales } from '@/i18n/config'
 
-function revalidateAllLocales(slug: string) {
+async function revalidateAllLocaleSlugs(
+  payload: Parameters<CollectionAfterChangeHook>[0]['req']['payload'],
+  articleId: number,
+) {
   for (const locale of locales) {
-    revalidatePath(`/${locale}/archive/clanky/${slug}`)
+    try {
+      const localeDoc = await payload.findByID({
+        collection: 'articles',
+        id: articleId,
+        locale,
+        select: { slug: true },
+      })
+      if (localeDoc?.slug) {
+        payload.logger.info(`Revalidating article: /${locale}/archive/clanky/${localeDoc.slug}`)
+        revalidatePath(`/${locale}/archive/clanky/${localeDoc.slug}`)
+      }
+    } catch {
+      // locale version may not exist
+    }
+  }
+  for (const locale of locales) {
     revalidatePath(`/${locale}/archive/clanky`)
   }
 }
 
-export const revalidateArticle: CollectionAfterChangeHook<Article> = ({
+export const revalidateArticle: CollectionAfterChangeHook<Article> = async ({
   doc,
   previousDoc,
   req: { payload, context },
 }) => {
   if (!context.disableRevalidate) {
     if (doc._status === 'published') {
-      payload.logger.info(`Revalidating article: ${doc.slug}`)
-      if (doc.slug) revalidateAllLocales(doc.slug)
+      await revalidateAllLocaleSlugs(payload, doc.id)
       revalidateTag('articles-sitemap')
     }
 
     if (previousDoc?._status === 'published' && doc._status !== 'published') {
-      payload.logger.info(`Revalidating unpublished article: ${previousDoc.slug}`)
-      if (previousDoc.slug) revalidateAllLocales(previousDoc.slug)
+      await revalidateAllLocaleSlugs(payload, doc.id)
       revalidateTag('articles-sitemap')
     }
   }
@@ -36,7 +52,12 @@ export const revalidateArticleDelete: CollectionAfterDeleteHook<Article> = ({
   req: { context },
 }) => {
   if (!context.disableRevalidate) {
-    if (doc.slug) revalidateAllLocales(doc.slug)
+    if (doc.slug) {
+      for (const locale of locales) {
+        revalidatePath(`/${locale}/archive/clanky/${doc.slug}`)
+        revalidatePath(`/${locale}/archive/clanky`)
+      }
+    }
     revalidateTag('articles-sitemap')
   }
   return doc
