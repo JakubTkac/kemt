@@ -183,6 +183,14 @@ const containedBlocks = new Set([
   'imageLink',
 ])
 
+const blockSpacingClasses: Partial<Record<string, string>> = {
+  banner: 'my-nav-item-gap',
+  buttonLink: 'my-nav-item-gap',
+  fileLink: 'my-nav-item-gap',
+  iconBlock: 'my-nav-item-gap',
+  iconCard: 'my-nav-item-gap',
+}
+
 export const RenderBlocks: React.FC<{
   blocks: Page['layout'][0][] | { blockType: string; [key: string]: unknown }[]
   article?: Article | null
@@ -217,9 +225,12 @@ export const RenderBlocks: React.FC<{
                 locale,
                 searchParams,
               }
+              const spacingClass = isFullBleed
+                ? ''
+                : blockSpacingClasses[blockType] || 'my-16'
 
               return (
-                <div className={isFullBleed ? '' : 'my-16'} key={index}>
+                <div className={spacingClass} key={index}>
                   {isContained ? (
                     <div className="container mx-auto px-px-sm">
                       <BlockComponent {...blockProps} />

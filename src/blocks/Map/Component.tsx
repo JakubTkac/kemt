@@ -27,8 +27,7 @@ export const MapBlockComponent: React.FC<Props> = ({
   locale: localeProp,
   deferLoad,
 }) => {
-  const [isDesktop, setIsDesktop] = useState(false)
-  const [showInteractiveMap, setShowInteractiveMap] = useState(false)
+  const [showInteractiveMap, setShowInteractiveMap] = useState(!deferLoad)
   const locale = localeProp === 'en' ? 'en' : 'sk'
   const bt = useBlockTranslations()
 
@@ -55,17 +54,7 @@ export const MapBlockComponent: React.FC<Props> = ({
     : `https://www.google.com/maps?q=${lat},${lng}`
 
   useEffect(() => {
-    if (typeof window === 'undefined') return
-    if (deferLoad) return
-    const mediaQuery = window.matchMedia('(min-width: 1280px)')
-    const sync = () => {
-      const desktop = mediaQuery.matches
-      setIsDesktop(desktop)
-      if (desktop) setShowInteractiveMap(true)
-    }
-    sync()
-    mediaQuery.addEventListener('change', sync)
-    return () => mediaQuery.removeEventListener('change', sync)
+    setShowInteractiveMap(!deferLoad)
   }, [deferLoad])
 
   const mapTitle = bt.mapPlaceholderTitle || (locale === 'en' ? 'Map' : 'Mapa')
@@ -93,8 +82,6 @@ export const MapBlockComponent: React.FC<Props> = ({
             referrerPolicy="no-referrer-when-downgrade"
             title={title}
           />
-        ) : isDesktop ? (
-          <div aria-hidden="true" className="absolute inset-0 bg-secondary" />
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-secondary px-6 text-center">
             <MapPinned className="h-8 w-8 text-primary" aria-hidden="true" />

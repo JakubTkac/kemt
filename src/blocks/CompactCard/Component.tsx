@@ -64,7 +64,7 @@ export const CompactCardBlockComponent: React.FC<CompactCardBlock & { locale?: s
   const newTabProps = link?.newTab ? { target: '_blank' as const, rel: 'noopener noreferrer' } : {}
 
   const content = (
-    <div className="flex items-center gap-sp-xs py-py md:gap-sp-md border-b border-border transition-colors duration-200 group-hover:border-primary">
+    <div className="flex w-full items-center gap-sp-xs py-py md:gap-sp-md border-b border-border transition-colors duration-200 group-hover:border-primary">
       {media?.url &&
         (isOriginal ? (
           <NextImage
@@ -102,7 +102,7 @@ export const CompactCardBlockComponent: React.FC<CompactCardBlock & { locale?: s
 
   if (href) {
     return (
-      <Link href={href} className="group flex no-underline" {...newTabProps}>
+      <Link href={href} className="group flex w-full no-underline" {...newTabProps}>
         {content}
       </Link>
     )
