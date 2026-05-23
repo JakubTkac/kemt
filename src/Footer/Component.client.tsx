@@ -68,33 +68,37 @@ export const FooterClient: React.FC<FooterClientProps> = ({
 
   const logo = data?.branding?.logo
   const logoMedia = typeof logo === 'object' && logo !== null ? (logo as MediaType) : null
+  const logoAspect = logoMedia?.width && logoMedia?.height ? logoMedia.width / logoMedia.height : 1
 
   return (
     <Tooltip.Provider delayDuration={300}>
       <footer id="site-footer" role="contentinfo" className="bg-secondary text-foreground">
         {/* Top Accent Border */}
-        <Separator.Root decorative className="h-1 bg-primary" />
+        <Separator.Root decorative className="h-footer-accent bg-primary" />
 
         <div className="px-4 sm:px-8 lg:px-10 xl:px-14 2xl:px-20">
           <div className="container mx-auto !px-0">
-            <div className="py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="flex flex-col items-start justify-between gap-4 py-8 md:flex-row">
               <Link
                 href="/"
                 aria-label={data?.branding?.title || ui.homeAriaLabel || 'Home'}
-                className="flex items-center gap-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="flex items-start gap-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 {logoMedia?.url && (
-                  <div className="flex-shrink-0 relative h-16 w-40">
+                  <div
+                    className="relative h-footer-logo flex-shrink-0"
+                    style={{ aspectRatio: logoAspect }}
+                  >
                     <Media
                       resource={logoMedia}
                       imgClassName="object-contain object-left"
                       fill
-                      size="200px"
+                      size="96px"
                     />
                   </div>
                 )}
                 {data?.branding?.title && (
-                  <span className="hidden md:block text-sm font-medium whitespace-pre-line">
+                  <span className="hidden whitespace-pre-line text-footer-body font-medium md:block">
                     {data.branding.title}
                   </span>
                 )}
@@ -104,7 +108,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({
                 <ul
                   role="list"
                   aria-label={ui.socialMediaLinksAriaLabel || 'Social media links'}
-                  className="flex flex-wrap items-center gap-2"
+                  className="flex flex-wrap items-start gap-2"
                 >
                   {data.socialLinks.map((social, index) => {
                     const label = PLATFORM_LABELS[social.platform || ''] || 'Social link'
@@ -162,7 +166,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({
                           {column.title && (
                             <h3
                               id={headingId}
-                              className="mb-4 text-xs font-bold uppercase tracking-wider"
+                              className="mb-4 text-footer-heading font-bold uppercase tracking-wider"
                             >
                               {column.title}
                             </h3>
@@ -183,7 +187,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({
                                           <Link
                                             href={href}
                                             {...newTabProps}
-                                            className="text-sm hover:underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
+                                            className="rounded text-footer-body transition-all hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                                           >
                                             {row.link?.label}
                                           </Link>
@@ -203,7 +207,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({
                                   {(section.cells ?? []).map((cell, cellIdx) => (
                                     <div key={cell.id ?? cellIdx} className="min-w-0">
                                       {cell.title && (
-                                        <h3 className="text-xs font-bold uppercase tracking-wider mb-2">
+                                        <h3 className="mb-2 text-footer-heading font-bold uppercase tracking-wider">
                                           {cell.title}
                                         </h3>
                                       )}
@@ -224,8 +228,8 @@ export const FooterClient: React.FC<FooterClientProps> = ({
               </>
             )}
 
-            <div className="py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <p className="text-sm text-muted-foreground">{data?.bottom?.copyright}</p>
+            <div className="flex flex-col items-start justify-between gap-4 py-footer-bottom-y md:flex-row md:items-center">
+              <p className="text-footer-body text-muted-foreground">{data?.bottom?.copyright}</p>
 
               <nav
                 aria-label={ui.legalLinksAriaLabel || 'Legal links'}
@@ -242,7 +246,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({
                       key={index}
                       href={href}
                       {...newTabProps}
-                      className="text-sm underline hover:no-underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
+                      className="rounded text-footer-body underline transition-all hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
                       {row.link?.label}
                     </Link>
@@ -251,7 +255,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({
                 <button
                   type="button"
                   onClick={reopenCookieConsent}
-                  className="text-sm underline hover:no-underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded cursor-pointer"
+                  className="cursor-pointer rounded text-footer-body underline transition-all hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   {cookieSettingsLabel}
                 </button>
@@ -260,7 +264,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({
                     href={privacyPolicyUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm underline hover:no-underline transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded"
+                    className="rounded text-footer-body underline transition-all hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   >
                     {privacyPolicyLabel}
                   </Link>

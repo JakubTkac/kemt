@@ -134,6 +134,7 @@ export const link: LinkType = ({
             width: '50%',
           },
           label: { en: 'Label', sk: 'Popis odkazu' },
+          localized: true,
           required: true,
         },
       ],

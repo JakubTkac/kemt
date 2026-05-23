@@ -52,6 +52,10 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
     typeof mobileLogoRaw === 'object' && mobileLogoRaw !== null
       ? (mobileLogoRaw as MediaType)
       : null
+  const desktopLogoAspect =
+    desktopLogo?.width && desktopLogo?.height ? desktopLogo.width / desktopLogo.height : 1
+  const mobileLogoAspect =
+    mobileLogo?.width && mobileLogo?.height ? mobileLogo.width / mobileLogo.height : 1
 
   useEffect(() => {
     if (menuOpen || searchOpen) {
@@ -125,52 +129,58 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
         {menuOpen && !searchOpen && (
           <div className="absolute inset-0 bg-black/40 z-[1]" aria-hidden="true" />
         )}
-        <div className="px-4 sm:px-8 lg:px-10 xl:px-14 2xl:px-20">
+        <div className="container mx-auto px-4">
           <nav
             aria-label={ui.mainMenuAriaLabel || 'Main navigation'}
-            className="container mx-auto !px-0 flex items-center justify-between gap-2"
+            className="flex items-center justify-between gap-header-item-gap"
             style={{ height: 'var(--header-height)' }}
           >
             <Link
               href="/"
               aria-label={ui.homeAriaLabel || 'Home'}
-              className="flex items-center gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+              className="flex items-center gap-header-item-gap rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
             >
               {desktopLogo?.url && (
-                <div className="hidden md:block shrink-0 relative h-14 w-36">
+                <div
+                  className="relative hidden h-header-logo shrink-0 md:block"
+                  style={{ aspectRatio: desktopLogoAspect }}
+                >
                   <Media
                     resource={desktopLogo}
                     imgClassName="object-contain object-left"
                     fill
-                    size="200px"
+                    size="76px"
                     priority
                   />
                 </div>
               )}
               {mobileLogo?.url && (
-                <div className="md:hidden shrink-0 relative h-6 w-12 min-[360px]:h-8 min-[360px]:w-20 sm:h-10 sm:w-28">
+                <div
+                  className="relative h-header-logo shrink-0 md:hidden"
+                  style={{ aspectRatio: mobileLogoAspect }}
+                >
                   <Media
                     resource={mobileLogo}
                     imgClassName="object-contain object-left"
                     fill
-                    size="112px"
+                    size="76px"
                     priority
                   />
                 </div>
               )}
               {data?.logo?.textFull && (
-                <span className="hidden lg:block font-medium text-primary-foreground">
+                <span className="hidden text-header-text font-medium text-primary-foreground lg:block">
                   {data.logo.textFull}
                 </span>
               )}
               {data?.logo?.textShort && (
-                <span className="hidden sm:block lg:hidden font-medium text-primary-foreground">
+                <span className="hidden text-header-text font-medium text-primary-foreground sm:block lg:hidden">
                   {data.logo.textShort}
                 </span>
               )}
             </Link>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-header-item-gap">
               {(() => {
                 const href = resolveCMSLink(data?.studyLink, locale)
                 if (!href) return null
@@ -182,20 +192,20 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                   <>
                     <a
                       href={href}
-                      className="hidden md:flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-foreground/10 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                      className="hidden items-center gap-header-item-gap rounded px-3 py-2 text-header-text font-medium text-primary-foreground transition-colors hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary md:flex"
                       {...newTabProps}
                     >
-                      <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                      <span>{label}</span>
+                      <ExternalLink className="size-icon" aria-hidden="true" />
+                      <span className="hidden xl:inline">{label}</span>
                       {newTab && <VisuallyHidden.Root>{externalAria}</VisuallyHidden.Root>}
                     </a>
                     <a
                       href={href}
-                      className="md:hidden flex items-center justify-center w-10 h-10 text-primary-foreground hover:bg-primary-foreground/10 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                      className="flex h-10 w-10 items-center justify-center rounded text-primary-foreground transition-colors hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary md:hidden"
                       {...newTabProps}
                       aria-label={`${label || ''}${newTab ? ' ' + externalAria : ''}`.trim()}
                     >
-                      <ExternalLink className="w-5 h-5" aria-hidden="true" />
+                      <ExternalLink className="size-icon" aria-hidden="true" />
                     </a>
                   </>
                 )
@@ -203,12 +213,12 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
 
               <DropdownMenu.Root>
                 <DropdownMenu.Trigger
-                  className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-foreground/10 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                  className="flex items-center gap-header-item-gap rounded px-3 py-2 text-header-text font-medium text-primary-foreground transition-colors hover:bg-primary-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                   aria-label={ui.changeLanguageAriaLabel || 'Change language'}
                 >
-                  <Globe className="w-4 h-4" aria-hidden="true" />
-                  <span className="hidden md:inline">{currentLocale.toUpperCase()}</span>
-                  <ChevronDown className="w-3 h-3 hidden md:block" aria-hidden="true" />
+                  <Globe className="size-icon" aria-hidden="true" />
+                  <span className="hidden xl:inline">{currentLocale.toUpperCase()}</span>
+                  <ChevronDown className="hidden size-icon md:block" aria-hidden="true" />
                 </DropdownMenu.Trigger>
 
                 <DropdownMenu.Portal>
@@ -249,7 +259,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                     setSearchOpen(true)
                   }
                 }}
-                className={`relative z-[2] flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary ${
+                className={`relative z-[2] flex items-center gap-header-item-gap rounded px-3 py-2 text-header-text font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary ${
                   searchOpen
                     ? 'bg-surface text-surface-foreground hover:bg-secondary shadow-sm'
                     : 'text-primary-foreground hover:bg-primary-foreground/10'
@@ -264,15 +274,15 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
               >
                 {searchOpen ? (
                   <>
-                    <X className="w-4 h-4" aria-hidden="true" />
-                    <span className="hidden md:inline">
+                    <X className="size-icon" aria-hidden="true" />
+                    <span className="hidden xl:inline">
                       {data?.closeSearchLabel || 'Zatvoriť vyhľadávanie'}
                     </span>
                   </>
                 ) : (
                   <>
-                    <Search className="w-4 h-4" aria-hidden="true" />
-                    <span className="hidden md:inline">{data?.searchLabel || 'Hľadať'}</span>
+                    <Search className="size-icon" aria-hidden="true" />
+                    <span className="hidden xl:inline">{data?.searchLabel || 'Hľadať'}</span>
                   </>
                 )}
               </button>
@@ -286,7 +296,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                     setMenuOpen(true)
                   }
                 }}
-                className={`relative z-[2] flex items-center gap-2 px-4 py-2 text-sm font-medium rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary ${
+                className={`relative z-[2] flex items-center gap-header-item-gap rounded px-4 py-2 text-header-text font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary ${
                   menuOpen
                     ? 'bg-surface text-surface-foreground hover:bg-secondary shadow-sm'
                     : 'text-primary-foreground hover:bg-primary-foreground/10'
@@ -301,13 +311,13 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
               >
                 {menuOpen ? (
                   <>
-                    <X className="w-4 h-4" aria-hidden="true" />
-                    <span className="hidden md:inline">{data?.closeMenuLabel || 'Close menu'}</span>
+                    <X className="size-icon" aria-hidden="true" />
+                    <span className="hidden xl:inline">{data?.closeMenuLabel || 'Close menu'}</span>
                   </>
                 ) : (
                   <>
-                    <MenuIcon className="w-5 h-5" aria-hidden="true" />
-                    <span className="hidden md:inline">{data?.menuLabel || 'Menu'}</span>
+                    <MenuIcon className="size-icon" aria-hidden="true" />
+                    <span className="hidden xl:inline">{data?.menuLabel || 'Menu'}</span>
                   </>
                 )}
               </button>

@@ -651,12 +651,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "link_label": {
-          "name": "link_label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
         "link_appearance": {
           "name": "link_appearance",
           "type": "enum_pages_blocks_cta_links_link_appearance",
@@ -725,6 +719,12 @@
       "columns": {
         "link_url": {
           "name": "link_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "link_label": {
+          "name": "link_label",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -8526,12 +8526,6 @@
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": false
-        },
-        "link_label": {
-          "name": "link_label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -8633,6 +8627,12 @@
         },
         "link_url": {
           "name": "link_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "link_label": {
+          "name": "link_label",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -12413,12 +12413,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "link_label": {
-          "name": "link_label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
         "link_appearance": {
           "name": "link_appearance",
           "type": "enum__pages_v_blocks_cta_links_link_appearance",
@@ -12493,6 +12487,12 @@
       "columns": {
         "link_url": {
           "name": "link_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "link_label": {
+          "name": "link_label",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -20541,12 +20541,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "link_label": {
-          "name": "link_label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
         "_uuid": {
           "name": "_uuid",
           "type": "varchar",
@@ -20653,6 +20647,12 @@
         },
         "link_url": {
           "name": "link_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "link_label": {
+          "name": "link_label",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -25171,12 +25171,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "link_label": {
-          "name": "link_label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
         "link_appearance": {
           "name": "link_appearance",
           "type": "enum_articles_blocks_cta_links_link_appearance",
@@ -25245,6 +25239,12 @@
       "columns": {
         "link_url": {
           "name": "link_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "link_label": {
+          "name": "link_label",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -32443,12 +32443,6 @@
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": false
-        },
-        "link_label": {
-          "name": "link_label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -32550,6 +32544,12 @@
         },
         "link_url": {
           "name": "link_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "link_label": {
+          "name": "link_label",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -35746,12 +35746,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "link_label": {
-          "name": "link_label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
         "link_appearance": {
           "name": "link_appearance",
           "type": "enum__articles_v_blocks_cta_links_link_appearance",
@@ -35826,6 +35820,12 @@
       "columns": {
         "link_url": {
           "name": "link_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "link_label": {
+          "name": "link_label",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -43253,12 +43253,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "link_label": {
-          "name": "link_label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
         "_uuid": {
           "name": "_uuid",
           "type": "varchar",
@@ -43365,6 +43359,12 @@
         },
         "link_url": {
           "name": "link_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "link_label": {
+          "name": "link_label",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -46933,12 +46933,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "link_label": {
-          "name": "link_label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
         "link_appearance": {
           "name": "link_appearance",
           "type": "enum_contacts_blocks_cta_links_link_appearance",
@@ -47010,6 +47004,12 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
+        },
+        "link_label": {
+          "name": "link_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
         },
         "id": {
           "name": "id",
@@ -54205,12 +54205,6 @@
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": false
-        },
-        "link_label": {
-          "name": "link_label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -54312,6 +54306,12 @@
         },
         "link_url": {
           "name": "link_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "link_label": {
+          "name": "link_label",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -58179,12 +58179,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "link_label": {
-          "name": "link_label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
         "link_appearance": {
           "name": "link_appearance",
           "type": "enum_subjects_blocks_cta_links_link_appearance",
@@ -58256,6 +58250,12 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
+        },
+        "link_label": {
+          "name": "link_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
         },
         "id": {
           "name": "id",
@@ -65451,12 +65451,6 @@
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": false
-        },
-        "link_label": {
-          "name": "link_label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -65558,6 +65552,12 @@
         },
         "link_url": {
           "name": "link_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "link_label": {
+          "name": "link_label",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -75315,12 +75315,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "study_link_label": {
-          "name": "study_link_label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -75377,6 +75371,12 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
+        },
+        "study_link_label": {
+          "name": "study_link_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
         },
         "search_label": {
           "name": "search_label",
@@ -75936,12 +75936,6 @@
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": false
-        },
-        "link_label": {
-          "name": "link_label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -76003,6 +75997,12 @@
       "columns": {
         "link_url": {
           "name": "link_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "link_label": {
+          "name": "link_label",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -76503,12 +76503,6 @@
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": false
-        },
-        "link_label": {
-          "name": "link_label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
         }
       },
       "indexes": {
@@ -76573,6 +76567,12 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
+        },
+        "link_label": {
+          "name": "link_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
         },
         "id": {
           "name": "id",
@@ -80860,12 +80860,6 @@
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": false
-        },
-        "link_label": {
-          "name": "link_label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
         }
       },
       "indexes": {
@@ -80930,6 +80924,12 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
+        },
+        "link_label": {
+          "name": "link_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
         },
         "id": {
           "name": "id",
@@ -111002,6 +111002,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "b03d0ed6-5163-4137-bb2e-2b12c783fb40",
+  "id": "a3efa435-928d-417b-8ed4-48e10e35b71f",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

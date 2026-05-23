@@ -30,7 +30,7 @@ export async function Footer({ locale = 'sk' }: FooterProps) {
             data={cell.content as DefaultTypedEditorState}
             enableGutter={false}
             enableProse={false}
-            className="footer-richtext text-sm"
+            className="footer-richtext text-footer-body"
           />
         )
       })

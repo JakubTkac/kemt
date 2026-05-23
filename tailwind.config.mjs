@@ -94,6 +94,11 @@ const config = {
         'page-title-offset': '3.5rem', // 56px
         'sidebar-content-gap': '2.5rem', // 40px
         'nav-item-gap': '0.125rem', // 2px
+        'header-logo': '4.75rem', // 76px
+        'header-item-gap': '0.625rem', // 10px
+        'footer-logo': '6rem', // 96px
+        'footer-accent': '0.5rem', // 8px
+        'footer-bottom-y': '2.4375rem', // 39px
 
         // element size scale
         'element-xs': '2.5rem',   // 40px
@@ -226,6 +231,9 @@ const config = {
         'block-6xl': ['2.25rem', { lineHeight: '2.75rem' }],      // 36px
         'block-7xl': ['2.625rem', { lineHeight: '3rem' }],        // 42px
         'page-title': ['2.4375rem', { lineHeight: '1.2' }],        // 39px
+        'header-text': ['1rem', { lineHeight: '1rem' }],           // 16px
+        'footer-heading': ['0.8rem', { lineHeight: '1rem' }],      // 12.8px
+        'footer-body': ['1rem', { lineHeight: '1.5rem' }],         // 16px
       },
       keyframes: {
         'accordion-down': {
