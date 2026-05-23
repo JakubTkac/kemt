@@ -21,6 +21,7 @@ import type { MainNavigation, FindMore, UiTranslation } from '@/payload-types'
 import { FindMoreComponent } from '@/globals/FindMore/Component'
 import type { NavItem } from '@/utilities/resolveNavUrl'
 import { cn } from '@/utilities/ui'
+import { redirect } from 'next/navigation'
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
@@ -66,6 +67,8 @@ export default async function Page({ params: paramsPromise }: Args) {
   const { slug = 'home', locale = defaultLocale } = await paramsPromise
   const decodedSlug = decodeURIComponent(slug)
   const url = '/' + decodedSlug
+
+  await redirectToAvailablePageLocale({ slug: decodedSlug, locale })
 
   const page = await queryPageBySlug({
     slug: decodedSlug,
@@ -227,6 +230,75 @@ const pageTypeFilter = {
   ],
 }
 
+const redirectToAvailablePageLocale = cache(
+  async ({ slug, locale }: { slug: string; locale: Locale }) => {
+    const { isEnabled: draft } = await draftMode()
+    const payload = await getPayload({ config: configPromise })
+
+    const currentResult = await payload.find({
+      collection: 'pages',
+      draft,
+      limit: 1,
+      locale,
+      fallbackLocale: false,
+      pagination: false,
+      overrideAccess: draft,
+      select: { slug: true },
+      where: {
+        and: [{ slug: { equals: slug } }, pageTypeFilter],
+      },
+    })
+
+    if (currentResult.docs?.[0]) return
+
+    for (const otherLocale of locales) {
+      if (otherLocale === locale) continue
+
+      const otherResult = await payload.find({
+        collection: 'pages',
+        draft,
+        limit: 1,
+        locale: otherLocale,
+        fallbackLocale: false,
+        pagination: false,
+        overrideAccess: draft,
+        select: { slug: true },
+        where: {
+          and: [{ slug: { equals: slug } }, pageTypeFilter],
+        },
+      })
+
+      const otherPage = otherResult.docs?.[0]
+      if (!otherPage) continue
+
+      const currentLocaleResult = await payload.find({
+        collection: 'pages',
+        draft,
+        limit: 1,
+        locale,
+        fallbackLocale: false,
+        pagination: false,
+        overrideAccess: draft,
+        select: { slug: true },
+        where: {
+          id: { equals: otherPage.id },
+        },
+      })
+      const currentSlug = currentLocaleResult.docs?.[0]?.slug
+
+      if (currentSlug) {
+        redirect(currentSlug === 'home' ? `/${locale}` : `/${locale}/${currentSlug}`)
+      }
+
+      redirect(
+        otherPage.slug === 'home'
+          ? `/${otherLocale}?localeFallback=${locale}`
+          : `/${otherLocale}/${otherPage.slug}?localeFallback=${locale}`,
+      )
+    }
+  },
+)
+
 const queryPageBySlug = cache(async ({ slug, locale }: { slug: string; locale?: Locale }) => {
   const { isEnabled: draft } = await draftMode()
   const currentLocale = locale || defaultLocale
@@ -279,6 +351,7 @@ const getAlternateSlugs = cache(async (pageId: number): Promise<Record<string, s
       collection: 'pages',
       id: pageId,
       locale: loc,
+      fallbackLocale: false,
       select: { slug: true },
     })
     if (doc?.slug) {

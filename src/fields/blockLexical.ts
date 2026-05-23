@@ -104,6 +104,8 @@ const DEFAULT_INLINE_EXCLUDE_SLUGS = [
   'articleListing', // Full archive page component
   'contactListing', // Full archive page component
   'subjectListing', // Full archive page component
+  'latestArticles', // Page-level feed block
+  'newsletter', // Page-level signup block
 ]
 
 const INLINE_EDITOR_DEPTH_CHAIN: string[][] = [
