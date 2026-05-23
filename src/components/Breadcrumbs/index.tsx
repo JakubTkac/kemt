@@ -5,19 +5,24 @@ import type { BreadcrumbItem } from '@/utilities/resolveNavigation'
 import { localizeHref } from '@/utilities/resolveNavUrl'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import type { UiTranslation } from '@/payload-types'
+import { cn } from '@/utilities/ui'
 
 interface BreadcrumbsProps {
   items: BreadcrumbItem[]
   locale: string
+  className?: string
 }
 
-export const Breadcrumbs: React.FC<BreadcrumbsProps> = async ({ items, locale }) => {
+export const Breadcrumbs: React.FC<BreadcrumbsProps> = async ({ items, locale, className }) => {
   if (!items || items.length === 0) return null
 
   const ui = (await getCachedGlobal('ui-translations', 0, locale as 'sk' | 'en')()) as UiTranslation
 
   return (
-    <nav aria-label={ui?.breadcrumbAriaLabel || 'Breadcrumb'} className="pt-6 pb-2">
+    <nav
+      aria-label={ui?.breadcrumbAriaLabel || 'Breadcrumb'}
+      className={cn('pt-sp-md pb-py-xs', className)}
+    >
       <ol className="flex items-center flex-wrap gap-y-0 gap-2 sm:gap-6 text-base text-foreground">
         {/* home */}
         <li>

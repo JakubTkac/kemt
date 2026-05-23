@@ -22,7 +22,7 @@ export const SideNav: React.FC<SideNavProps> = async ({ parent, siblings, curren
   return (
     <nav
       aria-label={ui?.sectionNavigationAriaLabel || 'Section navigation'}
-      className="flex flex-col gap-3 w-full"
+      className="flex w-full flex-col gap-nav-item-gap"
     >
       {parent &&
         (() => {
@@ -37,12 +37,12 @@ export const SideNav: React.FC<SideNavProps> = async ({ parent, siblings, curren
           return parentHref ? (
             <Link
               href={localizeHref(parentHref, locale)}
-              className="flex items-center gap-2 px-5 py-3 bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+              className="flex items-center gap-sp-xs bg-primary px-px py-py-sm text-block-base text-primary-foreground transition-colors hover:bg-primary/90"
             >
               {content}
             </Link>
           ) : (
-            <span className="flex items-center gap-2 px-5 py-3 bg-primary text-primary-foreground">
+            <span className="flex items-center gap-sp-xs bg-primary px-px py-py-sm text-block-base text-primary-foreground">
               {content}
             </span>
           )
@@ -59,7 +59,7 @@ export const SideNav: React.FC<SideNavProps> = async ({ parent, siblings, curren
             key={sibling.id || index}
             href={localizeHref(href, locale)}
             className={cn(
-              'block px-5 py-3 transition-colors',
+              'block px-px py-py-sm text-block-base transition-colors',
               isActive
                 ? 'bg-foreground text-background'
                 : 'bg-secondary text-foreground hover:bg-border',
@@ -69,7 +69,10 @@ export const SideNav: React.FC<SideNavProps> = async ({ parent, siblings, curren
             {sibling.label}
           </Link>
         ) : (
-          <span key={sibling.id || index} className="block px-5 py-3 bg-secondary text-foreground">
+          <span
+            key={sibling.id || index}
+            className="block bg-secondary px-px py-py-sm text-block-base text-foreground"
+          >
             {sibling.label}
           </span>
         )

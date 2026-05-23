@@ -20,6 +20,7 @@ import { resolveNavigationContext } from '@/utilities/resolveNavigation'
 import type { MainNavigation, FindMore, UiTranslation } from '@/payload-types'
 import { FindMoreComponent } from '@/globals/FindMore/Component'
 import type { NavItem } from '@/utilities/resolveNavUrl'
+import { cn } from '@/utilities/ui'
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
@@ -113,9 +114,8 @@ export default async function Page({ params: paramsPromise }: Args) {
 
       {hasSidebar ? (
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[clamp(160px,25vw,280px)_1fr] lg:gap-12">
-            <aside className="lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:self-start py-6">
-              {showTableOfContents && <TableOfContents blocks={layout} ariaLabel={tocAriaLabel} />}
+          <div className="grid grid-cols-1 gap-sp-lg lg:grid-cols-content-sidebar lg:gap-sidebar-content-gap">
+            <aside className="flex w-full flex-col gap-sp py-sp-md lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:self-start">
               {showSideNav && (
                 <SideNav
                   parent={navContext!.parent}
@@ -124,12 +124,24 @@ export default async function Page({ params: paramsPromise }: Args) {
                   locale={locale}
                 />
               )}
+              {showTableOfContents && <TableOfContents blocks={layout} ariaLabel={tocAriaLabel} />}
             </aside>
             <div className="min-w-0 [&_.container]:max-w-full [&_.container]:px-0">
-              {showBreadcrumbs && <Breadcrumbs items={navContext!.breadcrumbs} locale={locale} />}
+              {showBreadcrumbs && (
+                <Breadcrumbs
+                  items={navContext!.breadcrumbs}
+                  locale={locale}
+                  className="mt-sp-lg"
+                />
+              )}
               {showTitle && (
-                <div className="flex w-full flex-col border-b border-border pb-10 gap-7 mt-6">
-                  <h1 className="border-l-4 border-primary pl-3 text-3xl leading-tight font-semibold md:text-[39px]">
+                <div
+                  className={cn(
+                    'flex w-full flex-col gap-sp-lg border-b border-border pb-sp-xl',
+                    showBreadcrumbs ? 'mt-sp-md' : 'mt-page-title-offset',
+                  )}
+                >
+                  <h1 className="border-l-bw-thick border-primary pl-accent-indent text-block-4xl font-semibold md:text-page-title">
                     {page.title}
                   </h1>
                 </div>
@@ -152,10 +164,13 @@ export default async function Page({ params: paramsPromise }: Args) {
           )}
           {showTitle && (
             <div className="container mx-auto px-4">
-              <div className="flex w-full flex-col border-b border-border pb-10 gap-7">
-                <h1 className="text-3xl leading-tight font-semibold md:text-[39px]">
-                  {page.title}
-                </h1>
+              <div
+                className={cn(
+                  'flex w-full flex-col gap-sp-lg border-b border-border pb-sp-xl',
+                  showBreadcrumbs ? 'mt-sp-md' : 'mt-section',
+                )}
+              >
+                <h1 className="text-block-4xl font-semibold md:text-page-title">{page.title}</h1>
               </div>
             </div>
           )}

@@ -41,6 +41,12 @@ import { BlockTranslations } from './globals/BlockTranslations/config'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+const databaseConnectionTimeoutMillis = Number(process.env.DATABASE_CONNECTION_TIMEOUT_MS || 5000)
+const databaseIdleTimeoutMillis = Number(process.env.DATABASE_IDLE_TIMEOUT_MS || 10000)
+const databaseStatementTimeoutMillis = Number(process.env.DATABASE_STATEMENT_TIMEOUT_MS || 60000)
+const databaseIdleInTransactionSessionTimeoutMillis = Number(
+  process.env.DATABASE_IDLE_IN_TRANSACTION_SESSION_TIMEOUT_MS || 30000,
+)
 
 export default buildConfig({
   admin: {
@@ -95,10 +101,17 @@ export default buildConfig({
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URI || '',
+      connectionTimeoutMillis: databaseConnectionTimeoutMillis,
+      idleTimeoutMillis: databaseIdleTimeoutMillis,
+      idle_in_transaction_session_timeout: databaseIdleInTransactionSessionTimeoutMillis,
       max: 3,
+      statement_timeout: databaseStatementTimeoutMillis,
     },
-    push: true,
-    // push: process.env.NODE_ENV === 'development',
+    //ALTER ROLE your_db_user SET idle_in_transaction_session_timeout = '30s';
+    // ALTER ROLE your_db_user SET statement_timeout = '60s';
+    // add to prod DB -> helps when server crashed during create/update -> kills poisoned stuck pools
+    // that blocks future updates of certain collection (id page that failed)
+    push: process.env.NODE_ENV === 'development',
   }),
   collections: [
     Pages,

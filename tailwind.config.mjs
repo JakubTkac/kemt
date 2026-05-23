@@ -1,6 +1,11 @@
 import tailwindcssAnimate from 'tailwindcss-animate'
 import typography from '@tailwindcss/typography'
 
+const SIDEBAR_MAX = '37.875rem'
+const MAIN_COLUMN_MAX = '61.3125rem'
+const SIDEBAR_COLUMN_WIDTH = 'calc(34.35% - 0.85875rem)'
+const MAIN_COLUMN_WIDTH = 'calc(65.65% - 1.64125rem)'
+
 /** @type {import('tailwindcss').Config} */
 const config = {
   content: [
@@ -86,6 +91,9 @@ const config = {
         // Section vertical rhythm
         section: '2.5rem',        // 40px
         'section-lg': '4rem',     // 64px
+        'page-title-offset': '3.5rem', // 56px
+        'sidebar-content-gap': '2.5rem', // 40px
+        'nav-item-gap': '0.125rem', // 2px
 
         // element size scale
         'element-xs': '2.5rem',   // 40px
@@ -95,6 +103,8 @@ const config = {
         'element-lg': '6.25rem',  // 100px
         'element-xl': '10rem',    // 160px
         'element-2xl': '16rem',   // 256px
+        'sidebar-max': SIDEBAR_MAX, // 606px
+        'main-column-max': MAIN_COLUMN_MAX, // 981px
 
         // accent border indent
         'accent-indent': '0.75rem', // 12px
@@ -119,6 +129,9 @@ const config = {
         'icon-sm': '1.25rem',     // 20px
         icon: '1.5rem',           // 24px
         'icon-lg': '1.75rem',     // 28px
+      },
+      gridTemplateColumns: {
+        'content-sidebar': `minmax(0, min(${SIDEBAR_MAX}, ${SIDEBAR_COLUMN_WIDTH})) minmax(0, min(${MAIN_COLUMN_MAX}, ${MAIN_COLUMN_WIDTH}))`,
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -212,6 +225,7 @@ const config = {
         'block-5xl': ['2rem', { lineHeight: '2.5rem' }],          // 32px
         'block-6xl': ['2.25rem', { lineHeight: '2.75rem' }],      // 36px
         'block-7xl': ['2.625rem', { lineHeight: '3rem' }],        // 42px
+        'page-title': ['2.4375rem', { lineHeight: '1.2' }],        // 39px
       },
       keyframes: {
         'accordion-down': {

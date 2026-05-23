@@ -72,7 +72,10 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ blocks, ariaLa
   if (entries.length === 0) return null
 
   return (
-    <nav aria-label={ariaLabel || 'Table of contents'} className="flex flex-col gap-2 w-full">
+    <nav
+      aria-label={ariaLabel || 'Table of contents'}
+      className="flex w-full flex-col gap-nav-item-gap"
+    >
       {entries.map((entry, index) => {
         const isActive = entry.id === activeId
         return (
@@ -82,11 +85,11 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ blocks, ariaLa
             aria-current={isActive ? 'location' : undefined}
             className="flex w-full items-stretch text-foreground no-underline transition-colors group"
           >
-            <span className="flex w-12 shrink-0 items-center justify-center bg-primary text-sm font-bold text-primary-foreground">
+            <span className="flex w-element-xs shrink-0 items-center justify-center bg-primary text-block-sm font-bold text-primary-foreground">
               {index + 1}
             </span>
             <span
-              className={`flex min-w-0 flex-1 items-center break-words px-5 py-3 transition-colors ${
+              className={`flex min-w-0 flex-1 items-center break-words px-px py-py-sm text-block-base transition-colors ${
                 isActive ? 'bg-border' : 'bg-secondary group-hover:bg-border'
               }`}
             >
