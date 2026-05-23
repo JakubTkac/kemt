@@ -61,6 +61,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
   const v = getBlockVariant(style)
   const pad = paddings[padding as keyof typeof paddings] ?? paddings.none
   const mediaPad = mediaPaddings[padding as keyof typeof mediaPaddings] ?? mediaPaddings.none
+  const rightMediaPad = mediaPad || 'pt-0 pb-py-md'
   const h = heights[height as keyof typeof heights] || heights.default
 
   const animateTo = useCallback(
@@ -222,7 +223,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
             <div className={`flex flex-col lg:flex-row ${h}`}>
               <div className="order-first lg:order-last w-full aspect-[16/9] md:aspect-[2/1] lg:aspect-auto lg:w-1/2 overflow-hidden">
                 <div
-                  className={`h-full w-full box-border ${mediaPad}`}
+                  className={`h-full w-full box-border ${rightMediaPad}`}
                   style={{ transform: slideTransform, transition: slideTransition }}
                 >
                   <div className="relative h-full w-full overflow-hidden">
@@ -232,7 +233,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                           <video
                             ref={videoRef}
                             src={getMediaUrl(media.url, media.updatedAt)}
-                            className="h-full w-full object-cover"
+                            className="h-full w-full object-contain"
                             autoPlay={allowVideoAutoplay || !videoPaused}
                             muted
                             loop
@@ -267,7 +268,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                               src={normalizedVideoPoster}
                               alt={getMediaAlt(media)}
                               fill
-                              className="object-cover"
+                              className="object-contain"
                               priority
                               fetchPriority="high"
                               sizes="(min-width: 1024px) 50vw, 100vw"
@@ -286,7 +287,7 @@ export const HeroClient: React.FC<HeroClientProps> = ({ block }) => {
                         src={getMediaUrl(media.url, media.updatedAt)}
                         alt={getMediaAlt(media)}
                         fill
-                        className="object-cover"
+                        className="object-contain"
                         priority
                         fetchPriority="high"
                         sizes="(min-width: 1024px) 50vw, 100vw"

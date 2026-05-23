@@ -5,6 +5,7 @@ import type { FieldHook } from 'payload'
 import { contactBlocks } from '../../fields/contentBlocks'
 import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populateMeta } from '../../hooks/populateMeta'
+import { toSlug } from '../../utilities/toSlug'
 import { revalidateContact, revalidateContactDelete } from './hooks/revalidateContact'
 import {
   MetaDescriptionField,
@@ -410,14 +411,7 @@ export const Contacts: CollectionConfig = {
           (({ data, value }) => {
             if (value) return value
             if (!data?.firstName && !data?.lastName) return value
-            return [data.firstName, data.lastName]
-              .filter(Boolean)
-              .join(' ')
-              .toLowerCase()
-              .normalize('NFD')
-              .replace(/[\u0300-\u036f]/g, '')
-              .replace(/[^a-z0-9]+/g, '-')
-              .replace(/^-|-$/g, '')
+            return toSlug([data.firstName, data.lastName].filter(Boolean).join(' '))
           }) as FieldHook,
           ensureUniqueSlug('contacts'),
         ],

@@ -6,6 +6,7 @@ import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { populateMeta } from '../../hooks/populateMeta'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
+import { payloadSlugify } from '../../utilities/toSlug'
 import { articleBlocks } from '../../fields/contentBlocks'
 import { revalidateArticle, revalidateArticleDelete } from './hooks/revalidateArticle'
 import { createPublishNewsletterHook } from '@/utilities/newsletter/createPublishHook'
@@ -164,6 +165,7 @@ export const Articles: CollectionConfig = {
     },
     slugField({
       localized: true,
+      slugify: payloadSlugify,
       overrides: (field) => {
         const slugTextField = field.fields[1] as TextField
         slugTextField.unique = false

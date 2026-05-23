@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { authenticated } from '../../access/authenticated'
 import { anyone } from '../../access/anyone'
 import { slugField } from 'payload'
+import { payloadSlugify } from '../../utilities/toSlug'
 
 export const ContactCategories: CollectionConfig = {
   slug: 'contact-categories',
@@ -27,6 +28,6 @@ export const ContactCategories: CollectionConfig = {
       required: true,
       localized: true,
     },
-    slugField(),
+    slugField({ slugify: payloadSlugify }),
   ],
 }

@@ -6,6 +6,7 @@ import { revalidateSubject, revalidateSubjectDelete } from './hooks/revalidateSu
 import { authenticated } from '../../access/authenticated'
 import { anyone } from '../../access/anyone'
 import { subjectBlocks } from '../../fields/contentBlocks'
+import { payloadSlugify } from '../../utilities/toSlug'
 import {
   MetaDescriptionField,
   MetaImageField,
@@ -414,6 +415,7 @@ export const Subjects: CollectionConfig = {
     slugField({
       localized: true,
       useAsSlug: 'name',
+      slugify: payloadSlugify,
       overrides: (field) => {
         const slugTextField = field.fields[1] as TextField
         slugTextField.unique = false

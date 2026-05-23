@@ -50,6 +50,7 @@ import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { populateMeta } from '../../hooks/populateMeta'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
+import { payloadSlugify } from '../../utilities/toSlug'
 import { revalidateDelete, revalidatePage } from './hooks/revalidatePage'
 import {
   MetaDescriptionField,
@@ -318,6 +319,7 @@ export const Pages: CollectionConfig<'pages'> = {
     },
     slugField({
       localized: true,
+      slugify: payloadSlugify,
       overrides: (field) => {
         const slugTextField = field.fields[1] as TextField
         slugTextField.unique = false

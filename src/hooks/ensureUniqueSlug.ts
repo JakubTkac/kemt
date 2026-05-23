@@ -1,5 +1,6 @@
 import type { CollectionSlug, FieldHook } from 'payload'
 import { sql } from 'drizzle-orm'
+import { toSlug } from '@/utilities/toSlug'
 
 const localizedCache = new Map<string, boolean>()
 
@@ -12,7 +13,7 @@ export const ensureUniqueSlug = (
     let slug = value as string | undefined
     if (!slug) return value
 
-    slug = slug.replace(/^-+|-+$/g, '')
+    slug = toSlug(slug)
     if (!slug) return value
 
     const currentId = originalDoc?.id

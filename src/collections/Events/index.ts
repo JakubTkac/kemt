@@ -6,6 +6,7 @@ import { ensureUniqueSlug } from '../../hooks/ensureUniqueSlug'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { populateMeta } from '../../hooks/populateMeta'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
+import { payloadSlugify } from '../../utilities/toSlug'
 import { revalidateEvent, revalidateEventDelete } from './hooks/revalidateEvent'
 import {
   createPublishNewsletterHook,
@@ -278,6 +279,7 @@ export const Events: CollectionConfig = {
     slugField({
       localized: true,
       useAsSlug: 'title',
+      slugify: payloadSlugify,
       overrides: (field) => {
         const slugTextField = field.fields[1] as TextField
         slugTextField.unique = false

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import type { Contact, Subject } from '@/payload-types'
+import { toSlug } from '@/utilities/toSlug'
 import {
   parseSubjectList,
   parseSubjectDetail,
@@ -197,12 +198,7 @@ function extractProgramCode(raw: string): string {
 }
 
 function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
+  return toSlug(text)
 }
 
 async function findOrCreateStudyProgram(
