@@ -28,7 +28,7 @@ export const SectionBlockComponent: React.FC<SectionBlock> = ({
       <h2
         id={id}
         className={cn(
-          'border-l-[length:var(--bar)] pl-accent-indent text-block-lg md:text-block-xl font-bold scroll-mt-28',
+          'border-l-[length:var(--bar)] pl-accent-indent text-block-lg md:text-block-xl font-bold scroll-mt-anchor-offset',
           v.accent,
           v.title,
         )}

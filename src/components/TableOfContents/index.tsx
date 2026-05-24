@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { toSlug } from '@/utilities/toSlug'
 import type { Page } from '@/payload-types'
 
@@ -14,18 +14,18 @@ interface TableOfContentsProps {
   ariaLabel?: string
 }
 
-export const TableOfContents: React.FC<TableOfContentsProps> = ({ blocks, ariaLabel }) => {
-  const HEADING_BLOCKS = new Set([
-    'section',
-    'cta',
-    'eventList',
-    'statsBlock',
-    'articleListing',
-    'contactListing',
-    'latestArticles',
-  ])
+const HEADING_BLOCKS = new Set([
+  'section',
+  'cta',
+  'eventList',
+  'statsBlock',
+  'articleListing',
+  'contactListing',
+  'latestArticles',
+])
 
-  const entries: TocEntry[] = blocks.flatMap((block) => {
+export const TableOfContents: React.FC<TableOfContentsProps> = ({ blocks, ariaLabel }) => {
+  const entries: TocEntry[] = useMemo(() => blocks.flatMap((block) => {
     const b = block as typeof block & {
       heading?: string
       text?: string
@@ -41,7 +41,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ blocks, ariaLa
       }
     }
     return []
-  })
+  }), [blocks])
 
   const [activeId, setActiveId] = useState<string | null>(null)
 
@@ -52,21 +52,32 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ blocks, ariaLa
       .filter((el): el is HTMLElement => el !== null)
     if (targets.length === 0) return
 
-    const visible = new Map<string, number>()
-    const observer = new IntersectionObserver(
-      (records) => {
-        for (const r of records) {
-          if (r.isIntersecting) visible.set(r.target.id, r.boundingClientRect.top)
-          else visible.delete(r.target.id)
+    let frame = 0
+    const updateActive = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const threshold = Math.max(80, window.innerHeight * 0.25 - 30)
+        let current = targets[0].id
+
+        for (const target of targets) {
+          if (target.getBoundingClientRect().top <= threshold) current = target.id
+          else break
         }
-        if (visible.size === 0) return
-        const topmost = Array.from(visible.entries()).sort((a, b) => a[1] - b[1])[0][0]
-        setActiveId(topmost)
-      },
-      { rootMargin: '-20% 0px -60% 0px', threshold: [0, 1] },
-    )
-    targets.forEach((el) => observer.observe(el))
-    return () => observer.disconnect()
+
+        setActiveId(current)
+      })
+    }
+
+    updateActive()
+    window.addEventListener('scroll', updateActive, { passive: true })
+    window.addEventListener('resize', updateActive)
+    window.addEventListener('hashchange', updateActive)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', updateActive)
+      window.removeEventListener('resize', updateActive)
+      window.removeEventListener('hashchange', updateActive)
+    }
   }, [entries])
 
   if (entries.length === 0) return null
@@ -74,7 +85,7 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ blocks, ariaLa
   return (
     <nav
       aria-label={ariaLabel || 'Table of contents'}
-      className="flex w-full flex-col gap-nav-item-gap"
+      className="flex w-full flex-col gap-toc-item-gap"
     >
       {entries.map((entry, index) => {
         const isActive = entry.id === activeId

@@ -58,7 +58,7 @@ export const HeadingBlockComponent: React.FC<HeadingBlock> = ({
           id={id}
           className={cn(
             levelStyles[visualSize],
-            'text-foreground scroll-mt-28',
+            'text-foreground scroll-mt-anchor-offset',
             isLeftBorder && `border-l-[length:var(--bar)] ${accentClass} pl-accent-indent`,
           )}
         >

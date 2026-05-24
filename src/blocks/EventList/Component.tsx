@@ -113,7 +113,7 @@ export const EventListBlockComponent: React.FC<EventListBlock & { locale?: strin
       {heading && (
         <h2
           id={toSlug(heading)}
-          className="mb-sp-lg border-l-[length:var(--bar)] border-primary pl-accent-indent text-block-lg md:text-block-xl font-bold text-foreground scroll-mt-28"
+          className="mb-sp-lg border-l-[length:var(--bar)] border-primary pl-accent-indent text-block-lg md:text-block-xl font-bold text-foreground scroll-mt-anchor-offset"
         >
           <a href={`#${toSlug(heading)}`}>{heading}</a>
         </h2>

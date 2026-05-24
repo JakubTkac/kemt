@@ -118,16 +118,20 @@ export default async function Page({ params: paramsPromise }: Args) {
       {hasSidebar ? (
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 gap-sp-lg lg:grid-cols-content-sidebar lg:gap-sidebar-content-gap">
-            <aside className="flex w-full flex-col gap-sp py-sp-md lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:self-start">
-              {showSideNav && (
-                <SideNav
-                  parent={navContext!.parent}
-                  siblings={navContext!.siblings}
-                  current={navContext!.current}
-                  locale={locale}
-                />
-              )}
-              {showTableOfContents && <TableOfContents blocks={layout} ariaLabel={tocAriaLabel} />}
+            <aside className="w-full lg:mt-page-title-offset">
+              <div className="flex w-full flex-col gap-sp py-sp-md lg:sticky lg:top-sidebar-sticky-top lg:py-0">
+                {showSideNav && (
+                  <SideNav
+                    parent={navContext!.parent}
+                    siblings={navContext!.siblings}
+                    current={navContext!.current}
+                    locale={locale}
+                  />
+                )}
+                {showTableOfContents && (
+                  <TableOfContents blocks={layout} ariaLabel={tocAriaLabel} />
+                )}
+              </div>
             </aside>
             <div className="min-w-0 [&_.container]:max-w-full [&_.container]:px-0">
               {showBreadcrumbs && (

@@ -15,13 +15,19 @@ const GoogleAnalytics = dynamic(
   () => import('@/components/GoogleAnalytics').then((m) => m.GoogleAnalytics),
   { ssr: false },
 )
+const ScrollToTopButton = dynamic(
+  () => import('@/components/ScrollToTopButton').then((m) => m.ScrollToTopButton),
+  { ssr: false },
+)
 interface ClientEnhancementsProps {
+  locale: Locale
   cookieTranslations: CookieConsentTranslations
   fallbackMessages: Record<Locale, string>
   fallbackCloseLabels: Record<Locale, string>
   gaId?: string | null
 }
 export function ClientEnhancements({
+  locale,
   cookieTranslations,
   fallbackMessages,
   fallbackCloseLabels,
@@ -32,6 +38,7 @@ export function ClientEnhancements({
       <LocaleFallbackToast messages={fallbackMessages} closeLabels={fallbackCloseLabels} />
       <CookieConsent translations={cookieTranslations} />
       <GoogleAnalytics gaId={gaId} />
+      <ScrollToTopButton locale={locale} />
     </>
   )
 }

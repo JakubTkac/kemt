@@ -47,7 +47,7 @@ export const CallToActionBlock: React.FC<CTABlockProps> = ({
           <h2
             id={id}
             className={cn(
-              'text-block-lg md:text-block-xl font-bold text-foreground scroll-mt-28',
+              'text-block-lg md:text-block-xl font-bold text-foreground scroll-mt-anchor-offset',
               hasAccent && `border-l-[length:var(--bar)] pl-accent-indent ${borderClass}`,
             )}
           >

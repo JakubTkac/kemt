@@ -92,13 +92,17 @@ const config = {
         section: '2.5rem',        // 40px
         'section-lg': '4rem',     // 64px
         'page-title-offset': '3.5rem', // 56px
+        'anchor-offset': '1.375rem', // 22px
         'sidebar-content-gap': '2.5rem', // 40px
+        'sidebar-sticky-top': '0.375rem', // 6px
         'nav-item-gap': '0.125rem', // 2px
+        'toc-item-gap': '0.25rem', // 4px
         'header-logo': '4.75rem', // 76px
         'header-item-gap': '0.625rem', // 10px
         'footer-logo': '6rem', // 96px
         'footer-accent': '0.5rem', // 8px
         'footer-bottom-y': '2.4375rem', // 39px
+        'scroll-top-mobile': '2.25rem', // 36px
 
         // element size scale
         'element-xs': '2.5rem',   // 40px

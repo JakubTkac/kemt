@@ -125,7 +125,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
 
   return (
     <>
-      <header className="bg-primary sticky top-0" style={{ zIndex: 'var(--z-header)' as string }}>
+      <header className="relative bg-primary" style={{ zIndex: 'var(--z-header)' as string }}>
         {menuOpen && !searchOpen && (
           <div className="absolute inset-0 bg-black/40 z-[1]" aria-hidden="true" />
         )}
@@ -223,7 +223,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
 
                 <DropdownMenu.Portal>
                   <DropdownMenu.Content
-                    className="bg-surface text-surface-foreground rounded shadow-lg border border-border overflow-hidden min-w-[112px]"
+                    className="min-w-element bg-surface text-surface-foreground rounded border border-border shadow-lg overflow-hidden md:min-w-element-xl"
                     style={{ zIndex: 'var(--z-dropdown)' as string }}
                     sideOffset={4}
                     align="end"
@@ -234,7 +234,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                         <DropdownMenu.Item
                           key={lang}
                           aria-current={isActive ? 'page' : undefined}
-                          className={`flex items-center justify-between gap-3 w-full px-4 py-2 text-sm cursor-pointer outline-none transition-colors ${
+                          className={`flex w-full cursor-pointer items-center justify-between gap-header-item-gap px-px py-py-sm text-block-base outline-none transition-colors md:py-py ${
                             isActive
                               ? 'bg-primary text-primary-foreground font-semibold'
                               : 'text-surface-foreground hover:bg-secondary focus:bg-secondary'
@@ -242,7 +242,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                           onSelect={() => switchLocale(lang)}
                         >
                           <span>{lang.toUpperCase()}</span>
-                          {isActive && <Check className="w-4 h-4" aria-hidden="true" />}
+                          {isActive && <Check className="size-icon-sm" aria-hidden="true" />}
                         </DropdownMenu.Item>
                       )
                     })}

@@ -154,6 +154,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
           <main id="main-content">{children}</main>
           <Footer locale={currentLocale} />
           <ClientEnhancements
+            locale={currentLocale}
             cookieTranslations={t}
             fallbackMessages={fallbackMessages}
             fallbackCloseLabels={fallbackCloseLabels}
