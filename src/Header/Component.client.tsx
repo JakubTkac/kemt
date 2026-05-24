@@ -127,7 +127,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
     <>
       <header className="relative bg-primary" style={{ zIndex: 'var(--z-header)' as string }}>
         {menuOpen && !searchOpen && (
-          <div className="absolute inset-0 bg-black/40 z-[1]" aria-hidden="true" />
+          <div className="absolute inset-0 bg-black/70 z-[1]" aria-hidden="true" />
         )}
         <div className="container mx-auto px-4">
           <nav
@@ -259,7 +259,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                     setSearchOpen(true)
                   }
                 }}
-                className={`relative z-[2] flex items-center gap-header-item-gap rounded px-3 py-2 text-header-text font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary ${
+                className={`relative z-[2] flex items-center gap-header-item-gap px-3 py-2 text-header-text font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary ${
                   searchOpen
                     ? 'bg-surface text-surface-foreground hover:bg-secondary shadow-sm'
                     : 'text-primary-foreground hover:bg-primary-foreground/10'
@@ -296,7 +296,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({
                     setMenuOpen(true)
                   }
                 }}
-                className={`relative z-[2] flex items-center gap-header-item-gap rounded px-4 py-2 text-header-text font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary ${
+                className={`relative z-[2] flex items-center gap-header-item-gap px-4 py-2 text-header-text font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary ${
                   menuOpen
                     ? 'bg-surface text-surface-foreground hover:bg-secondary shadow-sm'
                     : 'text-primary-foreground hover:bg-primary-foreground/10'

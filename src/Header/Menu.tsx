@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation'
 import { ArrowRight, Plus, Minus } from 'lucide-react'
 import type { Header, SideNavigation } from '@/payload-types'
 import * as Accordion from '@radix-ui/react-accordion'
-import * as Separator from '@radix-ui/react-separator'
 import { type NavItem, resolveNavItemUrl, getNavChildren } from '@/utilities/resolveNavUrl'
 import { useUiTranslations } from '@/providers/UiTranslationContext'
 
@@ -34,7 +33,7 @@ export const Menu: React.FC<MenuProps> = ({ navigation, isOpen, onClose, locale 
   return (
     <>
       <div
-        className="fixed inset-0 bg-overlay"
+        className="fixed inset-0 bg-black/80"
         style={{ zIndex: 'var(--z-overlay)' as string }}
         onClick={onClose}
         aria-hidden="true"
@@ -78,10 +77,25 @@ function NavLevel({
   currentPath: string
   locale: string
 }) {
-  const paddingLeft = level > 1 ? 'pl-4' : ''
+  if (level > 1) {
+    return (
+      <div className="flex flex-col gap-3 pl-4">
+        {items.map((item, index) => (
+          <NestedNavItem
+            key={item.id || index}
+            item={item}
+            onClose={onClose}
+            level={level}
+            currentPath={currentPath}
+            locale={locale}
+          />
+        ))}
+      </div>
+    )
+  }
 
   return (
-    <Accordion.Root type="multiple" className={`space-y-0 ${paddingLeft}`}>
+    <Accordion.Root type="multiple" className="space-y-0">
       {items.map((item, index) => {
         const href = resolveNavItemUrl(item, locale)
         const itemChildren = getNavChildren(item)
@@ -90,20 +104,22 @@ function NavLevel({
 
         if (!hasChildren) {
           return (
-            <div key={item.id || index}>
+            <div key={item.id || index} className="border-b border-primary-foreground">
               {href ? (
                 <Link
                   href={href}
                   aria-current={isActive ? 'page' : undefined}
-                  className="group flex items-center justify-between w-full py-4 text-primary-foreground transition-all duration-200 hover:bg-surface/80 hover:scale-[0.98] px-3 -mx-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                  className="group flex w-full items-center justify-between px-3 py-4 text-primary-foreground hover:bg-surface hover:text-surface-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                   onClick={onClose}
                   {...(item.type === 'custom' && item.newTab
                     ? { target: '_blank', rel: 'noopener noreferrer' }
                     : {})}
                 >
-                  <span className={level === 1 ? 'font-medium' : 'text-sm'}>{item.label}</span>
+                  <span className="inline-block font-medium transition-transform duration-500 ease-out group-hover:translate-x-2">
+                    {item.label}
+                  </span>
                   <ArrowRight
-                    className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1"
+                    className="h-5 w-5 transition-transform duration-500 ease-out group-hover:-translate-x-2"
                     aria-hidden="true"
                   />
                 </Link>
@@ -112,20 +128,30 @@ function NavLevel({
                   {item.label}
                 </span>
               )}
-              <Separator.Root decorative className="h-[1px] bg-primary-foreground/20" />
             </div>
           )
         }
 
         return (
-          <Accordion.Item key={item.id || index} value={`nav-${level}-${index}`}>
+          <Accordion.Item
+            key={item.id || index}
+            value={`nav-${level}-${index}`}
+            className="border-b border-primary-foreground"
+          >
             <Accordion.Header asChild>
               <h3>
-                <Accordion.Trigger className="group flex items-center justify-between w-full py-4 text-primary-foreground transition-all duration-200 hover:bg-surface/80 hover:scale-[0.98] px-3 -mx-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary">
-                  <span className={level === 1 ? 'font-medium' : 'text-sm'}>{item.label}</span>
-                  <Plus className="w-5 h-5 group-data-[state=open]:hidden" aria-hidden="true" />
+                <Accordion.Trigger className="group flex w-full items-center justify-between px-3 py-4 text-primary-foreground hover:bg-surface hover:text-surface-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary data-[state=open]:font-semibold">
+                  <span className="inline-block transition-transform duration-500 ease-out group-hover:translate-x-2">
+                    {item.label}
+                  </span>
+                  <Plus
+                    className="h-5 w-5 transition-transform duration-500 ease-out group-hover:-translate-x-2 group-data-[state=open]:hidden"
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                  />
                   <Minus
-                    className="w-5 h-5 hidden group-data-[state=open]:block"
+                    className="hidden h-5 w-5 transition-transform duration-500 ease-out group-hover:-translate-x-2 group-data-[state=open]:block"
+                    strokeWidth={3}
                     aria-hidden="true"
                   />
                 </Accordion.Trigger>
@@ -133,17 +159,7 @@ function NavLevel({
             </Accordion.Header>
 
             <Accordion.Content className="overflow-hidden data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up">
-              <div className="pb-4">
-                {href && (
-                  <Link
-                    href={href}
-                    aria-current={isActive ? 'page' : undefined}
-                    className="block py-2 pl-4 text-primary-foreground/80 hover:text-primary-foreground text-sm transition-all duration-200 border-b border-transparent hover:border-primary-foreground rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
-                    onClick={onClose}
-                  >
-                    {item.label}
-                  </Link>
-                )}
+              <div className="py-5">
                 <NavLevel
                   items={itemChildren}
                   onClose={onClose}
@@ -153,11 +169,58 @@ function NavLevel({
                 />
               </div>
             </Accordion.Content>
-
-            <Separator.Root decorative className="h-[1px] bg-primary-foreground/20" />
           </Accordion.Item>
         )
       })}
     </Accordion.Root>
+  )
+}
+
+function NestedNavItem({
+  item,
+  onClose,
+  level,
+  currentPath,
+  locale,
+}: {
+  item: NavItem
+  onClose: () => void
+  level: number
+  currentPath: string
+  locale: string
+}) {
+  const href = resolveNavItemUrl(item, locale)
+  const children = getNavChildren(item)
+  const isActive = href ? normalizePath(href) === currentPath : false
+
+  return (
+    <div>
+      {href ? (
+        <Link
+          href={href}
+          aria-current={isActive ? 'page' : undefined}
+          className="block text-primary-foreground underline-offset-4 transition-colors duration-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+          onClick={onClose}
+          {...(item.type === 'custom' && item.newTab
+            ? { target: '_blank', rel: 'noopener noreferrer' }
+            : {})}
+        >
+          {item.label}
+        </Link>
+      ) : (
+        <span className="block font-medium text-primary-foreground">{item.label}</span>
+      )}
+      {children.length > 0 && (
+        <div className={level < 4 ? 'mt-3 pl-4' : 'mt-3'}>
+          <NavLevel
+            items={children}
+            onClose={onClose}
+            level={level + 1}
+            currentPath={currentPath}
+            locale={locale}
+          />
+        </div>
+      )}
+    </div>
   )
 }
