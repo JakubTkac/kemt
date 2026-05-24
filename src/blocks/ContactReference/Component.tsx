@@ -3,6 +3,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import type { Contact, Media } from '@/payload-types'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { cn } from '@/utilities/ui'
 
 const contactsPath: Record<string, string> = {
   sk: 'kontakty',
@@ -73,7 +74,8 @@ export function ContactReferenceCard({ contact, locale }: { contact: Contact; lo
 export const ContactReferenceBlockComponent: React.FC<{
   contacts?: (Contact | number)[]
   locale?: string
-}> = ({ contacts, locale = 'sk' }) => {
+  nestedRichText?: boolean
+}> = ({ contacts, locale = 'sk', nestedRichText = false }) => {
   if (!contacts || contacts.length === 0) return null
 
   const populated = contacts.filter((c): c is Contact => typeof c !== 'number')
@@ -81,8 +83,13 @@ export const ContactReferenceBlockComponent: React.FC<{
   if (populated.length === 0) return null
 
   return (
-    <div className="container mx-auto px-px-sm">
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-sp-md">
+    <div className={cn(!nestedRichText && 'container mx-auto px-px-sm')}>
+      <div
+        className={cn(
+          'grid grid-cols-1 gap-sp-md',
+          !nestedRichText && 'md:grid-cols-2 xl:grid-cols-3',
+        )}
+      >
         {populated.map((contact) => (
           <ContactReferenceCard key={contact.id} contact={contact} locale={locale} />
         ))}

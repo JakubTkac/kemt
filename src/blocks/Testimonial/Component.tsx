@@ -6,6 +6,7 @@ import { User } from 'lucide-react'
 import { getBlockVariant } from '@/utilities/blockStyles'
 import { getCollectionUrl } from '@/utilities/getCollectionUrl'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { cn } from '@/utilities/ui'
 
 const sizeClasses = {
   xs: {
@@ -34,11 +35,16 @@ const sizeClasses = {
   },
 } as const
 
-export const TestimonialBlockComponent: React.FC<TestimonialBlock> = ({
+type TestimonialBlockComponentProps = TestimonialBlock & {
+  nestedRichText?: boolean
+}
+
+export const TestimonialBlockComponent: React.FC<TestimonialBlockComponentProps> = ({
   items,
   style = 'secondary',
   columns = '1',
   size: sizeProp,
+  nestedRichText,
 }) => {
   if (!items || items.length === 0) return null
 
@@ -53,7 +59,7 @@ export const TestimonialBlockComponent: React.FC<TestimonialBlock> = ({
   const s = sizeClasses[size as keyof typeof sizeClasses] || sizeClasses.md
 
   return (
-    <div className="container mx-auto px-px-sm">
+    <div className={cn(!nestedRichText && 'container mx-auto px-px-sm')}>
       <div className={gridClass}>
         {items.map((item, i) => {
           const isInternal = item.source === 'internal'
@@ -114,7 +120,9 @@ export const TestimonialBlockComponent: React.FC<TestimonialBlock> = ({
               ) : (
                 <div className="flex items-center gap-sp mb-sp-sm">{personBlock}</div>
               )}
-              {item.quote && <blockquote className="text-center">{item.quote}</blockquote>}
+              {item.quote && (
+                <blockquote className="testimonial-quote text-center">{item.quote}</blockquote>
+              )}
             </div>
           )
         })}

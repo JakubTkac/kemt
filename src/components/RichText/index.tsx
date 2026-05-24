@@ -22,6 +22,7 @@ import type {
   ImageBlock as ImageBlockProps,
   ButtonLinkBlock as ButtonLinkBlockProps,
   InlineIconBlock as InlineIconBlockProps,
+  QuickLinksBlock as QuickLinksBlockProps,
 } from '@/payload-types'
 
 type BannerBlockProps = {
@@ -58,6 +59,7 @@ import { DocumentPreviewBlockComponent } from '@/blocks/DocumentPreview/Componen
 import { ArticleReferenceBlockInner } from '@/blocks/ArticleReference/Inner'
 import { ImageTextBlockComponent } from '@/blocks/ImageText/Component'
 import { StatsBlock } from '@/blocks/StatsBlock/Component'
+import { QuickLinksBlock } from '@/blocks/QuickLinksBlock/Component'
 import type { Contact, Subject } from '@/payload-types'
 import { cn } from '@/utilities/ui'
 import { getCollectionUrl } from '@/utilities/getCollectionUrl'
@@ -128,6 +130,7 @@ type NodeTypes =
       | ImageBlockProps
       | ButtonLinkBlockProps
       | InlineIconBlockProps
+      | QuickLinksBlockProps
     >
 
 const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
@@ -156,6 +159,9 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
   },
   listitem: ({ node, nodesToJSX, parent }) => {
     const hasSubLists = node.children.some((child: { type: string }) => child.type === 'list')
+    const hasBlockNodes = node.children.some(
+      (child: { type: string }) => child.type === 'block' || child.type === 'inlineBlock',
+    )
     const children = nodesToJSX({ nodes: node.children })
     if ('listType' in parent && parent.listType === 'check') {
       const id = `check-${node.value}-${Math.random().toString(36).slice(2, 7)}`
@@ -178,8 +184,8 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     }
     return (
       <li
-        className={hasSubLists ? 'nestedListItem' : undefined}
-        style={hasSubLists ? { listStyleType: 'none' } : undefined}
+        className={cn(hasSubLists && 'nestedListItem', hasBlockNodes && 'listItemContainsBlock')}
+        style={hasSubLists || hasBlockNodes ? { listStyleType: 'none' } : undefined}
         value={node.value}
       >
         {children}
@@ -252,7 +258,7 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     contactReference: ({ node }: { node: { fields: Record<string, unknown> } }) => {
       const contacts = (node.fields.contacts || []) as Contact[]
       return (
-        <div className="not-prose grid gap-4 sm:grid-cols-2 my-4">
+        <div className="not-prose grid grid-cols-1 gap-4 my-4">
           {contacts.map((c) => (
             <ContactReferenceCard key={c.id} contact={c as Contact} locale="sk" />
           ))}
@@ -262,7 +268,7 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     subjectReference: ({ node }: { node: { fields: Record<string, unknown> } }) => {
       const subjects = (node.fields.subjects || []) as Subject[]
       return (
-        <div className="not-prose grid gap-4 sm:grid-cols-2 my-4">
+        <div className="not-prose grid grid-cols-1 gap-4 my-4">
           {subjects.map((s) => (
             <SubjectReferenceCard key={s.id} subject={s as Subject} locale="sk" />
           ))}
@@ -290,7 +296,7 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     testimonial: ({ node }: any) => (
       <div className="not-prose">
-        <TestimonialBlockComponent {...node.fields} />
+        <TestimonialBlockComponent {...node.fields} nestedRichText />
       </div>
     ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -321,6 +327,12 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     pageLinks: ({ node }: any) => (
       <div className="not-prose">
         <PageLinksInner {...node.fields} />
+      </div>
+    ),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    quickLinks: ({ node }: any) => (
+      <div className="not-prose">
+        <QuickLinksBlock {...node.fields} />
       </div>
     ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -380,7 +392,7 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     articleReference: ({ node }: any) => (
       <div className="not-prose">
-        <ArticleReferenceBlockInner {...node.fields} />
+        <ArticleReferenceBlockInner {...node.fields} nestedRichText />
       </div>
     ),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

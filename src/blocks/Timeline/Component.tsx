@@ -23,7 +23,7 @@ export const TimelineBlockComponent: React.FC<TimelineBlock> = ({ items }) => {
           <div className="absolute left-0 right-0 top-8 h-[3px] bg-foreground -translate-y-1/2" />
 
           {/* Milestones */}
-          <ol className="relative w-full flex justify-between list-none m-0 p-0">
+          <ol className="timeline-list relative w-full flex justify-between list-none m-0 p-0">
             {items.map((item, i) => {
               const dot = dotStyles[(item.dotStyle as string) || 'dark'] || dotStyles.dark
               return (

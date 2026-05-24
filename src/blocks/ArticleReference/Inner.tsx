@@ -4,6 +4,7 @@ import Image from 'next/image'
 import type { Article, Media, ArticleCategory } from '@/payload-types'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { extractTextFromBlocks } from '@/utilities/extractTextFromBlocks'
+import { cn } from '@/utilities/ui'
 
 const articlesPath: Record<string, string> = {
   sk: 'clanky',
@@ -100,7 +101,8 @@ export const ArticleReferenceBlockInner: React.FC<{
   articles?: (Article | number)[]
   locale?: string
   placeholder?: string
-}> = ({ articles, locale = 'sk', placeholder = 'KPS' }) => {
+  nestedRichText?: boolean
+}> = ({ articles, locale = 'sk', placeholder = 'KPS', nestedRichText = false }) => {
   if (!articles || articles.length === 0) return null
 
   const populated = articles.filter((a): a is Article => typeof a !== 'number')
@@ -108,8 +110,13 @@ export const ArticleReferenceBlockInner: React.FC<{
   if (populated.length === 0) return null
 
   return (
-    <div className="container mx-auto px-px-sm">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-sp-md">
+    <div className={cn(!nestedRichText && 'container mx-auto px-px-sm')}>
+      <div
+        className={cn(
+          'grid grid-cols-1 gap-sp-md',
+          !nestedRichText && 'sm:grid-cols-2 lg:grid-cols-3',
+        )}
+      >
         {populated.map((article) => (
           <ArticleReferenceCard
             key={article.id}
