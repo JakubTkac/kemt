@@ -4,7 +4,7 @@ import React from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ArrowRight, Plus, Minus } from 'lucide-react'
-import type { Header, MainNavigation } from '@/payload-types'
+import type { Header, SideNavigation } from '@/payload-types'
 import * as Accordion from '@radix-ui/react-accordion'
 import * as Separator from '@radix-ui/react-separator'
 import { type NavItem, resolveNavItemUrl, getNavChildren } from '@/utilities/resolveNavUrl'
@@ -16,7 +16,7 @@ function normalizePath(p: string): string {
 
 interface MenuProps {
   data: Header
-  navigation: MainNavigation
+  navigation: SideNavigation
   isOpen: boolean
   onClose: () => void
   locale: string

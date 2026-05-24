@@ -133,6 +133,7 @@ export interface Config {
     header: Header;
     footer: Footer;
     'main-navigation': MainNavigation;
+    'side-navigation': SideNavigation;
     'mais-settings': MaisSetting;
     'article-translations': ArticleTranslation;
     'contact-translations': ContactTranslation;
@@ -148,6 +149,7 @@ export interface Config {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'main-navigation': MainNavigationSelect<false> | MainNavigationSelect<true>;
+    'side-navigation': SideNavigationSelect<false> | SideNavigationSelect<true>;
     'mais-settings': MaisSettingsSelect<false> | MaisSettingsSelect<true>;
     'article-translations': ArticleTranslationsSelect<false> | ArticleTranslationsSelect<true>;
     'contact-translations': ContactTranslationsSelect<false> | ContactTranslationsSelect<true>;
@@ -4760,22 +4762,7 @@ export interface Page {
         blockName?: string | null;
         blockType: 'iconBlock';
       }
-    | {
-        /**
-         * Leave empty to use the default heading from UI Translations.
-         */
-        heading?: string | null;
-        /**
-         * Leave empty to use the default description from UI Translations.
-         */
-        description?: string | null;
-        scope: 'article-all' | 'article-category' | 'event-all' | 'event';
-        articleCategory?: (number | null) | ArticleCategory;
-        event?: (number | null) | Event;
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'newsletter';
-      }
+    | NewsletterBlock
   )[];
   meta?: {
     title?: string | null;
@@ -14461,20 +14448,7 @@ export interface Subject {
             blockName?: string | null;
             blockType: 'formBlock';
           }
-        | {
-            cardStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-            buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-            heading: string;
-            viewAllLabel?: string | null;
-            /**
-             * Optional. If empty, shows the newest articles from all categories.
-             */
-            category?: (number | null) | ArticleCategory;
-            limit?: number | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'latestArticles';
-          }
+        | LatestArticlesBlock
         | {
             heading: string;
             style?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
@@ -19070,6 +19044,24 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LatestArticlesBlock".
+ */
+export interface LatestArticlesBlock {
+  cardStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
+  heading: string;
+  viewAllLabel?: string | null;
+  /**
+   * Optional. If empty, shows the newest articles from all categories.
+   */
+  category?: (number | null) | ArticleCategory;
+  limit?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'latestArticles';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "article-categories".
  */
 export interface ArticleCategory {
@@ -19234,6 +19226,26 @@ export interface SubjectListingBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'subjectListing';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "NewsletterBlock".
+ */
+export interface NewsletterBlock {
+  /**
+   * Leave empty to use the default heading from UI Translations.
+   */
+  heading?: string | null;
+  /**
+   * Leave empty to use the default description from UI Translations.
+   */
+  description?: string | null;
+  scope: 'article-all' | 'article-category' | 'event-all' | 'event';
+  articleCategory?: (number | null) | ArticleCategory;
+  event?: (number | null) | Event;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'newsletter';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -21550,6 +21562,64 @@ export interface MainNavigation {
   createdAt?: string | null;
 }
 /**
+ * Separate navigation for the header menu. Supports up to 4 levels.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "side-navigation".
+ */
+export interface SideNavigation {
+  id: number;
+  /**
+   * Use the same item types as main navigation. For copying from main navigation, use the planned admin action rather than editing page navigation.
+   */
+  items?:
+    | {
+        label: string;
+        type: 'reference' | 'archive' | 'custom' | 'group';
+        page?: (number | null) | Page;
+        archivePage?: ('articles' | 'contacts' | 'subjects' | 'events') | null;
+        url?: string | null;
+        newTab?: boolean | null;
+        c1?:
+          | {
+              label: string;
+              type: 'reference' | 'archive' | 'custom' | 'group';
+              page?: (number | null) | Page;
+              archivePage?: ('articles' | 'contacts' | 'subjects' | 'events') | null;
+              url?: string | null;
+              newTab?: boolean | null;
+              c2?:
+                | {
+                    label: string;
+                    type: 'reference' | 'archive' | 'custom' | 'group';
+                    page?: (number | null) | Page;
+                    archivePage?: ('articles' | 'contacts' | 'subjects' | 'events') | null;
+                    url?: string | null;
+                    newTab?: boolean | null;
+                    c3?:
+                      | {
+                          label: string;
+                          type: 'reference' | 'archive' | 'custom' | 'group';
+                          page?: (number | null) | Page;
+                          archivePage?: ('articles' | 'contacts' | 'subjects' | 'events') | null;
+                          url?: string | null;
+                          newTab?: boolean | null;
+                          id?: string | null;
+                        }[]
+                      | null;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "mais-settings".
  */
@@ -22626,6 +22696,59 @@ export interface MainNavigationSelect<T extends boolean = true> {
                                     };
                                 id?: T;
                               };
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "side-navigation_select".
+ */
+export interface SideNavigationSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        label?: T;
+        type?: T;
+        page?: T;
+        archivePage?: T;
+        url?: T;
+        newTab?: T;
+        c1?:
+          | T
+          | {
+              label?: T;
+              type?: T;
+              page?: T;
+              archivePage?: T;
+              url?: T;
+              newTab?: T;
+              c2?:
+                | T
+                | {
+                    label?: T;
+                    type?: T;
+                    page?: T;
+                    archivePage?: T;
+                    url?: T;
+                    newTab?: T;
+                    c3?:
+                      | T
+                      | {
+                          label?: T;
+                          type?: T;
+                          page?: T;
+                          archivePage?: T;
+                          url?: T;
+                          newTab?: T;
                           id?: T;
                         };
                     id?: T;
@@ -25505,24 +25628,6 @@ export interface ImageTextBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LatestArticlesBlock".
- */
-export interface LatestArticlesBlock {
-  cardStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  buttonStyle?: ('dark' | 'primary' | 'primaryLight' | 'secondary' | 'outline' | 'outlinePrimary') | null;
-  heading: string;
-  viewAllLabel?: string | null;
-  /**
-   * Optional. If empty, shows the newest articles from all categories.
-   */
-  category?: (number | null) | ArticleCategory;
-  limit?: number | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'latestArticles';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LinkCardBlock".
  */
 export interface LinkCardBlock {
@@ -26165,26 +26270,6 @@ export interface MediaBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'mediaBlock';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "NewsletterBlock".
- */
-export interface NewsletterBlock {
-  /**
-   * Leave empty to use the default heading from UI Translations.
-   */
-  heading?: string | null;
-  /**
-   * Leave empty to use the default description from UI Translations.
-   */
-  description?: string | null;
-  scope: 'article-all' | 'article-category' | 'event-all' | 'event';
-  articleCategory?: (number | null) | ArticleCategory;
-  event?: (number | null) | Event;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'newsletter';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

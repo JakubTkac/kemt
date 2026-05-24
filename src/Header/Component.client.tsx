@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import React, { useState, useEffect } from 'react'
-import type { Header, MainNavigation, Media as MediaType } from '@/payload-types'
+import type { Header, Media as MediaType, SideNavigation } from '@/payload-types'
 import { Media } from '@/components/Media'
 import { ExternalLink, Search, Globe, Menu as MenuIcon, ChevronDown, X, Check } from 'lucide-react'
 import { Menu as MenuPanel } from './Menu'
@@ -16,7 +16,7 @@ import { resolveCMSLink } from '@/utilities/resolveCMSLink'
 
 interface HeaderClientProps {
   data: Header
-  navigation: MainNavigation
+  navigation: SideNavigation
   locale: string
 }
 

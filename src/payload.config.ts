@@ -12,6 +12,7 @@ import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
 import { Navigation } from './Navigation/config'
+import { SideNavigation } from './Navigation/sideNavigation'
 import { ArticleCategories } from './collections/ArticleCategories'
 import { Articles } from './collections/Articles'
 import { ContactCategories } from './collections/ContactCategories'
@@ -135,6 +136,7 @@ export default buildConfig({
     Header,
     Footer,
     Navigation,
+    SideNavigation,
     MaisSettings,
     ArticleTranslations,
     ContactTranslations,

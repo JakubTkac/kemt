@@ -16,7 +16,7 @@ const childFieldNames: Record<number, string> = {
 
 export const NAV_CHILD_FIELD_NAMES = Object.values(childFieldNames)
 
-function createNavItemFields(currentDepth: number, maxDepth: number = 10): Field[] {
+export function createNavItemFields(currentDepth: number, maxDepth: number = 10): Field[] {
   const fields: Field[] = [
     {
       name: 'label',
