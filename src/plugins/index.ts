@@ -8,14 +8,15 @@ import { GenerateTitle, GenerateURL, GenerateDescription } from '@payloadcms/plu
 import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { searchFields } from '@/search/fieldOverrides'
 import { beforeSyncWithSearch } from '@/search/beforeSync'
+import { skipSearchSyncWithoutLocale } from '@/search/skipSync'
 
-import { Page, Article, Subject, Contact } from '@/payload-types'
+import { Page, Article, Subject, Contact, Event } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
 import { extractTextFromBlocks } from '@/utilities/extractTextFromBlocks'
 import { extractTextFromLexical } from '@/utilities/extractTextFromLexical'
 import { checkReferencesPlugin } from './checkReferences'
 
-const generateTitle: GenerateTitle<Article | Page | Subject | Contact> = ({ doc }) => {
+const generateTitle: GenerateTitle<Article | Page | Subject | Contact | Event> = ({ doc }) => {
   if (!doc) return 'KPS'
 
   // subject -> "Name - Abbreviation (Code)"
@@ -84,7 +85,7 @@ const generateDescription: (args: { doc: Record<string, unknown> }) => string = 
   return ''
 }
 
-const generateURL: GenerateURL<Article | Page | Subject | Contact> = ({ doc }) => {
+const generateURL: GenerateURL<Article | Page | Subject | Contact | Event> = ({ doc }) => {
   const url = getServerSideURL()
 
   return doc?.slug ? `${url}/${doc.slug}` : url
@@ -149,8 +150,9 @@ export const plugins: Plugin[] = [
     },
   }),
   searchPlugin({
-    collections: ['pages', 'articles'],
+    collections: ['pages', 'articles', 'contacts', 'subjects', 'events'],
     beforeSync: beforeSyncWithSearch,
+    skipSync: skipSearchSyncWithoutLocale,
     searchOverrides: {
       fields: ({ defaultFields }) => {
         return [...defaultFields, ...searchFields]

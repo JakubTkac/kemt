@@ -17,7 +17,7 @@ const allowedImageHosts = [
 ]
 
 const staticGenerationMaxConcurrency = Number(
-  process.env.NEXT_STATIC_GENERATION_MAX_CONCURRENCY || 1,
+  process.env.NEXT_STATIC_GENERATION_MAX_CONCURRENCY || 3,
 )
 const staticGenerationMinPagesPerWorker = Number(
   process.env.NEXT_STATIC_GENERATION_MIN_PAGES_PER_WORKER || 1000,

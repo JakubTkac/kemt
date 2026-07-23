@@ -19372,6 +19372,18 @@ export interface Search {
     | {
         relationTo: 'articles';
         value: number | Article;
+      }
+    | {
+        relationTo: 'contacts';
+        value: number | Contact;
+      }
+    | {
+        relationTo: 'subjects';
+        value: number | Subject;
+      }
+    | {
+        relationTo: 'events';
+        value: number | Event;
       };
   slug?: string | null;
   meta?: {
@@ -19379,6 +19391,11 @@ export interface Search {
     description?: string | null;
     image?: (number | null) | Media;
   };
+  email?: string | null;
+  phone?: string | null;
+  abbreviation?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -21163,6 +21180,11 @@ export interface SearchSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
+  email?: T;
+  phone?: T;
+  abbreviation?: T;
+  startDate?: T;
+  endDate?: T;
   updatedAt?: T;
   createdAt?: T;
 }

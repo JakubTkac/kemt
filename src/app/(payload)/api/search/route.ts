@@ -1,6 +1,7 @@
-import { getPayload } from 'payload'
+import { getPayload, type Payload, type Where } from 'payload'
 import configPromise from '@payload-config'
 import { NextRequest, NextResponse } from 'next/server'
+import type { Search as PayloadSearch } from '@/payload-types'
 
 interface SearchResult {
   id: number | string
@@ -9,7 +10,7 @@ interface SearchResult {
   email?: string
   phone?: string
   slug: string
-  collection: 'pages' | 'contacts' | 'articles' | 'subjects' | 'events'
+  collection: SearchCollection
 }
 
 interface SearchResponse {
@@ -20,6 +21,238 @@ interface SearchResponse {
   subjects: SearchResult[]
 }
 
+type Locale = 'sk' | 'en'
+type SearchCollection = 'pages' | 'contacts' | 'articles' | 'subjects' | 'events'
+type StrictLocaleCollection = 'pages' | 'articles'
+type SearchDoc = PayloadSearch & {
+  abbreviation?: string | null
+  email?: string | null
+  phone?: string | null
+  startDate?: string | null
+  endDate?: string | null
+}
+
+const SEARCH_LIMIT = 10
+const SEARCH_STRICT_LOCALE_SCAN_LIMIT = 50
+const SEARCH_COLLECTIONS: SearchCollection[] = [
+  'pages',
+  'contacts',
+  'articles',
+  'events',
+  'subjects',
+]
+
+const sortByCollection: Record<SearchCollection, string> = {
+  pages: '-updatedAt',
+  contacts: '-updatedAt',
+  articles: '-updatedAt',
+  events: '-startDate',
+  subjects: '-updatedAt',
+}
+
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url)
+  const query = searchParams.get('q')?.trim()
+  const locale = toLocale(searchParams.get('locale'))
+  const isSearch = !!query && query.length >= 2
+
+  const payload = await getPayload({ config: configPromise })
+  const entries = await Promise.all(
+    SEARCH_COLLECTIONS.map(async (collection) => {
+      const disableFallback = requiresExplicitLocale(locale, collection)
+      const result = await payload.find({
+        collection: 'search',
+        locale,
+        fallbackLocale: disableFallback ? false : undefined,
+        depth: 0,
+        limit: disableFallback ? SEARCH_STRICT_LOCALE_SCAN_LIMIT : SEARCH_LIMIT,
+        pagination: false,
+        sort: sortByCollection[collection],
+        where: buildSearchWhere(collection, locale, isSearch ? query : null),
+      })
+
+      const docsForLocale = await filterSearchDocsByExplicitLocale(
+        payload,
+        collection,
+        locale,
+        result.docs as SearchDoc[],
+      )
+
+      const docs = docsForLocale
+        .slice(0, SEARCH_LIMIT)
+        .map((doc) => mapSearchDoc(doc, collection, locale, isSearch ? query : null))
+        .filter((doc): doc is SearchResult => Boolean(doc))
+
+      return [collection, docs] as const
+    }),
+  )
+
+  const response: SearchResponse = {
+    pages: [],
+    contacts: [],
+    articles: [],
+    events: [],
+    subjects: [],
+  }
+
+  for (const [collection, docs] of entries) {
+    response[collection] = docs
+  }
+
+  return NextResponse.json(response)
+}
+
+function buildSearchWhere(
+  collection: SearchCollection,
+  locale: Locale,
+  query: string | null | undefined,
+): Where {
+  const collectionWhere: Where = {
+    'doc.relationTo': {
+      equals: collection,
+    },
+  }
+
+  const conditions: Where[] = [collectionWhere]
+
+  if (requiresExplicitLocale(locale, collection)) {
+    conditions.push({
+      title: {
+        exists: true,
+      },
+    })
+  }
+
+  if (query) {
+    conditions.push({
+      or: [
+        { title: { like: query } },
+        { 'meta.description': { like: query } },
+        { email: { like: query } },
+        { phone: { like: query } },
+        { abbreviation: { like: query } },
+      ],
+    })
+  }
+
+  return conditions.length === 1 ? collectionWhere : { and: conditions }
+}
+
+function mapSearchDoc(
+  doc: SearchDoc,
+  fallbackCollection: SearchCollection,
+  locale: Locale,
+  query: string | null | undefined,
+): SearchResult | null {
+  const collection = toSearchCollection(doc.doc?.relationTo) || fallbackCollection
+  const title = doc.title || doc.meta?.title || ''
+  if (!title) return null
+
+  const description = doc.meta?.description || ''
+  const result: SearchResult = {
+    id: getSearchDocValueID(doc) || doc.id,
+    title,
+    slug: doc.slug || '',
+    collection,
+  }
+
+  if (collection === 'contacts') {
+    result.email = doc.email || undefined
+    result.phone = doc.phone || undefined
+    return result
+  }
+
+  if (collection === 'events') {
+    result.excerpt = formatEventDateRange(doc.startDate, doc.endDate, locale)
+    return result
+  }
+
+  if (collection === 'subjects') {
+    result.excerpt = doc.abbreviation || undefined
+    return result
+  }
+
+  result.excerpt = query ? buildExcerpt(description, query, 200) : description
+  return result
+}
+
+function toLocale(value: string | null): Locale {
+  return value === 'en' ? 'en' : 'sk'
+}
+
+function toSearchCollection(value: string | undefined): SearchCollection | null {
+  if (
+    value === 'pages' ||
+    value === 'contacts' ||
+    value === 'articles' ||
+    value === 'subjects' ||
+    value === 'events'
+  ) {
+    return value
+  }
+
+  return null
+}
+
+function requiresExplicitLocale(locale: Locale, collection: SearchCollection): boolean {
+  return locale === 'en' && isStrictLocaleCollection(collection)
+}
+
+async function filterSearchDocsByExplicitLocale(
+  payload: Payload,
+  collection: SearchCollection,
+  locale: Locale,
+  docs: SearchDoc[],
+): Promise<SearchDoc[]> {
+  if (locale !== 'en' || !isStrictLocaleCollection(collection)) return docs
+
+  const verifiedDocs = await Promise.all(
+    docs.map(async (doc) => {
+      const id = getSearchDocValueID(doc)
+      if (!id) return null
+
+      const localizedDoc = await payload.findByID({
+        collection,
+        id,
+        locale,
+        fallbackLocale: false,
+        depth: 0,
+        disableErrors: true,
+        select: {
+          title: true,
+          slug: true,
+        },
+      })
+
+      return hasValue(localizedDoc?.title) && hasValue(localizedDoc?.slug) ? doc : null
+    }),
+  )
+
+  return verifiedDocs.filter((doc): doc is SearchDoc => Boolean(doc))
+}
+
+function isStrictLocaleCollection(
+  collection: SearchCollection,
+): collection is StrictLocaleCollection {
+  return collection === 'pages' || collection === 'articles'
+}
+
+function getSearchDocValueID(doc: SearchDoc): number | string | null {
+  const value = doc.doc?.value
+  if (typeof value === 'number' || typeof value === 'string') return value
+
+  if (value && typeof value === 'object' && 'id' in value) {
+    const id = (value as { id?: unknown }).id
+    return typeof id === 'number' || typeof id === 'string' ? id : null
+  }
+
+  return null
+}
+
+function hasValue(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0
+}
+
 function normalize(s: string | null | undefined): string {
   if (!s) return ''
   return s
@@ -28,232 +261,17 @@ function normalize(s: string | null | undefined): string {
     .toLowerCase()
 }
 
-export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url)
-  const query = searchParams.get('q')?.trim()
-  const locale = (searchParams.get('locale') as 'sk' | 'en') || 'sk'
-
-  const payload = await getPayload({ config: configPromise })
-  const isSearch = !!query && query.length >= 2
-  const q = normalize(query)
-
-  const pagesResult = await payload.find({
-    collection: 'pages',
-    locale,
-    depth: 0,
-    limit: isSearch ? 0 : 10,
-    pagination: false,
-    sort: '-updatedAt',
-    where: { _status: { equals: 'published' } },
-    select: { title: true, slug: true, meta: true },
-  })
-
-  const contactsResult = await payload.find({
-    collection: 'contacts',
-    locale,
-    depth: 0,
-    limit: isSearch ? 0 : 10,
-    pagination: false,
-    sort: '-updatedAt',
-    select: {
-      firstName: true,
-      lastName: true,
-      fullName: true,
-      email: true,
-      phone: true,
-      slug: true,
-    },
-  })
-
-  const articlesResult = await payload.find({
-    collection: 'articles',
-    locale,
-    depth: 0,
-    limit: isSearch ? 0 : 10,
-    pagination: false,
-    sort: '-updatedAt',
-    where: { _status: { equals: 'published' } },
-    select: { title: true, slug: true, meta: true },
-  })
-
-  const eventsResult = await payload.find({
-    collection: 'events',
-    locale,
-    depth: 0,
-    limit: isSearch ? 0 : 10,
-    pagination: false,
-    sort: '-startDate',
-    where: { _status: { equals: 'published' } },
-    select: {
-      title: true,
-      slug: true,
-      startDate: true,
-      endDate: true,
-      meta: true,
-    },
-  })
-
-  const subjectsResult = await payload.find({
-    collection: 'subjects',
-    locale,
-    depth: 0,
-    limit: isSearch ? 0 : 10,
-    pagination: false,
-    sort: '-updatedAt',
-    select: {
-      name: true,
-      code: true,
-      abbreviation: true,
-      slug: true,
-    },
-  })
-
-  if (!isSearch) {
-    const pages: SearchResult[] = pagesResult.docs.map((page) => ({
-      id: page.id,
-      title: page.title,
-      excerpt: page.meta?.description || '',
-      slug: page.slug || '',
-      collection: 'pages' as const,
-    }))
-
-    const contacts: SearchResult[] = contactsResult.docs.slice(0, 10).map((contact) => ({
-      id: contact.id,
-      title: contact.fullName || `${contact.firstName} ${contact.lastName}`,
-      email: contact.email || undefined,
-      phone: contact.phone || undefined,
-      slug: contact.slug || '',
-      collection: 'contacts' as const,
-    }))
-
-    const articles: SearchResult[] = articlesResult.docs.map((article) => ({
-      id: article.id,
-      title: article.title,
-      excerpt: article.meta?.description || '',
-      slug: article.slug || '',
-      collection: 'articles' as const,
-    }))
-
-    const events: SearchResult[] = eventsResult.docs.slice(0, 10).map((event) => ({
-      id: event.id,
-      title: event.title,
-      excerpt: formatEventDateRange(event.startDate, event.endDate, locale),
-      slug: event.slug || '',
-      collection: 'events' as const,
-    }))
-
-    const subjects: SearchResult[] = subjectsResult.docs.slice(0, 10).map((subject) => ({
-      id: subject.id,
-      title: `${subject.code} - ${subject.name}`,
-      excerpt: subject.abbreviation || undefined,
-      slug: subject.slug || '',
-      collection: 'subjects' as const,
-    }))
-
-    return NextResponse.json({ pages, contacts, articles, events, subjects })
-  }
-
-  const pages: SearchResult[] = []
-  for (const page of pagesResult.docs) {
-    if (pages.length >= 10) break
-    const description = page.meta?.description || ''
-    const titleMatch = normalize(page.title).includes(q)
-    const descMatch = normalize(description).includes(q)
-    if (!titleMatch && !descMatch) continue
-    pages.push({
-      id: page.id,
-      title: page.title,
-      excerpt: buildExcerpt(description, query!, 200),
-      slug: page.slug || '',
-      collection: 'pages',
-    })
-  }
-
-  const contacts: SearchResult[] = []
-  for (const contact of contactsResult.docs) {
-    if (contacts.length >= 10) break
-    const fullName = contact.fullName || `${contact.firstName || ''} ${contact.lastName || ''}`
-    if (
-      !normalize(fullName).includes(q) &&
-      !normalize(contact.email).includes(q) &&
-      !normalize(contact.phone).includes(q)
-    ) {
-      continue
-    }
-    contacts.push({
-      id: contact.id,
-      title: fullName,
-      email: contact.email || undefined,
-      phone: contact.phone || undefined,
-      slug: contact.slug || '',
-      collection: 'contacts',
-    })
-  }
-
-  const articles: SearchResult[] = []
-  for (const article of articlesResult.docs) {
-    if (articles.length >= 10) break
-    const description = article.meta?.description || ''
-    const titleMatch = normalize(article.title).includes(q)
-    const descMatch = normalize(description).includes(q)
-    if (!titleMatch && !descMatch) continue
-    articles.push({
-      id: article.id,
-      title: article.title,
-      excerpt: buildExcerpt(description, query!, 200),
-      slug: article.slug || '',
-      collection: 'articles',
-    })
-  }
-
-  const events: SearchResult[] = []
-  for (const event of eventsResult.docs) {
-    if (events.length >= 10) break
-    const description = event.meta?.description || ''
-    if (!normalize(event.title).includes(q) && !normalize(description).includes(q)) continue
-    events.push({
-      id: event.id,
-      title: event.title,
-      excerpt: formatEventDateRange(event.startDate, event.endDate, locale),
-      slug: event.slug || '',
-      collection: 'events',
-    })
-  }
-
-  const subjects: SearchResult[] = []
-  for (const subject of subjectsResult.docs) {
-    if (subjects.length >= 10) break
-    if (
-      !normalize(subject.name).includes(q) &&
-      !normalize(subject.code).includes(q) &&
-      !normalize(subject.abbreviation).includes(q)
-    ) {
-      continue
-    }
-    subjects.push({
-      id: subject.id,
-      title: `${subject.code} - ${subject.name}`,
-      excerpt: subject.abbreviation || undefined,
-      slug: subject.slug || '',
-      collection: 'subjects',
-    })
-  }
-
-  const response: SearchResponse = { pages, contacts, articles, events, subjects }
-  return NextResponse.json(response)
-}
-
 function formatEventDateRange(
   start: string | null | undefined,
   end: string | null | undefined,
-  locale: 'sk' | 'en',
+  locale: Locale,
 ): string {
   if (!start) return ''
   const fmt = (d: string) => new Date(d).toLocaleDateString(locale === 'en' ? 'en-GB' : 'sk-SK')
   const s = fmt(start)
   if (!end) return s
   const e = fmt(end)
-  return s === e ? s : `${s} – ${e}`
+  return s === e ? s : `${s} - ${e}`
 }
 
 function buildExcerpt(text: string, query: string, maxLen: number): string {
