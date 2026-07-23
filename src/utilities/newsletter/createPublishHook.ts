@@ -1,4 +1,4 @@
-import type { CollectionAfterChangeHook } from 'payload'
+import type { CollectionAfterChangeHook, PayloadRequest } from 'payload'
 import type { Locale } from '@/i18n/config'
 import { getServerSideURL } from '@/utilities/getURL'
 import { renderEmail, interpolate } from './renderEmail'
@@ -35,12 +35,7 @@ export function createEventChangeHook(): CollectionAfterChangeHook {
       )
       if (!changed) return doc
 
-      void dispatchNewsletter('events', doc, req.payload, 'event-updated').catch((err) => {
-        req.payload.logger.error(
-          { err: err?.message || err, docId: doc.id },
-          '[newsletter] event-updated dispatch failed',
-        )
-      })
+      await dispatchNewsletter('events', doc, req.payload, 'event-updated', req)
     } catch (err) {
       req.payload.logger.error(
         { err: (err as Error)?.message || err, docId: doc.id },
@@ -62,13 +57,17 @@ export function createPublishNewsletterHook<Doc extends { id: number | string; _
       if (operation === 'update' && wasPublished) return doc
       if (!req.payload.email) return doc
 
-      // fire  and forget
-      void dispatchNewsletter(subjectKey, doc, req.payload).catch((err) => {
-        req.payload.logger.error(
-          { err: err?.message || err, subjectKey, docId: doc.id },
-          '[newsletter] dispatch failed',
-        )
-      })
+      req.payload.logger.info(
+        {
+          subjectKey,
+          docId: doc.id,
+          operation,
+          status: doc._status,
+          previousStatus: previousDoc?._status,
+        },
+        '[newsletter] dispatch queued',
+      )
+      await dispatchNewsletter(subjectKey, doc, req.payload, undefined, req)
     } catch (err) {
       req.payload.logger.error(
         { err: (err as Error)?.message || err, subjectKey, docId: doc.id },
@@ -84,6 +83,7 @@ async function dispatchNewsletter<Doc extends { id: number | string }>(
   doc: Doc,
   payload: import('payload').Payload,
   templateOverride?: TemplateKey,
+  req?: PayloadRequest,
 ): Promise<void> {
   const config = NEWSLETTER_SUBJECTS[subjectKey] as unknown as SubjectConfig<Doc>
   const effectiveTemplateKey: TemplateKey = templateOverride ?? config.templateKey
@@ -91,6 +91,7 @@ async function dispatchNewsletter<Doc extends { id: number | string }>(
 
   const { totalDocs } = await payload.count({
     collection: 'newsletter-subscriptions',
+    req,
     where: { status: { equals: 'confirmed' } },
   })
   if (totalDocs === 0) return
@@ -103,8 +104,13 @@ async function dispatchNewsletter<Doc extends { id: number | string }>(
         id: doc.id,
         locale,
         depth: 1,
+        req,
       })) as unknown as Doc
-    } catch {
+    } catch (err) {
+      payload.logger.warn(
+        { err: (err as Error)?.message || err, subjectKey, locale, docId: doc.id },
+        '[newsletter] localized document lookup failed',
+      )
       continue
     }
 
@@ -116,12 +122,19 @@ async function dispatchNewsletter<Doc extends { id: number | string }>(
       localizedDoc,
       locale,
       effectiveTemplateKey,
+      req,
     )
-    if (subscriptions.length === 0) continue
+    if (subscriptions.length === 0) {
+      payload.logger.info(
+        { subjectKey, locale, docId: doc.id },
+        '[newsletter] no matching subscriptions',
+      )
+      continue
+    }
 
     const [templates, settings] = await Promise.all([
-      payload.findGlobal({ slug: 'email-templates', locale, depth: 0 }),
-      payload.findGlobal({ slug: 'website-settings', locale, depth: 0 }),
+      payload.findGlobal({ slug: 'email-templates', locale, depth: 0, req }),
+      payload.findGlobal({ slug: 'website-settings', locale, depth: 0, req }),
     ])
 
     const siteName = (settings as { departmentName?: string })?.departmentName || 'KPS'
@@ -137,9 +150,12 @@ async function dispatchNewsletter<Doc extends { id: number | string }>(
     const BATCH_SIZE = 25
     const BATCH_DELAY_MS = 60_000
 
+    let sentCount = 0
+    let failedCount = 0
+
     for (let i = 0; i < subscriptions.length; i += BATCH_SIZE) {
       const batch = subscriptions.slice(i, i + BATCH_SIZE)
-      await Promise.allSettled(
+      const settled = await Promise.allSettled(
         batch.map((sub) => {
           const unsubscribeUrl = `${siteUrl}/api/newsletter/unsubscribe?token=${sub.unsubscribeToken}`
           const vars = {
@@ -169,13 +185,33 @@ async function dispatchNewsletter<Doc extends { id: number | string }>(
         }),
       )
 
+      settled.forEach((result, index) => {
+        const subscription = batch[index]
+        if (result.status === 'fulfilled') {
+          sentCount++
+          return
+        }
+
+        failedCount++
+        payload.logger.error(
+          {
+            subjectKey,
+            locale,
+            docId: doc.id,
+            email: subscription.email,
+            err: result.reason?.message || result.reason,
+          },
+          '[newsletter] email send failed',
+        )
+      })
+
       if (i + BATCH_SIZE < subscriptions.length) {
         await new Promise((r) => setTimeout(r, BATCH_DELAY_MS))
       }
     }
 
     payload.logger.info(
-      { subjectKey, locale, count: subscriptions.length, docId: doc.id },
+      { subjectKey, locale, sentCount, failedCount, total: subscriptions.length, docId: doc.id },
       '[newsletter] sent',
     )
   }

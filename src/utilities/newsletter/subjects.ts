@@ -1,4 +1,4 @@
-import type { Payload, Where } from 'payload'
+import type { Payload, PayloadRequest, Where } from 'payload'
 import type { Article, Event, EmailTemplate } from '@/payload-types'
 import type { Locale } from '@/i18n/config'
 
@@ -132,6 +132,7 @@ export async function findMatchingSubscriptions<Doc extends { id: number | strin
   doc: Doc,
   locale: Locale,
   templateKey: TemplateKey,
+  req?: PayloadRequest,
 ) {
   const matches = config.buildMatches(doc, templateKey)
   const seenEmails = new Set<string>()
@@ -152,6 +153,7 @@ export async function findMatchingSubscriptions<Doc extends { id: number | strin
       limit: 5000,
       depth: 0,
       pagination: false,
+      req,
     })
     for (const d of docs) {
       if (!d.email || !d.unsubscribeToken) continue
